@@ -282,6 +282,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .budget-fill.warn{background:var(--amber-400);}
   .budget-fill.danger{background:var(--danger);}
   .budget-note{font-size:11.5px;color:var(--ink-400);margin-top:6px;}
+  .budget-period{padding:10px 20px;font-size:12px;color:var(--ink-400);background:var(--paper-50,#fafaf7);border-bottom:1px solid var(--paper-100);}
+  .budget-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .budget-head .name{font-weight:600;color:var(--navy-900);font-size:14px;}
+  .budget-head .src{font-size:12px;color:var(--ink-400);margin-top:2px;}
+  .budget-head .amt{text-align:right;white-space:nowrap;}
+  .budget-head .amt b{font-size:15px;font-weight:700;color:var(--navy-900);font-variant-numeric:tabular-nums;}
+  .budget-head .amt .unit{font-size:12px;color:var(--ink-400);margin-left:3px;}
+  .budget-head .amt .sub{font-size:12px;color:var(--ink-400);margin-top:2px;}
+  .budget-row .budget-track{margin-top:10px;}
+  .budget-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-600);margin-top:6px;font-variant-numeric:tabular-nums;}
+  .budget-foot.danger{color:var(--danger);}
+  .budget-foot.warn{color:#b26a00;}
 
   /* alert / SLA rows */
   .alert-group{padding:16px 20px;border-bottom:1px solid var(--paper-100);}
@@ -1131,10 +1143,10 @@ function matStatus(m){ return m.stock<=m.reorder ? 'low' : (m.stock<=m.reorder*1
    ยอดใช้จ่ายคำนวณจากข้อมูลจริงทุกครั้ง (ไม่ต้องรอให้มีคนเปิดระบบที่ 4) — ค่าแรงใช้สูตรเดียวกับบัญชีแรงงาน (labor-calc.js) */
 const BUDGET_CATS_DEFAULT = ["งบดำเนินงาน","ค่าวัสดุ","ค่าสาธารณูปโภค","งบซ่อมบำรุง"];
 const BUDGET_SRC = {
-  'งบดำเนินงาน':'ค่าตอบแทนนอกเวลาราชการ (ระบบที่ 4)',
-  'ค่าวัสดุ':'ยอดรับเข้าวัสดุ/ยางแอสฟัลท์ (ระบบที่ 3)',
-  'ค่าสาธารณูปโภค':'บิลค่าไฟฟ้า/น้ำประปา/อินเทอร์เน็ต/โทรศัพท์ (ระบบที่ 4)',
-  'งบซ่อมบำรุง':'ค่าจ้างลูกจ้างชั่วคราวจากบัญชีแรงงานรายวัน (ระบบที่ 4)'
+  'งบดำเนินงาน':'ค่าตอบแทนนอกเวลาราชการ',
+  'ค่าวัสดุ':'รับเข้าวัสดุ · ยางแอสฟัลท์',
+  'ค่าสาธารณูปโภค':'ไฟฟ้า · ประปา · อินเทอร์เน็ต · โทรศัพท์',
+  'งบซ่อมบำรุง':'ค่าจ้างลูกจ้างชั่วคราว'
 };
 // รอบเดือน (YYYY-MM ค.ศ.) ของปีงบประมาณ fy ตั้งแต่ ต.ค. ถึงเดือนปัจจุบัน (ปีที่ผ่านไปแล้วนับครบ 12 เดือน)
 function budgetCyclesOf(fy){
@@ -1183,28 +1195,27 @@ function renderBudgetDetail(){
   const cycles = budgetCyclesOf(fy);
   document.getElementById('ov-budget-edit-btn').style.display = FBL.canEdit('s4') ? '' : 'none';
   const lastLabel = cycles.length ? MONTH_SHORT[Number(cycles[cycles.length-1].slice(5,7))-1] : '';
-  const period = cycles.length ? `สะสม ต.ค. – ${lastLabel} (${cycles.length} เดือน)` : 'ยังไม่เริ่มปีงบประมาณ';
+  const period = cycles.length ? `ยอดใช้จ่ายสะสม ต.ค. – ${lastLabel} (${cycles.length} เดือน)` : 'ยังไม่เริ่มปีงบประมาณ';
   const rows = budgetView(fy).map(b=>{
     const remain = b.alloc - b.spent;
-    if(b.alloc<=0){
-      return `<div class="budget-row">
-        <div class="budget-top"><span class="name">${esc(b.cat)} <span class="pill pill-neutral">ยังไม่ได้กำหนดวงเงิน</span></span><span class="nums">ใช้ไป ${fmtMoney(b.spent)} บาท</span></div>
-        <div class="budget-track"></div>
-        <div class="budget-note">${period} — ${esc(BUDGET_SRC[b.cat]||'')}</div>
+    const head = sub => `<div class="budget-head">
+        <div><div class="name">${esc(b.cat)}</div><div class="src">${esc(BUDGET_SRC[b.cat]||'')}</div></div>
+        <div class="amt"><b>${fmtMoney(b.spent)}</b><span class="unit">บาท</span><div class="sub">${sub}</div></div>
       </div>`;
+    if(b.alloc<=0){
+      return `<div class="budget-row">${head('ยังไม่กำหนดวงเงิน')}</div>`;
     }
     const usedPct = Math.round(b.spent/b.alloc*100);
     const remainPct = 100-usedPct;
-    const cls = remainPct<10 ? 'danger' : remainPct<20 ? 'warn' : '';
-    const pill = remain<0 ? ' <span class="pill pill-danger">เกินวงเงิน</span>' : remainPct<20 ? ' <span class="pill pill-warn">เหลือน้อยกว่า 20%</span>' : '';
-    const remainTxt = remain<0 ? `เกินวงเงิน ${fmtMoney(-remain)} บาท` : `คงเหลือ ${fmtMoney(remain)} บาท (${remainPct}%)`;
+    const cls = remain<0 || remainPct<10 ? 'danger' : remainPct<20 ? 'warn' : '';
+    const footL = remain<0 ? `เกินวงเงิน ${fmtMoney(-remain)} บาท` : `คงเหลือ ${fmtMoney(remain)} บาท`;
     return `<div class="budget-row">
-      <div class="budget-top"><span class="name">${esc(b.cat)}${pill}</span><span class="nums">ใช้ไป ${fmtMoney(b.spent)} / ${fmtMoney(b.alloc)} บาท</span></div>
+      ${head(`จากวงเงิน ${fmtMoney(b.alloc)}`)}
       <div class="budget-track"><div class="budget-fill ${cls}" style="width:${Math.min(100,Math.max(0,usedPct))}%;"></div></div>
-      <div class="budget-note">${remainTxt} · ${period} — ${esc(BUDGET_SRC[b.cat]||'')}</div>
+      <div class="budget-foot ${cls}"><span>${footL}</span><span>ใช้ไป ${usedPct}%</span></div>
     </div>`;
   }).join('');
-  document.getElementById('ov-budget-detail').innerHTML = rows;
+  document.getElementById('ov-budget-detail').innerHTML = `<div class="budget-period">${period}</div>` + rows;
 }
 function openBudgetEditModal(){
   if(!FBL.canEdit('s4')) return;
@@ -1352,8 +1363,6 @@ function drawOverview(V, note){
         <div class="ov-metrics">${ovMetric(lowMat, `ต่ำกว่าจุดสั่งซื้อ จาก ${mats.length} รายการ`, lowMat>0?'warn':'ok')}</div>
         <div class="ov-bar ${lowMat>0?'warn':''}"><i style="width:${mats.length?Math.round(lowMat/mats.length*100):0}%"></i></div>
         <div class="ov-bar-cap">ต่ำกว่าจุดสั่งซื้อ ${mats.length?Math.round(lowMat/mats.length*100):0}% ของรายการทั้งหมด</div>
-        <div class="ov-sub">ขาดมากที่สุด</div>
-        ${lowList.length ? lowList.map(m=>`<div class="ov-row"><span>${esc(m.n)}</span><b class="warn">${num(m.s).toLocaleString('th-TH')} <small style="font-weight:400;font-size:11px;color:var(--ink-600);">${esc(m.u||'')}</small></b></div>`).join('') : '<div class="ov-empty">ไม่มีวัสดุต่ำกว่าจุดสั่งซื้อ</div>'}
         ${fuelHTML2}
         <a class="ov-more" href="choengnoen3-supplies.html">ดูทั้งหมดที่งานพัสดุ →</a>
       </div>
