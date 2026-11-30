@@ -448,6 +448,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .in-noteb svg{width:16px;height:16px;}
   .insp-note{grid-column:2/-1;width:100%;font:inherit;font-size:14px;border:1px solid var(--al-line);border-radius:10px;padding:7px 10px;box-sizing:border-box;background:#fff;}
   .in-note-ro{grid-column:2/-1;font-size:13.5px;color:var(--ink-600);}
+  .in-note-ro.in-sent{color:var(--success);font-weight:600;font-size:12.5px;}
   .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;padding:16px 18px;}
   .insp-foot textarea,.insp-foot input{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box;}
   .insp-foot label{display:block;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--navy-900);margin-bottom:5px;}
@@ -1535,7 +1536,7 @@ function lastDayOf(key){ const [y,m]=key.split('-').map(Number); return new Date
    since = นับงวดที่กำหนดส่งตั้งแต่วันนี้เป็นต้นไป (กันงวดเก่าก่อนเริ่มใช้ระบบขึ้นเป็นเลยกำหนดทั้งหมด) */
 const TASK_SINCE_DEFAULT = '2026-11-30';
 const DEFAULT_TASKS = [
-  {id:'fuel-result', task:'บัญชีการใช้น้ำมัน', note:'', freq:'monthly', day:5, offset:1, since:TASK_SINCE_DEFAULT},
+  {id:'fuel-result', task:'บัญชีการใช้น้ำมัน', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
   {id:'labor-daily', task:'บัญชีการจ่ายค่าจ้าง', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
   {id:'ec1w', task:'รายงานการใช้เครื่องจักร (EC1-W)', note:'ประจำสัปดาห์', freq:'weekly', dow:1, since:TASK_SINCE_DEFAULT},
   {id:'mach-cond', task:'บัญชีสภาพย่อเครื่องจักร', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT}
@@ -1555,12 +1556,21 @@ function alertTasks(){
   const removed = Array.isArray(D.main.alertTasksRemoved) ? D.main.alertTasksRemoved : [];
   const add = DEFAULT_TASKS.filter(d=>TASKS_ADDED_LATER.includes(d.id) && !removed.includes(d.id) && !arr.some(t=>t && t.id===d.id));
   if(add.length) arr = arr.concat(add);
-  return arr.map(t=>{
-    const m = t && TASK_RENAME[t.id]; if(!m || t.task!==m.from) return t;
-    const n = Object.assign({}, t, {task:m.to});
-    if(m.day!=null && t.freq==='monthly' && (Number(t.day)||0)===0) n.day = m.day;
-    return n;
-  });
+  return arr.map(taskUpgrade);
+}
+// ปรับงานที่บันทึกไว้ด้วยชื่อ/รอบเดิมให้เป็นค่าใหม่ (rev = บันทึกจากหน้าต่าง "งานประจำ" หลังเปลี่ยนแล้ว → ใช้ตามที่ผู้ใช้ตั้ง)
+function taskUpgrade(t){
+  if(!t) return t;
+  let n = t;
+  const m = TASK_RENAME[t.id];
+  if(m && n.task===m.from){
+    n = Object.assign({}, n, {task:m.to});
+    if(m.day!=null && n.freq==='monthly' && (Number(n.day)||0)===0) n.day = m.day;
+  }
+  // 30 พ.ย. 2569: บัญชีการใช้น้ำมัน / บัญชีสภาพย่อเครื่องจักร ย้ายจาก "วันที่ 5 ของเดือนถัดไป" เป็นวันทำการสุดท้ายของเดือน
+  if(!n.rev && (n.id==='fuel-result' || n.id==='mach-cond') && n.freq==='monthly' && Number(n.day)===5 && Number(n.offset)===1)
+    n = Object.assign({}, n, {day:-1, offset:0});
+  return n;
 }
 // วันทำการสุดท้ายของเดือน (ไม่ใช่เสาร์-อาทิตย์/วันหยุดนักขัตฤกษ์ — รายการเดียวกับบัญชีแรงงาน labor-calc.js + ตาราง public_holidays)
 function lastWorkdayOf(mk){
@@ -1712,7 +1722,8 @@ function openTaskForm(i){
         const arr = Array.isArray(o.alertTasks) ? o.alertTasks : JSON.parse(JSON.stringify(DEFAULT_TASKS));
         const k = arr.findIndex(x=>x.id===id);
         const old = k>=0 ? arr[k] : null;
-        const rec = Object.assign({id}, nt, { since: old && sched(old)===sched(Object.assign({}, old, nt)) ? old.since : todayISO() });
+        const cur = taskUpgrade(old);
+        const rec = Object.assign({id}, nt, { rev:2, since: cur && sched(cur)===sched(Object.assign({}, cur, nt)) ? cur.since : todayISO() });
         if(k>=0) arr[k] = rec; else arr.push(rec);
         o.alertTasks = arr;
         alertStateOf(o, id).assignee = asgV;
@@ -1938,7 +1949,7 @@ function renderAlerts(){
   a.red = a.red.filter(o=>o.dd==null).concat(a.red.filter(o=>o.dd!=null).sort((x,y)=>x.dd-y.dd), urgent);
   const rest = a.yellow.filter(o=>!urgent.some(u=>rowKey(u)===rowKey(o)));
   const badge = document.getElementById('alerts-tab-badge');
-  const badgeN = a.red.length + __pendingLeaves.length; // ด่วน + ใบลารออนุมัติ
+  const badgeN = tOpen.length + nLeave; // ตัวเลขเดียวกับการ์ด "ต้องทำตอนนี้" (รวมใบลารออนุมัติ)
   if(badgeN){ badge.textContent = badgeN; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
   // สรุปย่อในหน้าภาพรวม: ด่วนทั้งหมด + งานประจำที่ยังไม่ติ๊กและเหลือ ≤ 7 วัน
   const soon = rest.filter(o=>!isDone(o) && o.dd<=7);
@@ -2203,17 +2214,20 @@ function renderInspect(){
     const h = started ? inspHint(it.hint, w) : null;
     if(h && !h.none) chip(h.warn?'c-amb':'', h.t, h.f);
     if(it.assignee) chip('', '👤 '+it.assignee);
+    // ค่าเดิมที่เลือกใหม่ไม่ได้แล้ว (na) แสดงเป็นป้ายใต้ชื่อรายการ
+    if(edit && v && INSP_CHOICES.indexOf(v)===-1) chip('', INSP_LABEL[v]||v);
     // จุดสีย้อนดูผลทุกสัปดาห์ของเดือน (กรอบ = สัปดาห์ที่กำลังดู)
     const hist = monthly ? '' : weeks.map(x=>{ const hv = (r[it.id]||{})[x.key] || ''; return `<i class="${hv}${x.key===sw.key?' cur':''}" title="สัปดาห์ที่ ${x.n}: ${hv?INSP_VAL[hv]:'ยังไม่ตรวจ'}"></i>`; }).join('');
     let yn;
-    if(edit) yn = ['ok','ng'].map(c=>`<button type="button" class="${c}${v===c?' on':''}" aria-pressed="${v===c}"${started?'':' disabled'} onclick="inspSet('${mk}','${jsArg(it.id)}','${key}','${v===c?'':c}')">${INSP_LABEL[c]}</button>`).join('')
-      + (v && INSP_CHOICES.indexOf(v)===-1 ? `<span class="pill pill-neutral">${INSP_LABEL[v]||esc(v)}</span>` : '');
+    if(edit) yn = ['ok','ng'].map(c=>`<button type="button" class="${c}${v===c?' on':''}" aria-pressed="${v===c}"${started?'':' disabled'} onclick="inspSet('${mk}','${jsArg(it.id)}','${key}','${v===c?'':c}')">${INSP_LABEL[c]}</button>`).join('');
     else yn = v ? `<span class="pill ${v==='ok'?'pill-ok':v==='ng'?'pill-danger':'pill-neutral'}">${INSP_LABEL[v]}</span>` : '<span class="pill pill-neutral">ยังไม่ตรวจ</span>';
     const nv = note[it.id] || '';
     const showNote = edit && (nv || v==='ng' || __inspNoteOpen[mk+'|'+it.id]);
     const noteBtn = edit ? `<button type="button" class="in-noteb${nv?' has':''}" title="หมายเหตุ" aria-label="หมายเหตุ" onclick="inspToggleNote('${mk}','${jsArg(it.id)}')">${pen}</button>` : '<span></span>';
     const noteRow = showNote ? `<input class="insp-note" id="insp-note-${esc(it.id)}" value="${esc(nv)}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : (!edit && nv ? `<div class="in-note-ro">หมายเหตุ: ${esc(nv)}</div>` : '');
-    return g + `<div class="in-item${v?' s-'+v:''}"><div class="in-num">${i+1}</div><div class="in-main"><div class="in-name">${esc(it.name)}</div><div class="in-chips">${chips.join('')}</div></div><div class="in-hist">${hist}</div><div class="in-yn">${yn}</div>${noteBtn}${noteRow}</div>`;
+    // วันที่ส่ง (จากหน้าแจ้งเตือน) แสดงในส่วนหมายเหตุ ไม่แสดงชื่อผู้ส่ง
+    const sentRow = ls && ls.sent ? `<div class="in-note-ro in-sent">${esc(ls.sent)}</div>` : '';
+    return g + `<div class="in-item${v?' s-'+v:''}"><div class="in-num">${i+1}</div><div class="in-main"><div class="in-name">${esc(it.name)}</div><div class="in-chips">${chips.join('')}</div></div><div class="in-hist">${hist}</div><div class="in-yn">${yn}</div>${noteBtn}${noteRow}${sentRow}</div>`;
   }).join('');
 
   const ok = count(sw.key,'ok'), ng = count(sw.key,'ng'), left = nW - inspFilled(mk, sw.key);
