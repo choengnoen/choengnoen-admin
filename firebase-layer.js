@@ -87,7 +87,7 @@
   // (กันแก้ในหน้าเว็บเท่านั้น — firestore.rules ยังตัดสินสิทธิ์รายระบบ)
   // เพิ่ม/เปลี่ยนแท็บในหน้าใด ให้แก้รายการนี้ให้ตรงกับ data-sec ของหน้านั้นด้วย
   const PAGE_TABS = {
-    main: [['overview', 'ภาพรวม'], ['alerts', 'แจ้งเตือน'], ['trash', 'ถังขยะ'], ['backup', 'สำรองข้อมูล'], ['users', 'ตั้งค่า']],
+    main: [['overview', 'ภาพรวม'], ['alerts', 'แจ้งเตือน'], ['inspect', 'ตรวจงานประจำสัปดาห์'], ['trash', 'ถังขยะ'], ['backup', 'สำรองข้อมูล'], ['users', 'ตั้งค่า']],
     s1: [['complaints', 'คำร้องทุกข์'], ['staff', 'บุคลากร'], ['leave-request', 'การลา'], ['leave-registry', 'ทะเบียนคุมลา']],
     s2: [['routine', 'งานบำรุงปกติ'], ['encroach', 'งานรุกล้ำ'], ['emergency', 'เหตุฉุกเฉิน'], ['contracts', 'สัญญา']],
     s3: [['master', 'ทะเบียนพัสดุ'], ['inbound', 'ใบเบิกรับเข้า'], ['report', 'พ.1-02 วัสดุ'], ['reportfuel', 'พ.1-03 น้ำมัน'], ['machinery', 'EC 1-W'], ['vehreq', 'พ.4-08 ใช้รถ'], ['vehicles', 'ทะเบียนเครื่องจักร']],
@@ -181,7 +181,7 @@
   const TABLES = {
     // แผน 4: ข้อมูลส่วนตัว (privateCols) เก็บแยกในตาราง staff_private (อ่านได้เฉพาะเจ้าของ/หมวด/ผู้ช่วย/ผู้มีสิทธิ์ระบบ 1 แก้ไข-ดู)
     // หน้าเว็บยังเรียก apiGet/apiPost('staff') เหมือนเดิม — ชั้นนี้แยก/รวมให้เอง; columns = เฉพาะส่วนที่อ่านข้ามระบบได้
-    staff: { section: 's1', label: 'บุคลากร', idField: 'id', idPrefix: 'STF', columns: ['id', 'name', 'role', 'duty', 'dutyStart', 'ptype', 'rate', 'status', 'startDate', 'lastUpdated', 'nickname', 'shirt', 'vacCarry', 'vacCarryFy', 'retiredDate', 'resignedDate', 'rateHistory'], numericFields: ['rate', 'vacCarry', 'vacCarryFy'], jsonFields: ['rateHistory'], privateTable: 'staff_private', privateCols: ['birth', 'med', 'phone', 'address', 'education', 'emergencyContact', 'emergencyPhone', 'bloodType', 'bankAcc'],
+    staff: { section: 's1', label: 'บุคลากร', idField: 'id', idPrefix: 'STF', columns: ['id', 'name', 'role', 'duty', 'dutyStart', 'ptype', 'rate', 'status', 'startDate', 'lastUpdated', 'nickname', 'shirt', 'vacCarry', 'vacCarryFy', 'retiredDate', 'resignedDate', 'rateHistory', 'dutyNote'], numericFields: ['rate', 'vacCarry', 'vacCarryFy'], jsonFields: ['rateHistory'], privateTable: 'staff_private', privateCols: ['birth', 'med', 'phone', 'address', 'education', 'emergencyContact', 'emergencyPhone', 'bloodType', 'bankAcc'],
       // ตารางลับ: อ่าน/เขียนตามสิทธิ์ (read/write = ชื่อฟังก์ชันใน FBL) — masked = คอลัมน์นี้ใน staff_private เก็บแบบปิดบัง (เห็น 4 ตัวท้าย) ค่าเต็มอยู่ตารางลับ
       secrets: [
         { table: 'staff_secret', cols: ['idCard'], read: 'canReadStaffSecret', write: 'canReadStaffSecret' },
@@ -1824,6 +1824,31 @@
     } catch (e) { stateLast[key] = null; console.warn('stateSet ' + key, e && e.code); }
   };
   FBL.stateMarkLoaded = function (key, obj) { stateLast[key] = JSON.stringify(obj || {}); };
+  /* แก้เฉพาะบางส่วนของ app_state แบบปลอดภัย (เพิ่ม 30 พ.ย. 2569): อ่านค่าล่าสุดจากเซิร์ฟเวอร์ใน transaction → ให้ fn แก้ → เขียนกลับ
+     ต่างจาก stateSet ที่เขียนทับทั้งก้อน — สองเครื่องติ๊กงานพร้อมกันไม่ทับกัน และบันทึกไม่สำเร็จจะ throw ข้อความไทย (ห้ามขึ้นว่าบันทึกแล้ว)
+     คืนค่าก้อนล่าสุดหลังแก้ ให้หน้าเว็บใช้แทนของเดิมในเครื่อง */
+  FBL.statePatch = async function (key, fn) {
+    await FBL.ready;
+    const canWrite = key === 'main' ? FBL.canView('main') : FBL.canEdit(key);
+    if (!canWrite) throw new Error('บัญชีของคุณไม่มีสิทธิ์บันทึกข้อมูลนี้');
+    const ref = db.collection('app_state').doc(key);
+    lastLocalWrite = Date.now();
+    let out = null;
+    try {
+      await db.runTransaction(async function (tx) {
+        const d = await tx.get(ref);
+        let obj = {};
+        if (d.exists) { try { obj = JSON.parse(d.data().json || '{}') || {}; } catch (e) { obj = {}; } }
+        fn(obj);
+        const json = JSON.stringify(obj);
+        if (json.length > 900000) throw new Error('ข้อมูลสถานะใหญ่เกินกำหนด (เกือบ 1 MB) — แจ้งผู้ดูแลระบบ');
+        tx.set(ref, { json: json, updatedAt: nowIso(), updatedBy: FBL.user.name });
+        out = obj;
+      });
+    } catch (e) { throw new Error(e && e.code ? thErr(e) : (e && e.message) || String(e)); }
+    stateLast[key] = JSON.stringify(out || {});
+    return out;
+  };
 
   /* ======================================================================
      ส่งออก / นำเข้า (เจ้าของระบบ/ผู้มีสิทธิ์ส่งออก)
