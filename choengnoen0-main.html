@@ -367,15 +367,17 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tm-act{display:flex;gap:6px;}
   /* ทะเบียนตรวจงานประจำสัปดาห์ */
   .insp-status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13.5px;}
-  .insp-table{min-width:1180px;}
-  .insp-table td.insp-name{min-width:190px;font-weight:500;}
-  .insp-table td.insp-asg{min-width:150px;font-size:12.5px;color:var(--ink-600);}
+  /* กว้างรวมไม่เกินพื้นที่เนื้อหาบนจอคอม (≈1100px) — จอเล็กกว่านั้นเลื่อนซ้าย-ขวาในกรอบตาราง */
+  .insp-table{min-width:1040px;}
+  .insp-table td.insp-name{min-width:170px;font-weight:500;}
+  .insp-table td.insp-asg{min-width:120px;font-size:12.5px;color:var(--ink-600);}
+  .insp-table th,.insp-table td{padding-left:8px;padding-right:8px;}
   .insp-table th,.insp-table td{vertical-align:middle;}
   .insp-table thead th{text-align:center;white-space:normal;text-transform:none;letter-spacing:0;font-size:12px;}
   .insp-table thead th.cur{background:#fff4e6;color:var(--orange-600);}
   .insp-table td.cur{background:#fffaf3;}
   .insp-table .grp-row td{background:var(--paper-50);font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);font-size:12.5px;padding:7px 14px;}
-  .insp-table td.wk{text-align:center;padding:6px 6px;min-width:112px;}
+  .insp-table td.wk{text-align:center;padding:6px 5px;min-width:100px;}
   .insp-sel{width:100%;font-size:12.5px;padding:5px 6px;border-radius:8px;font-weight:600;}
   .insp-sel.v-ok{background:var(--success-bg);color:var(--success);border-color:#bfe3cf;}
   .insp-sel.v-ng{background:var(--danger-bg);color:var(--danger);border-color:#f0c3bc;}
@@ -386,7 +388,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .insp-hint.warn{color:#b7791f;}
   .insp-fix{font-size:10.8px;font-weight:600;margin-top:2px;}
   .insp-fix.ok{color:var(--success);} .insp-fix.wait{color:var(--danger);}
-  .insp-note{width:100%;min-width:150px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;}
+  .insp-note{width:100%;min-width:130px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;}
   .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:16px;}
   .insp-foot textarea,.insp-foot input{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box;}
   .insp-foot label{display:block;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--navy-900);margin-bottom:5px;}
@@ -1817,7 +1819,8 @@ async function loadInspectHints(mk){
 function inspHint(kind, w){
   const H = INSP_HINTS[w.mk]; if(!kind || !H || H==='loading') return null;
   const inW = d=>{ d = String(d||'').slice(0,10); return d>=w.from && d<=w.to; };
-  const isTrue = v=> v===true || v==='TRUE' || v==='true';
+  // ค่าล็อกตรวจรายวันที่หน้างานพัสดุ/สถิติบันทึกเป็น '1' (ว่าง = ยังไม่ล็อก) — รับรูปแบบอื่นเผื่อข้อมูลเก่า
+  const isTrue = v=> v===true || v===1 || v==='1' || v==='TRUE' || v==='true';
   const checked = rows=> rows ? rows.filter(x=>inW(x.dayKey) && isTrue(x.confirmed)).length : null;
   const days = arr=> new Set(arr.map(x=>String(x.date||'').slice(0,10))).size;
   const withChk = (label, arr, chk)=>{
@@ -1827,10 +1830,10 @@ function inspHint(kind, w){
   };
   switch(kind){
     case 'leave': {
-      const lv = D.leave.filter(r=>r.status!=='cancelled' && inW(r.from)); const pend = lv.filter(r=>r.approval==='pending').length;
-      return {t: lv.length ? `ใบลา ${lv.length} ใบ`+(pend?` · รออนุมัติ ${pend}`:'') : 'ไม่มีใบลา', warn: pend>0};
+      const lv = D.leave.filter(r=>r.status!=='cancelled' && r.approval!=='rejected' && inW(r.from)); const pend = lv.filter(r=>r.approval==='pending').length;
+      return {t: lv.length ? `ใบลา ${lv.length} ใบ`+(pend?` · รออนุมัติ ${pend}`:'') : 'ใบลา: ไม่มีรายการ', warn: pend>0};
     }
-    case 'vehreq': return H.vr ? {t: `พ.4-08 ${H.vr.filter(r=>inW(r.dateFrom)).length} ใบ`} : null;
+    case 'vehreq': { if(!H.vr) return null; const n = H.vr.filter(r=>inW(r.dateFrom)).length; return {t: n ? `พ.4-08 ${n} ใบ` : 'พ.4-08: ไม่มีรายการ'}; }
     case 'eclog': return H.ml ? withChk('EC 1-W', H.ml.filter(r=>inW(r.date)), H.vc) : null;
     case 'fuel': return withChk('จ่ายน้ำมัน', D.fuelTx.filter(t=>t.kind==='issue' && inW(t.date)), H.fc);
     case 'mat': return withChk('จ่ายวัสดุ', D.matTx.filter(t=>t.type!=='receive' && inW(t.date)), H.mc);
@@ -1937,6 +1940,7 @@ function drawInspectItems(){
       showToast('บันทึกรายการตรวจแล้ว');
     }}
   ]);
+  document.querySelector('#gen-modal .modal-box').classList.add('modal-box-lg');
 }
 function iiAdd(){ iiRead(); const last = __iiDraft[__iiDraft.length-1]; __iiDraft.push({id:'i'+Date.now(), group: last ? last.group : '', name:'', hint:'', assignee:''}); drawInspectItems(); }
 function iiRemove(i){ iiRead(); const it = __iiDraft[i]; if(it && it.name && !confirm('ลบรายการ "'+it.name+'" ?\n(ผลตรวจที่บันทึกไว้แล้วจะไม่แสดงอีก)')) return; __iiDraft.splice(i,1); drawInspectItems(); }
@@ -2123,6 +2127,7 @@ document.addEventListener('visibilitychange', ()=>{
    หน้าต่างทั่วไป (ยืนยัน / แสดงรายละเอียด)
    ============================================================ */
 function openGenModal(title, bodyHTML, buttons){
+  document.querySelector('#gen-modal .modal-box').classList.remove('modal-box-lg'); // หน้าต่างรายการตรวจใช้แบบกว้าง แล้วคืนค่าเดิมทุกครั้งที่เปิดใหม่
   document.getElementById('gm-title').textContent = title;
   document.getElementById('gm-body').innerHTML = bodyHTML;
   const foot = document.getElementById('gm-foot');
