@@ -1358,17 +1358,17 @@ function drawOverview(V, note){
   document.getElementById('overview-stats').innerHTML = (note ? `<div class="hint-box" style="margin-bottom:10px;">${esc(note)}</div>` : '') + `
     <div class="ov-grid">
       <div class="ov-card accent-orange">
-        <div class="ov-card-head">${icon('var(--orange-600)','<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 11a4 4 0 0 0 0-8"/>')}<h3>กำลังพลวันนี้</h3><span class="ov-note">ทั้งหมด ${staff.length} คน</span></div>
+        <div class="ov-card-head">${icon('var(--orange-600)','<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M17 11a4 4 0 0 0 0-8"/>')}<h3>กำลังพลวันนี้</h3></div>
         <div class="ov-metrics">${ovMetric(working,'มาปฏิบัติงาน (คน)','ok')}</div>
         <div class="ov-bar"><i style="width:${staff.length?Math.round(working/staff.length*100):0}%"></i></div>
-        <div class="ov-bar-cap">${staff.length?Math.round(working/staff.length*100):0}% ของกำลังพลทั้งหมด</div>
+        <div class="ov-bar-cap">จากกำลังพลทั้งหมด ${staff.length} คน</div>
         <div class="ov-leave" id="ov-leave-names">${__todayLeaveHTML}</div>
       </div>
       <div class="ov-card accent-amber">
         <div class="ov-card-head">${icon('var(--amber-400)','<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>')}<h3>พัสดุ</h3></div>
-        <div class="ov-sub split" style="margin-top:0;"><span>วัสดุ</span><span class="ov-sub-note">ทั้งหมด ${mats.length} รายการ</span></div>
-        <div class="ov-metrics">${ovMetric(`${lowMat}<small class="ov-unit">รายการ</small>`, 'ต่ำกว่าจุดสั่งซื้อ', lowMat>0?'warn':'ok')}</div>
+        <div class="ov-metrics">${ovMetric(lowMat, 'วัสดุต่ำกว่าจุดสั่งซื้อ (รายการ)', lowMat>0?'warn':'ok')}</div>
         <div class="ov-bar ${lowMat>0?'warn':''}"><i style="width:${mats.length?Math.round(lowMat/mats.length*100):0}%"></i></div>
+        <div class="ov-bar-cap">จากวัสดุทั้งหมด ${mats.length} รายการ</div>
         ${fuelHTML2}
         <a class="ov-more" href="choengnoen3-supplies.html">ดูทั้งหมดที่งานพัสดุ →</a>
       </div>
@@ -1385,16 +1385,29 @@ function drawOverview(V, note){
 var __todayLeaveHTML = '';
 function renderTodayLeave(){
   const lv = leaveToday().sort((a,b)=>String(a.type).localeCompare(String(b.type),'th'));
-  /* ช่วงวันที่แบบย่อ: เดือน/ปีเดียวกัน → "27–30 พ.ย. 69 · 4 วัน", วันเดียว → "30 พ.ย. 69" */
+  /* จำนวนวันลา — เงื่อนไขเดียวกับ daysBetween() ในระบบ 1 (choengnoen1-saraban.html):
+     ไม่นับวันอาทิตย์ วันเสาร์ (ยกเว้นผู้ปฏิบัติหน้าที่ยามตั้งแต่ dutyStart) และวันในตาราง public_holidays */
+  const holSet = new Set((D.holidays||[]).map(h=>String(h.date||'').slice(0,10)));
+  const workDays = r=>{
+    const a=new Date(String(r.from).slice(0,10)+'T00:00:00'), b=new Date(String(r.to||r.from).slice(0,10)+'T00:00:00');
+    if(isNaN(a)||isNaN(b)||b<a) return 0;
+    const p = D.staff.find(s=>s.name===r.name), guard = !!(p && String(p.duty||'').includes('ยาม'));
+    let n=0; for(const c=new Date(a); c<=b; c.setDate(c.getDate()+1)){
+      const dow=c.getDay(), iso=isoOf(c);
+      if(dow!==0 && (dow!==6 || (guard && (!p.dutyStart || iso>=p.dutyStart))) && !holSet.has(iso)) n++;
+    }
+    return n;
+  };
+  /* ช่วงวันที่แบบย่อ: เดือน/ปีเดียวกัน → "27–30 พ.ย. 69 · 2 วัน", วันเดียว → "30 พ.ย. 69" */
   const range = r=>{
     const a=new Date(String(r.from).slice(0,10)+'T00:00:00'), b=new Date(String(r.to||r.from).slice(0,10)+'T00:00:00');
     if(isNaN(a)||isNaN(b)) return fmtDate(r.from);
-    const n=Math.round((b-a)/86400000)+1;
-    if(n<=1) return fmtDate(r.from);
+    if(b<=a) return fmtDate(r.from);
     const txt = (a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()) ? a.getDate()+'–'+fmtDate(r.to) : fmtDate(r.from)+' – '+fmtDate(r.to);
-    return txt+' · '+n+' วัน';
+    const n = workDays(r);
+    return txt+(n>0?' · '+n+' วัน':'');
   };
-  __todayLeaveHTML = lv.length ? `<div class="ov-leave-title"><span>ลา / ไปราชการ</span><b>${lv.length} คน</b></div>` + lv.map(r=>`
+  __todayLeaveHTML = lv.length ? `<div class="ov-leave-title"><span>ไม่อยู่ปฏิบัติงานวันนี้</span><b>${lv.length} คน</b></div>` + lv.map(r=>`
     <div class="ov-leave-item"><div style="min-width:0;"><div class="ov-leave-name">${esc(r.name)}</div><div class="ov-leave-date">${range(r)}</div></div><span class="pill ${r.type==='ไปราชการ'?'pill-in':'pill-warn'}">${esc(r.type==='ไปราชการ'?'ไปราชการ':'ลา'+r.type)}</span></div>`).join('')
     : '<div class="ov-leave-empty">วันนี้ไม่มีผู้ลาหรือไปราชการ — มาปฏิบัติงานครบ</div>';
   const el = document.getElementById('ov-leave-names');
