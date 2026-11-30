@@ -405,7 +405,13 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .insp-foot textarea,.insp-foot input{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box;}
   .insp-foot label{display:block;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--navy-900);margin-bottom:5px;}
   @media(max-width:760px){.insp-foot{grid-template-columns:1fr;}}
-  .ii-row{display:grid;grid-template-columns:130px 1fr 190px 34px;gap:8px;align-items:center;margin-bottom:8px;}
+  /* รายการตรวจรายเดือน (30 พ.ย. 2569): ช่องเดียวยาวคลุมทุกสัปดาห์ */
+  .insp-table td.wk.mo{text-align:center;}
+  .insp-table td.wk.mo .insp-sel,.insp-table td.wk.mo .insp-v{width:150px;}
+  .insp-table td.wk.mo .insp-hint{max-width:none;}
+  .insp-hint.link-ok{color:var(--success);font-weight:600;} .insp-hint.link-late{color:var(--danger);font-weight:600;}
+  .insp-freq{display:inline-block;margin-left:6px;font:500 10.5px 'Sarabun',sans-serif;color:var(--orange-500);border:1px solid #f3c79a;border-radius:999px;padding:0 7px;vertical-align:middle;}
+  .ii-row{display:grid;grid-template-columns:110px minmax(150px,1fr) 100px 150px 150px 34px;gap:8px;align-items:center;margin-bottom:8px;}
   .ii-row input,.ii-row select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-sizing:border-box;}
   @media(max-width:640px){.ii-row{grid-template-columns:1fr 1fr;}}
   .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;margin-left:6px;font-family:'Kanit',sans-serif;vertical-align:middle;}
@@ -1397,15 +1403,43 @@ function lastDayOf(key){ const [y,m]=key.split('-').map(Number); return new Date
    since = นับงวดที่กำหนดส่งตั้งแต่วันนี้เป็นต้นไป (กันงวดเก่าก่อนเริ่มใช้ระบบขึ้นเป็นเลยกำหนดทั้งหมด) */
 const TASK_SINCE_DEFAULT = '2026-11-30';
 const DEFAULT_TASKS = [
-  {id:'fuel-result', task:'ผลการใช้น้ำมัน', note:'', freq:'monthly', day:5, offset:1, since:TASK_SINCE_DEFAULT},
-  {id:'labor-daily', task:'บัญชีแรงงานรายวัน', note:'', freq:'monthly', day:0, offset:0, since:TASK_SINCE_DEFAULT},
+  {id:'fuel-result', task:'บัญชีการใช้น้ำมัน', note:'', freq:'monthly', day:5, offset:1, since:TASK_SINCE_DEFAULT},
+  {id:'labor-daily', task:'บัญชีการจ่ายค่าจ้าง', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
   {id:'ec1w', task:'รายงานการใช้เครื่องจักร (EC1-W)', note:'ประจำสัปดาห์', freq:'weekly', dow:1, since:TASK_SINCE_DEFAULT}
 ];
+/* 30 พ.ย. 2569: ใช้ชื่อเดียวกับหน้าตรวจงาน — งานที่บันทึกไว้ด้วยชื่อเดิมแสดงชื่อใหม่ (บันทึกจริงเมื่อกดแก้ไขงานประจำครั้งถัดไป)
+   บัญชีการจ่ายค่าจ้างส่ง "วันทำการสุดท้ายของเดือน" (day = -1) แทนวันสิ้นเดือนตามปฏิทิน */
+const TASK_RENAME = {
+  'labor-daily': {from:'บัญชีแรงงานรายวัน', to:'บัญชีการจ่ายค่าจ้าง', day:-1},
+  'fuel-result': {from:'ผลการใช้น้ำมัน', to:'บัญชีการใช้น้ำมัน'}
+};
 const DOW_FULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-function alertTasks(){ return Array.isArray(D.main.alertTasks) ? D.main.alertTasks : DEFAULT_TASKS; }
+function alertTasks(){
+  const arr = Array.isArray(D.main.alertTasks) ? D.main.alertTasks : DEFAULT_TASKS;
+  return arr.map(t=>{
+    const m = t && TASK_RENAME[t.id]; if(!m || t.task!==m.from) return t;
+    const n = Object.assign({}, t, {task:m.to});
+    if(m.day!=null && t.freq==='monthly' && (Number(t.day)||0)===0) n.day = m.day;
+    return n;
+  });
+}
+// วันทำการสุดท้ายของเดือน (ไม่ใช่เสาร์-อาทิตย์/วันหยุดนักขัตฤกษ์ — รายการเดียวกับบัญชีแรงงาน labor-calc.js + ตาราง public_holidays)
+function lastWorkdayOf(mk){
+  const [y,m] = mk.split('-').map(Number);
+  const hol = new Set((window.LaborCalc && LaborCalc.holidaysOf ? LaborCalc.holidaysOf(mk, D.holidays) : []).map(h=>h.day));
+  for(let d=lastDayOf(mk); d>=1; d--){ const dow = new Date(y, m-1, d).getDay(); if(dow!==0 && dow!==6 && !hol.has(d)) return d; }
+  return lastDayOf(mk);
+}
+// วันกำหนดส่งของงวดรายเดือน (key = YYYY-MM ของเดือนที่รายงาน)
+function taskDueFor(t, key){
+  const dm = monthAdd(key, Number(t.offset)===1 ? 1 : 0), day = Number(t.day)||0;
+  const dd = day===-1 ? lastWorkdayOf(dm) : day<=0 ? lastDayOf(dm) : Math.min(day, lastDayOf(dm));
+  return dm+'-'+String(dd).padStart(2,'0');
+}
 function taskSchedText(t){
   if(t.freq==='weekly') return 'ส่งทุกวัน'+DOW_FULL[Number(t.dow)||0];
   const day = Number(t.day)||0, nx = Number(t.offset)===1;
+  if(day===-1) return nx ? 'ส่งภายในวันทำการสุดท้ายของเดือนถัดไป' : 'ส่งทุกสิ้นเดือน (วันทำการสุดท้าย)';
   if(day<=0) return nx ? 'ส่งภายในสิ้นเดือนถัดไป' : 'ส่งทุกสิ้นเดือน';
   return 'ส่งภายในวันที่ '+day+(nx ? ' ของเดือนถัดไป' : ' ของเดือน');
 }
@@ -1418,11 +1452,9 @@ function taskCycles(t){
     d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7) + 7);
     for(let i=0;i<12;i++){ const due = isoOf(d); out.push({key:due, due, label:'รอบส่ง '+fmtDate(due)}); d.setDate(d.getDate()-7); }
   }else{
-    const off = Number(t.offset)===1 ? 1 : 0, day = Number(t.day)||0;
     for(let i=-6;i<=1;i++){
-      const key = monthAdd(monthKeyNow(), i), dm = monthAdd(key, off);
-      const dd = day<=0 ? lastDayOf(dm) : Math.min(day, lastDayOf(dm));
-      out.push({key, due:dm+'-'+String(dd).padStart(2,'0'), label:'เดือน '+cycleLabelShort(key)});
+      const key = monthAdd(monthKeyNow(), i);
+      out.push({key, due:taskDueFor(t, key), label:'เดือน '+cycleLabelShort(key)});
     }
   }
   return out.filter(c=>c.due >= (t.since||'0000-00-00')).sort((a,b)=>a.due.localeCompare(b.due));
@@ -1513,7 +1545,7 @@ function openTaskForm(i){
   const t = i>=0 ? alertTasks()[i] : {task:'', note:'', freq:'monthly', day:0, offset:0, dow:1};
   const asg = t.id ? ((__alertState[t.id]||{}).assignee||'') : '';
   const opt = (v,l,sel)=>`<option value="${v}"${String(sel)===String(v)?' selected':''}>${l}</option>`;
-  const days = [opt(0,'สิ้นเดือน',Number(t.day)||0)].concat(Array.from({length:28},(_,k)=>opt(k+1,'วันที่ '+(k+1),Number(t.day)||0))).join('');
+  const days = [opt(0,'สิ้นเดือน',Number(t.day)||0), opt(-1,'วันทำการสุดท้ายของเดือน',Number(t.day)||0)].concat(Array.from({length:28},(_,k)=>opt(k+1,'วันที่ '+(k+1),Number(t.day)||0))).join('');
   openGenModal(i>=0 ? 'แก้ไขงานประจำ' : 'เพิ่มงานประจำ', `
     <div class="f-row"><label>ชื่องาน</label><input id="tf-task" value="${esc(t.task)}" placeholder="เช่น รายงานผลการใช้น้ำมัน"></div>
     <div class="f-row"><label>หมายเหตุ <span class="um-opt">(ไม่บังคับ)</span></label><input id="tf-note" value="${esc(t.note||'')}"></div>
@@ -1735,10 +1767,10 @@ const INSPECT_SINCE = '2026-11-29'; // เริ่มใช้ในระบ�
 const INSPECT_DEFAULT = [
   ['i01','บัญชีและการเงิน','สมุดลงเวลาปฏิบัติงาน',''],
   ['i02','บัญชีและการเงิน','ใบลาเจ้าหน้าที่','leave'],
-  ['i03','บัญชีและการเงิน','บัญชีแรงงาน',''],
+  ['i03','บัญชีและการเงิน','บัญชีการจ่ายค่าจ้าง','','monthly','labor-daily'],
   ['i04','เครื่องจักร','ใบขออนุญาตใช้รถส่วนกลาง','vehreq'],
   ['i05','เครื่องจักร','EC-1','eclog'],
-  ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel'],
+  ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel','monthly','fuel-result'],
   ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร',''],
   ['i08','พัสดุ','สมุดทะเบียนใบเบิก',''],
   ['i09','พัสดุ','ใบเบิก-จ่ายพัสดุแขวงฯ (พ.1-02)','mat'],
@@ -1748,7 +1780,44 @@ const INSPECT_DEFAULT = [
   ['i13','พัสดุ','พ.2-04',''],
   ['i14','พัสดุ','บัตรคุมพัสดุ',''],
   ['i15','งานบำรุงปกติ','งานบำรุงปกติ','dwo']
-].map(([id,group,name,hint])=>({id,group,name,hint,assignee:''}));
+].map(([id,group,name,hint,freq,task])=>({id,group,name,hint,assignee:'',freq:freq||'weekly',task:task||''}));
+/* รอบตรวจรายเดือน + เชื่อมงานประจำในหน้าแจ้งเตือน (30 พ.ย. 2569)
+   item.freq = 'weekly' | 'monthly' — รายเดือนเก็บผลที่ r[itemId].m (ช่องเดียวต่อเดือน) · fix key 'itemId|m'
+   item.task = id ของงานประจำ (alertTasks) — ใต้ช่องแสดงสถานะ "ส่งแล้ว/ยังไม่ส่ง" ของงวดเดือนนั้น (ข้อมูลจากการกด "ดำเนินการแล้ว" ไม่เก็บซ้ำ)
+   รายการที่บันทึกไว้ก่อนมีช่องนี้ (ไม่มี freq/task): i03/i06 ใช้ค่าตั้งต้นใหม่ด้านบน, รายการอื่นเป็นรายสัปดาห์ */
+const INSP_LEGACY = { i03:{from:'บัญชีแรงงาน'}, i06:{} };
+function inspNormItem(it){
+  if(!it || ('freq' in it)) return it;
+  const d = INSPECT_DEFAULT.find(x=>x.id===it.id), L = INSP_LEGACY[it.id];
+  const n = Object.assign({}, it, {freq:'weekly', task:''});
+  if(d && L){ n.freq = d.freq; n.task = d.task; if(L.from && it.name===L.from) n.name = d.name; }
+  return n;
+}
+function inspIsMonthly(it){ return it && it.freq==='monthly'; }
+function inspWeeklyItems(){ return inspectItems().filter(it=>!inspIsMonthly(it)); }
+function inspPeriodText(mk, key){
+  if(key==='m') return 'ประจำเดือน '+MONTH_SHORT[Number(mk.slice(5,7))-1];
+  const w = inspWeeks(mk).find(x=>x.key===key); return w ? inspWeekText(mk, w) : key;
+}
+// วันที่ต้องตรวจรายการรายเดือนให้เสร็จ: ถ้าเชื่อมงานประจำ = วันกำหนดส่งของงวดนั้น, ไม่เชื่อม = สิ้นเดือน
+function inspMonthlyDue(it, mk){
+  const t = it.task && alertTasks().find(x=>x.id===it.task);
+  return (t && t.freq!=='weekly') ? taskDueFor(t, mk) : mk+'-'+String(lastDayOf(mk)).padStart(2,'0');
+}
+// สถานะการส่งจากหน้าแจ้งเตือน → {t, f, cls} หรือ null (ไม่เชื่อม/งานประจำถูกลบ/เป็นงานรายสัปดาห์)
+function inspLinkStatus(it, mk){
+  const t = it.task && alertTasks().find(x=>x.id===it.task);
+  if(!t || t.freq==='weekly') return null;
+  const due = taskDueFor(t, mk), info = taskDoneInfo(t.id, mk, due), today = todayISO();
+  const dShort = iso=>String(fmtDate(iso)).split(' ').slice(0,2).join(' ');
+  if(info){
+    const at = info.at ? dShort(isoOf(new Date(Date.parse(info.at)))) : '';
+    return {t:'✓ ส่งแล้ว'+(at?' '+at:'')+(info.by?' · '+info.by:''), f:t.task+': ส่งแล้ว'+(info.at?' '+fmtDateTime(Date.parse(info.at)):'')+(info.by?' โดย '+info.by:''), cls:'link-ok'};
+  }
+  if(due < today && due >= (t.since||'0000-00-00')) return {t:`ยังไม่ส่ง · เลยกำหนด ${-daysUntil(due)} วัน (${dShort(due)})`, f:t.task+': '+taskSchedText(t), cls:'link-late'};
+  if(due===today) return {t:'กำหนดส่งวันนี้ · ยังไม่ส่ง', f:t.task+': '+taskSchedText(t), cls:'warn'};
+  return {t:'กำหนดส่ง '+dShort(due), f:t.task+': '+taskSchedText(t), cls:''};
+}
 const INSP_VAL = { ok:'ครบถ้วน', ng:'ไม่ครบถ้วน', na:'ไม่เกี่ยวข้อง' }; // คำในแบบฟอร์มที่พิมพ์ (ตามไฟล์ Excel เดิม)
 // คำบนหน้าจอ (30 พ.ย. 2569): ตัวเลือกเหลือ ครบถ้วน / ไม่ครบถ้วน — ตัด "ไม่เกี่ยวข้อง/ไม่มีให้ตรวจ" ออกตามที่ผู้ใช้สั่ง
 // ค่า na ที่อาจบันทึกไว้ก่อนตัด ยังแสดงและพิมพ์ได้ (ไม่ทำให้ผลเดิมหาย) แต่เลือกใหม่ไม่ได้
@@ -1758,7 +1827,7 @@ function canInspect(){ return canManageTasks(); }
 // ไม่วาดหน้าตรวจงานใหม่ระหว่างกำลังพิมพ์หมายเหตุ/สรุป (ข้อมูลจากเครื่องอื่นเข้ามา) — ข้อความที่พิมพ์ค้างจะไม่หาย
 function inspectOpen(){ const p = document.getElementById('panel-inspect'); if(!(p && p.classList.contains('active'))) return false;
   const a = document.activeElement; return !(a && a.closest && a.closest('#insp-body') && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
-function inspectItems(){ const I = D.main.inspect; return (I && Array.isArray(I.items) && I.items.length) ? I.items : INSPECT_DEFAULT; }
+function inspectItems(){ const I = D.main.inspect; return (I && Array.isArray(I.items) && I.items.length) ? I.items.map(inspNormItem) : INSPECT_DEFAULT; }
 function inspectMonth(mk){ const I = D.main.inspect; return (I && I.m && I.m[mk]) || {}; }
 function ensureInspect(o, mk){
   o.inspect = o.inspect || {};
@@ -1779,15 +1848,30 @@ function inspPrevWeek(w){
   if(w.n>1) return Object.assign({mk:w.mk}, inspWeeks(w.mk)[w.n-2]);
   const pm = monthAdd(w.mk, -1), ws = inspWeeks(pm); return Object.assign({mk:pm}, ws[ws.length-1]);
 }
-function inspFilled(mk, wk){ const r = inspectMonth(mk).r || {}; return inspectItems().filter(it=>r[it.id] && r[it.id][wk]).length; }
+function inspFilled(mk, wk){ const r = inspectMonth(mk).r || {}; return inspWeeklyItems().filter(it=>r[it.id] && r[it.id][wk]).length; }
 function inspWeekText(mk, w){ return `สัปดาห์ที่ ${w.n} (${w.a}–${w.b} ${MONTH_SHORT[Number(mk.slice(5,7))-1]})`; }
 
 /* ---------- แจ้งเตือนจากการตรวจงาน (เรียกจาก computeAlerts) ---------- */
 function inspectAlerts(out){
-  const today = todayISO(), items = inspectItems(), N = items.length;
+  const today = todayISO(), items = inspectItems(), N = inspWeeklyItems().length;
+  const goBtn = `<button type="button" class="btn btn-primary btn-sm" onclick="gotoTab('inspect')">ไปตรวจ</button>`;
+  // รายการตรวจรายเดือนที่ยังไม่บันทึกผล (เดือนนี้/เดือนก่อน): เลยวันกำหนด → เร่งด่วน · เหลือ ≤ 7 วัน → ภายใน 7 วัน
+  if(canInspect()) [monthAdd(monthKeyNow(), -1), monthKeyNow()].forEach(mk=>{
+    const r = inspectMonth(mk).r || {};
+    items.filter(inspIsMonthly).forEach(it=>{
+      if(r[it.id] && r[it.id].m) return;
+      const due = inspMonthlyDue(it, mk); if(due < INSPECT_SINCE) return;
+      const dd = daysUntil(due), task = `ตรวจงานรายเดือน: ${it.name} — เดือน ${cycleLabelShort(mk)}`;
+      const ls = inspLinkStatus(it, mk), detail = 'ยังไม่บันทึกผลตรวจ' + (ls ? ' · '+ls.t : '');
+      if(dd < 0) out.red.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn, dd,
+        pillHTML:`<span class="pill pill-danger">เลยกำหนด ${-dd} วัน</span>`});
+      else if(dd <= 7) out.yellow.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn, dueIso:due, dd,
+        pillHTML:`<span class="pill pill-warn">${dd===0?'วันนี้':'อีก '+dd+' วัน'}</span>`});
+    });
+  });
   if(canInspect() && N){
     const cw = inspWeekOf(today), pw = cw && inspPrevWeek(cw);
-    const go = `<button type="button" class="btn btn-primary btn-sm" onclick="gotoTab('inspect')">ไปตรวจ</button>`;
+    const go = goBtn;
     if(pw && pw.to >= INSPECT_SINCE){
       const f = inspFilled(pw.mk, pw.key);
       if(f < N) out.red.push({id:'insp-prev', noAssign:true, task:'ตรวจงานประจำสัปดาห์ยังไม่ครบ — '+inspWeekText(pw.mk, pw), detail:`บันทึกผลแล้ว ${f}/${N} รายการ`, actHTML:go,
@@ -1804,12 +1888,12 @@ function inspectAlerts(out){
   const canFix = FBL.canView('main');
   [monthKeyNow(), monthAdd(monthKeyNow(), -1)].forEach(mk=>{
     const M = inspectMonth(mk), r = M.r || {}, fix = M.fix || {};
-    inspWeeks(mk).forEach(w=>{
+    inspWeeks(mk).concat([{key:'m'}]).forEach(w=>{
       items.forEach(it=>{
         if(!(r[it.id] && r[it.id][w.key]==='ng') || fix[it.id+'|'+w.key]) return;
         const note = (M.note||{})[it.id];
         out.red.push({id:'insp-ng-'+mk+'-'+it.id+'-'+w.key, noAssign:true, assigneeText: it.assignee || '',
-          task:`ตรวจพบไม่ครบถ้วน: ${it.name}`, detail: inspWeekText(mk, w)+' '+String(Number(mk.slice(0,4))+543).slice(2) + (note ? ' · '+note : ''),
+          task:`ตรวจพบไม่ครบถ้วน: ${it.name}`, detail: inspPeriodText(mk, w.key)+' '+String(Number(mk.slice(0,4))+543).slice(2) + (note ? ' · '+note : ''),
           actHTML: canFix ? `<button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="inspMarkFixed('${jsArg(mk)}','${jsArg(it.id)}','${w.key}')">แก้ไขแล้ว</button>` : '',
           pillHTML:'<span class="pill pill-danger">รอแก้ไข</span>'});
       });
@@ -1887,7 +1971,23 @@ function renderInspect(){
     const g = it.group && it.group!==grp ? `<tr class="grp-row"><td colspan="${weeks.length+4}">${esc(it.group)}</td></tr>` : '';
     if(g) alt = 0;
     grp = it.group || grp;
-    const cells = weeks.map(w=>{
+    // รายการรายเดือน: ช่องเดียวคลุมทุกสัปดาห์ (ค่าเก็บที่ r[id].m) + สถานะการส่งจากหน้าแจ้งเตือน (ถ้าเชื่อมงานประจำ)
+    const monthCell = ()=>{
+      const v = (r[it.id]||{}).m || '', started = (mk+'-01') <= today;
+      let c;
+      if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','m',this.value)"><option value="">ยังไม่ตรวจ</option>${INSP_CHOICES.concat(v && INSP_CHOICES.indexOf(v)===-1 ? [v] : []).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_LABEL[k]}</option>`).join('')}</select>`;
+      else c = v ? `<span class="insp-v v-${v}">${INSP_LABEL[v]}</span>` : '<span class="muted">—</span>';
+      const mw = {mk, key:'m', from:mk+'-01', to:mk+'-'+String(lastDayOf(mk)).padStart(2,'0')};
+      const h = started ? inspHint(it.hint, mw) : null, ls = inspLinkStatus(it, mk);
+      const tip = [ls && ls.f, h && (h.f || h.t)].filter(Boolean).join(' · ');
+      let line;
+      if(v==='ng'){ const f = fix[it.id+'|m'];
+        line = f ? `<div class="insp-hint fix-ok" title="${esc(tip)}">✓ แก้แล้ว${f.by?' · '+esc(f.by):''}</div>` : `<div class="insp-hint fix-wait" title="${esc(tip)}">รอแก้ไข</div>`; }
+      else if(ls) line = `<div class="insp-hint ${ls.cls}" title="${esc(tip)}">${esc(ls.t)}${h ? ' · '+esc(h.t) : ''}</div>`;
+      else line = h ? `<div class="insp-hint${h.warn?' warn':''}" title="${esc(tip)}">${esc(h.t)}</div>` : '<div class="insp-hint"></div>';
+      return `<td class="wk mo" colspan="${weeks.length}">${c}${line}</td>`;
+    };
+    const cells = inspIsMonthly(it) ? monthCell() : weeks.map(w=>{
       const v = (r[it.id]||{})[w.key] || '', started = w.from <= today, cur = cw && cw.key===w.key;
       let c;
       if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','${w.key}',this.value)"><option value="">ยังไม่ตรวจ</option>${INSP_CHOICES.concat(v && INSP_CHOICES.indexOf(v)===-1 ? [v] : []).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_LABEL[k]}</option>`).join('')}</select>`;
@@ -1900,11 +2000,13 @@ function renderInspect(){
       return `<td class="wk${cur?' cur':''}">${c}</td>`;
     }).join('');
     const nt = edit ? `<input class="insp-note" value="${esc(note[it.id]||'')}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : esc(note[it.id]||'');
-    return g + `<tr class="${(alt++)%2?'alt':''}"><td class="insp-no">${i+1}</td><td class="insp-name">${esc(it.name)}</td>${cells}<td class="insp-asg">${esc(it.assignee||'—')}</td><td>${nt}</td></tr>`;
+    return g + `<tr class="${(alt++)%2?'alt':''}"><td class="insp-no">${i+1}</td><td class="insp-name">${esc(it.name)}${inspIsMonthly(it)?'<span class="insp-freq">รายเดือน</span>':''}</td>${cells}<td class="insp-asg">${esc(it.assignee||'—')}</td><td>${nt}</td></tr>`;
   }).join('');
   let status = '';
-  if(cw){ const f = inspFilled(mk, cw.key); status = `<span class="pill ${f>=items.length?'pill-ok':'pill-warn'}">${inspWeekText(mk, cw)} บันทึกผลแล้ว ${f}/${items.length}</span>`; }
-  const ngOpen = weeks.reduce((s,w)=>s+items.filter(it=>(r[it.id]||{})[w.key]==='ng' && !fix[it.id+'|'+w.key]).length, 0);
+  const nW = inspWeeklyItems().length, mItems = items.filter(inspIsMonthly);
+  if(cw && nW){ const f = inspFilled(mk, cw.key); status = `<span class="pill ${f>=nW?'pill-ok':'pill-warn'}">${inspWeekText(mk, cw)} บันทึกผลแล้ว ${f}/${nW}</span>`; }
+  if(mItems.length){ const f = mItems.filter(it=>(r[it.id]||{}).m).length; status += `<span class="pill ${f>=mItems.length?'pill-ok':'pill-neutral'}">รายเดือน บันทึกผลแล้ว ${f}/${mItems.length}</span>`; }
+  const ngOpen = weeks.concat([{key:'m'}]).reduce((s,w)=>s+items.filter(it=>(r[it.id]||{})[w.key]==='ng' && !fix[it.id+'|'+w.key]).length, 0);
   if(ngOpen) status += `<span class="pill pill-danger">ไม่ครบถ้วน รอแก้ไข ${ngOpen} รายการ</span>`;
   if(INSP_HINTS[mk]==='loading') status += '<span class="muted small">กำลังโหลดข้อมูลประกอบจากระบบ…</span>';
   const sg = M.signer || {}, me = FBL.user || {};
@@ -1947,12 +2049,19 @@ function iiRead(){
     it.group = row.querySelector('[data-f=group]').value.trim();
     it.name = row.querySelector('[data-f=name]').value.trim();
     it.assignee = row.querySelector('[data-f=asg]').value;
+    it.freq = row.querySelector('[data-f=freq]').value==='monthly' ? 'monthly' : 'weekly';
+    it.task = row.querySelector('[data-f=task]').value;
   });
 }
 function drawInspectItems(){
+  const tasks = alertTasks().filter(t=>t && t.freq!=='weekly');
+  const taskOpts = cur => '<option value="">— ไม่เชื่อมงานประจำ —</option>' + tasks.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.task)}</option>`).join('')
+    + (cur && !tasks.some(t=>t.id===cur) ? `<option value="${esc(cur)}" selected>(งานประจำที่ถูกลบ/เปลี่ยนเป็นรายสัปดาห์)</option>` : '');
   const rows = __iiDraft.map((it,i)=>`<div class="ii-row"><input data-f="group" value="${esc(it.group||'')}" placeholder="หมวดงาน"><input data-f="name" value="${esc(it.name||'')}" placeholder="รายการตรวจ">
+    <select data-f="freq"><option value="weekly"${inspIsMonthly(it)?'':' selected'}>รายสัปดาห์</option><option value="monthly"${inspIsMonthly(it)?' selected':''}>รายเดือน</option></select>
+    <select data-f="task" title="เชื่อมกับงานประจำในหน้าแจ้งเตือน (ใช้กับรายการรายเดือน)">${taskOpts(it.task||'')}</select>
     <select data-f="asg">${staffNameOptions(it.assignee||'')}</select><button type="button" class="btn btn-danger btn-sm" title="ลบรายการ" onclick="iiRemove(${i})">✕</button></div>`).join('');
-  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div class="muted small" style="margin-bottom:8px">หมวดงาน · รายการตรวจ · ผู้รับผิดชอบ</div><div id="ii-list">${rows}</div>
+  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div class="muted small" style="margin-bottom:8px">หมวดงาน · รายการตรวจ · รอบตรวจ · เชื่อมงานประจำ · ผู้รับผิดชอบ</div><div id="ii-list">${rows}</div>
     <button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiAdd()">เพิ่มรายการ</button>`, [
     {label:'ยกเลิก'},
     {label:'บันทึก', cls:'btn-primary', onClick: async ()=>{
@@ -1965,7 +2074,7 @@ function drawInspectItems(){
   ]);
   document.querySelector('#gen-modal .modal-box').classList.add('modal-box-lg');
 }
-function iiAdd(){ iiRead(); const last = __iiDraft[__iiDraft.length-1]; __iiDraft.push({id:'i'+Date.now(), group: last ? last.group : '', name:'', hint:'', assignee:''}); drawInspectItems(); }
+function iiAdd(){ iiRead(); const last = __iiDraft[__iiDraft.length-1]; __iiDraft.push({id:'i'+Date.now(), group: last ? last.group : '', name:'', hint:'', assignee:'', freq:'weekly', task:''}); drawInspectItems(); }
 function iiRemove(i){ iiRead(); const it = __iiDraft[i]; if(it && it.name && !confirm('ลบรายการ "'+it.name+'" ?\n(ผลตรวจที่บันทึกไว้แล้วจะไม่แสดงอีก)')) return; __iiDraft.splice(i,1); drawInspectItems(); }
 
 /* ---------- พิมพ์ (A4 แนวนอน แบบเดียวกับไฟล์ Excel) ---------- */
@@ -1983,7 +2092,8 @@ function printInspect(){
         ${weeks.map(w=>`<th style="${td}width:86px">สัปดาห์ที่ ${w.n}<br><span style="font-weight:400">${p(w.a)}–${p(w.b)}/${mm}/${be}</span></th>`).join('')}
         <th style="${td}width:130px">ผู้รับผิดชอบ</th><th style="${td}width:150px">หมายเหตุ</th></tr></thead>
       <tbody>${items.map((it,i)=>`<tr><td style="${td}text-align:center">${i+1}</td><td style="${td}">${esc((it.group?it.group+' : ':'')+it.name)}</td>
-        ${weeks.map(w=>{ const v = (r[it.id]||{})[w.key]; return `<td style="${td}text-align:center">${v?INSP_VAL[v]:''}</td>`; }).join('')}
+        ${inspIsMonthly(it) ? (()=>{ const v = (r[it.id]||{}).m; return `<td colspan="${weeks.length}" style="${td}text-align:center">(ตรวจรายเดือน) ${v?INSP_VAL[v]:''}</td>`; })()
+          : weeks.map(w=>{ const v = (r[it.id]||{})[w.key]; return `<td style="${td}text-align:center">${v?INSP_VAL[v]:''}</td>`; }).join('')}
         <td style="${td}">${esc(it.assignee||'')}</td><td style="${td}">${esc(note[it.id]||'')}</td></tr>`).join('')}</tbody>
     </table>
     <div style="margin-top:10px;"><b>สรุป/ข้อเสนอแนะเพิ่มเติม:</b> <span style="white-space:pre-line">${esc(M.summary||'')}</span></div>
