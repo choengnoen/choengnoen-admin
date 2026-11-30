@@ -398,7 +398,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .al-more{font-size:13px;color:var(--navy-700);font-weight:600;background:none;border:none;padding:4px 2px;font-family:'Kanit',sans-serif;cursor:pointer;}
   .al-empty{font-size:13.5px;color:var(--ink-400);padding:2px 0 6px;}
   .alc>.al-empty{padding:14px 18px;}
-  /* แจ้งเตือน: รายการที่ติ๊กแล้วพับไว้ / งานของฉัน / ตั้งค่างานประจำ (30 พ.ย. 69) */
+  /* แจ้งเตือน: รายการที่ติ๊กแล้วพับไว้ / งานของฉัน / ผู้รับผิดชอบ (30 พ.ย. 69) */
   .al-done{margin:-4px 0 12px;}
   .al-done>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-400);padding:4px 2px;list-style:none;}
   .al-done>summary::-webkit-details-marker{display:none;}
@@ -427,7 +427,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .in-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 18px 9px 14px;background:var(--gcbg);border-left:4px solid var(--gc);font-family:'Kanit',sans-serif;font-weight:600;color:var(--gc);font-size:14.5px;border-top:1px solid var(--al-line);}
   .in-gh>span{font-family:'Sarabun',sans-serif;font-size:12.5px;font-weight:700;background:#fff;border-radius:999px;padding:1px 12px;}
   .alc>.in-gh:first-child{border-top:0;}
-  .in-item{display:grid;grid-template-columns:34px minmax(0,1fr) 90px 190px 36px;gap:14px;align-items:center;padding:11px 18px;border-top:1px solid var(--al-line);}
+  .in-item{display:grid;grid-template-columns:34px minmax(0,1fr) 90px 140px 36px;gap:14px;align-items:center;padding:11px 18px;border-top:1px solid var(--al-line);}
   .in-num{width:30px;height:30px;border-radius:9px;background:var(--al-gry);display:grid;place-items:center;font-weight:700;font-size:13.5px;color:var(--ink-600);}
   .in-item.s-ok .in-num{background:var(--success);color:#fff;} .in-item.s-ng .in-num{background:var(--danger);color:#fff;}
   .in-name{font-weight:700;}
@@ -438,17 +438,19 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .in-hist{display:flex;gap:5px;justify-content:flex-end;}
   .in-hist i{width:12px;height:12px;border-radius:4px;background:#dde3ea;}
   .in-hist i.ok{background:#2fae6a;} .in-hist i.ng{background:#e0584a;} .in-hist i.na{background:#9aa6b2;} .in-hist i.cur{outline:2px solid var(--navy-900);outline-offset:1px;}
-  .in-yn{display:flex;gap:6px;justify-content:flex-end;align-items:center;}
-  .in-yn button{flex:1;border:1.5px solid var(--al-line);border-radius:10px;height:38px;font:700 14px 'Sarabun',sans-serif;color:var(--ink-400);background:#fff;cursor:pointer;}
-  .in-yn button:disabled{opacity:.4;cursor:default;}
-  .in-yn button.ok.on{background:var(--success);border-color:var(--success);color:#fff;}
-  .in-yn button.ng.on{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .in-yn{display:flex;justify-content:flex-end;align-items:center;}
+  /* ผลตรวจปุ่มเดียว กดแล้วเลือก รอตรวจ / ผ่าน / แก้ไข — สีตามสถานะ (30 พ.ย. 2569) */
+  .in-yn select.in-sel{width:100%;height:38px;border:0;border-radius:10px;padding-left:14px;padding-right:10px;font:700 14px 'Sarabun',sans-serif;cursor:pointer;}
+  .in-yn select.in-sel:disabled{opacity:.4;cursor:default;}
+  .in-yn select.in-sel.wait{background-color:var(--al-dot);color:#3d2800;}
+  .in-yn select.in-sel.ok{background-color:var(--success);color:#fff;}
+  .in-yn select.in-sel.ng{background-color:var(--danger);color:#fff;}
+  .in-yn select.in-sel option{background:#fff;color:var(--ink-900);}
   .in-noteb{width:36px;height:36px;border-radius:10px;border:1px solid var(--al-line);background:#fff;color:var(--ink-400);cursor:pointer;display:grid;place-items:center;padding:0;}
   .in-noteb.has{background:var(--al-amb-bg);color:var(--al-amb);border-color:#f3dca3;}
   .in-noteb svg{width:16px;height:16px;}
   .insp-note{grid-column:2/-1;width:100%;font:inherit;font-size:14px;border:1px solid var(--al-line);border-radius:10px;padding:7px 10px;box-sizing:border-box;background:#fff;}
   .in-note-ro{grid-column:2/-1;font-size:13.5px;color:var(--ink-600);}
-  .in-note-ro.in-sent{color:var(--success);font-weight:600;font-size:12.5px;}
   .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;padding:16px 18px;}
   .insp-foot textarea,.insp-foot input{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box;}
   .insp-foot label{display:block;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--navy-900);margin-bottom:5px;}
@@ -471,16 +473,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .in-item>.in-noteb{grid-column:3;grid-row:1;}
     .in-item>.in-hist{grid-column:2/-1;grid-row:2;justify-content:flex-start;}
     .in-item>.in-hist:empty{display:none;}
-    .in-item>.in-yn{grid-column:1/-1;grid-row:3;} .in-yn button{height:44px;}
+    .in-item>.in-yn{grid-column:1/-1;grid-row:3;} .in-yn select.in-sel{height:44px;}
     .insp-note,.in-note-ro{grid-column:1/-1;}
   }
-  /* หน้าต่าง "รายการตรวจ และผู้รับผิดชอบ": แท็บ รายการตรวจ / งานประจำ · การ์ดแยกตามหมวดงาน (30 พ.ย. 2569) */
+  /* หน้าต่าง "รายการตรวจ และผู้รับผิดชอบ": การ์ดแยกตามหมวดงาน (30 พ.ย. 2569) */
   html body #gen-modal .modal-box.ii-wide{max-width:860px !important;}
-  .ii-tabs{display:flex;gap:4px;background:#eef1f4;border-radius:12px;padding:4px;margin-bottom:14px;}
-  .ii-tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 10px;font:600 14px 'Kanit',sans-serif;color:#5b6876;cursor:pointer;}
-  .ii-tabs button.on{background:#fff;color:var(--navy-900);box-shadow:0 1px 4px rgba(7,27,48,.14);}
-  .ii-tabs b{display:inline-block;min-width:20px;margin-left:6px;border-radius:999px;background:#dde3ea;font-size:12px;padding:0 6px;}
-  .ii-tabs button.on b{background:var(--navy-900);color:#fff;}
   .ii-card{border:1px solid #e3e8ee;border-top:4px solid var(--gc);border-radius:14px;margin-bottom:14px;background:#fff;}
   .ii-ch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,260px);gap:8px 10px;align-items:center;padding:10px 14px;background:var(--gcbg);border-radius:9px 9px 0 0;}
   .ii-ch input.ii-gname{font:600 15.5px 'Kanit',sans-serif;color:var(--gc);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;width:100%;box-sizing:border-box;}
@@ -488,7 +485,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ii-ch label{font-size:12.5px;font-weight:700;color:var(--gc);white-space:nowrap;}
   .ii-ch select,.ii-row input,.ii-row select{width:100%;font:inherit;font-size:13.5px;border:1px solid #dde3ea;border-radius:8px;padding:6px 8px;box-sizing:border-box;background-color:#fff;}
   .ii-ch select{font-weight:700;border-color:var(--gc);}
-  .ii-colhd,.ii-row{display:grid;grid-template-columns:26px minmax(0,1fr) 118px 220px 30px;gap:8px;align-items:center;padding:0 14px;}
+  .ii-colhd,.ii-row{display:grid;grid-template-columns:26px minmax(0,1fr) 118px 30px;gap:8px;align-items:center;padding:0 14px;}
   .ii-colhd{padding-top:8px;padding-bottom:2px;font-size:11.5px;font-weight:700;color:#8a96a3;}
   .ii-row{padding-top:5px;padding-bottom:5px;}
   .ii-row+.ii-row{border-top:1px dashed #e8ecf1;}
@@ -496,27 +493,16 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ii-row input{border-color:transparent;font-weight:600;color:var(--navy-900);}
   .ii-row input:hover,.ii-row input:focus{border-color:#c3ccd6;}
   .ii-row.is-monthly select[data-f=freq]{background-color:#e8f1fc;border-color:#bcd4f0;color:#1f5fa8;font-weight:700;}
-  .ii-row:not(.is-monthly) .ii-link>*{display:none;}
-  .ii-row:not(.is-monthly) .ii-link::after{content:"—";color:#b4bec8;padding-left:9px;}
   .ii-x{width:28px;height:28px;border:0;border-radius:8px;background:none;color:#a3adb8;cursor:pointer;font-size:13px;padding:0;}
   .ii-x:hover{background:var(--danger-bg);color:var(--danger);}
   .ii-add{display:block;width:100%;border:0;border-top:1px dashed #e3e8ee;background:none;padding:8px;font:700 13px 'Sarabun',sans-serif;color:var(--gc);cursor:pointer;border-radius:0 0 13px 13px;}
   .ii-add:hover{background:var(--gcbg);}
-  .tm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #e3e8ee;border-left:5px solid var(--gc);border-radius:12px;padding:10px 14px;margin-bottom:8px;}
-  .tm-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 240px;}
-  .tm-main>b{color:var(--navy-900);}
-  .tm-sched{font-size:12.5px;color:var(--ink-600);}
-  .tm-tags{display:flex;gap:6px;flex-wrap:wrap;}
-  .tm-tags>span{font-size:12px;font-weight:700;border-radius:999px;padding:0 10px;background:var(--gcbg);color:var(--gc);}
-  .tm-tags>span.tm-who{background:#f3f5f7;color:var(--navy-800);}
-  .tm-act{display:flex;gap:6px;}
-  .tf-who{font-weight:700;color:var(--navy-900);background:#f3f5f7;border-radius:8px;padding:8px 12px;}
   @media(max-width:640px){
     .ii-ch{grid-template-columns:auto minmax(0,1fr);} .ii-ch input.ii-gname{grid-column:1/-1;}
     .ii-colhd{display:none;}
     .ii-row{grid-template-columns:26px 128px minmax(0,1fr) 30px;}
     .ii-row>input{grid-column:2/4;} .ii-row>.ii-x{grid-column:4;grid-row:1;}
-    .ii-row>[data-cell=freq]{grid-column:2;grid-row:2;} .ii-row>.ii-link{grid-column:3/-1;grid-row:2;}
+    .ii-row>[data-cell=freq]{grid-column:2;grid-row:2;}
   }
   .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;margin-left:6px;font-family:'Kanit',sans-serif;vertical-align:middle;}
 
@@ -1569,84 +1555,14 @@ function cycleLabel(key){ const [y,m]=key.split('-').map(Number); return `${MONT
 function cycleLabelShort(key){ const [y,m]=key.split('-').map(Number); return `${MONTH_SHORT[m-1]} ${String(y+543).slice(2)}`; }
 function monthAdd(key, n){ let [y,m]=key.split('-').map(Number); m+=n; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return y+'-'+String(m).padStart(2,'0'); }
 function lastDayOf(key){ const [y,m]=key.split('-').map(Number); return new Date(y,m,0).getDate(); }
-/* ---------- งานประจำ (แก้ 30 พ.ย. 2569) ----------
-   เดิมคิดวันกำหนดจาก "วันนี้" ทุกครั้ง พอพ้นกำหนดรายการจะเลื่อนไปรอบหน้าเอง งานที่ยังไม่ส่งจึงหายจากจอ
-   ตอนนี้แต่ละงานแบ่งเป็น "งวด" (รายเดือน = YYYY-MM ของเดือนที่รายงาน / รายสัปดาห์ = วันกำหนดส่ง) งวดที่ยังไม่ติ๊กจะค้างเป็น "เลยกำหนด" จนกว่าจะติ๊ก
-   ตั้งค่างานเก็บที่ app_state/main.alertTasks (ยังไม่เคยตั้ง = ใช้ค่าตั้งต้นด้านล่าง) · ติ๊กแล้วเก็บที่ alertState[id].done[งวด] = {by, at}
-   since = นับงวดที่กำหนดส่งตั้งแต่วันนี้เป็นต้นไป (กันงวดเก่าก่อนเริ่มใช้ระบบขึ้นเป็นเลยกำหนดทั้งหมด) */
-const TASK_SINCE_DEFAULT = '2026-11-30';
-const DEFAULT_TASKS = [
-  {id:'fuel-result', task:'บัญชีการใช้น้ำมัน', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
-  {id:'labor-daily', task:'บัญชีการจ่ายค่าจ้าง', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
-  {id:'ec1w', task:'รายงานการใช้เครื่องจักร (EC1-W)', note:'ประจำสัปดาห์', freq:'weekly', dow:1, since:TASK_SINCE_DEFAULT},
-  {id:'mach-cond', task:'บัญชีสภาพย่อเครื่องจักร', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT}
-];
-/* งานประจำที่เพิ่มภายหลัง (30 พ.ย. 2569): ถ้าเคยบันทึกรายการงานประจำไว้แล้ว (alertTasks) จะเติมงานเหล่านี้ให้อัตโนมัติ
-   ยกเว้นงานที่ผู้ใช้กดลบเอง (เก็บ id ไว้ที่ alertTasksRemoved ไม่ให้เด้งกลับมา) */
-const TASKS_ADDED_LATER = ['mach-cond'];
-/* 30 พ.ย. 2569: ใช้ชื่อเดียวกับหน้าตรวจงาน — งานที่บันทึกไว้ด้วยชื่อเดิมแสดงชื่อใหม่ (บันทึกจริงเมื่อกดแก้ไขงานประจำครั้งถัดไป)
-   บัญชีการจ่ายค่าจ้างส่ง "วันทำการสุดท้ายของเดือน" (day = -1) แทนวันสิ้นเดือนตามปฏิทิน */
-const TASK_RENAME = {
-  'labor-daily': {from:'บัญชีแรงงานรายวัน', to:'บัญชีการจ่ายค่าจ้าง', day:-1},
-  'fuel-result': {from:'ผลการใช้น้ำมัน', to:'บัญชีการใช้น้ำมัน'}
-};
-const DOW_FULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-function alertTasks(){
-  let arr = Array.isArray(D.main.alertTasks) ? D.main.alertTasks : DEFAULT_TASKS;
-  const removed = Array.isArray(D.main.alertTasksRemoved) ? D.main.alertTasksRemoved : [];
-  const add = DEFAULT_TASKS.filter(d=>TASKS_ADDED_LATER.includes(d.id) && !removed.includes(d.id) && !arr.some(t=>t && t.id===d.id));
-  if(add.length) arr = arr.concat(add);
-  return arr.map(taskUpgrade);
-}
-// ปรับงานที่บันทึกไว้ด้วยชื่อ/รอบเดิมให้เป็นค่าใหม่ (rev = บันทึกจากหน้าต่าง "งานประจำ" หลังเปลี่ยนแล้ว → ใช้ตามที่ผู้ใช้ตั้ง)
-function taskUpgrade(t){
-  if(!t) return t;
-  let n = t;
-  const m = TASK_RENAME[t.id];
-  if(m && n.task===m.from){
-    n = Object.assign({}, n, {task:m.to});
-    if(m.day!=null && n.freq==='monthly' && (Number(n.day)||0)===0) n.day = m.day;
-  }
-  // 30 พ.ย. 2569: บัญชีการใช้น้ำมัน / บัญชีสภาพย่อเครื่องจักร ย้ายจาก "วันที่ 5 ของเดือนถัดไป" เป็นวันทำการสุดท้ายของเดือน
-  if(!n.rev && (n.id==='fuel-result' || n.id==='mach-cond') && n.freq==='monthly' && Number(n.day)===5 && Number(n.offset)===1)
-    n = Object.assign({}, n, {day:-1, offset:0});
-  return n;
-}
+/* ติ๊ก "ดำเนินการแล้ว" ใช้กับบิลสาธารณูปโภค / ถ่ายรูปมิเตอร์น้ำ — เก็บที่ alertState[id].done[งวด] = {by, at}
+   30 พ.ย. 2569: ตัดแจ้งเตือน "งานประจำที่ต้องส่ง" ออก ใช้รายการตรวจรายเดือนแทน (ค่าเก่า alertTasks ยังอยู่ในฐานข้อมูล ไม่ได้ใช้) */
 // วันทำการสุดท้ายของเดือน (ไม่ใช่เสาร์-อาทิตย์/วันหยุดนักขัตฤกษ์ — รายการเดียวกับบัญชีแรงงาน labor-calc.js + ตาราง public_holidays)
 function lastWorkdayOf(mk){
   const [y,m] = mk.split('-').map(Number);
   const hol = new Set((window.LaborCalc && LaborCalc.holidaysOf ? LaborCalc.holidaysOf(mk, D.holidays) : []).map(h=>h.day));
   for(let d=lastDayOf(mk); d>=1; d--){ const dow = new Date(y, m-1, d).getDay(); if(dow!==0 && dow!==6 && !hol.has(d)) return d; }
   return lastDayOf(mk);
-}
-// วันกำหนดส่งของงวดรายเดือน (key = YYYY-MM ของเดือนที่รายงาน)
-function taskDueFor(t, key){
-  const dm = monthAdd(key, Number(t.offset)===1 ? 1 : 0), day = Number(t.day)||0;
-  const dd = day===-1 ? lastWorkdayOf(dm) : day<=0 ? lastDayOf(dm) : Math.min(day, lastDayOf(dm));
-  return dm+'-'+String(dd).padStart(2,'0');
-}
-function taskSchedText(t){
-  if(t.freq==='weekly') return 'ส่งทุกวัน'+DOW_FULL[Number(t.dow)||0];
-  const day = Number(t.day)||0, nx = Number(t.offset)===1;
-  if(day===-1) return nx ? 'ส่งภายในวันทำการสุดท้ายของเดือนถัดไป' : 'ส่งทุกสิ้นเดือน (วันทำการสุดท้าย)';
-  if(day<=0) return nx ? 'ส่งภายในสิ้นเดือนถัดไป' : 'ส่งทุกสิ้นเดือน';
-  return 'ส่งภายในวันที่ '+day+(nx ? ' ของเดือนถัดไป' : ' ของเดือน');
-}
-// งวดของงาน: [{key, due, label}] เรียงตามวันกำหนด — รายสัปดาห์ย้อนหลัง 10 รอบ/ล่วงหน้า 1 รอบ, รายเดือนย้อนหลัง 6 เดือน/ล่วงหน้า 1 เดือน
-function taskCycles(t){
-  const out = [];
-  if(t.freq==='weekly'){
-    const dow = Number(t.dow)||0;
-    const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
-    d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7) + 7);
-    for(let i=0;i<12;i++){ const due = isoOf(d); out.push({key:due, due, label:'รอบส่ง '+fmtDate(due)}); d.setDate(d.getDate()-7); }
-  }else{
-    for(let i=-6;i<=1;i++){
-      const key = monthAdd(monthKeyNow(), i);
-      out.push({key, due:taskDueFor(t, key), label:'เดือน '+cycleLabelShort(key)});
-    }
-  }
-  return out.filter(c=>c.due >= (t.since||'0000-00-00')).sort((a,b)=>a.due.localeCompare(b.due));
 }
 // ติ๊กแล้วหรือยัง — รองรับค่าเดิม doneFor (ก่อน 30 พ.ย. 2569 เก็บได้ค่าเดียว เป็นเดือนหรือวันกำหนด)
 function taskDoneInfo(id, key, due){
@@ -1721,84 +1637,10 @@ function setAlertAssignee(id, label){
   ]);
 }
 /* ---------- ผู้รับผิดชอบตามหมวดงาน (30 พ.ย. 2569) ----------
-   ตั้งครั้งเดียวต่อหมวดงานที่ app_state/main.inspect.groupAsg = {ชื่อหมวด: ชื่อคน} → ใช้กับรายการตรวจและงานประจำในหมวดนั้น
+   ตั้งครั้งเดียวต่อหมวดงานที่ app_state/main.inspect.groupAsg = {ชื่อหมวด: ชื่อคน} → ใช้กับรายการตรวจในหมวดนั้น
    หมวดที่ยังไม่ตั้ง ใช้ค่าเดิมรายรายการ/รายงาน (ไม่ให้ชื่อที่เคยมอบหมายไว้หาย) */
 function groupAssignee(g){ const m = D.main.inspect && D.main.inspect.groupAsg; return (g && m && Object.prototype.hasOwnProperty.call(m, g)) ? String(m[g]||'') : ''; }
-// หมวดงานของงานประจำ: ที่เลือกไว้ → หมวดของรายการตรวจที่เชื่อมกัน → EC1-W ใช้หมวดของรายการตรวจ EC1-W
-function taskGroup(t){
-  if(!t) return '';
-  if(typeof t.group==='string') return t.group;
-  const items = inspectItems();
-  const it = items.find(x=>x.task===t.id) || (t.id==='ec1w' ? items.find(x=>x.id==='i05') : null);
-  return (it && it.group) || '';
-}
-function taskAssignee(t){ return groupAssignee(taskGroup(t)) || ((t && __alertState[t.id]) || {}).assignee || ''; }
-/* ---------- ตั้งค่างานประจำ (หัวหน้า: เจ้าของระบบ/หมวด/ผู้ช่วยหมวด) — อยู่ในหน้าต่าง "รายการตรวจ" แท็บ "งานประจำที่ต้องส่ง" ---------- */
-function canManageTasks(){ return !!(FBL.canCheckFuel && FBL.canCheckFuel()); }
 function inspGroupNames(){ return Array.from(new Set(inspectItems().map(it=>it.group||'').filter(Boolean))); }
-function tfWho(){
-  const g = document.getElementById('tf-group').value, ga = groupAssignee(g);
-  document.getElementById('tf-asg-g').textContent = ga ? '👤 '+ga : '';
-  document.getElementById('tf-asg-g').classList.toggle('hidden', !ga);
-  document.getElementById('tf-asg-own').classList.toggle('hidden', !!ga);
-}
-function openTaskForm(i){
-  if(!canManageTasks()) return;
-  const t = i>=0 ? alertTasks()[i] : {task:'', note:'', freq:'monthly', day:0, offset:0, dow:1};
-  const asg = t.id ? ((__alertState[t.id]||{}).assignee||'') : '';
-  const grp = i>=0 ? taskGroup(t) : '', groups = inspGroupNames();
-  if(grp && !groups.includes(grp)) groups.push(grp);
-  const opt = (v,l,sel)=>`<option value="${v}"${String(sel)===String(v)?' selected':''}>${l}</option>`;
-  const days = [opt(0,'สิ้นเดือน',Number(t.day)||0), opt(-1,'วันทำการสุดท้ายของเดือน',Number(t.day)||0)].concat(Array.from({length:28},(_,k)=>opt(k+1,'วันที่ '+(k+1),Number(t.day)||0))).join('');
-  openGenModal(i>=0 ? 'แก้ไขงานประจำ' : 'เพิ่มงานประจำ', `
-    <div class="f-row"><label>ชื่องาน</label><input id="tf-task" value="${esc(t.task)}" placeholder="เช่น รายงานผลการใช้น้ำมัน"></div>
-    <div class="f-row"><label>หมายเหตุ <span class="um-opt">(ไม่บังคับ)</span></label><input id="tf-note" value="${esc(t.note||'')}"></div>
-    <div class="two-col">
-      <div class="f-row"><label>รอบ</label><select id="tf-freq" onchange="document.getElementById('tf-w').classList.toggle('hidden',this.value!=='weekly');document.getElementById('tf-m').classList.toggle('hidden',this.value==='weekly')">${opt('monthly','รายเดือน',t.freq)}${opt('weekly','รายสัปดาห์',t.freq)}</select></div>
-      <div class="f-row"><label>หมวดงาน</label><select id="tf-group" onchange="tfWho()"><option value="">— ไม่ระบุหมวด —</option>${groups.map(g=>opt(esc(g),esc(g),esc(grp))).join('')}</select></div>
-    </div>
-    <div class="f-row"><label>ผู้รับผิดชอบ</label><div id="tf-asg-g" class="tf-who"></div><div id="tf-asg-own"><select id="tf-asg" style="width:100%">${staffNameOptions(asg)}</select></div></div>
-    <div id="tf-w" class="f-row${t.freq==='weekly'?'':' hidden'}"><label>ส่งทุกวัน</label><select id="tf-dow">${DOW_FULL.map((d,k)=>opt(k,d,Number(t.dow)||0)).join('')}</select></div>
-    <div id="tf-m" class="two-col${t.freq==='weekly'?' hidden':''}">
-      <div class="f-row"><label>ส่งภายใน</label><select id="tf-day">${days}</select></div>
-      <div class="f-row"><label>ของ</label><select id="tf-off">${opt(0,'เดือนเดียวกับงาน',Number(t.offset)||0)}${opt(1,'เดือนถัดไป',Number(t.offset)||0)}</select></div>
-    </div>`, [
-    {label:'ยกเลิก', onClick: ()=>{ drawInspectItems('tasks'); return true; }},
-    {label:'บันทึก', cls:'btn-primary', onClick: async ()=>{
-      const v = id=>document.getElementById(id).value;
-      const task = v('tf-task').trim();
-      if(!task) throw new Error('กรุณากรอกชื่องาน');
-      const nt = { task, note:v('tf-note').trim(), freq:v('tf-freq')==='weekly'?'weekly':'monthly', group:v('tf-group') };
-      if(nt.freq==='weekly') nt.dow = Number(v('tf-dow'))||0; else { nt.day = Number(v('tf-day'))||0; nt.offset = Number(v('tf-off'))===1?1:0; }
-      const asgV = v('tf-asg');
-      const id = t.id || ('rt-'+Date.now());
-      // เปลี่ยนรอบ/วันกำหนด → เริ่มนับงวดใหม่ตั้งแต่วันนี้ (งวดเก่าไม่ขึ้นเป็นเลยกำหนด)
-      const sched = x=>[x.freq, x.dow, x.day, x.offset].join('|');
-      await mainPatch(o=>{
-        const arr = Array.isArray(o.alertTasks) ? o.alertTasks : JSON.parse(JSON.stringify(DEFAULT_TASKS));
-        const k = arr.findIndex(x=>x.id===id);
-        const old = k>=0 ? arr[k] : null;
-        const cur = taskUpgrade(old);
-        const rec = Object.assign({id}, nt, { rev:2, since: cur && sched(cur)===sched(Object.assign({}, cur, nt)) ? cur.since : todayISO() });
-        if(k>=0) arr[k] = rec; else arr.push(rec);
-        o.alertTasks = arr;
-        alertStateOf(o, id).assignee = asgV;
-      });
-      showToast('บันทึกงานประจำแล้ว');
-      drawInspectItems('tasks'); return true;
-    }}
-  ]);
-  tfWho();
-}
-function deleteTask(i){
-  const t = alertTasks()[i]; if(!t) return;
-  if(!confirm('ลบงานประจำ "'+t.task+'" ?\n(ประวัติการติ๊กที่ผ่านมาจะไม่แสดงอีก)')) return;
-  mainPatch(o=>{
-    const arr = Array.isArray(o.alertTasks) ? o.alertTasks : JSON.parse(JSON.stringify(DEFAULT_TASKS));
-    o.alertTasks = arr.filter(x=>x.id!==t.id);
-    if(TASKS_ADDED_LATER.includes(t.id)){ o.alertTasksRemoved = Array.isArray(o.alertTasksRemoved) ? o.alertTasksRemoved : []; if(!o.alertTasksRemoved.includes(t.id)) o.alertTasksRemoved.push(t.id); }
-  }).then(()=>{ showToast('ลบงานประจำแล้ว'); drawInspectItems('tasks'); }).catch(err=>alert('ลบไม่สำเร็จ: '+err.message));
-}
 /* รายการในการ์ดแจ้งเตือน: แสดง n รายการแรก ที่เหลือซ่อนไว้ กดปุ่ม "ดูทั้งหมด" เพื่อเปิด/ย่อ (เพิ่ม 26 พ.ย. 2569) */
 function alMore(items, n, unit){
   const rest = items.slice(n);
@@ -1843,24 +1685,7 @@ function computeAlerts(){
   });
   const yItems = [];
   [util, water].forEach(a=>{ if(a && a.due>=0) yItems.push({id:a.id, task:a.task, detail:a.detail, key:a.dueDate, due:a.dueDate, dd:a.due}); });
-  // งานประจำ (แก้ 30 พ.ย. 2569): งวดที่เลยกำหนดแล้วยังไม่ติ๊ก → แดง "เลยกำหนด" ค้างจนกว่าจะติ๊ก (ไม่เกิน 6 งวดต่องาน)
-  // งวดถัดไป 1 งวด (ถ้าติ๊กแล้วแสดงงวดต่อไปด้วย) → ภายใน 7 / 30 วัน
-  const today = todayISO();
-  alertTasks().filter(t=>t && t.active!==false).forEach(t=>{
-    const cs = taskCycles(t);
-    const detail = taskSchedText(t) + (t.note ? ' · '+t.note : '');
-    // หมวดงานมีผู้รับผิดชอบแล้ว → แสดงชื่อนั้น (ไม่ต้องกดมอบหมายรายงาน)
-    const ga = groupAssignee(taskGroup(t)), who = ga ? {noAssign:true, assigneeText:ga} : {};
-    cs.filter(c=>c.due<today && !taskDoneInfo(t.id, c.key, c.due)).slice(-6).forEach(c=>{
-      const late = -daysUntil(c.due);
-      out.red.push({id:t.id, task:t.task+' — '+c.label, detail, checklist:true, checkKey:c.key, dueIso:c.due, dd:-late, ...who,
-        pillHTML:`<span class="pill pill-danger">เลยกำหนด ${late} วัน</span>`});
-    });
-    const up = cs.filter(c=>c.due>=today);
-    const show = up.slice(0, up[0] && taskDoneInfo(t.id, up[0].key, up[0].due) ? 2 : 1);
-    show.forEach(c=>yItems.push({id:t.id, task:t.task+' — '+c.label, detail, key:c.key, due:c.due, dd:daysUntil(c.due), who}));
-  });
-  yItems.forEach(it=>out.yellow.push({...(it.who||{}), id:it.id,task:it.task, detail:it.detail, checklist:true, checkKey:it.key, dueIso:it.due, dd:it.dd, pillHTML:`<span class="pill pill-warn">${it.dd===0?'วันนี้':'อีก '+it.dd+' วัน'}</span>`}));
+  yItems.forEach(it=>out.yellow.push({id:it.id,task:it.task, detail:it.detail, checklist:true, checkKey:it.key, dueIso:it.due, dd:it.dd, pillHTML:`<span class="pill pill-warn">${it.dd===0?'วันนี้':'อีก '+it.dd+' วัน'}</span>`}));
   // คำร้องทุกข์ค้างเกิน 7 วัน
   const oldC = D.complaints.filter(c=>c.status!=='ดำเนินการแล้วเสร็จ' && c.date && daysUntil(c.date)<=-7);
   if(oldC.length) out.blue.push({id:'complaints-old', noAssign:true, task:'คำร้องทุกข์ค้างดำเนินการเกิน 7 วัน', n:oldC.length, short:'คำร้อง', detailHTML: alMore(oldC.map(c=>`<div>• ${esc(c.subject||'(ไม่ระบุเรื่อง)')} (${-daysUntil(c.date)} วัน)</div>`), 5, 'เรื่อง'), pillHTML:`<span class="pill pill-warn">${oldC.length} เรื่อง</span>`});
@@ -1937,7 +1762,7 @@ function alContractHTML(o, tone){
     const main = info.find(s=>s.indexOf('ครบ')===0) || info.find(s=>s.indexOf('คืนค้ำ')===0) || info[0] || '';
     const rest = info.filter(s=>s!==main);
     const cls = /^เลยมา/.test(days) || r.level==='red' ? 'pill-danger' : r.level==='amber' ? 'pill-warn' : 'pill-in';
-    const btn = r.canFU ? `<button type="button" class="btn btn-ghost btn-sm" onclick="ctFollowOpen('${jsArg(r.id)}')">บันทึก</button>` : '';
+    const btn = r.canFU ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="pen" data-tip="บันทึกการติดตาม" aria-label="บันทึกการติดตาม" onclick="ctFollowOpen('${jsArg(r.id)}')"></button>` : '';
     return `<tr><td>${r.noHTML}${mixed&&r.text?`<small class="t-${toneOf(r.level)}">${esc(r.text)}</small>`:''}</td><td class="c-rt">${r.rtHTML}</td><td class="c-qty">${r.qtyHTML}</td><td class="c-due">${esc(main)}${rest.map(s=>`<small>${esc(s)}</small>`).join('')}</td><td>${days?`<span class="pill ${cls}">${esc(days)}</span>`:''}</td><td>${btn}</td></tr>`;
   }).join('');
   const more = o.rows.length>limit ? `<button type="button" class="al-allbtn" onclick="alShowAll('${jsArg(o.id)}')">${all?'ย่อรายการ':`ดูทั้งหมด (อีก ${o.rows.length-limit} สัญญา)`}</button>` : '';
@@ -1954,7 +1779,7 @@ function renderAlerts(){
   const today = a.red.filter(o=>!o.rows).concat(a.yellow.filter(o=>o.dd<=0)).sort(byDue);
   const week = a.yellow.filter(o=>o.dd>0 && o.dd<=7).sort(byDue);
   const later = a.yellow.filter(o=>o.dd>7).sort(byDue);
-  // งานประจำที่เหลือ ≤ 3 วันและยังไม่ติ๊กว่าทำแล้ว → นับเป็นเร่งด่วน (ตัวเลขบนแท็บ + หน้าภาพรวม)
+  // รายการที่เหลือ ≤ 3 วันและยังไม่ติ๊กว่าทำแล้ว → นับเป็นเร่งด่วน (ตัวเลขบนแท็บ + หน้าภาพรวม)
   const urgent = a.yellow.filter(o=>o.dd<=3 && !isDone(o)).sort((x,y)=>x.dd-y.dd)
     .map(o=>({...o, pillHTML:`<span class="pill pill-danger">${o.dd===0?'ครบกำหนดวันนี้':'อีก '+o.dd+' วัน'}</span>`}));
   const urgentOf = o => urgent.find(u=>rowKey(u)===rowKey(o)) || o;
@@ -2003,13 +1828,13 @@ function renderAlerts(){
   document.getElementById('al-list').innerHTML = html;
 
   /* ----- ตัวเลขบนแท็บ + สรุปย่อในหน้าภาพรวม (เกณฑ์เดิม) ----- */
-  // เลยกำหนด/ฉุกเฉินขึ้นก่อน (งานประจำที่เลยกำหนดเรียงจากเลยนานสุด) ตามด้วยงานใกล้ครบ
+  // เลยกำหนด/ฉุกเฉินขึ้นก่อน (เรียงจากเลยนานสุด) ตามด้วยงานใกล้ครบ
   a.red = a.red.filter(o=>o.dd==null).concat(a.red.filter(o=>o.dd!=null).sort((x,y)=>x.dd-y.dd), urgent);
   const rest = a.yellow.filter(o=>!urgent.some(u=>rowKey(u)===rowKey(o)));
   const badge = document.getElementById('alerts-tab-badge');
   const badgeN = tOpen.length + nLeave; // ตัวเลขเดียวกับการ์ด "ต้องทำตอนนี้" (รวมใบลารออนุมัติ)
   if(badgeN){ badge.textContent = badgeN; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
-  // สรุปย่อในหน้าภาพรวม: ด่วนทั้งหมด + งานประจำที่ยังไม่ติ๊กและเหลือ ≤ 7 วัน
+  // สรุปย่อในหน้าภาพรวม: ด่วนทั้งหมด + รายการที่ยังไม่ติ๊กและเหลือ ≤ 7 วัน
   const soon = rest.filter(o=>!isDone(o) && o.dd<=7);
   const top = a.red.concat(soon).slice(0,6);
   const leaveRow = __pendingLeaves.length ? `<div class="today-item" style="cursor:pointer;" onclick="gotoTab('alerts')"><span>ใบลารออนุมัติ</span><span class="pill pill-warn">${__pendingLeaves.length} รายการ</span></div>` : '';
@@ -2027,11 +1852,11 @@ const INSPECT_SINCE = '2026-11-29'; // เริ่มใช้ในระบ�
 const INSPECT_DEFAULT = [
   ['i01','บัญชีและการเงิน','สมุดลงเวลาปฏิบัติงาน',''],
   ['i02','บัญชีและการเงิน','ใบลาเจ้าหน้าที่','leave'],
-  ['i03','บัญชีและการเงิน','บัญชีการจ่ายค่าจ้าง','','monthly','labor-daily'],
+  ['i03','บัญชีและการเงิน','บัญชีการจ่ายค่าจ้าง','','monthly'],
   ['i04','เครื่องจักร','ใบขออนุญาตใช้รถส่วนกลาง','vehreq'],
   ['i05','เครื่องจักร','EC1-W','eclog'],
-  ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel','monthly','fuel-result'],
-  ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร','','monthly','mach-cond'],
+  ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel','monthly'],
+  ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร','','monthly'],
   ['i08','พัสดุ','สมุดทะเบียนใบเบิก',''],
   ['i09','พัสดุ','ใบเบิก-จ่ายพัสดุแขวงฯ (พ.1-02)','mat'],
   ['i10','พัสดุ','ใบเบิก-จ่ายพัสดุหมวดฯ (พ.1-02)','mat'],
@@ -2040,17 +1865,16 @@ const INSPECT_DEFAULT = [
   ['i13','พัสดุ','พ.2-04',''],
   ['i14','พัสดุ','บัตรคุมพัสดุ',''],
   ['i15','งานบำรุงปกติ','งานบำรุงปกติ','dwo']
-].map(([id,group,name,hint,freq,task])=>({id,group,name,hint,assignee:'',freq:freq||'weekly',task:task||''}));
-/* รอบตรวจรายเดือน + เชื่อมงานประจำในหน้าแจ้งเตือน (30 พ.ย. 2569)
+].map(([id,group,name,hint,freq])=>({id,group,name,hint,assignee:'',freq:freq||'weekly'}));
+/* รอบตรวจรายเดือน (30 พ.ย. 2569)
    item.freq = 'weekly' | 'monthly' — รายเดือนเก็บผลที่ r[itemId].m (ช่องเดียวต่อเดือน) · fix key 'itemId|m'
-   item.task = id ของงานประจำ (alertTasks) — ใต้ช่องแสดงสถานะ "ส่งแล้ว/ยังไม่ส่ง" ของงวดเดือนนั้น (ข้อมูลจากการกด "ดำเนินการแล้ว" ไม่เก็บซ้ำ)
-   รายการที่บันทึกไว้ก่อนมีช่องนี้ (ไม่มี freq/task): i03/i06 ใช้ค่าตั้งต้นใหม่ด้านบน, รายการอื่นเป็นรายสัปดาห์ */
+   รายการที่บันทึกไว้ก่อนมีช่องนี้ (ไม่มี freq): i03/i06/i07 ใช้ค่าตั้งต้นใหม่ด้านบน, รายการอื่นเป็นรายสัปดาห์ */
 const INSP_LEGACY = { i03:{from:'บัญชีแรงงาน'}, i06:{}, i07:{} };
 function inspNormItem(it){
   if(!it || ('freq' in it)) return it;
   const d = INSPECT_DEFAULT.find(x=>x.id===it.id), L = INSP_LEGACY[it.id];
-  const n = Object.assign({}, it, {freq:'weekly', task:''});
-  if(d && L){ n.freq = d.freq; n.task = d.task; if(L.from && it.name===L.from) n.name = d.name; }
+  const n = Object.assign({}, it, {freq:'weekly'});
+  if(d && L){ n.freq = d.freq; if(L.from && it.name===L.from) n.name = d.name; }
   return n;
 }
 function inspIsMonthly(it){ return it && it.freq==='monthly'; }
@@ -2059,32 +1883,14 @@ function inspPeriodText(mk, key){
   if(key==='m') return 'ประจำเดือน '+MONTH_SHORT[Number(mk.slice(5,7))-1];
   const w = inspWeeks(mk).find(x=>x.key===key); return w ? inspWeekText(mk, w) : key;
 }
-// วันที่ต้องตรวจรายการรายเดือนให้เสร็จ: ถ้าเชื่อมงานประจำ = วันกำหนดส่งของงวดนั้น, ไม่เชื่อม = สิ้นเดือน
-function inspMonthlyDue(it, mk){
-  const t = it.task && alertTasks().find(x=>x.id===it.task);
-  return (t && t.freq!=='weekly') ? taskDueFor(t, mk) : mk+'-'+String(lastDayOf(mk)).padStart(2,'0');
-}
-// สถานะการส่งจากหน้าแจ้งเตือน → {t, f, cls} หรือ null (ไม่เชื่อม/งานประจำถูกลบ/เป็นงานรายสัปดาห์)
-function inspLinkStatus(it, mk){
-  const t = it.task && alertTasks().find(x=>x.id===it.task);
-  if(!t || t.freq==='weekly') return null;
-  const due = taskDueFor(t, mk), info = taskDoneInfo(t.id, mk, due), today = todayISO();
-  const dShort = iso=>String(fmtDate(iso)).split(' ').slice(0,2).join(' ');
-  if(info){
-    // 30 พ.ย. 2569: ไม่แสดงชื่อผู้ส่ง · วันที่ส่งย้ายไปแสดงในช่องหมายเหตุ (sent)
-    const sent = info.at ? 'ส่งแล้ว '+fmtDate(isoOf(new Date(Date.parse(info.at)))) : '';
-    return {t:'✓ ส่งแล้ว', f:t.task+': '+(sent || 'ส่งแล้ว'), cls:'link-ok', sent};
-  }
-  if(due < today && due >= (t.since||'0000-00-00')) return {t:`ยังไม่ส่ง · เลยกำหนด ${-daysUntil(due)} วัน (${dShort(due)})`, f:t.task+': '+taskSchedText(t), cls:'link-late'};
-  if(due===today) return {t:'กำหนดส่งวันนี้ · ยังไม่ส่ง', f:t.task+': '+taskSchedText(t), cls:'warn'};
-  return {t:'กำหนดส่ง '+dShort(due), f:t.task+': '+taskSchedText(t), cls:''};
-}
+// วันที่ต้องตรวจรายการรายเดือนให้เสร็จ = วันทำการสุดท้ายของเดือน
+function inspMonthlyDue(mk){ return mk+'-'+String(lastWorkdayOf(mk)).padStart(2,'0'); }
 const INSP_VAL = { ok:'ครบถ้วน', ng:'ไม่ครบถ้วน', na:'ไม่เกี่ยวข้อง' }; // คำในแบบฟอร์มที่พิมพ์ (ตามไฟล์ Excel เดิม)
-// คำบนหน้าจอ (30 พ.ย. 2569): ตัวเลือกเหลือ ครบถ้วน / ไม่ครบถ้วน — ตัด "ไม่เกี่ยวข้อง/ไม่มีให้ตรวจ" ออกตามที่ผู้ใช้สั่ง
-// ค่า na ที่อาจบันทึกไว้ก่อนตัด ยังแสดงและพิมพ์ได้ (ไม่ทำให้ผลเดิมหาย) แต่เลือกใหม่ไม่ได้
-const INSP_LABEL = { ok:'✓ ครบ', ng:'✗ ไม่ครบ', na:'ไม่มีให้ตรวจ' }; // คำสั้นบนจอ (30 พ.ย. 2569) — แบบฟอร์มพิมพ์ยังใช้ INSP_VAL คำเต็ม
+// คำบนหน้าจอ (30 พ.ย. 2569): รอตรวจ (ยังไม่บันทึก) / ผ่าน (ok) / แก้ไข (ng) — ค่าที่เก็บเหมือนเดิม
+// ค่า na ที่อาจบันทึกไว้ก่อนตัดตัวเลือก ยังแสดงและพิมพ์ได้ (ไม่ทำให้ผลเดิมหาย) แต่เลือกใหม่ไม่ได้
+const INSP_LABEL = { ok:'✓ ผ่าน', ng:'✎ แก้ไข', na:'ไม่มีให้ตรวจ' }; // แบบฟอร์มพิมพ์ยังใช้ INSP_VAL คำเต็ม
 const INSP_CHOICES = ['ok','ng'];
-function canInspect(){ return canManageTasks(); }
+function canInspect(){ return !!(FBL.canCheckFuel && FBL.canCheckFuel()); }
 // ไม่วาดหน้าตรวจงานใหม่ระหว่างกำลังพิมพ์หมายเหตุ/สรุป (ข้อมูลจากเครื่องอื่นเข้ามา) — ข้อความที่พิมพ์ค้างจะไม่หาย
 function inspectOpen(){ const p = document.getElementById('panel-inspect'); if(!(p && p.classList.contains('active'))) return false;
   const a = document.activeElement; return !(a && a.closest && a.closest('#insp-body') && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
@@ -2127,9 +1933,9 @@ function inspectAlerts(out){
     const r = inspectMonth(mk).r || {};
     items.filter(inspIsMonthly).forEach(it=>{
       if(r[it.id] && r[it.id].m) return;
-      const due = inspMonthlyDue(it, mk); if(due < INSPECT_SINCE) return;
+      const due = inspMonthlyDue(mk); if(due < INSPECT_SINCE) return;
       const dd = daysUntil(due), task = `ตรวจงานรายเดือน: ${it.name} — เดือน ${cycleLabelShort(mk)}`;
-      const ls = inspLinkStatus(it, mk), detail = 'ยังไม่บันทึกผลตรวจ' + (ls ? ' · '+ls.t : '');
+      const detail = 'ยังไม่บันทึกผลตรวจ';
       if(dd < 0) out.red.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn(mk,'m'), dd,
         pillHTML:`<span class="pill pill-danger">เลยกำหนด ${-dd} วัน</span>`});
       else if(dd <= 7) out.yellow.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn(mk,'m'), dueIso:due, dd,
@@ -2151,7 +1957,7 @@ function inspectAlerts(out){
           pillHTML:`<span class="pill pill-warn">${dd===0?'วันนี้':'อีก '+dd+' วัน'}</span>`}); }
     }
   }
-  // ผลตรวจ "ไม่ครบถ้วน" ที่ยังไม่ได้กดแก้ไขแล้ว (ย้อนหลัง 2 เดือน) → ติดตามจนกว่าจะแก้ — ผู้รับผิดชอบตามรายการตรวจ
+  // ผลตรวจ "แก้ไข" ที่ยังไม่ได้กดแก้ไขแล้ว (ย้อนหลัง 2 เดือน) → ติดตามจนกว่าจะแก้ — ผู้รับผิดชอบตามรายการตรวจ
   const canFix = FBL.canView('main');
   [monthKeyNow(), monthAdd(monthKeyNow(), -1)].forEach(mk=>{
     const M = inspectMonth(mk), r = M.r || {}, fix = M.fix || {};
@@ -2160,7 +1966,7 @@ function inspectAlerts(out){
         if(!(r[it.id] && r[it.id][w.key]==='ng') || fix[it.id+'|'+w.key]) return;
         const note = (M.note||{})[it.id];
         out.red.push({id:'insp-ng-'+mk+'-'+it.id+'-'+w.key, noAssign:true, assigneeText: it.assignee || '',
-          task:`ตรวจพบไม่ครบถ้วน: ${it.name}`, detail: inspPeriodText(mk, w.key)+' '+String(Number(mk.slice(0,4))+543).slice(2) + (note ? ' · '+note : ''),
+          task:`ตรวจพบต้องแก้ไข: ${it.name}`, detail: inspPeriodText(mk, w.key)+' '+String(Number(mk.slice(0,4))+543).slice(2) + (note ? ' · '+note : ''),
           actHTML: canFix ? `<button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="inspMarkFixed('${jsArg(mk)}','${jsArg(it.id)}','${w.key}')">แก้ไขแล้ว</button>` : '',
           pillHTML:'<span class="pill pill-danger">รอแก้ไข</span>'});
       });
@@ -2264,7 +2070,7 @@ function renderInspect(){
     const ga = groupAssignee(it.group);
     const g = it.group && it.group!==grp ? `<div class="in-gh ${inspGroupColor(gNames, it.group)}">${esc(it.group)}${ga?`<span>👤 ${esc(ga)}</span>`:''}</div>` : '';
     grp = it.group || grp;
-    // รายการรายเดือน: ผลเดียวต่อเดือน (ค่าเก็บที่ r[id].m) + สถานะการส่งจากหน้าแจ้งเตือน (ถ้าเชื่อมงานประจำ)
+    // รายการรายเดือน: ผลเดียวต่อเดือน (ค่าเก็บที่ r[id].m)
     const monthly = inspIsMonthly(it), key = monthly ? 'm' : sw.key;
     const w = monthly ? {mk, key:'m', from:mk+'-01', to:mk+'-'+String(lastDayOf(mk)).padStart(2,'0')} : sw;
     const v = (r[it.id]||{})[key] || '', started = w.from <= today;
@@ -2272,33 +2078,31 @@ function renderInspect(){
     const chip = (cls, text, tip) => chips.push(`<span class="${cls}"${tip?` title="${esc(tip)}"`:''}>${esc(text)}</span>`);
     if(monthly) chip('c-blu','รายเดือน');
     if(v==='ng'){ const f = fix[it.id+'|'+key]; if(f) chip('c-grn','✓ แก้แล้ว'+(f.by?' · '+f.by:'')); else chip('c-red','รอแก้ไข'); }
-    const ls = monthly ? inspLinkStatus(it, mk) : null;
-    if(ls) chip(ls.cls==='link-ok'?'c-grn':ls.cls==='link-late'?'c-red':'c-amb', ls.t, ls.f);
     const h = started ? inspHint(it.hint, w) : null;
     if(h && !h.none) chip(h.warn?'c-amb':'', h.t, h.f);
     if(it.assignee && it.assignee!==ga) chip('', '👤 '+it.assignee);
     // ค่าเดิมที่เลือกใหม่ไม่ได้แล้ว (na) แสดงเป็นป้ายใต้ชื่อรายการ
     if(edit && v && INSP_CHOICES.indexOf(v)===-1) chip('', INSP_LABEL[v]||v);
     // จุดสีย้อนดูผลทุกสัปดาห์ของเดือน (กรอบ = สัปดาห์ที่กำลังดู)
-    const hist = monthly ? '' : weeks.map(x=>{ const hv = (r[it.id]||{})[x.key] || ''; return `<i class="${hv}${x.key===sw.key?' cur':''}" title="สัปดาห์ที่ ${x.n}: ${hv?INSP_VAL[hv]:'ยังไม่ตรวจ'}"></i>`; }).join('');
+    const hist = monthly ? '' : weeks.map(x=>{ const hv = (r[it.id]||{})[x.key] || ''; return `<i class="${hv}${x.key===sw.key?' cur':''}" title="สัปดาห์ที่ ${x.n}: ${hv?INSP_LABEL[hv]:'รอตรวจ'}"></i>`; }).join('');
     let yn;
-    if(edit) yn = ['ok','ng'].map(c=>`<button type="button" class="${c}${v===c?' on':''}" aria-pressed="${v===c}"${started?'':' disabled'} onclick="inspSet('${mk}','${jsArg(it.id)}','${key}','${v===c?'':c}')">${INSP_LABEL[c]}</button>`).join('');
-    else yn = v ? `<span class="pill ${v==='ok'?'pill-ok':v==='ng'?'pill-danger':'pill-neutral'}">${INSP_LABEL[v]}</span>` : '<span class="pill pill-neutral">ยังไม่ตรวจ</span>';
+    if(edit) yn = `<select class="in-sel ${v==='ok'||v==='ng'?v:'wait'}" aria-label="ผลตรวจ: ${esc(it.name)}"${started?'':' disabled'} onchange="inspSet('${mk}','${jsArg(it.id)}','${key}',this.value)">`
+      + (v && INSP_CHOICES.indexOf(v)===-1 ? `<option value="${esc(v)}" selected hidden>${esc(INSP_LABEL[v]||v)}</option>` : '')
+      + [['','รอตรวจ'],['ok',INSP_LABEL.ok],['ng',INSP_LABEL.ng]].map(([c,label])=>`<option value="${c}"${v===c?' selected':''}>${label}</option>`).join('') + '</select>';
+    else yn = v ? `<span class="pill ${v==='ok'?'pill-ok':v==='ng'?'pill-danger':'pill-neutral'}">${INSP_LABEL[v]}</span>` : '<span class="pill pill-neutral">รอตรวจ</span>';
     const nv = note[it.id] || '';
     const showNote = edit && (nv || v==='ng' || __inspNoteOpen[mk+'|'+it.id]);
     const noteBtn = edit ? `<button type="button" class="in-noteb${nv?' has':''}" title="หมายเหตุ" aria-label="หมายเหตุ" onclick="inspToggleNote('${mk}','${jsArg(it.id)}')">${pen}</button>` : '<span></span>';
     const noteRow = showNote ? `<input class="insp-note" id="insp-note-${esc(it.id)}" value="${esc(nv)}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : (!edit && nv ? `<div class="in-note-ro">หมายเหตุ: ${esc(nv)}</div>` : '');
-    // วันที่ส่ง (จากหน้าแจ้งเตือน) แสดงในส่วนหมายเหตุ ไม่แสดงชื่อผู้ส่ง
-    const sentRow = ls && ls.sent ? `<div class="in-note-ro in-sent">${esc(ls.sent)}</div>` : '';
-    return g + `<div class="in-item${v?' s-'+v:''}"><div class="in-num">${i+1}</div><div class="in-main"><div class="in-name">${esc(it.name)}</div><div class="in-chips">${chips.join('')}</div></div><div class="in-hist">${hist}</div><div class="in-yn">${yn}</div>${noteBtn}${noteRow}${sentRow}</div>`;
+    return g + `<div class="in-item${v?' s-'+v:''}"><div class="in-num">${i+1}</div><div class="in-main"><div class="in-name">${esc(it.name)}</div><div class="in-chips">${chips.join('')}</div></div><div class="in-hist">${hist}</div><div class="in-yn">${yn}</div>${noteBtn}${noteRow}</div>`;
   }).join('');
 
   const ok = count(sw.key,'ok'), ng = count(sw.key,'ng'), left = nW - inspFilled(mk, sw.key);
-  let status = `<span class="pill pill-ok">ครบ ${ok}</span><span class="pill pill-danger">ไม่ครบ ${ng}</span><span class="pill pill-neutral">ยังไม่ตรวจ ${left}</span>`;
+  let status = `<span class="pill pill-neutral">รอตรวจ ${left}</span><span class="pill pill-ok">ผ่าน ${ok}</span><span class="pill pill-danger">แก้ไข ${ng}</span>`;
   const ngOpen = weeks.concat([{key:'m'}]).reduce((s,w)=>s+items.filter(it=>(r[it.id]||{})[w.key]==='ng' && !fix[it.id+'|'+w.key]).length, 0);
   if(ngOpen) status += `<span class="pill pill-warn">ทั้งเดือนรอแก้ไข ${ngOpen} รายการ</span>`;
   if(INSP_HINTS[mk]==='loading') status += '<span class="muted small">กำลังโหลดข้อมูลประกอบจากระบบ…</span>';
-  if(edit && left>0 && sw.from<=today) status += `<span class="sp"></span><button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="inspFillAll('${mk}','${sw.key}')">ที่เหลือครบทั้งหมด</button>`;
+  if(edit && left>0 && sw.from<=today) status += `<span class="sp"></span><button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="inspFillAll('${mk}','${sw.key}')">ที่เหลือผ่านทั้งหมด</button>`;
   const sg = M.signer || {}, me = FBL.user || {};
   document.getElementById('insp-body').innerHTML = `
     <div class="in-weeks">${cards}</div>
@@ -2313,12 +2117,12 @@ function renderInspect(){
   const bar = document.querySelector('#insp-body .in-weeks'), on = bar && bar.querySelector('.in-wk.on');
   if(on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth)/2;
 }
-// บันทึก "ครบถ้วน" ให้รายการรายสัปดาห์ที่ยังว่าง (ไม่ทับผลที่บันทึกไว้แล้ว ไม่รวมรายการรายเดือน)
+// บันทึก "ผ่าน" ให้รายการรายสัปดาห์ที่ยังว่าง (ไม่ทับผลที่บันทึกไว้แล้ว ไม่รวมรายการรายเดือน)
 function inspFillAll(mk, wk){
   if(!canInspect()) return;
   const w = inspWeeks(mk).find(x=>x.key===wk); if(!w) return;
   const left = inspWeeklyItems().length - inspFilled(mk, wk);
-  if(left<=0 || !confirm('บันทึก "ครบถ้วน" ให้ '+left+' รายการที่ยังไม่ตรวจ ของ'+inspWeekText(mk, w)+' ?')) return;
+  if(left<=0 || !confirm('บันทึก "ผ่าน" ให้ '+left+' รายการที่รอตรวจ ของ'+inspWeekText(mk, w)+' ?')) return;
   const me = (FBL.user && FBL.user.name) || '';
   return mainPatchUI(o=>{
     const M = ensureInspect(o, mk);
@@ -2345,15 +2149,15 @@ function inspField(mk, f, v){ if(!canInspect()) return; return mainPatchUI(o=>{ 
 function inspSigner(mk, f, v){ if(!canInspect()) return; return mainPatchUI(o=>{ const M = ensureInspect(o, mk); M.signer = M.signer || {}; M.signer[f] = String(v||'').trim().slice(0,120); }, 'บันทึกแล้ว'); }
 
 /* ---------- แก้รายการตรวจ / ผู้รับผิดชอบ ---------- */
-let __iiDraft = null, __iiTab = 'items';
+let __iiDraft = null;
 function openInspectItems(){
   if(!canInspect()) return;
-  __iiDraft = iiBuildDraft(); __iiTab = 'items';
+  __iiDraft = iiBuildDraft();
   drawInspectItems();
 }
 /* ร่างในหน้าต่าง: แยกการ์ดตามหมวดงาน { groups:[{orig, name, assignee, saved, items:[]}] } — orig = ชื่อหมวดเดิม (ใช้ตอนเปลี่ยนชื่อหมวด) */
 function iiBuildDraft(){
-  const groups = [], tasks = alertTasks();
+  const groups = [];
   inspectItems().forEach(it=>{
     const name = it.group || '';
     let g = groups.find(x=>x.name===name);
@@ -2363,8 +2167,8 @@ function iiBuildDraft(){
   groups.forEach(g=>{
     g.assignee = groupAssignee(g.name); g.saved = !!g.assignee;
     if(g.assignee || !g.name) return;
-    // ยังไม่เคยตั้งของหมวด: ถ้ารายการ/งานในหมวดมีชื่อเดียวกันทั้งหมด เลือกไว้ให้
-    const olds = g.items.map(it=>it.assignee).concat(tasks.filter(t=>taskGroup(t)===g.name).map(t=>(__alertState[t.id]||{}).assignee)).filter(Boolean);
+    // ยังไม่เคยตั้งของหมวด: ถ้ารายการในหมวดมีชื่อเดียวกันทั้งหมด เลือกไว้ให้
+    const olds = g.items.map(it=>it.assignee).filter(Boolean);
     if(new Set(olds).size===1) g.assignee = olds[0];
   });
   return {groups};
@@ -2378,65 +2182,36 @@ function iiRead(){
       const it = g.items[row.dataset.i]; if(!it) return;
       it.name = row.querySelector('[data-f=name]').value.trim();
       it.freq = row.querySelector('[data-f=freq]').value==='monthly' ? 'monthly' : 'weekly';
-      it.task = row.querySelector('[data-f=task]').value;
     });
   });
 }
-function iiTaskRowsHTML(){
-  const names = __iiDraft.groups.map(g=>g.orig).filter(Boolean);
-  return alertTasks().map((t,i)=>{
-    const grp = taskGroup(t), g = grp ? __iiDraft.groups.find(x=>x.orig===grp) : null;
-    const who = (g && g.assignee) || (__alertState[t.id]||{}).assignee || groupAssignee(grp);
-    const label = g ? (g.name || grp) : grp;
-    return `<div class="tm-row ${inspGroupColor(names, grp)}"><div class="tm-main"><b>${esc(t.task)}</b><span class="tm-sched">${esc(taskSchedText(t))}${t.note?' · '+esc(t.note):''}</span>
-      <div class="tm-tags"><span>${esc(label||'ไม่ระบุหมวด')}</span><span class="tm-who">👤 ${esc(who||'ยังไม่ระบุ')}</span></div></div>
-      <div class="tm-act"><button type="button" class="btn btn-ghost btn-sm" onclick="openTaskForm(${i})">แก้ไข</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteTask(${i})">ลบ</button></div></div>`;
-  }).join('') || '<div class="al-empty">ยังไม่มีงานประจำ</div>';
-}
-function iiTab(tab){
-  iiRead(); __iiTab = tab;
-  if(tab==='tasks') document.getElementById('ii-tasks').innerHTML = iiTaskRowsHTML();
-  document.querySelectorAll('#gm-body .ii-tabs button').forEach(b=>{ const on = b.dataset.tab===tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  document.getElementById('ii-pane-items').classList.toggle('hidden', tab!=='items');
-  document.getElementById('ii-pane-tasks').classList.toggle('hidden', tab!=='tasks');
-}
-function drawInspectItems(tab){
+function drawInspectItems(){
   if(!__iiDraft) return;
-  if(tab) __iiTab = tab;
-  const tasks = alertTasks().filter(t=>t && t.freq!=='weekly');
-  const taskOpts = cur => '<option value="">— ไม่เชื่อม —</option>' + tasks.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.task)}</option>`).join('')
-    + (cur && !tasks.some(t=>t.id===cur) ? `<option value="${esc(cur)}" selected>(งานประจำที่ถูกลบ/เปลี่ยนเป็นรายสัปดาห์)</option>` : '');
   const names = __iiDraft.groups.map((g,i)=>g.orig || ('ใหม่'+i));
-  let no = 0, nItems = 0;
+  let no = 0;
   const cards = __iiDraft.groups.map((g,gi)=>{
-    const rows = g.items.map((it,i)=>{ nItems++; return `<div class="ii-row${inspIsMonthly(it)?' is-monthly':''}" data-i="${i}"><span class="ii-no">${++no}</span><input data-f="name" value="${esc(it.name||'')}" placeholder="ชื่อรายการตรวจ" aria-label="รายการตรวจ">
+    const rows = g.items.map((it,i)=>{ return `<div class="ii-row${inspIsMonthly(it)?' is-monthly':''}" data-i="${i}"><span class="ii-no">${++no}</span><input data-f="name" value="${esc(it.name||'')}" placeholder="ชื่อรายการตรวจ" aria-label="รายการตรวจ">
       <div data-cell="freq"><select data-f="freq" aria-label="รอบตรวจ" onchange="this.closest('.ii-row').classList.toggle('is-monthly', this.value==='monthly')"><option value="weekly"${inspIsMonthly(it)?'':' selected'}>รายสัปดาห์</option><option value="monthly"${inspIsMonthly(it)?' selected':''}>รายเดือน</option></select></div>
-      <div class="ii-link"><select data-f="task" aria-label="เชื่อมงานประจำ">${taskOpts(it.task||'')}</select></div>
       <button type="button" class="ii-x" title="ลบรายการ" aria-label="ลบรายการ" onclick="iiRemove(${gi},${i})">✕</button></div>`; }).join('');
     return `<div class="ii-card ${g.name||g.orig ? 'gc'+(gi%6) : 'gc-none'}" data-g="${gi}">
       <div class="ii-ch"><input class="ii-gname" data-f="group" value="${esc(g.name)}" placeholder="ชื่อหมวดงาน" aria-label="หมวดงาน"><label>👤 ผู้รับผิดชอบ</label><select data-f="asg" aria-label="ผู้รับผิดชอบของหมวด">${staffNameOptions(g.assignee||'')}</select></div>
-      <div class="ii-colhd"><span></span><span>รายการตรวจ</span><span>รอบตรวจ</span><span>ส่งงานประจำ</span><span></span></div>
+      <div class="ii-colhd"><span></span><span>รายการตรวจ</span><span>รอบตรวจ</span><span></span></div>
       ${rows}<button type="button" class="ii-add" onclick="iiAdd(${gi})">+ เพิ่มรายการ</button></div>`;
   }).join('');
-  const tabBtn = (k, label, n) => `<button type="button" role="tab" data-tab="${k}" onclick="iiTab('${k}')">${label}<b>${n}</b></button>`;
   const body = document.getElementById('gm-body');
   const keepScroll = document.getElementById('ii-list') ? body.scrollTop : 0;
-  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div class="ii-tabs" role="tablist">${tabBtn('items','รายการตรวจ',nItems)}${tabBtn('tasks','งานประจำที่ต้องส่ง',alertTasks().length)}</div>
-    <div id="ii-pane-items"><div id="ii-list">${cards}</div><button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiAddGroup()">เพิ่มหมวดงาน</button></div>
-    <div id="ii-pane-tasks" class="hidden"><div id="ii-tasks"></div><button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiRead();openTaskForm(-1)">เพิ่มงานประจำ</button></div>`, [
+  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div id="ii-list">${cards}</div><button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiAddGroup()">เพิ่มหมวดงาน</button>`, [
     {label:'ยกเลิก'},
     {label:'บันทึก', cls:'btn-primary', onClick: iiSave}
   ]);
   document.querySelector('#gen-modal .modal-box').classList.add('ii-wide');
-  iiTab(__iiTab);
   body.scrollTop = keepScroll;
 }
 async function iiSave(){
   iiRead();
-  const list = [], groupAsg = {}, renames = {}, seen = new Set();
+  const list = [], groupAsg = {}, seen = new Set();
   __iiDraft.groups.forEach(g=>{
     const items = g.items.filter(it=>it.name);
-    if(g.orig && g.name && g.name!==g.orig) renames[g.orig] = g.name;
     if(!items.length) return;
     if(!g.name && g.assignee) throw new Error('กรุณากรอกชื่อหมวดงาน');
     if(g.name){ if(seen.has(g.name)) throw new Error('ชื่อหมวดงาน "'+g.name+'" ซ้ำกัน'); seen.add(g.name); }
@@ -2447,11 +2222,10 @@ async function iiSave(){
   if(!list.length) throw new Error('ต้องมีรายการตรวจอย่างน้อย 1 รายการ');
   await mainPatch(o=>{
     ensureInspect(o); o.inspect.items = list; o.inspect.groupAsg = groupAsg;
-    (Array.isArray(o.alertTasks) ? o.alertTasks : []).forEach(t=>{ if(t && t.group && renames[t.group]) t.group = renames[t.group]; });
   });
   showToast('บันทึกรายการตรวจแล้ว');
 }
-function iiBlankItem(){ return {id:'i'+Date.now(), name:'', hint:'', assignee:'', freq:'weekly', task:''}; }
+function iiBlankItem(){ return {id:'i'+Date.now(), name:'', hint:'', assignee:'', freq:'weekly'}; }
 function iiFocus(gi, sel){ const el = document.querySelector(`#ii-list .ii-card[data-g="${gi}"] ${sel}`); if(el){ el.focus(); el.scrollIntoView({block:'nearest'}); } }
 function iiAdd(gi){ iiRead(); const g = __iiDraft.groups[gi]; g.items.push(iiBlankItem()); drawInspectItems(); iiFocus(gi, `.ii-row[data-i="${g.items.length-1}"] input`); }
 function iiAddGroup(){ iiRead(); __iiDraft.groups.push({orig:'', name:'', assignee:'', saved:false, items:[iiBlankItem()]}); drawInspectItems(); iiFocus(__iiDraft.groups.length-1, '.ii-gname'); }
@@ -2478,8 +2252,7 @@ function printInspect(){
       <tbody>${items.map((it,i)=>`<tr><td style="${td}text-align:center">${i+1}</td><td style="${td}">${esc((it.group?it.group+' : ':'')+it.name)}</td>
         ${inspIsMonthly(it) ? (()=>{ const v = (r[it.id]||{}).m; return `<td colspan="${weeks.length}" style="${td}text-align:center">(ตรวจรายเดือน) ${v?INSP_VAL[v]:''}</td>`; })()
           : weeks.map(w=>{ const v = (r[it.id]||{})[w.key]; return `<td style="${td}text-align:center">${v?INSP_VAL[v]:''}</td>`; }).join('')}
-        <td style="${td}">${esc(it.assignee||'')}</td><td style="${td}">${(()=>{ const ls = inspIsMonthly(it) ? inspLinkStatus(it, mk) : null;
-          return [note[it.id], ls && ls.sent].filter(Boolean).map(esc).join('<br>'); })()}</td></tr>`).join('')}</tbody>
+        <td style="${td}">${esc(it.assignee||'')}</td><td style="${td}">${esc(note[it.id]||'')}</td></tr>`).join('')}</tbody>
     </table>
     <div style="margin-top:10px;"><b>สรุป/ข้อเสนอแนะเพิ่มเติม:</b> <span style="white-space:pre-line">${esc(M.summary||'')}</span></div>
     <div style="display:flex;justify-content:space-between;margin-top:26px;">
