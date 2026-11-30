@@ -385,8 +385,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .insp-v{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;}
   .insp-v.v-ok{background:var(--success-bg);color:var(--success);} .insp-v.v-ng{background:var(--danger-bg);color:var(--danger);} .insp-v.v-na{background:var(--paper-100);color:var(--ink-600);}
   .insp-hint{font-size:10.8px;color:var(--ink-400);line-height:1.35;margin-top:3px;}
-  .insp-hint.warn{color:#b7791f;}
-  .insp-fix{font-size:10.8px;font-weight:600;margin-top:2px;}
+  .insp-hint.warn{color:#b7791f;}  .insp-fix{font-size:10.8px;font-weight:600;margin-top:2px;}
   .insp-fix.ok{color:var(--success);} .insp-fix.wait{color:var(--danger);}
   .insp-note{width:100%;min-width:130px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;}
   .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:16px;}
@@ -1737,7 +1736,11 @@ const INSPECT_DEFAULT = [
   ['i14','พัสดุ','บัตรคุมพัสดุ',''],
   ['i15','งานบำรุงปกติ','งานบำรุงปกติ','dwo']
 ].map(([id,group,name,hint])=>({id,group,name,hint,assignee:''}));
-const INSP_VAL = { ok:'ครบถ้วน', ng:'ไม่ครบถ้วน', na:'ไม่เกี่ยวข้อง' };
+const INSP_VAL = { ok:'ครบถ้วน', ng:'ไม่ครบถ้วน', na:'ไม่เกี่ยวข้อง' }; // คำในแบบฟอร์มที่พิมพ์ (ตามไฟล์ Excel เดิม)
+// คำบนหน้าจอ (30 พ.ย. 2569): ตัวเลือกเหลือ ครบถ้วน / ไม่ครบถ้วน — ตัด "ไม่เกี่ยวข้อง/ไม่มีให้ตรวจ" ออกตามที่ผู้ใช้สั่ง
+// ค่า na ที่อาจบันทึกไว้ก่อนตัด ยังแสดงและพิมพ์ได้ (ไม่ทำให้ผลเดิมหาย) แต่เลือกใหม่ไม่ได้
+const INSP_LABEL = { ok:'ครบถ้วน', ng:'ไม่ครบถ้วน', na:'ไม่มีให้ตรวจ' };
+const INSP_CHOICES = ['ok','ng'];
 function canInspect(){ return canManageTasks(); }
 // ไม่วาดหน้าตรวจงานใหม่ระหว่างกำลังพิมพ์หมายเหตุ/สรุป (ข้อมูลจากเครื่องอื่นเข้ามา) — ข้อความที่พิมพ์ค้างจะไม่หาย
 function inspectOpen(){ const p = document.getElementById('panel-inspect'); if(!(p && p.classList.contains('active'))) return false;
@@ -1869,12 +1872,11 @@ function renderInspect(){
     const cells = weeks.map(w=>{
       const v = (r[it.id]||{})[w.key] || '', started = w.from <= today, cur = cw && cw.key===w.key;
       let c;
-      if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','${w.key}',this.value)"><option value="">— เลือก —</option>${Object.keys(INSP_VAL).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_VAL[k]}</option>`).join('')}</select>`;
-      else c = v ? `<span class="insp-v v-${v}">${INSP_VAL[v]}</span>` : '<span class="muted">—</span>';
+      if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','${w.key}',this.value)"><option value="">— ยังไม่ตรวจ —</option>${INSP_CHOICES.concat(v && INSP_CHOICES.indexOf(v)===-1 ? [v] : []).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_LABEL[k]}</option>`).join('')}</select>`;
+      else c = v ? `<span class="insp-v v-${v}">${INSP_LABEL[v]}</span>` : '<span class="muted">—</span>';
       if(v==='ng'){ const f = fix[it.id+'|'+w.key]; c += f ? `<div class="insp-fix ok">✓ แก้แล้ว${f.by?' · '+esc(f.by):''}</div>` : '<div class="insp-fix wait">รอแก้ไข</div>'; }
       const h = started ? inspHint(it.hint, w) : null;
-      if(h) c += `<div class="insp-hint${h.warn?' warn':''}">${esc(h.t)}</div>`;
-      return `<td class="wk${cur?' cur':''}">${c}</td>`;
+      if(h) c += `<div class="insp-hint${h.warn?' warn':''}">${esc(h.t)}</div>`;      return `<td class="wk${cur?' cur':''}">${c}</td>`;
     }).join('');
     const nt = edit ? `<input class="insp-note" value="${esc(note[it.id]||'')}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : esc(note[it.id]||'');
     return g + `<tr><td style="text-align:center">${i+1}</td><td class="insp-name">${esc(it.name)}</td>${cells}<td class="insp-asg">${esc(it.assignee||'—')}</td><td>${nt}</td></tr>`;
