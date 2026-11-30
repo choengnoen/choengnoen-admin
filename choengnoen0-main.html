@@ -1187,20 +1187,30 @@ function budgetView(fy){
   const cycles = budgetCyclesOf(fy);
   return BUDGET_CATS_DEFAULT.map(cat=>({ cat, alloc:budgetAllocOf(fy, cat), spent:budgetSpentOf(cat, cycles) }));
 }
+// ปีงบที่เลือกดูได้: ปีถัดไป (ตั้งวงเงินล่วงหน้า) + ปีปัจจุบันย้อนถึง 2569 + ทุกปีที่มีวงเงินบันทึกไว้
 function budgetFyOptions(){
-  const cur = currentFiscalYear(), out = [];
+  const cur = currentFiscalYear(), out = [cur+1];
   for(let y=cur; y>=Math.min(2569, cur); y--) out.push(y);
   D.budget.forEach(b=>{ const y = Number(b.fiscalYear); if(y && out.indexOf(y)===-1) out.push(y); });
   return out.sort((a,b)=>b-a);
 }
 function renderBudgetDetail(){
   const sel = document.getElementById('ov-budget-fy');
-  if(!sel.options.length) FYPicker.fill(sel, budgetFyOptions(), { value: currentFiscalYear() });
+  // สร้างรายการปีใหม่เมื่อชุดปีเปลี่ยน (เช่น โหลดวงเงินเสร็จทีหลัง หรือเพิ่งบันทึกวงเงินปีใหม่) โดยคงปีที่เลือกไว้
+  const years = budgetFyOptions();
+  const have = [].map.call(sel.options, o=>Number(o.value)).join(',');
+  if(have !== years.join(',')){
+    const keep = Number(sel.value) || currentFiscalYear();
+    FYPicker.fill(sel, years, { value: years.indexOf(keep)!==-1 ? keep : currentFiscalYear() });
+  }
   const fy = Number(sel.value) || currentFiscalYear();
   const cycles = budgetCyclesOf(fy);
   document.getElementById('ov-budget-edit-btn').style.display = FBL.canEdit('s4') ? '' : 'none';
-  const lastLabel = cycles.length ? MONTH_SHORT[Number(cycles[cycles.length-1].slice(5,7))-1] : '';
-  const period = cycles.length ? `ยอดใช้จ่ายสะสม ต.ค. – ${lastLabel} (${cycles.length} เดือน)` : 'ยังไม่เริ่มปีงบประมาณ';
+  // ระบุ พ.ศ. ของเดือนแรก/เดือนสุดท้าย ให้รู้ชัดว่าเป็นยอดของปีงบไหน
+  const monLabel = key => MONTH_SHORT[Number(key.slice(5,7))-1] + ' ' + (Number(key.slice(0,4))+543);
+  const period = cycles.length
+    ? `ยอดใช้จ่ายสะสม ${monLabel(cycles[0])} – ${monLabel(cycles[cycles.length-1])} (${cycles.length} เดือน)${cycles.length===12 && fy<currentFiscalYear() ? ' · ปิดปีงบแล้ว' : ''}`
+    : `ยังไม่เริ่มปีงบประมาณ ${fy} (เริ่ม 1 ต.ค. ${fy-1})`;
   const rows = budgetView(fy).map(b=>{
     const remain = b.alloc - b.spent;
     const head = sub => `<div class="budget-head">
