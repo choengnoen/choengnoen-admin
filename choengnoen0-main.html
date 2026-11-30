@@ -332,67 +332,62 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .by-none{padding:12px 16px;border-top:1px solid #edf0f4;font-size:12.5px;color:var(--ink-400);}
   @media (max-width:600px){ .by-cats{grid-template-columns:1fr;} #budget-years-body{padding:10px;} .by-head{flex-wrap:wrap;} .by-sum{order:3;flex-basis:100%;text-align:left;} }
 
-  /* alert / SLA rows */
-  .alert-group{padding:16px 20px;border-bottom:1px solid var(--paper-100);}
-  .alert-group:last-child{border-bottom:none;}
-  .alert-group-title{font-family:'Kanit',sans-serif;font-weight:600;font-size:13.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
-  .alert-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:8px;background:var(--paper-50);margin-bottom:7px;font-size:13px;}
-  .alert-row:last-child{margin-bottom:0;}
-  .alert-row .a-task{font-weight:600;color:var(--ink-900);}
-  .alert-row .a-detail{color:var(--ink-600);font-size:12px;}
-  .alert-row.a-wide{display:block;}
-  .alert-row.a-wide .a-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  .alert-row.a-wide > .a-detail{margin-top:4px;}
-  /* รายการสัญญาในแจ้งเตือน (26 พ.ย. 2569): บรรทัด 1 ข้อมูลงาน · บรรทัด 2 ข้อความเตือน */
-  .ct-a{margin-top:6px;padding:6px 10px;border-left:3px solid var(--ink-400);background:#f6f7f9;border-radius:0 6px 6px 0;}
-  .ct-a.t-red{border-left-color:var(--danger);} .ct-a.t-amber{border-left-color:var(--amber-400);} .ct-a.t-blue{border-left-color:var(--navy-700);}
-  .ct-a-l1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--ink-900);font-size:13px;}
-  .ct-a-no{font-weight:700;color:var(--navy-900);}
-  .ct-a-type{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#e8eef5;color:var(--navy-800);}
-  .ct-a-type.ty-elec{background:#fff3dc;color:#8a5a00;} .ct-a-type.ty-pave{background:#e9eef2;color:#33414e;}
-  .ct-a-rt b{color:var(--navy-900);}
-  .ct-a-qty{color:var(--ink-600);}
-  .ct-a-l2{margin-top:2px;font-size:12.5px;color:var(--ink-600);}
-  .ct-a-l2 b{color:var(--ink-900);}
-  .ct-a-l2 .hot{font-weight:700;color:var(--danger);} .ct-a-l2 .warm{font-weight:700;color:#b7791f;}
-  .ct-a-more{margin-top:6px;font-size:12px;color:var(--ink-600);}
-  .ct-a-fu{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .ct-a-fu .lv-red{font-weight:700;color:var(--danger);} .ct-a-fu .lv-amber{font-weight:700;color:#b7791f;} .ct-a-fu .lv-blue{font-weight:700;color:var(--navy-700);}
-  .ct-a-btn{flex:none;}
-  .ct-a-l2 .navy{font-weight:700;color:var(--navy-700);}
-  .dot-red{width:9px;height:9px;border-radius:50%;background:var(--danger);display:inline-block;flex-shrink:0;}
-  .dot-yellow{width:9px;height:9px;border-radius:50%;background:var(--amber-400);display:inline-block;flex-shrink:0;}
-  .dot-blue{width:9px;height:9px;border-radius:50%;background:var(--navy-700);display:inline-block;flex-shrink:0;}
-  .alert-row{flex-wrap:wrap;}
-  .alert-row.a-done .a-left,.alert-row.a-done .a-right>:not(.a-act){opacity:.5;}
-  .a-act{display:flex;gap:6px;align-items:center;}
-  .alert-row.a-done .a-task{text-decoration:line-through;}
-  .a-left{display:flex;align-items:flex-start;gap:9px;min-width:0;}
-  .a-check{width:17px;height:17px;flex-shrink:0;margin-top:2px;cursor:pointer;accent-color:var(--orange-600);}
-  .a-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-  .a-assignee{font-size:11px;color:var(--ink-600);background:var(--white);border:1px dashed var(--line);border-radius:20px;padding:2px 9px;cursor:pointer;white-space:nowrap;}
+  /* ============ แจ้งเตือน + ตรวจงาน แบบการ์ดสรุป (30 พ.ย. 2569) ============ */
+  #panel-alerts,#panel-inspect{--al-amb:#9a6200;--al-amb-bg:#fff3d6;--al-dot:#f2a930;--al-blu:#1f5fa8;--al-blu-bg:#e8f1fc;--al-gry:#eef1f4;--al-line:#e3e8ee;}
+  #panel-alerts .pill,#panel-inspect .pill{font-size:12.5px;padding:2px 11px;}
+  #panel-alerts .btn-primary,#panel-inspect .btn-primary{background:var(--navy-900);color:#fff;box-shadow:none;}
+  .alc{background:#fff;border:1px solid var(--al-line);border-radius:16px;box-shadow:0 1px 3px rgba(10,37,64,.04);overflow:hidden;margin-bottom:12px;}
+  .al-top{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  .al-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:6px;}
+  .al-kpi{text-align:left;font:inherit;cursor:pointer;border-radius:16px;padding:14px 18px;border:2px solid transparent;}
+  .al-kpi b{font-family:'Kanit',sans-serif;font-weight:600;font-size:34px;line-height:1.15;display:block;}
+  .al-kpi span{font-weight:700;font-size:14.5px;display:block;}
+  .al-kpi small{display:block;color:var(--ink-600);font-size:12.5px;}
+  .al-kpi.on{border-color:currentColor;}
+  .al-kpi.t-red{background:var(--danger-bg);color:var(--danger);} .al-kpi.t-amb{background:var(--al-amb-bg);color:var(--al-amb);}
+  .al-kpi.t-blu{background:var(--al-blu-bg);color:var(--al-blu);} .al-kpi.t-gry{background:var(--al-gry);color:var(--ink-600);}
+  .al-sech{display:flex;align-items:center;gap:10px;margin:20px 2px 10px;}
+  .al-sech h3{font-size:16px;font-weight:600;margin:0;color:var(--navy-900);}
+  .al-sech h3 small{font-family:'Sarabun',sans-serif;font-weight:400;color:var(--ink-400);font-size:12.5px;margin-left:6px;}
+  .al-dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;background:var(--ink-400);}
+  .al-dot.t-red{background:var(--danger);} .al-dot.t-amb{background:var(--al-dot);} .al-dot.t-blu{background:var(--al-blu);}
+  .al-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:13px 18px;border-top:1px solid var(--al-line);}
+  .alc>.al-row:first-child{border-top:0;}
+  .al-day{border-radius:12px;text-align:center;font-family:'Kanit',sans-serif;line-height:1.15;padding:6px 0;min-height:48px;display:flex;flex-direction:column;justify-content:center;}
+  .al-day b{font-size:21px;font-weight:600;} .al-day small{font-size:12px;}
+  .al-day.t-red{background:var(--danger-bg);color:var(--danger);} .al-day.t-amb{background:var(--al-amb-bg);color:var(--al-amb);} .al-day.t-blu{background:var(--al-blu-bg);color:var(--al-blu);}
+  .al-row .a-task{font-weight:700;color:var(--ink-900);font-size:14.5px;}
+  .al-row .a-detail{color:var(--ink-600);font-size:13px;}
+  .al-row.a-done .al-day,.al-row.a-done .a-main{opacity:.5;}
+  .al-row.a-done .a-task{text-decoration:line-through;}
+  .a-act{display:flex;gap:6px;align-items:center;justify-content:flex-end;}
+  .al-done>.alc{margin-top:6px;}
+  .a-assignee{font-size:12.5px;color:var(--ink-600);background:var(--white);border:1px dashed var(--line);border-radius:20px;padding:2px 11px;cursor:pointer;white-space:nowrap;}
   .a-assignee:hover{border-color:var(--orange-500);color:var(--orange-600);}
   .a-assignee.filled{border-style:solid;border-color:#d8e2ec;background:#eef3f8;color:var(--navy-800);}
-  /* แจ้งเตือนแบบเส้นเวลา (20 ต.ค. 69) */
-  .al-wrap{max-width:none;margin:0;}
-  .al-hero{background:linear-gradient(135deg,var(--navy-900),var(--navy-700));color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:18px;}
-  .al-hero .big{font-family:'Kanit',sans-serif;font-weight:600;font-size:17px;}
-  .al-hero .sub{font-size:13px;color:#c5d3e2;}
-  .al-tl{position:relative;padding-left:30px;}
-  .al-tl::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line);}
-  .al-stage{position:relative;margin-bottom:22px;}
-  .al-stage::before{content:'';position:absolute;left:-26px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ink-400);}
-  .al-stage.s-red::before,.al-stage.s-leave::before{border-color:var(--danger);}
-  .al-stage.s-week::before{border-color:var(--amber-400);}
-  .al-stage.s-month::before{border-color:var(--orange-500);}
-  .al-stage.s-blue::before{border-color:var(--navy-700);}
-  .al-stage h3{font-size:14.5px;font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px;}
-  .al-stage h3 small{font-family:'Sarabun',sans-serif;font-weight:400;color:var(--ink-400);font-size:12.5px;}
-  .al-stage .alert-row,.al-ev{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:13.5px;}
-  .al-ev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  /* การ์ดพับได้ (งานสัญญา / ติดตามไว้) */
+  details.al-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;}
+  details.al-grp>summary::-webkit-details-marker{display:none;}
+  details.al-grp>summary h3{flex:1;margin:0;font-size:15.5px;font-weight:600;color:var(--navy-900);}
+  details.al-grp>summary::after{content:"▾";color:var(--ink-400);transition:transform .2s;}
+  details.al-grp:not([open])>summary::after{transform:rotate(-90deg);}
+  .al-grp-list{border-top:1px solid var(--al-line);padding:10px 18px 14px;font-size:14px;}
+  .ct-tbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+  #panel-alerts .ct-tbl th{text-align:left;font-size:12.5px;color:var(--ink-400);font-weight:700;background:#f8fafc;padding:8px 14px;border-top:1px solid var(--al-line);text-transform:none;letter-spacing:0;}
+  #panel-alerts .ct-tbl td{padding:11px 14px;border-top:1px solid var(--al-line);vertical-align:middle;}
+  .ct-tbl tr:hover td{background:#fafcff;}
+  .ct-tbl small{display:block;color:var(--ink-600);font-size:12px;}
+  .ct-tbl small.t-red{color:var(--danger);font-weight:700;} .ct-tbl small.t-amb{color:var(--al-amb);font-weight:700;} .ct-tbl small.t-blu{color:var(--al-blu);font-weight:700;}
+  .ct-a-no{font-weight:700;color:var(--navy-900);white-space:nowrap;}
+  .ct-a-type{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:#e8eef5;color:var(--navy-800);white-space:nowrap;}
+  .ct-a-type.ty-elec{background:#fff3dc;color:#8a5a00;} .ct-a-type.ty-pave{background:#e9eef2;color:#33414e;}
+  .ct-a-rt b{color:var(--navy-700);}
+  .ct-tbl td.c-due{white-space:nowrap;}
+  .al-allbtn{display:block;width:100%;padding:11px;border:0;border-top:1px solid var(--al-line);background:none;color:var(--al-blu);font:700 13.5px 'Sarabun',sans-serif;cursor:pointer;}
+  /* ใบลารออนุมัติ */
+  .al-ev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--al-line);border-radius:16px;padding:12px 18px;margin-bottom:8px;font-size:13.5px;}
   .al-ev .al-main{flex:1 1 220px;min-width:0;}
   .al-ev .al-act{display:flex;gap:6px;align-items:center;}
-  .al-date{font-family:'Kanit',sans-serif;font-weight:600;font-size:12px;color:var(--ink-600);background:var(--paper-100);border-radius:8px;padding:4px 8px;min-width:64px;text-align:center;flex-shrink:0;white-space:nowrap;}
   /* การ์ดใบลารออนุมัติ — วันที่อยู่บน เน้นชัด (26 พ.ย. 69) */
   .lv-ev .al-main{display:flex;flex-direction:column;gap:6px;}
   .lv-when{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -403,8 +398,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .lv-sub{font-size:14px;color:var(--ink-600);padding-left:10px;border-left:1px solid var(--line);}
   .al-more{font-size:13px;color:var(--navy-700);font-weight:600;background:none;border:none;padding:4px 2px;font-family:'Kanit',sans-serif;cursor:pointer;}
   .al-empty{font-size:13.5px;color:var(--ink-400);padding:2px 0 6px;}
+  .alc>.al-empty{padding:14px 18px;}
   /* แจ้งเตือน: รายการที่ติ๊กแล้วพับไว้ / งานของฉัน / ตั้งค่างานประจำ (30 พ.ย. 69) */
-  .al-done{margin-top:4px;}
+  .al-done{margin:-4px 0 12px;}
   .al-done>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-400);padding:4px 2px;list-style:none;}
   .al-done>summary::-webkit-details-marker{display:none;}
   .al-done>summary::before{content:"▸ ";}
@@ -414,52 +410,69 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tm-main{display:flex;flex-direction:column;min-width:0;flex:1 1 240px;}
   .tm-main span{font-size:12.5px;color:var(--ink-600);}
   .tm-act{display:flex;gap:6px;}
-  /* ทะเบียนตรวจงานประจำสัปดาห์ */
+  /* ตรวจงานประจำสัปดาห์: ดูทีละสัปดาห์ */
+  .in-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .in-head h2{margin:0;font-size:20px;font-weight:600;color:var(--navy-900);}
+  .in-head .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .in-weeks{display:flex;gap:10px;margin-bottom:16px;overflow-x:auto;}
+  .in-wk{flex:1 1 0;min-width:112px;background:#fff;border:2px solid var(--al-line);border-radius:14px;padding:10px 12px;text-align:left;font:inherit;color:var(--ink-900);cursor:pointer;}
+  .in-wk b{display:block;font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;}
+  .in-wk small{display:block;color:var(--ink-400);font-size:12px;}
+  .in-wk .n{display:block;font-size:12px;margin-top:4px;font-weight:700;}
+  .in-wk.on{border-color:var(--navy-900);background:var(--navy-900);color:#fff;} .in-wk.on small{color:#c3d0de;}
+  .in-prog{height:6px;border-radius:9px;background:var(--al-gry);overflow:hidden;margin-top:8px;display:flex;}
+  .in-wk.on .in-prog{background:rgba(255,255,255,.22);}
+  .in-prog i{display:block;height:100%;} .in-prog i.g{background:#2fae6a;} .in-prog i.r{background:#e0584a;}
   .insp-status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13.5px;}
-  /* กว้างรวมไม่เกินพื้นที่เนื้อหาบนจอคอม (≈1100px) — จอเล็กกว่านั้นเลื่อนซ้าย-ขวาในกรอบตาราง */
-  /* 30 พ.ย. 2569: ปรับโฉมตามแบบ 1 (หัวตารางเข้ม เส้นเน้นใต้หัว แถวสลับสี) ใช้โทนสีของระบบงานหมวด (กรมท่าเข้ม --navy-900 + ส้ม/อำพัน) */
-  .insp-wrap{border:1px solid var(--line);border-radius:12px;}
-  .insp-table{min-width:1040px;}
-  .insp-table th,.insp-table td{padding:0 8px;vertical-align:middle;}
-  .insp-table thead th{background:var(--navy-900);color:#fff;text-align:center;white-space:normal;text-transform:none;letter-spacing:0;font-family:'Kanit',sans-serif;font-weight:500;font-size:13px;line-height:1.25;height:52px;border-bottom:3px solid var(--amber-400);}
-  .insp-table thead th small{display:block;font-family:'Sarabun',sans-serif;font-weight:400;font-size:11.5px;opacity:.75;}
-  .insp-table thead th.l{text-align:left;}
-  .insp-table thead th.cur{background:var(--navy-800);color:var(--amber-400);border-bottom-color:var(--orange-500);}
-  .insp-table thead th.cur small{opacity:.95;}
-  .insp-table tbody tr{background:#fff;}
-  .insp-table tbody tr.alt{background:var(--paper-50);}
-  .insp-table tbody tr:hover{background:#fbf6ef;}
-  .insp-table tbody td{height:58px;border-bottom:1px solid var(--paper-100);}
-  .insp-table td.insp-no{text-align:center;width:44px;font-weight:700;color:var(--navy-800);}
-  .insp-table td.insp-name{min-width:170px;font-weight:600;color:var(--ink-900);}
-  .insp-table td.insp-asg{min-width:110px;font-size:12.5px;color:var(--ink-600);text-align:center;}
-  .insp-table td.cur{background:#fff6ec;}
-  .insp-table tr.alt td.cur{background:#fdf0e1;}
-  .insp-table .grp-row{background:var(--paper-100) !important;}
-  .insp-table .grp-row td{height:34px;font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);font-size:13px;padding:0 14px;border-left:4px solid var(--orange-500);}
-  .insp-table td.wk{text-align:center;padding:0 5px;width:112px;min-width:104px;}
-  .insp-sel{width:100%;height:30px;font:600 13px 'Sarabun',sans-serif;padding:0 6px;border-radius:8px;text-align:center;text-align-last:center;border:1px solid var(--line);background:#fff;color:var(--ink-400);cursor:pointer;}
-  .insp-sel.v-ok{background:var(--success-bg);color:var(--success);border-color:#a9d9bd;}
-  .insp-sel.v-ng{background:var(--danger-bg);color:var(--danger);border-color:#f1b5ad;}
-  .insp-sel.v-na{background:var(--paper-100);color:var(--ink-600);}
-  .insp-sel option{color:var(--ink-900);background:#fff;}
-  .insp-v{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 12px;border-radius:999px;}
-  .insp-v.v-ok{background:var(--success-bg);color:var(--success);} .insp-v.v-ng{background:var(--danger-bg);color:var(--danger);} .insp-v.v-na{background:var(--paper-100);color:var(--ink-600);}
-  /* ข้อความใต้ช่องเลือก: 1 บรรทัดเสมอ (ช่องว่างก็จองที่ไว้) — ทุกแถวจึงสูงเท่ากัน ข้อความเต็มดูได้จากการชี้เมาส์ */
-  .insp-hint{font-size:11px;color:var(--ink-400);line-height:13px;height:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .insp-hint.warn{color:#b7791f;}
-  .insp-hint.fix-ok{color:var(--success);font-weight:600;} .insp-hint.fix-wait{color:var(--danger);font-weight:600;}
-  .insp-note{width:100%;min-width:130px;height:30px;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:0 9px;background:#fff;}
-  .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:16px;}
+  .insp-status .sp{flex:1;}
+  .in-gh{padding:10px 18px;background:#f0f4f9;font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);font-size:14px;border-top:1px solid var(--al-line);}
+  .alc>.in-gh:first-child{border-top:0;}
+  .in-item{display:grid;grid-template-columns:34px minmax(0,1fr) 90px 190px 36px;gap:14px;align-items:center;padding:11px 18px;border-top:1px solid var(--al-line);}
+  .in-num{width:30px;height:30px;border-radius:9px;background:var(--al-gry);display:grid;place-items:center;font-weight:700;font-size:13.5px;color:var(--ink-600);}
+  .in-item.s-ok .in-num{background:var(--success);color:#fff;} .in-item.s-ng .in-num{background:var(--danger);color:#fff;}
+  .in-name{font-weight:700;}
+  .in-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+  .in-chips span{font-size:12px;border-radius:6px;padding:0 8px;font-weight:600;background:var(--al-gry);color:var(--ink-600);}
+  .in-chips span.c-blu{background:var(--al-blu-bg);color:var(--al-blu);} .in-chips span.c-grn{background:var(--success-bg);color:var(--success);}
+  .in-chips span.c-amb{background:var(--al-amb-bg);color:var(--al-amb);} .in-chips span.c-red{background:var(--danger-bg);color:var(--danger);}
+  .in-hist{display:flex;gap:5px;justify-content:flex-end;}
+  .in-hist i{width:12px;height:12px;border-radius:4px;background:#dde3ea;}
+  .in-hist i.ok{background:#2fae6a;} .in-hist i.ng{background:#e0584a;} .in-hist i.na{background:#9aa6b2;} .in-hist i.cur{outline:2px solid var(--navy-900);outline-offset:1px;}
+  .in-yn{display:flex;gap:6px;justify-content:flex-end;align-items:center;}
+  .in-yn button{flex:1;border:1.5px solid var(--al-line);border-radius:10px;height:38px;font:700 14px 'Sarabun',sans-serif;color:var(--ink-400);background:#fff;cursor:pointer;}
+  .in-yn button:disabled{opacity:.4;cursor:default;}
+  .in-yn button.ok.on{background:var(--success);border-color:var(--success);color:#fff;}
+  .in-yn button.ng.on{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .in-noteb{width:36px;height:36px;border-radius:10px;border:1px solid var(--al-line);background:#fff;color:var(--ink-400);cursor:pointer;display:grid;place-items:center;padding:0;}
+  .in-noteb.has{background:var(--al-amb-bg);color:var(--al-amb);border-color:#f3dca3;}
+  .in-noteb svg{width:16px;height:16px;}
+  .insp-note{grid-column:2/-1;width:100%;font:inherit;font-size:14px;border:1px solid var(--al-line);border-radius:10px;padding:7px 10px;box-sizing:border-box;background:#fff;}
+  .in-note-ro{grid-column:2/-1;font-size:13.5px;color:var(--ink-600);}
+  .insp-foot{display:grid;grid-template-columns:2fr 1fr;gap:14px;padding:16px 18px;}
   .insp-foot textarea,.insp-foot input{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-sizing:border-box;}
   .insp-foot label{display:block;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:var(--navy-900);margin-bottom:5px;}
-  @media(max-width:760px){.insp-foot{grid-template-columns:1fr;}}
-  /* รายการตรวจรายเดือน (30 พ.ย. 2569): ช่องเดียวยาวคลุมทุกสัปดาห์ */
-  .insp-table td.wk.mo{text-align:center;}
-  .insp-table td.wk.mo .insp-sel,.insp-table td.wk.mo .insp-v{width:150px;}
-  .insp-table td.wk.mo .insp-hint{max-width:none;}
-  .insp-hint.link-ok{color:var(--success);font-weight:600;} .insp-hint.link-late{color:var(--danger);font-weight:600;}
-  .insp-freq{display:inline-block;margin-left:6px;font:500 10.5px 'Sarabun',sans-serif;color:var(--orange-500);border:1px solid #f3c79a;border-radius:999px;padding:0 7px;vertical-align:middle;}
+  @media(max-width:760px){
+    .al-kpis{grid-template-columns:1fr 1fr;gap:8px;} .al-kpi{padding:10px 14px;} .al-kpi b{font-size:28px;}
+    .al-row{grid-template-columns:52px minmax(0,1fr);gap:6px 12px;padding:12px;}
+    .al-row>:nth-child(n+3){grid-column:2;justify-self:start;}
+    .al-row>:empty{display:none;}
+    .al-day{align-self:start;}
+    .ct-tbl thead{display:none;}
+    .ct-tbl,.ct-tbl tbody,.ct-tbl tr,.ct-tbl td{display:block;}
+    .ct-tbl tr{border-top:1px solid var(--al-line);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;}
+    #panel-alerts .ct-tbl td{border:0;padding:0;}
+    .ct-tbl td.c-rt,.ct-tbl td.c-qty,.ct-tbl td.c-due{grid-column:1/-1;white-space:normal;}
+    .ct-tbl td.c-qty:empty{display:none;}
+    .insp-foot{grid-template-columns:1fr;}
+    .in-item{grid-template-columns:34px minmax(0,1fr) 36px;gap:8px 10px;padding:12px;}
+    .in-item>.in-num{grid-column:1;grid-row:1;}
+    .in-item>.in-main{grid-column:2;grid-row:1;}
+    .in-item>.in-noteb{grid-column:3;grid-row:1;}
+    .in-item>.in-hist{grid-column:2/-1;grid-row:2;justify-content:flex-start;}
+    .in-item>.in-hist:empty{display:none;}
+    .in-item>.in-yn{grid-column:1/-1;grid-row:3;} .in-yn button{height:44px;}
+    .insp-note,.in-note-ro{grid-column:1/-1;}
+  }
   .ii-row{display:grid;grid-template-columns:110px minmax(150px,1fr) 100px 150px 150px 34px;gap:8px;align-items:center;margin-bottom:8px;}
   .ii-row input,.ii-row select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-sizing:border-box;}
   @media(max-width:640px){.ii-row{grid-template-columns:1fr 1fr;}}
@@ -805,39 +818,27 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 
       </div>
 
-      <!-- ============ แจ้งเตือน ============ -->
+      <!-- ============ แจ้งเตือน (การ์ดสรุป กดเพื่อกรอง) ============ -->
       <div class="panel" id="panel-alerts">
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>แจ้งเตือน</h2>
-            <div class="toolbar"><button class="btn btn-ghost" id="al-task-btn" data-ic="pen" style="display:none" onclick="openTaskManager()">งานประจำ</button></div>
-          </div>
-          <div class="al-wrap" style="padding:20px;">
-          <div class="al-hero"><div class="big" id="al-hero-big"></div></div>
-          <div class="al-tl" id="alert-panel">
-            <div class="al-stage s-red"><h3>เร่งด่วนตอนนี้ <small>เลยกำหนด / เหลือ ≤ 3 วัน / เหตุฉุกเฉิน</small></h3><div id="al-red"></div></div>
-            <div class="al-stage s-leave" id="leave-approve-sec" style="display:none;"><h3>รอท่านอนุมัติ <small>ใบลา <span id="leave-approve-count"></span></small></h3><div id="leave-approve-list"></div></div>
-            <div class="al-stage s-week"><h3>ภายใน 7 วัน <small>รายงานที่ต้องส่ง</small></h3><div id="al-week"></div></div>
-            <div class="al-stage s-month"><h3>ภายใน 30 วัน และหลังจากนั้น</h3><div id="al-month"></div></div>
-            <div class="al-stage s-blue"><h3>แจ้งเตือนล่วงหน้า <small>ติดตามไว้</small></h3><div id="al-blue"></div></div>
-          </div>
-          </div>
+        <div class="al-top"><button class="btn btn-ghost" id="al-task-btn" data-ic="pen" style="display:none" onclick="openTaskManager()">งานประจำ</button></div>
+        <div class="al-kpis" id="al-kpis"></div>
+        <div id="al-leave-box">
+          <div id="leave-approve-sec" style="display:none;"><div class="al-sech"><i class="al-dot t-red"></i><h3>รอท่านอนุมัติ <small>ใบลา <span id="leave-approve-count"></span></small></h3></div><div id="leave-approve-list"></div></div>
         </div>
+        <div id="al-list"></div>
       </div>
 
       <!-- ============ ตรวจงานประจำสัปดาห์ (30 พ.ย. 2569 — แทนไฟล์ Excel ทะเบียนตรวจงานประจำสัปดาห์) ============ -->
       <div class="panel" id="panel-inspect">
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>ทะเบียนตรวจงานประจำสัปดาห์</h2>
-            <div class="toolbar">
-              <select id="insp-month" onchange="renderInspect()"></select>
-              <button class="btn btn-ghost" id="insp-items-btn" data-ic="pen" style="display:none" onclick="openInspectItems()">รายการตรวจ</button>
-              <button class="btn btn-primary" data-ic="print" onclick="printInspect()">พิมพ์</button>
-            </div>
+        <div class="in-head">
+          <h2>ตรวจงานประจำสัปดาห์</h2>
+          <div class="toolbar">
+            <select id="insp-month" onchange="renderInspect()"></select>
+            <button class="btn btn-ghost" id="insp-items-btn" data-ic="pen" style="display:none" onclick="openInspectItems()">รายการตรวจ</button>
+            <button class="btn btn-primary" data-ic="print" onclick="printInspect()">พิมพ์</button>
           </div>
-          <div id="insp-body" style="padding:16px 20px 20px;"></div>
         </div>
+        <div id="insp-body"></div>
       </div>
 
       <!-- ============ รายงานสรุป ============ -->
@@ -1536,8 +1537,12 @@ const TASK_SINCE_DEFAULT = '2026-11-30';
 const DEFAULT_TASKS = [
   {id:'fuel-result', task:'บัญชีการใช้น้ำมัน', note:'', freq:'monthly', day:5, offset:1, since:TASK_SINCE_DEFAULT},
   {id:'labor-daily', task:'บัญชีการจ่ายค่าจ้าง', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT},
-  {id:'ec1w', task:'รายงานการใช้เครื่องจักร (EC1-W)', note:'ประจำสัปดาห์', freq:'weekly', dow:1, since:TASK_SINCE_DEFAULT}
+  {id:'ec1w', task:'รายงานการใช้เครื่องจักร (EC1-W)', note:'ประจำสัปดาห์', freq:'weekly', dow:1, since:TASK_SINCE_DEFAULT},
+  {id:'mach-cond', task:'บัญชีสภาพย่อเครื่องจักร', note:'', freq:'monthly', day:-1, offset:0, since:TASK_SINCE_DEFAULT}
 ];
+/* งานประจำที่เพิ่มภายหลัง (30 พ.ย. 2569): ถ้าเคยบันทึกรายการงานประจำไว้แล้ว (alertTasks) จะเติมงานเหล่านี้ให้อัตโนมัติ
+   ยกเว้นงานที่ผู้ใช้กดลบเอง (เก็บ id ไว้ที่ alertTasksRemoved ไม่ให้เด้งกลับมา) */
+const TASKS_ADDED_LATER = ['mach-cond'];
 /* 30 พ.ย. 2569: ใช้ชื่อเดียวกับหน้าตรวจงาน — งานที่บันทึกไว้ด้วยชื่อเดิมแสดงชื่อใหม่ (บันทึกจริงเมื่อกดแก้ไขงานประจำครั้งถัดไป)
    บัญชีการจ่ายค่าจ้างส่ง "วันทำการสุดท้ายของเดือน" (day = -1) แทนวันสิ้นเดือนตามปฏิทิน */
 const TASK_RENAME = {
@@ -1546,7 +1551,10 @@ const TASK_RENAME = {
 };
 const DOW_FULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 function alertTasks(){
-  const arr = Array.isArray(D.main.alertTasks) ? D.main.alertTasks : DEFAULT_TASKS;
+  let arr = Array.isArray(D.main.alertTasks) ? D.main.alertTasks : DEFAULT_TASKS;
+  const removed = Array.isArray(D.main.alertTasksRemoved) ? D.main.alertTasksRemoved : [];
+  const add = DEFAULT_TASKS.filter(d=>TASKS_ADDED_LATER.includes(d.id) && !removed.includes(d.id) && !arr.some(t=>t && t.id===d.id));
+  if(add.length) arr = arr.concat(add);
   return arr.map(t=>{
     const m = t && TASK_RENAME[t.id]; if(!m || t.task!==m.from) return t;
     const n = Object.assign({}, t, {task:m.to});
@@ -1720,6 +1728,7 @@ function deleteTask(i){
   mainPatch(o=>{
     const arr = Array.isArray(o.alertTasks) ? o.alertTasks : JSON.parse(JSON.stringify(DEFAULT_TASKS));
     o.alertTasks = arr.filter(x=>x.id!==t.id);
+    if(TASKS_ADDED_LATER.includes(t.id)){ o.alertTasksRemoved = Array.isArray(o.alertTasksRemoved) ? o.alertTasksRemoved : []; if(!o.alertTasksRemoved.includes(t.id)) o.alertTasksRemoved.push(t.id); }
   }).then(()=>{ showToast('ลบงานประจำแล้ว'); openTaskManager(); }).catch(err=>alert('ลบไม่สำเร็จ: '+err.message));
 }
 /* รายการในการ์ดแจ้งเตือน: แสดง n รายการแรก ที่เหลือซ่อนไว้ กดปุ่ม "ดูทั้งหมด" เพื่อเปิด/ย่อ (เพิ่ม 26 พ.ย. 2569) */
@@ -1733,7 +1742,8 @@ function alToggleMore(btn){
   const open = !box.classList.toggle('hidden');
   btn.textContent = open ? 'ย่อรายการ' : `ดูทั้งหมด (อีก ${btn.dataset.n} ${btn.dataset.u})`;
 }
-function alertRowHTML(o){
+// แถวงาน 1 รายการ · tone = red / amb / blu (สีกล่องวันที่)
+function alertRowHTML(o, tone){
   const st = __alertState[o.id] || {};
   const doneInfo = o.checklist ? taskDoneInfo(o.id, o.checkKey, o.dueIso) : null;
   const done = !!doneInfo;
@@ -1747,12 +1757,13 @@ function alertRowHTML(o){
   const mine = !!(assignee && FBL.user && assignee===FBL.user.name);
   const asg = o.noAssign ? (o.assigneeText ? `<span class="a-assignee filled${mine?' mine':''}">👤 ${esc(o.assigneeText)}</span>` : '')
     : `<span class="a-assignee${assignee?' filled':''}${mine?' mine':''}" onclick="setAlertAssignee('${jsArg(o.id)}','${safeLabel}')">${assignee ? '👤 '+esc(assignee) : '+ มอบหมาย'}</span>`;
-  const when = o.dueIso ? `<span class="al-date">${esc(String(fmtDate(o.dueIso)).split(' ').slice(0,2).join(' '))}</span>` : '';
+  const iso = o.dueIso || o.dueDate || '';
+  const p = iso ? String(fmtDate(iso)).split(' ') : null;
+  const day = p ? `<div class="al-day t-${tone}"><b>${esc(p[0])}</b><small>${esc(p[1]||'')}</small></div>` : `<div class="al-day t-${tone}"><b>!</b></div>`;
   // ใครติ๊กว่าดำเนินการแล้ว เมื่อไร (ค่าเดิมก่อน 30 พ.ย. 2569 ไม่มีข้อมูลนี้)
-  if(done && doneInfo.at) o = Object.assign({}, o, { detail: (o.detail ? o.detail+' · ' : '') + '✓ ' + fmtDateTime(Date.parse(doneInfo.at)) + (doneInfo.by ? ' โดย '+doneInfo.by : '') });
-  // การ์ดที่มีรายการย่อย (สัญญา คำร้อง บุคลากร วัสดุ): หัวข้อ + จำนวนรวมอยู่บรรทัดเดียวกัน รายการด้านล่างเต็มความกว้าง (แก้ 26 พ.ย. 2569)
-  if(o.detailHTML) return `<div class="alert-row a-wide${done?' a-done':''}"><div class="a-head"><div class="a-left">${when}<div class="a-task">${esc(o.task)}</div></div><div class="a-right">${asg}${o.pillHTML}${check ? '<span class="a-act">'+check+'</span>' : ''}</div></div><div class="a-detail">${o.detailHTML}</div></div>`;
-  return `<div class="alert-row${done?' a-done':''}"><div class="a-left">${when}<div><div class="a-task">${esc(o.task)}</div><div class="a-detail">${o.detailHTML || esc(o.detail)}</div></div></div><div class="a-right">${asg}${o.pillHTML}${check ? '<span class="a-act">'+check+'</span>' : ''}</div></div>`;
+  let detail = o.detail || '';
+  if(done && doneInfo.at) detail = (detail ? detail+' · ' : '') + '✓ ' + fmtDateTime(Date.parse(doneInfo.at)) + (doneInfo.by ? ' โดย '+doneInfo.by : '');
+  return `<div class="al-row${done?' a-done':''}">${day}<div class="a-main"><div class="a-task">${esc(o.task)}</div><div class="a-detail">${esc(detail)}</div></div><div>${asg}</div><div>${o.pillHTML||''}</div><div class="a-act">${check}</div></div>`;
 }
 function computeAlerts(){
   const out = { red:[], yellow:[], blue:[] };
@@ -1782,54 +1793,37 @@ function computeAlerts(){
   yItems.forEach(it=>out.yellow.push({id:it.id, task:it.task, detail:it.detail, checklist:true, checkKey:it.key, dueIso:it.due, dd:it.dd, pillHTML:`<span class="pill pill-warn">${it.dd===0?'วันนี้':'อีก '+it.dd+' วัน'}</span>`}));
   // คำร้องทุกข์ค้างเกิน 7 วัน
   const oldC = D.complaints.filter(c=>c.status!=='ดำเนินการแล้วเสร็จ' && c.date && daysUntil(c.date)<=-7);
-  if(oldC.length) out.blue.push({id:'complaints-old', noAssign:true, task:'คำร้องทุกข์ค้างดำเนินการเกิน 7 วัน', detailHTML: alMore(oldC.map(c=>`<div>• ${esc(c.subject||'(ไม่ระบุเรื่อง)')} (${-daysUntil(c.date)} วัน)</div>`), 5, 'เรื่อง'), pillHTML:`<span class="pill pill-warn">${oldC.length} เรื่อง</span>`});
+  if(oldC.length) out.blue.push({id:'complaints-old', noAssign:true, task:'คำร้องทุกข์ค้างดำเนินการเกิน 7 วัน', n:oldC.length, short:'คำร้อง', detailHTML: alMore(oldC.map(c=>`<div>• ${esc(c.subject||'(ไม่ระบุเรื่อง)')} (${-daysUntil(c.date)} วัน)</div>`), 5, 'เรื่อง'), pillHTML:`<span class="pill pill-warn">${oldC.length} เรื่อง</span>`});
   // บุคลากรใกล้เกษียณ (ภายใน 1 ปี)
   const near = activeStaff().map(s=>({s, rd:retirementDate(s)})).filter(x=>x.rd && daysUntil(x.rd)>=0 && daysUntil(x.rd)<=365);
-  if(near.length) out.blue.push({id:'retire', noAssign:true, task:'บุคลากรใกล้เกษียณอายุราชการ (ภายใน 1 ปี)', detailHTML: alMore(near.map(x=>`<div>• ${esc(x.s.name)} — ${fmtDate(x.rd)}</div>`), 6, 'คน'), pillHTML:`<span class="pill pill-neutral">${near.length} คน</span>`});
-  // วัสดุต่ำกว่าจุดสั่งซื้อ
-  const low = materialsView().filter(m=>m.accountType==='ในบัญชี' && matStatus(m)==='low');
-  if(low.length) out.blue.push({id:'mat-low', noAssign:true, task:'วัสดุในบัญชีต่ำกว่าจุดสั่งซื้อ', detailHTML: alMore(low.map(m=>`<div>• ${esc(m.name)} คงเหลือ ${m.stock.toLocaleString('th-TH')} ${esc(m.unit)}</div>`), 6, 'รายการ'), pillHTML:`<span class="pill pill-neutral">${low.length} รายการ</span>`});
+  if(near.length) out.blue.push({id:'retire', noAssign:true, task:'บุคลากรใกล้เกษียณอายุราชการ (ภายใน 1 ปี)', n:near.length, short:'ใกล้เกษียณ', detailHTML: alMore(near.map(x=>`<div>• ${esc(x.s.name)} — ${fmtDate(x.rd)}</div>`), 6, 'คน'), pillHTML:`<span class="pill pill-neutral">${near.length} คน</span>`});
   // งานสัญญา (เพิ่ม 17 ต.ค. 2569 — ข้อมูลอยู่ที่ระบบที่ 2 แท็บ "งานสัญญา"): ค้ำประกันใกล้หมด / สัญญาใกล้สิ้นสุด
   const cts = (D.contracts||[]).filter(c=>c.status!=='ยกเลิกสัญญา');
   const ctIso = v => String(v||'').slice(0,10);
-  // แสดงสัญญาแบบ 2 บรรทัด (แก้ 26 พ.ย. 2569): บรรทัด 1 = รย.XX/XXXX · ประเภทงาน · ทล. ตอน กม.–กม. · ปริมาณงาน / บรรทัด 2 = ข้อความเตือน
+  // แถวในตารางสัญญา (30 พ.ย. 2569): เลขสัญญา+ประเภท / สายทาง / ปริมาณ แยกคอลัมน์ — กำหนดและจำนวนวันมาจาก sub
   const ctKm = v => { v = Math.round((Number(v)||0)*1000)/1000; const w = Math.floor(v+1e-9); return w+'+'+String(Math.round((v-w)*1000)).padStart(3,'0'); };
   const ctRanges = c => { let r = c.rangesJson; if(typeof r==='string'){ try{ r = JSON.parse(r); }catch(e){ r = []; } } return Array.isArray(r) ? r : []; };
-  const ctHead = c => {
-    const rs = ctRanges(c), parts = [];
-    parts.push(`<span class="ct-a-no">${esc(c.contractNo || '(ไม่ระบุเลขสัญญา)')}</span>`);
-    if(c.workType) parts.push(`<span class="ct-a-type ${c.workType==='ไฟฟ้า'?'ty-elec':c.workType==='ผิวทาง'?'ty-pave':''}">งาน${esc(c.workType)}</span>`);
+  const ctCells = c => {
+    const rs = ctRanges(c);
+    const noHTML = `<span class="ct-a-no">${esc(c.contractNo || '(ไม่ระบุเลขสัญญา)')}</span>`
+      + (c.workType ? `<br><span class="ct-a-type ${c.workType==='ไฟฟ้า'?'ty-elec':c.workType==='ผิวทาง'?'ty-pave':''}">งาน${esc(c.workType)}</span>` : '');
+    let rtHTML = '';
     if(rs.length){
       // ตอน = ชื่อตอนควบคุมจากฐานกลาง (หาไม่ได้ใช้เลขตอน) · กม. แบบ "กม.0+000 - กม.0+500" (แก้ 26 พ.ย. 2569)
       const sec = r => { const s = window.CTFollow ? CTFollow.section(r.route, r.controlNo, r.k1) : {controlNo:String(r.controlNo||''), name:''};
         return s.name ? ` <span title="ตอนควบคุม ${esc(s.controlNo)}">ตอน ${esc(s.name)}</span>` : (s.controlNo ? ' ตอน '+esc(s.controlNo) : ''); };
       const rt = rs.slice(0,2).map(r=>`<b>ทล.${esc(r.route)}</b>${sec(r)} กม.${ctKm(r.k1)} - กม.${ctKm(r.k2)}${!c.workQty && r.qty?' ('+esc(r.qty)+')':''}`).join(' , ');
-      parts.push(`<span class="ct-a-rt">${rt}${rs.length>2?` +อีก ${rs.length-2} ช่วง`:''}</span>`);
-    } else if(c.name) parts.push(`<span>${esc(String(c.name).length>60 ? String(c.name).slice(0,60)+'…' : c.name)}</span>`);
-    if(c.workQty) parts.push(`<span class="ct-a-qty">ปริมาณ ${esc(c.workQty)}</span>`);
-    return parts.join('');
+      rtHTML = `<span class="ct-a-rt">${rt}${rs.length>2?` +อีก ${rs.length-2} ช่วง`:''}</span>`;
+    } else if(c.name) rtHTML = esc(String(c.name).length>60 ? String(c.name).slice(0,60)+'…' : c.name);
+    return { noHTML, rtHTML, qtyHTML: c.workQty ? esc(c.workQty) : '' };
   };
-  // tone = red / amber / blue (สีแถบซ้าย) · msg = ข้อความเตือน (HTML ที่ escape แล้ว)
-  const ctItem = (c, msg, tone) => `<div class="ct-a t-${tone||'blue'}"><div class="ct-a-l1">${ctHead(c)}</div><div class="ct-a-l2">${msg}</div></div>`;
-  const ctDays = (d, hot) => `<span class="${hot?'hot':'warm'}">${d<0?'เลยมา '+(-d):'เหลือ '+d} วัน</span>`;
-  const ctList = (arr, key) => alMore(arr.map(x=>ctItem(x.c, `สิ้นสุดสัญญา <b>${fmtDate(ctIso(x.c.endDate))}</b> · ${ctDays(x[key], x[key]<=15)}`, x[key]<=15?'red':'amber')), 5, 'สัญญา');
   // ติดตามสัญญาหลังรับพื้นที่คืน (26 พ.ย. 2569): วัดค่าสะท้อนแสง (แจ้งแขวง) / ตรวจความเสียหาย — เกณฑ์อยู่ใน contract-followup.js
   // แต่ละรายการมีปุ่ม "บันทึก" (ผู้บริหารหรือเจ้าหน้าที่) เปิดหน้าต่างบันทึกวันแจ้งแขวง / วันตรวจ / ผลตรวจ
   const canFU = !!(window.CTFollow && CTFollow.canEdit());
-  const fuItem = (c, x) => {
-    const btn = canFU && c.id ? `<button type="button" class="btn btn-ghost btn-sm ct-a-btn" onclick="ctFollowOpen('${jsArg(c.id)}')">บันทึก</button>` : '';
-    return `<div class="ct-a t-${x.level}"><div class="ct-a-l1">${ctHead(c)}</div><div class="ct-a-l2 ct-a-fu"><span><span class="lv-${x.level}">${esc(x.text)}</span> · ${fuEmph(x.sub, x.level)}</span>${btn}</div></div>`;
-  };
-  // เน้นข้อความบรรทัด 2: วันที่ตัวหนา · จำนวนวัน (เหลือ/เลยมา/อีก N วัน) สีตามระดับเตือน (แดง/ส้ม/กรมท่า)
-  const TH_MON = 'ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.';
-  const reDate = new RegExp('(\\d{1,2} (?:' + TH_MON + ') \\d{2})', 'g');
-  function fuEmph(s, lv){
-    const cls = lv==='red' ? 'hot' : lv==='amber' ? 'warm' : 'navy';
-    return esc(s).replace(reDate, '<b>$1</b>').replace(/((?:เหลือ|เลยมา|อีก) \d+ วัน|วันนี้)/g, `<span class="${cls}">$1</span>`);
-  }
   const fuCard = (id, task, arr, group, pillCls) => {
     if(!arr.length) return;
-    out[group].push({id, noAssign:true, task, detailHTML: alMore(arr.sort((a,b)=>(a.x.d??0)-(b.x.d??0)).map(o=>fuItem(o.c, o.x)), 5, 'สัญญา'), pillHTML:`<span class="pill ${pillCls}">${arr.length} สัญญา</span>`});
+    const rows = arr.sort((a,b)=>(a.x.d??0)-(b.x.d??0)).map(({c, x})=>Object.assign(ctCells(c), {id:c.id, canFU:!!(canFU && c.id), text:x.text, sub:x.sub, level:x.level}));
+    out[group].push({id, noAssign:true, task, rows, tone: pillCls==='pill-danger'?'red':pillCls==='pill-warn'?'amb':'blu', pillHTML:`<span class="pill ${pillCls}">${arr.length} สัญญา</span>`});
   };
   const rf = [], dm = [];
   if(window.CTFollow) cts.forEach(c=>{
@@ -1841,7 +1835,9 @@ function computeAlerts(){
   fuCard('ct-dmg-red', 'ตรวจความเสียหายก่อนคืนค้ำประกัน (เหลือไม่เกิน 1 เดือน)', dm.filter(o=>o.x.level==='red'), 'red', 'pill-danger');
   const endSoon = cts.filter(c=>c.status!=='ระงับงาน' && !ctIso(c.deliveryDate) && ctIso(c.endDate) && (!ctIso(c.startDate) || daysUntil(ctIso(c.startDate))<=0) && daysUntil(ctIso(c.endDate))>=0 && daysUntil(ctIso(c.endDate))<=60)
     .map(c=>({c, d:daysUntil(ctIso(c.endDate))})).sort((a,b)=>a.d-b.d);
-  if(endSoon.length) out.blue.push({id:'ct-end-60', noAssign:true, task:'สัญญาใกล้สิ้นสุด (ภายใน 60 วัน)', detailHTML:ctList(endSoon,'d'), pillHTML:`<span class="pill pill-neutral">${endSoon.length} สัญญา</span>`});
+  if(endSoon.length) out.blue.push({id:'ct-end-60', noAssign:true, task:'สัญญาใกล้สิ้นสุด (ภายใน 60 วัน)', tone:'blu',
+    rows: endSoon.map(x=>Object.assign(ctCells(x.c), {id:x.c.id, canFU:false, text:'', level: x.d<=15?'red':'amber', sub:`สิ้นสุดสัญญา ${fmtDate(ctIso(x.c.endDate))} · เหลือ ${x.d} วัน`})),
+    pillHTML:`<span class="pill pill-neutral">${endSoon.length} สัญญา</span>`});
   fuCard('ct-refl-prep', 'เตรียมทำหนังสือแจ้งแขวง ขอวัดค่าสะท้อนแสง (ภายใน 60 วัน)', rf.filter(o=>o.x.level==='amber'), 'blue', 'pill-warn');
   fuCard('ct-dmg-amber', 'ตรวจความเสียหาย — ใกล้ถึงกำหนด / เลยรอบ', dm.filter(o=>o.x.level==='amber'), 'blue', 'pill-warn');
   // ส่งหนังสือแจ้งแขวงแล้ว = จบรอบนั้น (หมวดไม่รู้วันที่เขตมาวัดจริง) จึงไม่มีการ์ด "รอเขตมาวัด" แล้ว
@@ -1849,34 +1845,98 @@ function computeAlerts(){
   inspectAlerts(out);
   return out;
 }
+/* ---------- วาดหน้าแจ้งเตือน: การ์ดสรุป 4 ใบ (กดเพื่อกรอง) + หมวดรายการ (30 พ.ย. 2569) ---------- */
+let __alFilter = 'all';               // all / today / week / ct / watch
+const __alOpen = {}, __alAll = {};    // การ์ดที่เปิดค้างไว้ / การ์ดสัญญาที่กด "ดูทั้งหมด" (จำไว้ตอนวาดใหม่)
+function alSetFilter(f){ __alFilter = __alFilter===f ? 'all' : f; renderAlerts(); }
+function alShowAll(id){ __alAll[id] = !__alAll[id]; renderAlerts(); }
+function alGroupHTML(id, open, tone, title, pill, body){
+  const isOpen = id in __alOpen ? __alOpen[id] : open;
+  return `<details class="alc al-grp"${isOpen?' open':''} ontoggle="__alOpen['${jsArg(id)}']=this.open"><summary><i class="al-dot t-${tone}"></i><h3>${esc(title)}</h3>${pill}</summary>${body}</details>`;
+}
+// ตารางสัญญา: ครบกำหนด + จำนวนวันแยกคอลัมน์ · ข้อความเตือนแสดงในแถวเฉพาะเมื่อในการ์ดเดียวกันต่างกัน (ไม่ซ้ำทุกแถว)
+function alContractHTML(o, tone){
+  const limit = tone==='red' ? 10 : 5;
+  const all = !!__alAll[o.id], rows = all ? o.rows : o.rows.slice(0, limit);
+  const mixed = new Set(o.rows.map(r=>r.text||'')).size > 1;
+  const toneOf = lv => lv==='red' ? 'red' : lv==='amber' ? 'amb' : 'blu';
+  const body = rows.map(r=>{
+    const parts = String(r.sub||'').split(' · ').map(s=>s.replace(/^ขอวัดค่าสะท้อนแสง /,'')).filter(Boolean);
+    const isDays = s=>/^(?:(?:เหลือ|เลยมา|อีก) \d+ วัน|วันนี้)$/.test(s);
+    const days = parts.find(isDays) || '', info = parts.filter(s=>!isDays(s));
+    const main = info.find(s=>s.indexOf('ครบ')===0) || info.find(s=>s.indexOf('คืนค้ำ')===0) || info[0] || '';
+    const rest = info.filter(s=>s!==main);
+    const cls = /^เลยมา/.test(days) || r.level==='red' ? 'pill-danger' : r.level==='amber' ? 'pill-warn' : 'pill-in';
+    const btn = r.canFU ? `<button type="button" class="btn btn-ghost btn-sm" onclick="ctFollowOpen('${jsArg(r.id)}')">บันทึก</button>` : '';
+    return `<tr><td>${r.noHTML}${mixed&&r.text?`<small class="t-${toneOf(r.level)}">${esc(r.text)}</small>`:''}</td><td class="c-rt">${r.rtHTML}</td><td class="c-qty">${r.qtyHTML}</td><td class="c-due">${esc(main)}${rest.map(s=>`<small>${esc(s)}</small>`).join('')}</td><td>${days?`<span class="pill ${cls}">${esc(days)}</span>`:''}</td><td>${btn}</td></tr>`;
+  }).join('');
+  const more = o.rows.length>limit ? `<button type="button" class="al-allbtn" onclick="alShowAll('${jsArg(o.id)}')">${all?'ย่อรายการ':`ดูทั้งหมด (อีก ${o.rows.length-limit} สัญญา)`}</button>` : '';
+  return `<table class="ct-tbl"><thead><tr><th>สัญญา</th><th>สายทาง</th><th>ปริมาณ</th><th>กำหนด</th><th>สถานะ</th><th></th></tr></thead><tbody>${body}</tbody></table>${more}`;
+}
 function renderAlerts(){
   const a = computeAlerts();
-  const empty = '<div class="al-empty">ไม่มีรายการ</div>';
-  // งานประจำที่เหลือ ≤ 3 วันและยังไม่ติ๊กว่าทำแล้ว → ย้ายขึ้นไป "เร่งด่วนตอนนี้"
   const isDone = o => !!(o.checklist && taskDoneInfo(o.id, o.checkKey, o.dueIso));
   const rowKey = o => o.id+'|'+(o.checkKey||'');
+  const byDue = (x,y)=>(x.dd==null?-1e9:x.dd)-(y.dd==null?-1e9:y.dd);
+  // แบ่งหมวดของหน้าแจ้งเตือน (ต้องทำก่อนจัดลำดับสำหรับหน้าภาพรวมด้านล่าง)
+  const ctCards = a.red.concat(a.blue).filter(o=>o.rows);
+  const watch = a.blue.filter(o=>!o.rows);
+  const today = a.red.filter(o=>!o.rows).concat(a.yellow.filter(o=>o.dd<=0)).sort(byDue);
+  const week = a.yellow.filter(o=>o.dd>0 && o.dd<=7).sort(byDue);
+  const later = a.yellow.filter(o=>o.dd>7).sort(byDue);
+  // งานประจำที่เหลือ ≤ 3 วันและยังไม่ติ๊กว่าทำแล้ว → นับเป็นเร่งด่วน (ตัวเลขบนแท็บ + หน้าภาพรวม)
   const urgent = a.yellow.filter(o=>o.dd<=3 && !isDone(o)).sort((x,y)=>x.dd-y.dd)
     .map(o=>({...o, pillHTML:`<span class="pill pill-danger">${o.dd===0?'ครบกำหนดวันนี้':'อีก '+o.dd+' วัน'}</span>`}));
+  const urgentOf = o => urgent.find(u=>rowKey(u)===rowKey(o)) || o;
+
+  /* ----- การ์ดสรุป ----- */
+  const open = list => list.filter(o=>!isDone(o));
+  const tOpen = open(today), wOpen = open(week);
+  const nLeave = __pendingLeaves.length;
+  const isEm = o=>String(o.id).indexOf('em-')===0, isNg = o=>String(o.id).indexOf('insp-ng')===0;
+  const ddOf = o => o.dd!=null ? o.dd : o.due;
+  const nEm = tOpen.filter(isEm).length, nNg = tOpen.filter(isNg).length;
+  const nNow = tOpen.filter(o=>!isEm(o) && !isNg(o) && ddOf(o)===0).length;
+  const nLate = tOpen.length - nEm - nNg - nNow;
+  const join = arr => arr.filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(' · ');
+  const ctCount = ids => ctCards.filter(o=>ids.indexOf(o.id)!==-1).reduce((s,o)=>s+o.rows.length, 0);
+  const watchN = watch.reduce((s,o)=>s+(o.n||0), 0);
+  const kpi = (f, tone, n, label, sub)=>`<button type="button" class="al-kpi t-${tone}${__alFilter===f?' on':''}" aria-pressed="${__alFilter===f}" onclick="alSetFilter('${f}')"><b>${n}</b><span>${label}</span><small>${esc(sub||'ไม่มีรายการ')}</small></button>`;
+  document.getElementById('al-kpis').innerHTML =
+      kpi('today','red', tOpen.length+nLeave, nLate||nEm||nNg ? 'ต้องทำตอนนี้' : 'ต้องทำวันนี้', join([['ใบลา',nLeave],['ฉุกเฉิน',nEm],['เลยกำหนด',nLate],['รอแก้ไข',nNg],['ครบวันนี้',nNow]]))
+    + kpi('week','amb', wOpen.length, 'ภายใน 7 วัน', wOpen.length ? 'ใกล้สุด '+fmtDate(wOpen[0].dueIso) : '')
+    + kpi('ct','blu', ctCards.reduce((s,o)=>s+o.rows.length, 0), 'งานสัญญา', join([['สะท้อนแสง',ctCount(['ct-refl-red','ct-refl-prep'])],['ความเสียหาย',ctCount(['ct-dmg-red','ct-dmg-amber','ct-dmg-blue'])],['ใกล้สิ้นสุด',ctCount(['ct-end-60'])]]))
+    + kpi('watch','gry', watchN, 'ติดตามไว้', watch.map(o=>o.short+' '+o.n).join(' · '));
+
+  /* ----- หมวดรายการ ----- */
+  const show = f => __alFilter==='all' || __alFilter===f;
+  const head = (tone, title)=>`<div class="al-sech"><i class="al-dot t-${tone}"></i><h3>${title}</h3></div>`;
+  // รายการที่ติ๊กแล้วพับไว้ท้ายหมวด ไม่ให้รกจอ
+  const rowsHTML = (list, tone, empty)=>{
+    const op = open(list), dn = list.filter(isDone);
+    return (op.length ? `<div class="alc">${op.map(o=>alertRowHTML(urgentOf(o), tone)).join('')}</div>` : (dn.length ? '' : `<div class="alc"><div class="al-empty">${empty}</div></div>`))
+      + (dn.length ? `<details class="al-done"><summary>ดำเนินการแล้ว ${dn.length} รายการ</summary><div class="alc">${dn.map(o=>alertRowHTML(o, tone)).join('')}</div></details>` : '');
+  };
+  let html = '';
+  if(show('today')) html += head('red', nLate||nEm||nNg ? 'เลยกำหนด / ต้องทำตอนนี้' : 'วันนี้') + rowsHTML(today, 'red', 'ไม่มีรายการ 👍');
+  if(show('week')) html += head('amb','ภายใน 7 วัน') + rowsHTML(week, 'amb', 'ไม่มีรายการ');
+  if(show('ct')){
+    const order = ['ct-refl-red','ct-dmg-red','ct-refl-prep','ct-dmg-amber','ct-dmg-blue','ct-end-60'];
+    const sorted = ctCards.slice().sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));
+    html += head('blu','งานสัญญา') + (sorted.map((o,i)=>alGroupHTML(o.id, i===0 || o.tone==='red' || (__alFilter==='ct' && o.tone==='amb'), o.tone, o.task, o.pillHTML, alContractHTML(o, o.tone))).join('')
+      || '<div class="alc"><div class="al-empty">ไม่มีรายการ</div></div>');
+  }
+  if(__alFilter==='all' && later.length) html += head('blu','ถัดไป') + rowsHTML(later, 'blu', 'ไม่มีรายการ');
+  if(show('watch') && (watch.length || __alFilter==='watch')) html += head('gry','ติดตามไว้') + (watch.map(o=>alGroupHTML(o.id, __alFilter==='watch', 'gry', o.task, o.pillHTML, `<div class="al-grp-list">${o.detailHTML}</div>`)).join('')
+      || '<div class="alc"><div class="al-empty">ไม่มีรายการ</div></div>');
+  document.getElementById('al-leave-box').style.display = show('today') ? '' : 'none';
+  document.getElementById('al-list').innerHTML = html;
+  const tmBtn = document.getElementById('al-task-btn'); if(tmBtn) tmBtn.style.display = canManageTasks() ? '' : 'none';
+
+  /* ----- ตัวเลขบนแท็บ + สรุปย่อในหน้าภาพรวม (เกณฑ์เดิม) ----- */
   // เลยกำหนด/ฉุกเฉินขึ้นก่อน (งานประจำที่เลยกำหนดเรียงจากเลยนานสุด) ตามด้วยงานใกล้ครบ
   a.red = a.red.filter(o=>o.dd==null).concat(a.red.filter(o=>o.dd!=null).sort((x,y)=>x.dd-y.dd), urgent);
   const rest = a.yellow.filter(o=>!urgent.some(u=>rowKey(u)===rowKey(o)));
-  // รายการที่ติ๊กแล้วพับไว้ท้ายกลุ่ม ไม่ให้รกจอ (แก้ 30 พ.ย. 2569)
-  const stageHTML = list => {
-    const open = list.filter(o=>!isDone(o)), dn = list.filter(isDone);
-    return (open.map(alertRowHTML).join('') || (dn.length ? '' : empty))
-      + (dn.length ? `<details class="al-done"><summary>ดำเนินการแล้ว ${dn.length} รายการ</summary>${dn.map(alertRowHTML).join('')}</details>` : '');
-  };
-  const wk = rest.filter(o=>o.dd<=7).sort((x,y)=>x.dd-y.dd), mo = rest.filter(o=>o.dd>7).sort((x,y)=>x.dd-y.dd);
-  document.getElementById('al-red').innerHTML = a.red.map(alertRowHTML).join('') || '<div class="al-empty">ไม่มีรายการ 👍</div>';
-  document.getElementById('al-week').innerHTML = stageHTML(wk);
-  document.getElementById('al-month').innerHTML = stageHTML(mo);
-  const tmBtn = document.getElementById('al-task-btn'); if(tmBtn) tmBtn.style.display = canManageTasks() ? '' : 'none';
-  document.getElementById('al-blue').innerHTML = a.blue.map(alertRowHTML).join('') || empty;
-  const hero = [];
-  if(__pendingLeaves.length) hero.push(`มี ${__pendingLeaves.length} ใบลารอท่านอนุมัติ`);
-  if(a.red.length) hero.push(`งานด่วน ${a.red.length} เรื่อง`);
-  hero.push(`งานถึงกำหนดใน 7 วัน ${wk.filter(o=>!isDone(o)).length} งาน`);
-  document.getElementById('al-hero-big').textContent = hero.join(' · ');
   const badge = document.getElementById('alerts-tab-badge');
   const badgeN = a.red.length + __pendingLeaves.length; // ด่วน + ใบลารออนุมัติ
   if(badgeN){ badge.textContent = badgeN; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
@@ -1900,9 +1960,9 @@ const INSPECT_DEFAULT = [
   ['i02','บัญชีและการเงิน','ใบลาเจ้าหน้าที่','leave'],
   ['i03','บัญชีและการเงิน','บัญชีการจ่ายค่าจ้าง','','monthly','labor-daily'],
   ['i04','เครื่องจักร','ใบขออนุญาตใช้รถส่วนกลาง','vehreq'],
-  ['i05','เครื่องจักร','EC-1','eclog'],
+  ['i05','เครื่องจักร','EC1-W','eclog'],
   ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel','monthly','fuel-result'],
-  ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร',''],
+  ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร','','monthly','mach-cond'],
   ['i08','พัสดุ','สมุดทะเบียนใบเบิก',''],
   ['i09','พัสดุ','ใบเบิก-จ่ายพัสดุแขวงฯ (พ.1-02)','mat'],
   ['i10','พัสดุ','ใบเบิก-จ่ายพัสดุหมวดฯ (พ.1-02)','mat'],
@@ -1916,7 +1976,7 @@ const INSPECT_DEFAULT = [
    item.freq = 'weekly' | 'monthly' — รายเดือนเก็บผลที่ r[itemId].m (ช่องเดียวต่อเดือน) · fix key 'itemId|m'
    item.task = id ของงานประจำ (alertTasks) — ใต้ช่องแสดงสถานะ "ส่งแล้ว/ยังไม่ส่ง" ของงวดเดือนนั้น (ข้อมูลจากการกด "ดำเนินการแล้ว" ไม่เก็บซ้ำ)
    รายการที่บันทึกไว้ก่อนมีช่องนี้ (ไม่มี freq/task): i03/i06 ใช้ค่าตั้งต้นใหม่ด้านบน, รายการอื่นเป็นรายสัปดาห์ */
-const INSP_LEGACY = { i03:{from:'บัญชีแรงงาน'}, i06:{} };
+const INSP_LEGACY = { i03:{from:'บัญชีแรงงาน'}, i06:{}, i07:{} };
 function inspNormItem(it){
   if(!it || ('freq' in it)) return it;
   const d = INSPECT_DEFAULT.find(x=>x.id===it.id), L = INSP_LEGACY[it.id];
@@ -1942,8 +2002,9 @@ function inspLinkStatus(it, mk){
   const due = taskDueFor(t, mk), info = taskDoneInfo(t.id, mk, due), today = todayISO();
   const dShort = iso=>String(fmtDate(iso)).split(' ').slice(0,2).join(' ');
   if(info){
-    const at = info.at ? dShort(isoOf(new Date(Date.parse(info.at)))) : '';
-    return {t:'✓ ส่งแล้ว'+(at?' '+at:'')+(info.by?' · '+info.by:''), f:t.task+': ส่งแล้ว'+(info.at?' '+fmtDateTime(Date.parse(info.at)):'')+(info.by?' โดย '+info.by:''), cls:'link-ok'};
+    // 30 พ.ย. 2569: ไม่แสดงชื่อผู้ส่ง · วันที่ส่งย้ายไปแสดงในช่องหมายเหตุ (sent)
+    const sent = info.at ? 'ส่งแล้ว '+fmtDate(isoOf(new Date(Date.parse(info.at)))) : '';
+    return {t:'✓ ส่งแล้ว', f:t.task+': '+(sent || 'ส่งแล้ว'), cls:'link-ok', sent};
   }
   if(due < today && due >= (t.since||'0000-00-00')) return {t:`ยังไม่ส่ง · เลยกำหนด ${-daysUntil(due)} วัน (${dShort(due)})`, f:t.task+': '+taskSchedText(t), cls:'link-late'};
   if(due===today) return {t:'กำหนดส่งวันนี้ · ยังไม่ส่ง', f:t.task+': '+taskSchedText(t), cls:'warn'};
@@ -1958,7 +2019,10 @@ function canInspect(){ return canManageTasks(); }
 // ไม่วาดหน้าตรวจงานใหม่ระหว่างกำลังพิมพ์หมายเหตุ/สรุป (ข้อมูลจากเครื่องอื่นเข้ามา) — ข้อความที่พิมพ์ค้างจะไม่หาย
 function inspectOpen(){ const p = document.getElementById('panel-inspect'); if(!(p && p.classList.contains('active'))) return false;
   const a = document.activeElement; return !(a && a.closest && a.closest('#insp-body') && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
-function inspectItems(){ const I = D.main.inspect; return (I && Array.isArray(I.items) && I.items.length) ? I.items.map(inspNormItem) : INSPECT_DEFAULT; }
+// ชื่อเดิมที่บันทึกไว้แล้ว → ชื่อใหม่ (30 พ.ย. 2569: EC-1 → EC1-W) บันทึกจริงเมื่อกดบันทึกในหน้าต่าง "รายการตรวจ" ครั้งถัดไป
+const INSP_RENAME = { i05:{from:'EC-1', to:'EC1-W'} };
+function inspRenameItem(it){ const m = it && INSP_RENAME[it.id]; return (m && it.name===m.from) ? Object.assign({}, it, {name:m.to}) : it; }
+function inspectItems(){ const I = D.main.inspect; return (I && Array.isArray(I.items) && I.items.length) ? I.items.map(inspNormItem).map(inspRenameItem) : INSPECT_DEFAULT; }
 function inspectMonth(mk){ const I = D.main.inspect; return (I && I.m && I.m[mk]) || {}; }
 function ensureInspect(o, mk){
   o.inspect = o.inspect || {};
@@ -1985,7 +2049,7 @@ function inspWeekText(mk, w){ return `สัปดาห์ที่ ${w.n} (${w
 /* ---------- แจ้งเตือนจากการตรวจงาน (เรียกจาก computeAlerts) ---------- */
 function inspectAlerts(out){
   const today = todayISO(), items = inspectItems(), N = inspWeeklyItems().length;
-  const goBtn = `<button type="button" class="btn btn-primary btn-sm" onclick="gotoTab('inspect')">ไปตรวจ</button>`;
+  const goBtn = (mk, wk) => `<button type="button" class="btn btn-primary btn-sm" onclick="inspGo('${mk}','${wk}')">ไปตรวจ</button>`;
   // รายการตรวจรายเดือนที่ยังไม่บันทึกผล (เดือนนี้/เดือนก่อน): เลยวันกำหนด → เร่งด่วน · เหลือ ≤ 7 วัน → ภายใน 7 วัน
   if(canInspect()) [monthAdd(monthKeyNow(), -1), monthKeyNow()].forEach(mk=>{
     const r = inspectMonth(mk).r || {};
@@ -1994,24 +2058,24 @@ function inspectAlerts(out){
       const due = inspMonthlyDue(it, mk); if(due < INSPECT_SINCE) return;
       const dd = daysUntil(due), task = `ตรวจงานรายเดือน: ${it.name} — เดือน ${cycleLabelShort(mk)}`;
       const ls = inspLinkStatus(it, mk), detail = 'ยังไม่บันทึกผลตรวจ' + (ls ? ' · '+ls.t : '');
-      if(dd < 0) out.red.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn, dd,
+      if(dd < 0) out.red.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn(mk,'m'), dd,
         pillHTML:`<span class="pill pill-danger">เลยกำหนด ${-dd} วัน</span>`});
-      else if(dd <= 7) out.yellow.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn, dueIso:due, dd,
+      else if(dd <= 7) out.yellow.push({id:'insp-m-'+mk+'-'+it.id, noAssign:true, assigneeText: it.assignee || '', task, detail, actHTML:goBtn(mk,'m'), dueIso:due, dd,
         pillHTML:`<span class="pill pill-warn">${dd===0?'วันนี้':'อีก '+dd+' วัน'}</span>`});
     });
   });
   if(canInspect() && N){
     const cw = inspWeekOf(today), pw = cw && inspPrevWeek(cw);
-    const go = goBtn;
+    // ปุ่มไปตรวจของรายการรายสัปดาห์
     if(pw && pw.to >= INSPECT_SINCE){
       const f = inspFilled(pw.mk, pw.key);
-      if(f < N) out.red.push({id:'insp-prev', noAssign:true, task:'ตรวจงานประจำสัปดาห์ยังไม่ครบ — '+inspWeekText(pw.mk, pw), detail:`บันทึกผลแล้ว ${f}/${N} รายการ`, actHTML:go,
+      if(f < N) out.red.push({id:'insp-prev', noAssign:true, task:'ตรวจงานประจำสัปดาห์ยังไม่ครบ — '+inspWeekText(pw.mk, pw), detail:`บันทึกผลแล้ว ${f}/${N} รายการ`, actHTML:goBtn(pw.mk, pw.key),
         pillHTML:`<span class="pill pill-danger">เลยกำหนด ${-daysUntil(pw.to)} วัน</span>`});
     }
     if(cw && cw.to >= INSPECT_SINCE){
       const f = inspFilled(cw.mk, cw.key);
       if(f < N){ const dd = daysUntil(cw.to);
-        out.yellow.push({id:'insp-cur', noAssign:true, task:'ตรวจงานประจำสัปดาห์ — '+inspWeekText(cw.mk, cw), detail:`บันทึกผลแล้ว ${f}/${N} รายการ`, actHTML:go, dueIso:cw.to, dd,
+        out.yellow.push({id:'insp-cur', noAssign:true, task:'ตรวจงานประจำสัปดาห์ — '+inspWeekText(cw.mk, cw), detail:`บันทึกผลแล้ว ${f}/${N} รายการ`, actHTML:goBtn(cw.mk, cw.key), dueIso:cw.to, dd,
           pillHTML:`<span class="pill pill-warn">${dd===0?'วันนี้':'อีก '+dd+' วัน'}</span>`}); }
     }
   }
@@ -2056,7 +2120,7 @@ function inspHint(kind, w){
   const days = arr=> new Set(arr.map(x=>String(x.date||'').slice(0,10))).size;
   const withChk = (label, arr, chk)=>{
     // ข้อความสั้น 1 บรรทัด (ข้อความเต็มอยู่ใน f — แสดงเมื่อชี้เมาส์)
-    if(!arr.length) return {t:`${label} · ไม่มี`, f:`${label}: ไม่มีรายการ`};
+    if(!arr.length) return {none:true, t:`${label} · ไม่มี`, f:`${label}: ไม่มีรายการ`};
     const d = days(arr), c = checked(chk);
     return {t:`${label} ${arr.length}` + (c==null ? '' : ` · ตรวจ ${c}/${d} วัน`),
       f:`${label} ${arr.length} รายการ ${d} วัน` + (c==null ? '' : ` · ตรวจแล้ว ${c} วัน`), warn: c!=null && c<d};
@@ -2064,10 +2128,10 @@ function inspHint(kind, w){
   switch(kind){
     case 'leave': {
       const lv = D.leave.filter(r=>r.status!=='cancelled' && r.approval!=='rejected' && inW(r.from)); const pend = lv.filter(r=>r.approval==='pending').length;
-      return {t: lv.length ? `ใบลา ${lv.length}`+(pend?` · รอ ${pend}`:'') : 'ใบลา · ไม่มี',
+      return {none: !lv.length, t: lv.length ? `ใบลา ${lv.length}`+(pend?` · รอ ${pend}`:'') : 'ใบลา · ไม่มี',
         f: lv.length ? `ใบลา ${lv.length} ใบ`+(pend?` · รออนุมัติ ${pend}`:'') : 'ใบลา: ไม่มีรายการ', warn: pend>0};
     }
-    case 'vehreq': { if(!H.vr) return null; const n = H.vr.filter(r=>inW(r.dateFrom)).length; return {t: n ? `พ.4-08 ${n} ใบ` : 'พ.4-08 · ไม่มี'}; }
+    case 'vehreq': { if(!H.vr) return null; const n = H.vr.filter(r=>inW(r.dateFrom)).length; return {none: !n, t: n ? `พ.4-08 ${n} ใบ` : 'พ.4-08 · ไม่มี'}; }
     case 'eclog': return H.ml ? withChk('EC 1-W', H.ml.filter(r=>inW(r.date)), H.vc) : null;
     case 'fuel': return withChk('น้ำมัน', D.fuelTx.filter(t=>t.kind==='issue' && inW(t.date)), H.fc);
     case 'mat': return withChk('วัสดุ', D.matTx.filter(t=>t.type!=='receive' && inW(t.date)), H.mc);
@@ -2083,6 +2147,22 @@ function inspMonthOptions(){
   let k = '2026-11'; let g = 0; while(k < cur && g++ < 60){ set.add(k); k = monthAdd(k, 1); }
   return Array.from(set).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();
 }
+const __inspWeek = {};        // สัปดาห์ที่เลือกดูของแต่ละเดือน { 'YYYY-MM': 'w1' }
+const __inspNoteOpen = {};    // ช่องหมายเหตุที่กดเปิดไว้ { 'YYYY-MM|itemId': true }
+function inspPickWeek(mk, wk){ __inspWeek[mk] = wk; renderInspect(); }
+function inspToggleNote(mk, id){
+  const k = mk+'|'+id; __inspNoteOpen[k] = !__inspNoteOpen[k]; renderInspect();
+  if(__inspNoteOpen[k]){ const el = document.getElementById('insp-note-'+id); if(el) el.focus(); }
+}
+// ปุ่ม "ไปตรวจ" ในแจ้งเตือน → เปิดเดือน/สัปดาห์ของรายการนั้น
+function inspGo(mk, wk){
+  gotoTab('inspect');
+  if(!__dataLoaded) return;
+  if(wk && wk!=='m') __inspWeek[mk] = wk;
+  const sel = document.getElementById('insp-month');
+  if([].some.call(sel.options, o=>o.value===mk)) sel.value = mk;
+  renderInspect();
+}
 function renderInspect(){
   const sel = document.getElementById('insp-month');
   const opts = inspMonthOptions(), keep = sel.value;
@@ -2091,66 +2171,86 @@ function renderInspect(){
   const mk = sel.value, edit = canInspect(), today = todayISO();
   document.getElementById('insp-items-btn').style.display = edit ? '' : 'none';
   if(!INSP_HINTS[mk]) loadInspectHints(mk);
-  const M = inspectMonth(mk), r = M.r || {}, note = M.note || {}, fix = M.fix || {}, stamp = M.stamp || {};
+  const M = inspectMonth(mk), r = M.r || {}, note = M.note || {}, fix = M.fix || {};
   const items = inspectItems(), weeks = inspWeeks(mk).map(w=>Object.assign({mk}, w));
   const cw = weeks.find(w=>today>=w.from && today<=w.to);
+  // สัปดาห์ที่แสดง: ที่เลือกไว้ → สัปดาห์ปัจจุบัน → สัปดาห์สุดท้ายของเดือนที่ผ่านมา
+  const sw = weeks.find(w=>w.key===__inspWeek[mk]) || cw || (mk+'-01' > today ? weeks[0] : weeks[weeks.length-1]);
   const mon = MONTH_SHORT[Number(mk.slice(5,7))-1];
-  // หัวคอลัมน์: สัปดาห์ + ช่วงวันที่เท่านั้น (30 พ.ย. 2569 ตัดชื่อผู้บันทึกออก — ยังเก็บใน stamp เหมือนเดิม)
-  const head = weeks.map(w=>`<th class="${cw&&cw.key===w.key?'cur':''}">สัปดาห์ที่ ${w.n}<small>${w.a}–${w.b} ${mon}</small></th>`).join('');
-  let grp = '', alt = 0;
-  const body = items.map((it,i)=>{
-    const g = it.group && it.group!==grp ? `<tr class="grp-row"><td colspan="${weeks.length+4}">${esc(it.group)}</td></tr>` : '';
-    if(g) alt = 0;
-    grp = it.group || grp;
-    // รายการรายเดือน: ช่องเดียวคลุมทุกสัปดาห์ (ค่าเก็บที่ r[id].m) + สถานะการส่งจากหน้าแจ้งเตือน (ถ้าเชื่อมงานประจำ)
-    const monthCell = ()=>{
-      const v = (r[it.id]||{}).m || '', started = (mk+'-01') <= today;
-      let c;
-      if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','m',this.value)"><option value="">ยังไม่ตรวจ</option>${INSP_CHOICES.concat(v && INSP_CHOICES.indexOf(v)===-1 ? [v] : []).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_LABEL[k]}</option>`).join('')}</select>`;
-      else c = v ? `<span class="insp-v v-${v}">${INSP_LABEL[v]}</span>` : '<span class="muted">—</span>';
-      const mw = {mk, key:'m', from:mk+'-01', to:mk+'-'+String(lastDayOf(mk)).padStart(2,'0')};
-      const h = started ? inspHint(it.hint, mw) : null, ls = inspLinkStatus(it, mk);
-      const tip = [ls && ls.f, h && (h.f || h.t)].filter(Boolean).join(' · ');
-      let line;
-      if(v==='ng'){ const f = fix[it.id+'|m'];
-        line = f ? `<div class="insp-hint fix-ok" title="${esc(tip)}">✓ แก้แล้ว${f.by?' · '+esc(f.by):''}</div>` : `<div class="insp-hint fix-wait" title="${esc(tip)}">รอแก้ไข</div>`; }
-      else if(ls) line = `<div class="insp-hint ${ls.cls}" title="${esc(tip)}">${esc(ls.t)}${h ? ' · '+esc(h.t) : ''}</div>`;
-      else line = h ? `<div class="insp-hint${h.warn?' warn':''}" title="${esc(tip)}">${esc(h.t)}</div>` : '<div class="insp-hint"></div>';
-      return `<td class="wk mo" colspan="${weeks.length}">${c}${line}</td>`;
-    };
-    const cells = inspIsMonthly(it) ? monthCell() : weeks.map(w=>{
-      const v = (r[it.id]||{})[w.key] || '', started = w.from <= today, cur = cw && cw.key===w.key;
-      let c;
-      if(edit && started) c = `<select class="insp-sel ${v?'v-'+v:''}" onchange="inspSet('${mk}','${jsArg(it.id)}','${w.key}',this.value)"><option value="">ยังไม่ตรวจ</option>${INSP_CHOICES.concat(v && INSP_CHOICES.indexOf(v)===-1 ? [v] : []).map(k=>`<option value="${k}"${v===k?' selected':''}>${INSP_LABEL[k]}</option>`).join('')}</select>`;
-      else c = v ? `<span class="insp-v v-${v}">${INSP_LABEL[v]}</span>` : '<span class="muted">—</span>';
-      // บรรทัดล่าง 1 บรรทัดเสมอ: ผลไม่ครบ → สถานะแก้ไข (ข้อมูลประกอบย้ายไปอยู่ตอนชี้เมาส์) · อื่น ๆ → ข้อมูลประกอบจากระบบ
-      const h = started ? inspHint(it.hint, w) : null, ht = h ? (h.f || h.t) : '';
-      if(v==='ng'){ const f = fix[it.id+'|'+w.key];
-        c += f ? `<div class="insp-hint fix-ok" title="${esc(ht)}">✓ แก้แล้ว${f.by?' · '+esc(f.by):''}</div>` : `<div class="insp-hint fix-wait" title="${esc(ht)}">รอแก้ไข</div>`; }
-      else c += h ? `<div class="insp-hint${h.warn?' warn':''}" title="${esc(ht)}">${esc(h.t)}</div>` : '<div class="insp-hint"></div>';
-      return `<td class="wk${cur?' cur':''}">${c}</td>`;
-    }).join('');
-    const nt = edit ? `<input class="insp-note" value="${esc(note[it.id]||'')}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : esc(note[it.id]||'');
-    return g + `<tr class="${(alt++)%2?'alt':''}"><td class="insp-no">${i+1}</td><td class="insp-name">${esc(it.name)}${inspIsMonthly(it)?'<span class="insp-freq">รายเดือน</span>':''}</td>${cells}<td class="insp-asg">${esc(it.assignee||'—')}</td><td>${nt}</td></tr>`;
+  const wItems = items.filter(it=>!inspIsMonthly(it)), nW = wItems.length;
+  const count = (wk, v) => wItems.filter(it=>(r[it.id]||{})[wk]===v).length;
+
+  const cards = weeks.map(w=>{
+    const f = inspFilled(mk, w.key), ng = count(w.key,'ng'), pc = n => nW ? n/nW*100 : 0;
+    return `<button type="button" class="in-wk${w.key===sw.key?' on':''}" aria-pressed="${w.key===sw.key}" onclick="inspPickWeek('${mk}','${w.key}')"><b>สัปดาห์ ${w.n}</b><small>${w.a}–${w.b} ${mon}</small><span class="in-prog"><i class="g" style="width:${pc(f-ng)}%"></i><i class="r" style="width:${pc(ng)}%"></i></span><span class="n">${f}/${nW}</span></button>`;
   }).join('');
-  let status = '';
-  const nW = inspWeeklyItems().length, mItems = items.filter(inspIsMonthly);
-  if(cw && nW){ const f = inspFilled(mk, cw.key); status = `<span class="pill ${f>=nW?'pill-ok':'pill-warn'}">${inspWeekText(mk, cw)} บันทึกผลแล้ว ${f}/${nW}</span>`; }
-  if(mItems.length){ const f = mItems.filter(it=>(r[it.id]||{}).m).length; status += `<span class="pill ${f>=mItems.length?'pill-ok':'pill-neutral'}">รายเดือน บันทึกผลแล้ว ${f}/${mItems.length}</span>`; }
+
+  const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  let grp = '';
+  const body = items.map((it,i)=>{
+    const g = it.group && it.group!==grp ? `<div class="in-gh">${esc(it.group)}</div>` : '';
+    grp = it.group || grp;
+    // รายการรายเดือน: ผลเดียวต่อเดือน (ค่าเก็บที่ r[id].m) + สถานะการส่งจากหน้าแจ้งเตือน (ถ้าเชื่อมงานประจำ)
+    const monthly = inspIsMonthly(it), key = monthly ? 'm' : sw.key;
+    const w = monthly ? {mk, key:'m', from:mk+'-01', to:mk+'-'+String(lastDayOf(mk)).padStart(2,'0')} : sw;
+    const v = (r[it.id]||{})[key] || '', started = w.from <= today;
+    const chips = [];
+    const chip = (cls, text, tip) => chips.push(`<span class="${cls}"${tip?` title="${esc(tip)}"`:''}>${esc(text)}</span>`);
+    if(monthly) chip('c-blu','รายเดือน');
+    if(v==='ng'){ const f = fix[it.id+'|'+key]; if(f) chip('c-grn','✓ แก้แล้ว'+(f.by?' · '+f.by:'')); else chip('c-red','รอแก้ไข'); }
+    const ls = monthly ? inspLinkStatus(it, mk) : null;
+    if(ls) chip(ls.cls==='link-ok'?'c-grn':ls.cls==='link-late'?'c-red':'c-amb', ls.t, ls.f);
+    const h = started ? inspHint(it.hint, w) : null;
+    if(h && !h.none) chip(h.warn?'c-amb':'', h.t, h.f);
+    if(it.assignee) chip('', '👤 '+it.assignee);
+    // จุดสีย้อนดูผลทุกสัปดาห์ของเดือน (กรอบ = สัปดาห์ที่กำลังดู)
+    const hist = monthly ? '' : weeks.map(x=>{ const hv = (r[it.id]||{})[x.key] || ''; return `<i class="${hv}${x.key===sw.key?' cur':''}" title="สัปดาห์ที่ ${x.n}: ${hv?INSP_VAL[hv]:'ยังไม่ตรวจ'}"></i>`; }).join('');
+    let yn;
+    if(edit) yn = ['ok','ng'].map(c=>`<button type="button" class="${c}${v===c?' on':''}" aria-pressed="${v===c}"${started?'':' disabled'} onclick="inspSet('${mk}','${jsArg(it.id)}','${key}','${v===c?'':c}')">${INSP_LABEL[c]}</button>`).join('')
+      + (v && INSP_CHOICES.indexOf(v)===-1 ? `<span class="pill pill-neutral">${INSP_LABEL[v]||esc(v)}</span>` : '');
+    else yn = v ? `<span class="pill ${v==='ok'?'pill-ok':v==='ng'?'pill-danger':'pill-neutral'}">${INSP_LABEL[v]}</span>` : '<span class="pill pill-neutral">ยังไม่ตรวจ</span>';
+    const nv = note[it.id] || '';
+    const showNote = edit && (nv || v==='ng' || __inspNoteOpen[mk+'|'+it.id]);
+    const noteBtn = edit ? `<button type="button" class="in-noteb${nv?' has':''}" title="หมายเหตุ" aria-label="หมายเหตุ" onclick="inspToggleNote('${mk}','${jsArg(it.id)}')">${pen}</button>` : '<span></span>';
+    const noteRow = showNote ? `<input class="insp-note" id="insp-note-${esc(it.id)}" value="${esc(nv)}" placeholder="หมายเหตุ" onchange="inspNote('${mk}','${jsArg(it.id)}',this.value)">` : (!edit && nv ? `<div class="in-note-ro">หมายเหตุ: ${esc(nv)}</div>` : '');
+    return g + `<div class="in-item${v?' s-'+v:''}"><div class="in-num">${i+1}</div><div class="in-main"><div class="in-name">${esc(it.name)}</div><div class="in-chips">${chips.join('')}</div></div><div class="in-hist">${hist}</div><div class="in-yn">${yn}</div>${noteBtn}${noteRow}</div>`;
+  }).join('');
+
+  const ok = count(sw.key,'ok'), ng = count(sw.key,'ng'), left = nW - inspFilled(mk, sw.key);
+  let status = `<span class="pill pill-ok">ครบ ${ok}</span><span class="pill pill-danger">ไม่ครบ ${ng}</span><span class="pill pill-neutral">ยังไม่ตรวจ ${left}</span>`;
   const ngOpen = weeks.concat([{key:'m'}]).reduce((s,w)=>s+items.filter(it=>(r[it.id]||{})[w.key]==='ng' && !fix[it.id+'|'+w.key]).length, 0);
-  if(ngOpen) status += `<span class="pill pill-danger">ไม่ครบถ้วน รอแก้ไข ${ngOpen} รายการ</span>`;
+  if(ngOpen) status += `<span class="pill pill-warn">ทั้งเดือนรอแก้ไข ${ngOpen} รายการ</span>`;
   if(INSP_HINTS[mk]==='loading') status += '<span class="muted small">กำลังโหลดข้อมูลประกอบจากระบบ…</span>';
+  if(edit && left>0 && sw.from<=today) status += `<span class="sp"></span><button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="inspFillAll('${mk}','${sw.key}')">ที่เหลือครบทั้งหมด</button>`;
   const sg = M.signer || {}, me = FBL.user || {};
   document.getElementById('insp-body').innerHTML = `
-    ${status ? `<div class="insp-status">${status}</div>` : ''}
-    <div class="table-wrap insp-wrap"><table class="insp-table">
-      <thead><tr><th style="width:44px">ลำดับ</th><th class="l">รายการตรวจ</th>${head}<th>ผู้รับผิดชอบ</th><th>หมายเหตุ</th></tr></thead>
-      <tbody>${body}</tbody></table></div>
-    <div class="insp-foot">
+    <div class="in-weeks">${cards}</div>
+    <div class="insp-status">${status}</div>
+    <div class="alc">${body}</div>
+    <div class="alc insp-foot">
       <div><label>สรุป / ข้อเสนอแนะเพิ่มเติม</label>${edit ? `<textarea rows="3" onchange="inspField('${mk}','summary',this.value)">${esc(M.summary||'')}</textarea>` : `<div class="notice-lines">${esc(M.summary||'—')}</div>`}</div>
       <div><label>ผู้ตรวจ</label>${edit ? `<input value="${esc(sg.name||me.name||'')}" onchange="inspSigner('${mk}','name',this.value)" style="margin-bottom:8px">
         <input value="${esc(sg.position||me.position||'')}" placeholder="ตำแหน่ง" onchange="inspSigner('${mk}','position',this.value)">` : `<div>${esc(sg.name||'—')}<br><span class="muted small">${esc(sg.position||'')}</span></div>`}</div>
     </div>`;
+  // แถบสัปดาห์บนจอแคบ: เลื่อนให้เห็นสัปดาห์ที่เลือก
+  const bar = document.querySelector('#insp-body .in-weeks'), on = bar && bar.querySelector('.in-wk.on');
+  if(on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth)/2;
+}
+// บันทึก "ครบถ้วน" ให้รายการรายสัปดาห์ที่ยังว่าง (ไม่ทับผลที่บันทึกไว้แล้ว ไม่รวมรายการรายเดือน)
+function inspFillAll(mk, wk){
+  if(!canInspect()) return;
+  const w = inspWeeks(mk).find(x=>x.key===wk); if(!w) return;
+  const left = inspWeeklyItems().length - inspFilled(mk, wk);
+  if(left<=0 || !confirm('บันทึก "ครบถ้วน" ให้ '+left+' รายการที่ยังไม่ตรวจ ของ'+inspWeekText(mk, w)+' ?')) return;
+  const me = (FBL.user && FBL.user.name) || '';
+  return mainPatchUI(o=>{
+    const M = ensureInspect(o, mk);
+    o.inspect.items.map(inspNormItem).filter(it=>!inspIsMonthly(it)).forEach(it=>{
+      const row = M.r[it.id] = M.r[it.id] || {};
+      if(!row[wk]) row[wk] = 'ok';
+    });
+    M.stamp[wk] = {by:me, at:new Date().toISOString()};
+  }, 'บันทึกผลตรวจแล้ว');
 }
 function inspSet(mk, id, wk, v){
   if(!canInspect()) return;
@@ -2225,7 +2325,8 @@ function printInspect(){
       <tbody>${items.map((it,i)=>`<tr><td style="${td}text-align:center">${i+1}</td><td style="${td}">${esc((it.group?it.group+' : ':'')+it.name)}</td>
         ${inspIsMonthly(it) ? (()=>{ const v = (r[it.id]||{}).m; return `<td colspan="${weeks.length}" style="${td}text-align:center">(ตรวจรายเดือน) ${v?INSP_VAL[v]:''}</td>`; })()
           : weeks.map(w=>{ const v = (r[it.id]||{})[w.key]; return `<td style="${td}text-align:center">${v?INSP_VAL[v]:''}</td>`; }).join('')}
-        <td style="${td}">${esc(it.assignee||'')}</td><td style="${td}">${esc(note[it.id]||'')}</td></tr>`).join('')}</tbody>
+        <td style="${td}">${esc(it.assignee||'')}</td><td style="${td}">${(()=>{ const ls = inspIsMonthly(it) ? inspLinkStatus(it, mk) : null;
+          return [note[it.id], ls && ls.sent].filter(Boolean).map(esc).join('<br>'); })()}</td></tr>`).join('')}</tbody>
     </table>
     <div style="margin-top:10px;"><b>สรุป/ข้อเสนอแนะเพิ่มเติม:</b> <span style="white-space:pre-line">${esc(M.summary||'')}</span></div>
     <div style="display:flex;justify-content:space-between;margin-top:26px;">
