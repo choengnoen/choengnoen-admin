@@ -337,7 +337,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #panel-alerts .pill,#panel-inspect .pill{font-size:12.5px;padding:2px 11px;}
   #panel-alerts .btn-primary,#panel-inspect .btn-primary{background:var(--navy-900);color:#fff;box-shadow:none;}
   .alc{background:#fff;border:1px solid var(--al-line);border-radius:16px;box-shadow:0 1px 3px rgba(10,37,64,.04);overflow:hidden;margin-bottom:12px;}
-  .al-top{display:flex;justify-content:flex-end;margin-bottom:10px;}
   .al-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:6px;}
   .al-kpi{text-align:left;font:inherit;cursor:pointer;border-radius:16px;padding:14px 18px;border:2px solid transparent;}
   .al-kpi b{font-family:'Kanit',sans-serif;font-weight:600;font-size:34px;line-height:1.15;display:block;}
@@ -406,10 +405,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .al-done>summary::before{content:"▸ ";}
   .al-done[open]>summary::before{content:"▾ ";}
   .a-assignee.mine{border-color:var(--orange-500);background:#fff4ec;color:var(--orange-600);font-weight:600;}
-  .tm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;}
-  .tm-main{display:flex;flex-direction:column;min-width:0;flex:1 1 240px;}
-  .tm-main span{font-size:12.5px;color:var(--ink-600);}
-  .tm-act{display:flex;gap:6px;}
+  /* สีประจำหมวดงาน — ใช้ทั้งหน้าตรวจงานและหน้าต่าง "รายการตรวจ" */
+  .gc0{--gc:#1f5fa8;--gcbg:#e8f1fc;} .gc1{--gc:#c2560c;--gcbg:#fff0e3;} .gc2{--gc:#1d7a4c;--gcbg:#e5f5ec;}
+  .gc3{--gc:#6b46a8;--gcbg:#f0eafa;} .gc4{--gc:#0f7683;--gcbg:#e2f4f6;} .gc5{--gc:#a8385c;--gcbg:#fbeaf0;}
+  .gc-none{--gc:#6b7785;--gcbg:#eef1f4;}
   /* ตรวจงานประจำสัปดาห์: ดูทีละสัปดาห์ */
   .in-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .in-head h2{margin:0;font-size:20px;font-weight:600;color:var(--navy-900);}
@@ -425,7 +424,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .in-prog i{display:block;height:100%;} .in-prog i.g{background:#2fae6a;} .in-prog i.r{background:#e0584a;}
   .insp-status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13.5px;}
   .insp-status .sp{flex:1;}
-  .in-gh{padding:10px 18px;background:#f0f4f9;font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);font-size:14px;border-top:1px solid var(--al-line);}
+  .in-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 18px 9px 14px;background:var(--gcbg);border-left:4px solid var(--gc);font-family:'Kanit',sans-serif;font-weight:600;color:var(--gc);font-size:14.5px;border-top:1px solid var(--al-line);}
+  .in-gh>span{font-family:'Sarabun',sans-serif;font-size:12.5px;font-weight:700;background:#fff;border-radius:999px;padding:1px 12px;}
   .alc>.in-gh:first-child{border-top:0;}
   .in-item{display:grid;grid-template-columns:34px minmax(0,1fr) 90px 190px 36px;gap:14px;align-items:center;padding:11px 18px;border-top:1px solid var(--al-line);}
   .in-num{width:30px;height:30px;border-radius:9px;background:var(--al-gry);display:grid;place-items:center;font-weight:700;font-size:13.5px;color:var(--ink-600);}
@@ -474,9 +474,50 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .in-item>.in-yn{grid-column:1/-1;grid-row:3;} .in-yn button{height:44px;}
     .insp-note,.in-note-ro{grid-column:1/-1;}
   }
-  .ii-row{display:grid;grid-template-columns:110px minmax(150px,1fr) 100px 150px 150px 34px;gap:8px;align-items:center;margin-bottom:8px;}
-  .ii-row input,.ii-row select{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;box-sizing:border-box;}
-  @media(max-width:640px){.ii-row{grid-template-columns:1fr 1fr;}}
+  /* หน้าต่าง "รายการตรวจ และผู้รับผิดชอบ": แท็บ รายการตรวจ / งานประจำ · การ์ดแยกตามหมวดงาน (30 พ.ย. 2569) */
+  html body #gen-modal .modal-box.ii-wide{max-width:860px !important;}
+  .ii-tabs{display:flex;gap:4px;background:#eef1f4;border-radius:12px;padding:4px;margin-bottom:14px;}
+  .ii-tabs button{flex:1;border:0;background:none;border-radius:9px;padding:8px 10px;font:600 14px 'Kanit',sans-serif;color:#5b6876;cursor:pointer;}
+  .ii-tabs button.on{background:#fff;color:var(--navy-900);box-shadow:0 1px 4px rgba(7,27,48,.14);}
+  .ii-tabs b{display:inline-block;min-width:20px;margin-left:6px;border-radius:999px;background:#dde3ea;font-size:12px;padding:0 6px;}
+  .ii-tabs button.on b{background:var(--navy-900);color:#fff;}
+  .ii-card{border:1px solid #e3e8ee;border-top:4px solid var(--gc);border-radius:14px;margin-bottom:14px;background:#fff;}
+  .ii-ch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,260px);gap:8px 10px;align-items:center;padding:10px 14px;background:var(--gcbg);border-radius:9px 9px 0 0;}
+  .ii-ch input.ii-gname{font:600 15.5px 'Kanit',sans-serif;color:var(--gc);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;width:100%;box-sizing:border-box;}
+  .ii-ch input.ii-gname:hover,.ii-ch input.ii-gname:focus{background:#fff;border-color:var(--gc);outline:0;}
+  .ii-ch label{font-size:12.5px;font-weight:700;color:var(--gc);white-space:nowrap;}
+  .ii-ch select,.ii-row input,.ii-row select{width:100%;font:inherit;font-size:13.5px;border:1px solid #dde3ea;border-radius:8px;padding:6px 8px;box-sizing:border-box;background-color:#fff;}
+  .ii-ch select{font-weight:700;border-color:var(--gc);}
+  .ii-colhd,.ii-row{display:grid;grid-template-columns:26px minmax(0,1fr) 118px 220px 30px;gap:8px;align-items:center;padding:0 14px;}
+  .ii-colhd{padding-top:8px;padding-bottom:2px;font-size:11.5px;font-weight:700;color:#8a96a3;}
+  .ii-row{padding-top:5px;padding-bottom:5px;}
+  .ii-row+.ii-row{border-top:1px dashed #e8ecf1;}
+  .ii-no{width:24px;height:24px;border-radius:7px;background:var(--gcbg);color:var(--gc);display:grid;place-items:center;font-size:12px;font-weight:700;}
+  .ii-row input{border-color:transparent;font-weight:600;color:var(--navy-900);}
+  .ii-row input:hover,.ii-row input:focus{border-color:#c3ccd6;}
+  .ii-row.is-monthly select[data-f=freq]{background-color:#e8f1fc;border-color:#bcd4f0;color:#1f5fa8;font-weight:700;}
+  .ii-row:not(.is-monthly) .ii-link>*{display:none;}
+  .ii-row:not(.is-monthly) .ii-link::after{content:"—";color:#b4bec8;padding-left:9px;}
+  .ii-x{width:28px;height:28px;border:0;border-radius:8px;background:none;color:#a3adb8;cursor:pointer;font-size:13px;padding:0;}
+  .ii-x:hover{background:var(--danger-bg);color:var(--danger);}
+  .ii-add{display:block;width:100%;border:0;border-top:1px dashed #e3e8ee;background:none;padding:8px;font:700 13px 'Sarabun',sans-serif;color:var(--gc);cursor:pointer;border-radius:0 0 13px 13px;}
+  .ii-add:hover{background:var(--gcbg);}
+  .tm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #e3e8ee;border-left:5px solid var(--gc);border-radius:12px;padding:10px 14px;margin-bottom:8px;}
+  .tm-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 240px;}
+  .tm-main>b{color:var(--navy-900);}
+  .tm-sched{font-size:12.5px;color:var(--ink-600);}
+  .tm-tags{display:flex;gap:6px;flex-wrap:wrap;}
+  .tm-tags>span{font-size:12px;font-weight:700;border-radius:999px;padding:0 10px;background:var(--gcbg);color:var(--gc);}
+  .tm-tags>span.tm-who{background:#f3f5f7;color:var(--navy-800);}
+  .tm-act{display:flex;gap:6px;}
+  .tf-who{font-weight:700;color:var(--navy-900);background:#f3f5f7;border-radius:8px;padding:8px 12px;}
+  @media(max-width:640px){
+    .ii-ch{grid-template-columns:auto minmax(0,1fr);} .ii-ch input.ii-gname{grid-column:1/-1;}
+    .ii-colhd{display:none;}
+    .ii-row{grid-template-columns:26px 128px minmax(0,1fr) 30px;}
+    .ii-row>input{grid-column:2/4;} .ii-row>.ii-x{grid-column:4;grid-row:1;}
+    .ii-row>[data-cell=freq]{grid-column:2;grid-row:2;} .ii-row>.ii-link{grid-column:3/-1;grid-row:2;}
+  }
   .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;margin-left:6px;font-family:'Kanit',sans-serif;vertical-align:middle;}
 
   /* shortcut cards */
@@ -821,7 +862,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 
       <!-- ============ แจ้งเตือน (การ์ดสรุป กดเพื่อกรอง) ============ -->
       <div class="panel" id="panel-alerts">
-        <div class="al-top"><button class="btn btn-ghost" id="al-task-btn" data-ic="pen" style="display:none" onclick="openTaskManager()">งานประจำ</button></div>
         <div class="al-kpis" id="al-kpis"></div>
         <div id="al-leave-box">
           <div id="leave-approve-sec" style="display:none;"><div class="al-sech"><i class="al-dot t-red"></i><h3>รอท่านอนุมัติ <small>ใบลา <span id="leave-approve-count"></span></small></h3></div><div id="leave-approve-list"></div></div>
@@ -1680,19 +1720,34 @@ function setAlertAssignee(id, label){
     }}
   ]);
 }
-/* ---------- ตั้งค่างานประจำ (หัวหน้า: เจ้าของระบบ/หมวด/ผู้ช่วยหมวด) ---------- */
+/* ---------- ผู้รับผิดชอบตามหมวดงาน (30 พ.ย. 2569) ----------
+   ตั้งครั้งเดียวต่อหมวดงานที่ app_state/main.inspect.groupAsg = {ชื่อหมวด: ชื่อคน} → ใช้กับรายการตรวจและงานประจำในหมวดนั้น
+   หมวดที่ยังไม่ตั้ง ใช้ค่าเดิมรายรายการ/รายงาน (ไม่ให้ชื่อที่เคยมอบหมายไว้หาย) */
+function groupAssignee(g){ const m = D.main.inspect && D.main.inspect.groupAsg; return (g && m && Object.prototype.hasOwnProperty.call(m, g)) ? String(m[g]||'') : ''; }
+// หมวดงานของงานประจำ: ที่เลือกไว้ → หมวดของรายการตรวจที่เชื่อมกัน → EC1-W ใช้หมวดของรายการตรวจ EC1-W
+function taskGroup(t){
+  if(!t) return '';
+  if(typeof t.group==='string') return t.group;
+  const items = inspectItems();
+  const it = items.find(x=>x.task===t.id) || (t.id==='ec1w' ? items.find(x=>x.id==='i05') : null);
+  return (it && it.group) || '';
+}
+function taskAssignee(t){ return groupAssignee(taskGroup(t)) || ((t && __alertState[t.id]) || {}).assignee || ''; }
+/* ---------- ตั้งค่างานประจำ (หัวหน้า: เจ้าของระบบ/หมวด/ผู้ช่วยหมวด) — อยู่ในหน้าต่าง "รายการตรวจ" แท็บ "งานประจำที่ต้องส่ง" ---------- */
 function canManageTasks(){ return !!(FBL.canCheckFuel && FBL.canCheckFuel()); }
-function openTaskManager(){
-  if(!canManageTasks()) return;
-  const list = alertTasks();
-  const rows = list.map((t,i)=>`<div class="tm-row"><div class="tm-main"><b>${esc(t.task)}</b><span>${esc(taskSchedText(t))}${t.note?' · '+esc(t.note):''}${(__alertState[t.id]||{}).assignee?' · 👤 '+esc(__alertState[t.id].assignee):''}</span></div>
-      <div class="tm-act"><button type="button" class="btn btn-ghost btn-sm" onclick="openTaskForm(${i})">แก้ไข</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteTask(${i})">ลบ</button></div></div>`).join('');
-  openGenModal('งานประจำที่ต้องส่ง', (rows || '<div class="al-empty">ยังไม่มีงานประจำ</div>')
-    + `<button type="button" class="btn btn-ghost" style="margin-top:12px" data-ic="plus" onclick="openTaskForm(-1)">เพิ่มงานประจำ</button>`, [{label:'ปิด'}]);
+function inspGroupNames(){ return Array.from(new Set(inspectItems().map(it=>it.group||'').filter(Boolean))); }
+function tfWho(){
+  const g = document.getElementById('tf-group').value, ga = groupAssignee(g);
+  document.getElementById('tf-asg-g').textContent = ga ? '👤 '+ga : '';
+  document.getElementById('tf-asg-g').classList.toggle('hidden', !ga);
+  document.getElementById('tf-asg-own').classList.toggle('hidden', !!ga);
 }
 function openTaskForm(i){
+  if(!canManageTasks()) return;
   const t = i>=0 ? alertTasks()[i] : {task:'', note:'', freq:'monthly', day:0, offset:0, dow:1};
   const asg = t.id ? ((__alertState[t.id]||{}).assignee||'') : '';
+  const grp = i>=0 ? taskGroup(t) : '', groups = inspGroupNames();
+  if(grp && !groups.includes(grp)) groups.push(grp);
   const opt = (v,l,sel)=>`<option value="${v}"${String(sel)===String(v)?' selected':''}>${l}</option>`;
   const days = [opt(0,'สิ้นเดือน',Number(t.day)||0), opt(-1,'วันทำการสุดท้ายของเดือน',Number(t.day)||0)].concat(Array.from({length:28},(_,k)=>opt(k+1,'วันที่ '+(k+1),Number(t.day)||0))).join('');
   openGenModal(i>=0 ? 'แก้ไขงานประจำ' : 'เพิ่มงานประจำ', `
@@ -1700,19 +1755,20 @@ function openTaskForm(i){
     <div class="f-row"><label>หมายเหตุ <span class="um-opt">(ไม่บังคับ)</span></label><input id="tf-note" value="${esc(t.note||'')}"></div>
     <div class="two-col">
       <div class="f-row"><label>รอบ</label><select id="tf-freq" onchange="document.getElementById('tf-w').classList.toggle('hidden',this.value!=='weekly');document.getElementById('tf-m').classList.toggle('hidden',this.value==='weekly')">${opt('monthly','รายเดือน',t.freq)}${opt('weekly','รายสัปดาห์',t.freq)}</select></div>
-      <div class="f-row"><label>ผู้รับผิดชอบ</label><select id="tf-asg">${staffNameOptions(asg)}</select></div>
+      <div class="f-row"><label>หมวดงาน</label><select id="tf-group" onchange="tfWho()"><option value="">— ไม่ระบุหมวด —</option>${groups.map(g=>opt(esc(g),esc(g),esc(grp))).join('')}</select></div>
     </div>
+    <div class="f-row"><label>ผู้รับผิดชอบ</label><div id="tf-asg-g" class="tf-who"></div><div id="tf-asg-own"><select id="tf-asg" style="width:100%">${staffNameOptions(asg)}</select></div></div>
     <div id="tf-w" class="f-row${t.freq==='weekly'?'':' hidden'}"><label>ส่งทุกวัน</label><select id="tf-dow">${DOW_FULL.map((d,k)=>opt(k,d,Number(t.dow)||0)).join('')}</select></div>
     <div id="tf-m" class="two-col${t.freq==='weekly'?' hidden':''}">
       <div class="f-row"><label>ส่งภายใน</label><select id="tf-day">${days}</select></div>
       <div class="f-row"><label>ของ</label><select id="tf-off">${opt(0,'เดือนเดียวกับงาน',Number(t.offset)||0)}${opt(1,'เดือนถัดไป',Number(t.offset)||0)}</select></div>
     </div>`, [
-    {label:'ยกเลิก', onClick: ()=>{ openTaskManager(); return true; }},
+    {label:'ยกเลิก', onClick: ()=>{ drawInspectItems('tasks'); return true; }},
     {label:'บันทึก', cls:'btn-primary', onClick: async ()=>{
       const v = id=>document.getElementById(id).value;
       const task = v('tf-task').trim();
       if(!task) throw new Error('กรุณากรอกชื่องาน');
-      const nt = { task, note:v('tf-note').trim(), freq:v('tf-freq')==='weekly'?'weekly':'monthly' };
+      const nt = { task, note:v('tf-note').trim(), freq:v('tf-freq')==='weekly'?'weekly':'monthly', group:v('tf-group') };
       if(nt.freq==='weekly') nt.dow = Number(v('tf-dow'))||0; else { nt.day = Number(v('tf-day'))||0; nt.offset = Number(v('tf-off'))===1?1:0; }
       const asgV = v('tf-asg');
       const id = t.id || ('rt-'+Date.now());
@@ -1729,9 +1785,10 @@ function openTaskForm(i){
         alertStateOf(o, id).assignee = asgV;
       });
       showToast('บันทึกงานประจำแล้ว');
-      openTaskManager(); return true;
+      drawInspectItems('tasks'); return true;
     }}
   ]);
+  tfWho();
 }
 function deleteTask(i){
   const t = alertTasks()[i]; if(!t) return;
@@ -1740,7 +1797,7 @@ function deleteTask(i){
     const arr = Array.isArray(o.alertTasks) ? o.alertTasks : JSON.parse(JSON.stringify(DEFAULT_TASKS));
     o.alertTasks = arr.filter(x=>x.id!==t.id);
     if(TASKS_ADDED_LATER.includes(t.id)){ o.alertTasksRemoved = Array.isArray(o.alertTasksRemoved) ? o.alertTasksRemoved : []; if(!o.alertTasksRemoved.includes(t.id)) o.alertTasksRemoved.push(t.id); }
-  }).then(()=>{ showToast('ลบงานประจำแล้ว'); openTaskManager(); }).catch(err=>alert('ลบไม่สำเร็จ: '+err.message));
+  }).then(()=>{ showToast('ลบงานประจำแล้ว'); drawInspectItems('tasks'); }).catch(err=>alert('ลบไม่สำเร็จ: '+err.message));
 }
 /* รายการในการ์ดแจ้งเตือน: แสดง n รายการแรก ที่เหลือซ่อนไว้ กดปุ่ม "ดูทั้งหมด" เพื่อเปิด/ย่อ (เพิ่ม 26 พ.ย. 2569) */
 function alMore(items, n, unit){
@@ -1792,16 +1849,18 @@ function computeAlerts(){
   alertTasks().filter(t=>t && t.active!==false).forEach(t=>{
     const cs = taskCycles(t);
     const detail = taskSchedText(t) + (t.note ? ' · '+t.note : '');
+    // หมวดงานมีผู้รับผิดชอบแล้ว → แสดงชื่อนั้น (ไม่ต้องกดมอบหมายรายงาน)
+    const ga = groupAssignee(taskGroup(t)), who = ga ? {noAssign:true, assigneeText:ga} : {};
     cs.filter(c=>c.due<today && !taskDoneInfo(t.id, c.key, c.due)).slice(-6).forEach(c=>{
       const late = -daysUntil(c.due);
-      out.red.push({id:t.id, task:t.task+' — '+c.label, detail, checklist:true, checkKey:c.key, dueIso:c.due, dd:-late,
+      out.red.push({id:t.id, task:t.task+' — '+c.label, detail, checklist:true, checkKey:c.key, dueIso:c.due, dd:-late, ...who,
         pillHTML:`<span class="pill pill-danger">เลยกำหนด ${late} วัน</span>`});
     });
     const up = cs.filter(c=>c.due>=today);
     const show = up.slice(0, up[0] && taskDoneInfo(t.id, up[0].key, up[0].due) ? 2 : 1);
-    show.forEach(c=>yItems.push({id:t.id, task:t.task+' — '+c.label, detail, key:c.key, due:c.due, dd:daysUntil(c.due)}));
+    show.forEach(c=>yItems.push({id:t.id, task:t.task+' — '+c.label, detail, key:c.key, due:c.due, dd:daysUntil(c.due), who}));
   });
-  yItems.forEach(it=>out.yellow.push({id:it.id, task:it.task, detail:it.detail, checklist:true, checkKey:it.key, dueIso:it.due, dd:it.dd, pillHTML:`<span class="pill pill-warn">${it.dd===0?'วันนี้':'อีก '+it.dd+' วัน'}</span>`}));
+  yItems.forEach(it=>out.yellow.push({...(it.who||{}), id:it.id,task:it.task, detail:it.detail, checklist:true, checkKey:it.key, dueIso:it.due, dd:it.dd, pillHTML:`<span class="pill pill-warn">${it.dd===0?'วันนี้':'อีก '+it.dd+' วัน'}</span>`}));
   // คำร้องทุกข์ค้างเกิน 7 วัน
   const oldC = D.complaints.filter(c=>c.status!=='ดำเนินการแล้วเสร็จ' && c.date && daysUntil(c.date)<=-7);
   if(oldC.length) out.blue.push({id:'complaints-old', noAssign:true, task:'คำร้องทุกข์ค้างดำเนินการเกิน 7 วัน', n:oldC.length, short:'คำร้อง', detailHTML: alMore(oldC.map(c=>`<div>• ${esc(c.subject||'(ไม่ระบุเรื่อง)')} (${-daysUntil(c.date)} วัน)</div>`), 5, 'เรื่อง'), pillHTML:`<span class="pill pill-warn">${oldC.length} เรื่อง</span>`});
@@ -1942,7 +2001,6 @@ function renderAlerts(){
       || '<div class="alc"><div class="al-empty">ไม่มีรายการ</div></div>');
   document.getElementById('al-leave-box').style.display = show('today') ? '' : 'none';
   document.getElementById('al-list').innerHTML = html;
-  const tmBtn = document.getElementById('al-task-btn'); if(tmBtn) tmBtn.style.display = canManageTasks() ? '' : 'none';
 
   /* ----- ตัวเลขบนแท็บ + สรุปย่อในหน้าภาพรวม (เกณฑ์เดิม) ----- */
   // เลยกำหนด/ฉุกเฉินขึ้นก่อน (งานประจำที่เลยกำหนดเรียงจากเลยนานสุด) ตามด้วยงานใกล้ครบ
@@ -2033,7 +2091,10 @@ function inspectOpen(){ const p = document.getElementById('panel-inspect'); if(!
 // ชื่อเดิมที่บันทึกไว้แล้ว → ชื่อใหม่ (30 พ.ย. 2569: EC-1 → EC1-W) บันทึกจริงเมื่อกดบันทึกในหน้าต่าง "รายการตรวจ" ครั้งถัดไป
 const INSP_RENAME = { i05:{from:'EC-1', to:'EC1-W'} };
 function inspRenameItem(it){ const m = it && INSP_RENAME[it.id]; return (m && it.name===m.from) ? Object.assign({}, it, {name:m.to}) : it; }
-function inspectItems(){ const I = D.main.inspect; return (I && Array.isArray(I.items) && I.items.length) ? I.items.map(inspNormItem).map(inspRenameItem) : INSPECT_DEFAULT; }
+function inspApplyAsg(it){ const a = it && groupAssignee(it.group); return a ? Object.assign({}, it, {assignee:a}) : it; }
+function inspectItems(){ const I = D.main.inspect; return ((I && Array.isArray(I.items) && I.items.length) ? I.items.map(inspNormItem).map(inspRenameItem) : INSPECT_DEFAULT).map(inspApplyAsg); }
+// เลขสีของหมวดงานตามลำดับที่ปรากฏ
+function inspGroupColor(names, g){ const i = names.indexOf(g); return g && i>=0 ? 'gc'+(i%6) : 'gc-none'; }
 function inspectMonth(mk){ const I = D.main.inspect; return (I && I.m && I.m[mk]) || {}; }
 function ensureInspect(o, mk){
   o.inspect = o.inspect || {};
@@ -2198,8 +2259,10 @@ function renderInspect(){
 
   const pen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   let grp = '';
+  const gNames = inspGroupNames();
   const body = items.map((it,i)=>{
-    const g = it.group && it.group!==grp ? `<div class="in-gh">${esc(it.group)}</div>` : '';
+    const ga = groupAssignee(it.group);
+    const g = it.group && it.group!==grp ? `<div class="in-gh ${inspGroupColor(gNames, it.group)}">${esc(it.group)}${ga?`<span>👤 ${esc(ga)}</span>`:''}</div>` : '';
     grp = it.group || grp;
     // รายการรายเดือน: ผลเดียวต่อเดือน (ค่าเก็บที่ r[id].m) + สถานะการส่งจากหน้าแจ้งเตือน (ถ้าเชื่อมงานประจำ)
     const monthly = inspIsMonthly(it), key = monthly ? 'm' : sw.key;
@@ -2213,7 +2276,7 @@ function renderInspect(){
     if(ls) chip(ls.cls==='link-ok'?'c-grn':ls.cls==='link-late'?'c-red':'c-amb', ls.t, ls.f);
     const h = started ? inspHint(it.hint, w) : null;
     if(h && !h.none) chip(h.warn?'c-amb':'', h.t, h.f);
-    if(it.assignee) chip('', '👤 '+it.assignee);
+    if(it.assignee && it.assignee!==ga) chip('', '👤 '+it.assignee);
     // ค่าเดิมที่เลือกใหม่ไม่ได้แล้ว (na) แสดงเป็นป้ายใต้ชื่อรายการ
     if(edit && v && INSP_CHOICES.indexOf(v)===-1) chip('', INSP_LABEL[v]||v);
     // จุดสีย้อนดูผลทุกสัปดาห์ของเดือน (กรอบ = สัปดาห์ที่กำลังดู)
@@ -2282,46 +2345,122 @@ function inspField(mk, f, v){ if(!canInspect()) return; return mainPatchUI(o=>{ 
 function inspSigner(mk, f, v){ if(!canInspect()) return; return mainPatchUI(o=>{ const M = ensureInspect(o, mk); M.signer = M.signer || {}; M.signer[f] = String(v||'').trim().slice(0,120); }, 'บันทึกแล้ว'); }
 
 /* ---------- แก้รายการตรวจ / ผู้รับผิดชอบ ---------- */
-let __iiDraft = null;
+let __iiDraft = null, __iiTab = 'items';
 function openInspectItems(){
   if(!canInspect()) return;
-  __iiDraft = JSON.parse(JSON.stringify(inspectItems()));
+  __iiDraft = iiBuildDraft(); __iiTab = 'items';
   drawInspectItems();
 }
+/* ร่างในหน้าต่าง: แยกการ์ดตามหมวดงาน { groups:[{orig, name, assignee, saved, items:[]}] } — orig = ชื่อหมวดเดิม (ใช้ตอนเปลี่ยนชื่อหมวด) */
+function iiBuildDraft(){
+  const groups = [], tasks = alertTasks();
+  inspectItems().forEach(it=>{
+    const name = it.group || '';
+    let g = groups.find(x=>x.name===name);
+    if(!g) groups.push(g = {orig:name, name, assignee:'', saved:false, items:[]});
+    g.items.push(JSON.parse(JSON.stringify(it)));
+  });
+  groups.forEach(g=>{
+    g.assignee = groupAssignee(g.name); g.saved = !!g.assignee;
+    if(g.assignee || !g.name) return;
+    // ยังไม่เคยตั้งของหมวด: ถ้ารายการ/งานในหมวดมีชื่อเดียวกันทั้งหมด เลือกไว้ให้
+    const olds = g.items.map(it=>it.assignee).concat(tasks.filter(t=>taskGroup(t)===g.name).map(t=>(__alertState[t.id]||{}).assignee)).filter(Boolean);
+    if(new Set(olds).size===1) g.assignee = olds[0];
+  });
+  return {groups};
+}
 function iiRead(){
-  document.querySelectorAll('#ii-list .ii-row').forEach((row,i)=>{
-    const it = __iiDraft[i]; if(!it) return;
-    it.group = row.querySelector('[data-f=group]').value.trim();
-    it.name = row.querySelector('[data-f=name]').value.trim();
-    it.assignee = row.querySelector('[data-f=asg]').value;
-    it.freq = row.querySelector('[data-f=freq]').value==='monthly' ? 'monthly' : 'weekly';
-    it.task = row.querySelector('[data-f=task]').value;
+  document.querySelectorAll('#ii-list .ii-card').forEach(card=>{
+    const g = __iiDraft.groups[card.dataset.g]; if(!g) return;
+    g.name = card.querySelector('[data-f=group]').value.trim();
+    g.assignee = card.querySelector('[data-f=asg]').value;
+    card.querySelectorAll('.ii-row').forEach(row=>{
+      const it = g.items[row.dataset.i]; if(!it) return;
+      it.name = row.querySelector('[data-f=name]').value.trim();
+      it.freq = row.querySelector('[data-f=freq]').value==='monthly' ? 'monthly' : 'weekly';
+      it.task = row.querySelector('[data-f=task]').value;
+    });
   });
 }
-function drawInspectItems(){
-  const tasks = alertTasks().filter(t=>t && t.freq!=='weekly');
-  const taskOpts = cur => '<option value="">— ไม่เชื่อมงานประจำ —</option>' + tasks.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.task)}</option>`).join('')
-    + (cur && !tasks.some(t=>t.id===cur) ? `<option value="${esc(cur)}" selected>(งานประจำที่ถูกลบ/เปลี่ยนเป็นรายสัปดาห์)</option>` : '');
-  const rows = __iiDraft.map((it,i)=>`<div class="ii-row"><input data-f="group" value="${esc(it.group||'')}" placeholder="หมวดงาน"><input data-f="name" value="${esc(it.name||'')}" placeholder="รายการตรวจ">
-    <select data-f="freq"><option value="weekly"${inspIsMonthly(it)?'':' selected'}>รายสัปดาห์</option><option value="monthly"${inspIsMonthly(it)?' selected':''}>รายเดือน</option></select>
-    <select data-f="task" title="เชื่อมกับงานประจำในหน้าแจ้งเตือน (ใช้กับรายการรายเดือน)">${taskOpts(it.task||'')}</select>
-    <select data-f="asg">${staffNameOptions(it.assignee||'')}</select><button type="button" class="btn btn-danger btn-sm" title="ลบรายการ" onclick="iiRemove(${i})">✕</button></div>`).join('');
-  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div class="muted small" style="margin-bottom:8px">หมวดงาน · รายการตรวจ · รอบตรวจ · เชื่อมงานประจำ · ผู้รับผิดชอบ</div><div id="ii-list">${rows}</div>
-    <button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiAdd()">เพิ่มรายการ</button>`, [
-    {label:'ยกเลิก'},
-    {label:'บันทึก', cls:'btn-primary', onClick: async ()=>{
-      iiRead();
-      const list = __iiDraft.filter(it=>it.name);
-      if(!list.length) throw new Error('ต้องมีรายการตรวจอย่างน้อย 1 รายการ');
-      await mainPatch(o=>{ ensureInspect(o); o.inspect.items = list; });
-      showToast('บันทึกรายการตรวจแล้ว');
-    }}
-  ]);
-  document.querySelector('#gen-modal .modal-box').classList.add('modal-box-lg');
+function iiTaskRowsHTML(){
+  const names = __iiDraft.groups.map(g=>g.orig).filter(Boolean);
+  return alertTasks().map((t,i)=>{
+    const grp = taskGroup(t), g = grp ? __iiDraft.groups.find(x=>x.orig===grp) : null;
+    const who = (g && g.assignee) || (__alertState[t.id]||{}).assignee || groupAssignee(grp);
+    const label = g ? (g.name || grp) : grp;
+    return `<div class="tm-row ${inspGroupColor(names, grp)}"><div class="tm-main"><b>${esc(t.task)}</b><span class="tm-sched">${esc(taskSchedText(t))}${t.note?' · '+esc(t.note):''}</span>
+      <div class="tm-tags"><span>${esc(label||'ไม่ระบุหมวด')}</span><span class="tm-who">👤 ${esc(who||'ยังไม่ระบุ')}</span></div></div>
+      <div class="tm-act"><button type="button" class="btn btn-ghost btn-sm" onclick="openTaskForm(${i})">แก้ไข</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteTask(${i})">ลบ</button></div></div>`;
+  }).join('') || '<div class="al-empty">ยังไม่มีงานประจำ</div>';
 }
-function iiAdd(){ iiRead(); const last = __iiDraft[__iiDraft.length-1]; __iiDraft.push({id:'i'+Date.now(), group: last ? last.group : '', name:'', hint:'', assignee:'', freq:'weekly', task:''}); drawInspectItems(); }
-function iiRemove(i){ iiRead(); const it = __iiDraft[i]; if(it && it.name && !confirm('ลบรายการ "'+it.name+'" ?\n(ผลตรวจที่บันทึกไว้แล้วจะไม่แสดงอีก)')) return; __iiDraft.splice(i,1); drawInspectItems(); }
-
+function iiTab(tab){
+  iiRead(); __iiTab = tab;
+  if(tab==='tasks') document.getElementById('ii-tasks').innerHTML = iiTaskRowsHTML();
+  document.querySelectorAll('#gm-body .ii-tabs button').forEach(b=>{ const on = b.dataset.tab===tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.getElementById('ii-pane-items').classList.toggle('hidden', tab!=='items');
+  document.getElementById('ii-pane-tasks').classList.toggle('hidden', tab!=='tasks');
+}
+function drawInspectItems(tab){
+  if(!__iiDraft) return;
+  if(tab) __iiTab = tab;
+  const tasks = alertTasks().filter(t=>t && t.freq!=='weekly');
+  const taskOpts = cur => '<option value="">— ไม่เชื่อม —</option>' + tasks.map(t=>`<option value="${esc(t.id)}"${t.id===cur?' selected':''}>${esc(t.task)}</option>`).join('')
+    + (cur && !tasks.some(t=>t.id===cur) ? `<option value="${esc(cur)}" selected>(งานประจำที่ถูกลบ/เปลี่ยนเป็นรายสัปดาห์)</option>` : '');
+  const names = __iiDraft.groups.map((g,i)=>g.orig || ('ใหม่'+i));
+  let no = 0, nItems = 0;
+  const cards = __iiDraft.groups.map((g,gi)=>{
+    const rows = g.items.map((it,i)=>{ nItems++; return `<div class="ii-row${inspIsMonthly(it)?' is-monthly':''}" data-i="${i}"><span class="ii-no">${++no}</span><input data-f="name" value="${esc(it.name||'')}" placeholder="ชื่อรายการตรวจ" aria-label="รายการตรวจ">
+      <div data-cell="freq"><select data-f="freq" aria-label="รอบตรวจ" onchange="this.closest('.ii-row').classList.toggle('is-monthly', this.value==='monthly')"><option value="weekly"${inspIsMonthly(it)?'':' selected'}>รายสัปดาห์</option><option value="monthly"${inspIsMonthly(it)?' selected':''}>รายเดือน</option></select></div>
+      <div class="ii-link"><select data-f="task" aria-label="เชื่อมงานประจำ">${taskOpts(it.task||'')}</select></div>
+      <button type="button" class="ii-x" title="ลบรายการ" aria-label="ลบรายการ" onclick="iiRemove(${gi},${i})">✕</button></div>`; }).join('');
+    return `<div class="ii-card ${g.name||g.orig ? 'gc'+(gi%6) : 'gc-none'}" data-g="${gi}">
+      <div class="ii-ch"><input class="ii-gname" data-f="group" value="${esc(g.name)}" placeholder="ชื่อหมวดงาน" aria-label="หมวดงาน"><label>👤 ผู้รับผิดชอบ</label><select data-f="asg" aria-label="ผู้รับผิดชอบของหมวด">${staffNameOptions(g.assignee||'')}</select></div>
+      <div class="ii-colhd"><span></span><span>รายการตรวจ</span><span>รอบตรวจ</span><span>ส่งงานประจำ</span><span></span></div>
+      ${rows}<button type="button" class="ii-add" onclick="iiAdd(${gi})">+ เพิ่มรายการ</button></div>`;
+  }).join('');
+  const tabBtn = (k, label, n) => `<button type="button" role="tab" data-tab="${k}" onclick="iiTab('${k}')">${label}<b>${n}</b></button>`;
+  const body = document.getElementById('gm-body');
+  const keepScroll = document.getElementById('ii-list') ? body.scrollTop : 0;
+  openGenModal('รายการตรวจ และผู้รับผิดชอบ', `<div class="ii-tabs" role="tablist">${tabBtn('items','รายการตรวจ',nItems)}${tabBtn('tasks','งานประจำที่ต้องส่ง',alertTasks().length)}</div>
+    <div id="ii-pane-items"><div id="ii-list">${cards}</div><button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiAddGroup()">เพิ่มหมวดงาน</button></div>
+    <div id="ii-pane-tasks" class="hidden"><div id="ii-tasks"></div><button type="button" class="btn btn-ghost" data-ic="plus" onclick="iiRead();openTaskForm(-1)">เพิ่มงานประจำ</button></div>`, [
+    {label:'ยกเลิก'},
+    {label:'บันทึก', cls:'btn-primary', onClick: iiSave}
+  ]);
+  document.querySelector('#gen-modal .modal-box').classList.add('ii-wide');
+  iiTab(__iiTab);
+  body.scrollTop = keepScroll;
+}
+async function iiSave(){
+  iiRead();
+  const list = [], groupAsg = {}, renames = {}, seen = new Set();
+  __iiDraft.groups.forEach(g=>{
+    const items = g.items.filter(it=>it.name);
+    if(g.orig && g.name && g.name!==g.orig) renames[g.orig] = g.name;
+    if(!items.length) return;
+    if(!g.name && g.assignee) throw new Error('กรุณากรอกชื่อหมวดงาน');
+    if(g.name){ if(seen.has(g.name)) throw new Error('ชื่อหมวดงาน "'+g.name+'" ซ้ำกัน'); seen.add(g.name); }
+    if(g.assignee) groupAsg[g.name] = g.assignee;
+    // ผู้รับผิดชอบของหมวดใช้กับทุกรายการในหมวด · ล้างชื่อหมวดที่เคยตั้ง = ล้างรายการด้วย · ไม่เคยตั้ง = คงค่าเดิม
+    items.forEach(it=>list.push(Object.assign({}, it, {group:g.name}, g.assignee ? {assignee:g.assignee} : g.saved ? {assignee:''} : {})));
+  });
+  if(!list.length) throw new Error('ต้องมีรายการตรวจอย่างน้อย 1 รายการ');
+  await mainPatch(o=>{
+    ensureInspect(o); o.inspect.items = list; o.inspect.groupAsg = groupAsg;
+    (Array.isArray(o.alertTasks) ? o.alertTasks : []).forEach(t=>{ if(t && t.group && renames[t.group]) t.group = renames[t.group]; });
+  });
+  showToast('บันทึกรายการตรวจแล้ว');
+}
+function iiBlankItem(){ return {id:'i'+Date.now(), name:'', hint:'', assignee:'', freq:'weekly', task:''}; }
+function iiFocus(gi, sel){ const el = document.querySelector(`#ii-list .ii-card[data-g="${gi}"] ${sel}`); if(el){ el.focus(); el.scrollIntoView({block:'nearest'}); } }
+function iiAdd(gi){ iiRead(); const g = __iiDraft.groups[gi]; g.items.push(iiBlankItem()); drawInspectItems(); iiFocus(gi, `.ii-row[data-i="${g.items.length-1}"] input`); }
+function iiAddGroup(){ iiRead(); __iiDraft.groups.push({orig:'', name:'', assignee:'', saved:false, items:[iiBlankItem()]}); drawInspectItems(); iiFocus(__iiDraft.groups.length-1, '.ii-gname'); }
+function iiRemove(gi, i){
+  iiRead(); const g = __iiDraft.groups[gi], it = g && g.items[i];
+  if(!it || (it.name && !confirm('ลบรายการ "'+it.name+'" ?\n(ผลตรวจที่บันทึกไว้แล้วจะไม่แสดงอีก)'))) return;
+  g.items.splice(i,1); if(!g.items.length) __iiDraft.groups.splice(gi,1);
+  drawInspectItems();
+}
 /* ---------- พิมพ์ (A4 แนวนอน แบบเดียวกับไฟล์ Excel) ---------- */
 function printInspect(){
   const mk = document.getElementById('insp-month').value || monthKeyNow();
@@ -2506,7 +2645,7 @@ document.addEventListener('visibilitychange', ()=>{
    หน้าต่างทั่วไป (ยืนยัน / แสดงรายละเอียด)
    ============================================================ */
 function openGenModal(title, bodyHTML, buttons){
-  document.querySelector('#gen-modal .modal-box').classList.remove('modal-box-lg'); // หน้าต่างรายการตรวจใช้แบบกว้าง แล้วคืนค่าเดิมทุกครั้งที่เปิดใหม่
+  document.querySelector('#gen-modal .modal-box').classList.remove('ii-wide'); // หน้าต่างรายการตรวจใช้แบบกว้าง แล้วคืนค่าเดิมทุกครั้งที่เปิดใหม่
   document.getElementById('gm-title').textContent = title;
   document.getElementById('gm-body').innerHTML = bodyHTML;
   const foot = document.getElementById('gm-foot');
