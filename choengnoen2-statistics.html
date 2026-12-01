@@ -1930,7 +1930,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="table-wrap table-wrap-sticky" id="bmm-body-wrap" style="background:#fff;"></div>
           <div class="legend-block" id="bmm-foot-block">
             <button type="button" class="legend-dot-btn no-print" id="bmm-foot-toggle" onclick="__toggleNote('bmm-foot',this)" aria-expanded="false" title="แสดง/ซ่อนหมายเหตุ">⋮</button>
-            <div class="foot-note" id="bmm-foot" style="display:none;background:transparent;border-top:none;">มูลค่าผลงาน = ปริมาณที่ทำได้ × ราคาต่อหน่วยตามแผนของแขวง (รหัสงาน+หน่วยเดียวกัน) ; "จ่ายจริง" คือค่าวัสดุ+แรงงาน+เช่า+น้ำมันจริง แสดงประกอบ ; ผลที่ไม่มีราคาในแผนใช้ค่าใช้จ่ายจริงแทน<br>แถบสีคือมูลค่าผลงานเทียบงบตามแผนทั้งปี เส้นตั้งสีเข้มคือจุดที่ควรถึงตามเวลาที่ผ่านไปของปีงบ — ผลงานต่ำกว่าเส้นเกิน 10% = ช้ากว่าเวลา, สูงกว่าเกิน 10% = เร็วกว่าเวลา, เกิน 100% = เกินแผน<br>ผลงานรวมยอดเดือนที่ปิดแล้ว และยอดคำนวณสดจากใบสั่งการรายวันของเดือนที่ยังไม่ปิด — กดหมวดเพื่อดูรหัสงานย่อย ตัวเลือก "มุมมอง" มีผลกับตารางรหัสงานย่อยเท่านั้น</div>
+            <div class="foot-note" id="bmm-foot" style="display:none;background:transparent;border-top:none;">ผลงาน = ค่าใช้จ่ายจริง (วัสดุ+แรงงาน+เช่า+น้ำมัน+ใช้สอย/จ้างเหมา) ; ราคา/หน่วย = ค่าใช้จ่าย ÷ ปริมาณ<br>แถบสีคือผลงานเทียบงบตามแผนทั้งปี เส้นตั้งสีเข้มคือจุดที่ควรถึงตามเวลาที่ผ่านไปของปีงบ — ผลงานต่ำกว่าเส้นเกิน 10% = ช้ากว่าเวลา, สูงกว่าเกิน 10% = เร็วกว่าเวลา, เกิน 100% = เกินแผน<br>ผลงานรวมยอดเดือนที่ปิดแล้ว และยอดคำนวณสดจากใบสั่งการรายวันของเดือนที่ยังไม่ปิด — กดหมวดเพื่อดูรหัสงานย่อย ตัวเลือก "มุมมอง" มีผลกับตารางรหัสงานย่อยเท่านั้น</div>
           </div>
         </div>
       </div>
@@ -4407,8 +4407,8 @@ function bmmRowHtml(e, groupClass, showUnit){
       <td><span class="bmm-code">${esc(e.code)}</span> ${esc(e.name)}${e.unit ? `<div class="bmm-sub">หน่วย: ${esc(e.unit)}</div>` : ''}</td>
       <td>${kindPill}${livePill}</td>
       <td class="num">${fmtQtyShort(e.qty)}</td>
-      <td class="num"><b>${fmtMoney(bmmValueOf(e))}</b>${bmmSupplementTotal(e)>0 ? `<br><span style="font-size:10px;color:var(--orange-600);font-weight:600;white-space:nowrap;">+เพิ่มเติม ${fmtNum(bmmSupplementTotal(e),0)}</span>` : ''}${e.kind==='actual' ? `<br><span style="font-size:10.5px;color:var(--ink-400);white-space:nowrap;">จ่ายจริง ${fmtNum(bmmBudget(e),0)}</span>` : ''}</td>
-      <td class="num">${e.kind==='actual' && !bmmRateOf(e) ? `<span style="color:#b42323;font-size:11px;" title="ไม่มีราคาตามแผนสำหรับรหัสงาน/หน่วยนี้ — มูลค่าใช้ค่าใช้จ่ายจริงแทน">${bmmPlanHasCode(e.code) ? 'หน่วยไม่ตรงแผน' : 'ไม่มีในแผน'}</span>` : fmtMoney(e.kind==='actual' ? bmmRateOf(e) : bmmUnitCost(e))}</td>
+      <td class="num"><b>${fmtMoney(bmmBudget(e))}</b>${bmmSupplementTotal(e)>0 ? `<br><span style="font-size:10px;color:var(--orange-600);font-weight:600;white-space:nowrap;">+เพิ่มเติม ${fmtNum(bmmSupplementTotal(e),0)}</span>` : ''}</td>
+      <td class="num">${e.qty>0 ? fmtMoney(bmmUnitCost(e)) : '—'}</td>
       <td>${e.no!=null ? `<button class="btn btn-ghost btn-ic btn-sm" data-ic="pen" data-tip="แก้ไข" onclick="event.stopPropagation();openBmmForm(${e.no})"></button>` : ''}</td>
     </tr>
     <tr class="cost-detail"><td colspan="6">${bmmCostChipsHtml(e.material||0, e.labor||0, e.rent||0, e.fuel||0, (e.service||0)+(e.contract||0))}</td></tr>
@@ -4436,7 +4436,7 @@ function bmmTotalsRowHtml(rows, kind, label, showUnit){
   `;
 }
 function bmmTheadHtml(showUnit){
-  return `<tr><th style="width:38%;text-align:left;">งาน</th><th style="width:11%;">แผน/ผล</th><th style="width:13%;">ปริมาณ</th><th style="width:17%;">มูลค่า (บาท)</th><th style="width:13%;">ราคา/หน่วย (แผน)</th><th style="width:8%;">จัดการ</th></tr>`;
+  return `<tr><th style="width:38%;text-align:left;">งาน</th><th style="width:11%;">แผน/ผล</th><th style="width:13%;">ปริมาณ</th><th style="width:17%;">ค่าใช้จ่าย (บาท)</th><th style="width:13%;">ราคา/หน่วย</th><th style="width:8%;">จัดการ</th></tr>`;
 }
 /* แผนงาน-ผลงาน (แบบ D — ไล่ระดับหลัก→ย่อย): การ์ดหมวดหลักคำนวณแผน/ผลจากทุกรายการของปีงบเสมอ
    (ไม่ขึ้นกับตัวกรอง bmm-kind) เพราะแถบเทียบต้องเห็นทั้งสองค่าพร้อมกันตลอด — ตัวกรอง kind มีผลแค่กับ
@@ -4453,22 +4453,21 @@ function renderBmmTable(){
   const fySub = bmmEntriesWithLive().filter(e=> e.fy===fy && e.level==='sub');
   const subRows = fySub.filter(e=> kind==='all' || e.kind===kind);
 
-  /* มูลค่าผลงาน = ปริมาณผล × ราคาต่อหน่วยตามแผนของแขวง (bmmValueOf) — ค่าใช้จ่ายจริงแยกไว้แสดงประกอบ */
-  bmmBuildRateCache(fySub);
+  /* ผลงาน = ค่าใช้จ่ายจริง แบบ RMMS2 (1 ธ.ค. 2569 — เดิมคิดจาก ปริมาณ × ราคาตามแผน) */
   const sums = {};
   fySub.forEach(e=>{
     const mc = bmmMainCodeOf(e.code); if(!mc) return;
-    const s = sums[mc] || (sums[mc] = {plan:0, actual:0, cost:0, noRate:0});
-    if(e.kind==='plan') s.plan += bmmBudget(e);
-    else { s.actual += bmmValueOf(e); s.cost += bmmBudget(e); if(!bmmRateOf(e)) s.noRate++; }
+    const s = sums[mc] || (sums[mc] = {plan:0, actual:0});
+    s[e.kind==='plan' ? 'plan' : 'actual'] += bmmBudget(e);
   });
   const mainCodes = Object.keys(sums).sort((a,b)=>a.localeCompare(b,'th'));
   /* รหัสงานที่ปริมาณผลสะสมเกินปริมาณแผนทั้งปี (มักเป็นข้อมูลกรอกผิด เช่น หน่วยไม่ตรง) */
-  const overQty = {};
-  Object.keys(__bmmRate).forEach(k=>{
-    const [code, unit] = k.split('|'); const r = __bmmRate[k];
+  const planQty = {}, overQty = {};
+  fySub.filter(e=>e.kind==='plan').forEach(e=>{ const k = e.code+'|'+(e.unit||''); planQty[k] = (planQty[k]||0) + (e.qty||0); });
+  Object.keys(planQty).forEach(k=>{
+    const [code, unit] = k.split('|'), plan = planQty[k];
     const got = fySub.filter(e=>e.kind==='actual' && e.code===code && (e.unit||'')===unit).reduce((s,e)=>s+(e.qty||0),0);
-    if(r.qty>0 && got>r.qty) overQty[code] = {got, plan:r.qty, unit};
+    if(plan>0 && got>plan) overQty[code] = {got, plan, unit};
   });
 
   /* เวลาที่ผ่านไปของปีงบ (%) — ใช้เป็นเส้น "ควรถึง" เทียบกับ % ผลงาน */
@@ -4476,7 +4475,6 @@ function renderBmmTable(){
   const timePct = Math.max(0, Math.min(100, (TODAY - fyStart) / (fyEnd - fyStart) * 100));
   const totPlan = mainCodes.reduce((s,c)=>s+sums[c].plan,0);
   const totActual = mainCodes.reduce((s,c)=>s+sums[c].actual,0);
-  const totCost = mainCodes.reduce((s,c)=>s+sums[c].cost,0);
   const totPct = totPlan>0 ? Math.round(totActual/totPlan*100) : null;
   const asOf = TODAY < fyEnd ? TODAY : new Date(fyEnd - 864e5);
   const asOfTxt = `${asOf.getDate()} ${THAI_MONTHS_FULL[asOf.getMonth()]} ${asOf.getFullYear()+543}`;
@@ -4486,7 +4484,7 @@ function renderBmmTable(){
     <div class="pr-over">
       <div class="pr-kpis">
         <div class="pr-kpi"><div class="k">งบตามแผน ปีงบ ${fy}</div><div class="v">${fmtNum(totPlan,0)}</div><div class="s">บาท · ${mainCodes.length} หมวดงาน</div></div>
-        <div class="pr-kpi"><div class="k">มูลค่าผลงาน (ตามราคาแผน)</div><div class="v">${fmtNum(totActual,0)}</div><div class="s">บาท · ถึง ${asOfTxt} · จ่ายจริง ${fmtNum(totCost,0)}</div></div>
+        <div class="pr-kpi"><div class="k">ผลงาน (ค่าใช้จ่ายจริง)</div><div class="v">${fmtNum(totActual,0)}</div><div class="s">บาท · ถึง ${asOfTxt}</div></div>
         <div class="pr-kpi"><div class="k">คงเหลือตามแผน</div><div class="v" style="${totPlan-totActual<0?'color:#b42323;':''}">${fmtNum(totPlan-totActual,0)}</div><div class="s">บาท</div></div>
         <div class="pr-kpi"><div class="k">ความก้าวหน้า</div><div class="v">${totPct==null?'—':totPct+'%'} <span class="pr-st ${st.cls}" style="vertical-align:4px;">${st.label}</span></div><div class="s">เวลาผ่านไป ${Math.round(timePct)}% ของปี</div></div>
       </div>
@@ -4512,7 +4510,6 @@ function renderBmmTable(){
       const shown = list.slice(0,3).map(d=>`${fmtDateShort(d.date)} ${fmtQtyShort(d.qty)} ${d.unit||''}`.trim()).join(', ');
       flags.push(`${c} มีใบสั่งการรายวัน ${list.length} ใบที่ปริมาณ/หน่วยดูผิดปกติ (${shown}${list.length>3?' …':''}) — ตรวจที่ใบสั่งการรายวัน`);
     });
-    if(sums[code].noRate) flags.push(`${sums[code].noRate} รายการไม่มีราคาตามแผน/หน่วยไม่ตรง (ใช้ค่าใช้จ่ายจริงแทน)`);
     const pct = planBudget>0 ? Math.round(actualBudget/planBudget*100) : null;
     const rs = bmmStatusOf(pct, planBudget, actualBudget, timePct);
     const subCount = new Set(fySub.filter(e=>bmmMainCodeOf(e.code)===code).map(e=>e.code)).size;
@@ -4540,33 +4537,12 @@ function renderBmmTable(){
       </div>
       <div class="pr-track">${bmmBarInner(pct, rs, timePct)}</div>
       <div class="pr-pct"><b style="color:${rs.ink};">${pct==null?'—':pct+'%'}</b><span class="pr-st ${rs.cls}">${rs.label}</span></div>
-      <div class="pr-amt">ผลงาน <b>${fmtNum(actualBudget,0)}</b> / ${fmtNum(planBudget,0)} บาท<br>${remain>=0 ? `เหลือ ${fmtNum(remain,0)} บาท` : `<span style="color:#b42323;">เกิน ${fmtNum(-remain,0)} บาท</span>`}<br><span style="color:var(--ink-400);">จ่ายจริง ${fmtNum(sums[code].cost,0)} บาท</span></div>
+      <div class="pr-amt">ผลงาน <b>${fmtNum(actualBudget,0)}</b> / ${fmtNum(planBudget,0)} บาท<br>${remain>=0 ? `เหลือ ${fmtNum(remain,0)} บาท` : `<span style="color:#b42323;">เกิน ${fmtNum(-remain,0)} บาท</span>`}</div>
     </div>
     ${subTable}`;
   }).join('');
 
   document.getElementById('bmm-body-wrap').innerHTML = cards || `<div style="padding:30px;text-align:center;color:var(--ink-400);">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>`;
-}
-/* ราคาต่อหน่วยตามแผนของแขวง: งบแผน ÷ ปริมาณแผน ของรหัสงาน+หน่วยเดียวกันในปีงบนั้น (สร้างใหม่ทุกครั้งที่วาดตาราง) */
-let __bmmRate = {};
-function bmmBuildRateCache(fySub){
-  __bmmRate = {};
-  fySub.filter(e=>e.kind==='plan').forEach(e=>{
-    const k = e.code+'|'+(e.unit||'');
-    const r = __bmmRate[k] || (__bmmRate[k] = {qty:0, budget:0});
-    r.qty += e.qty||0; r.budget += bmmBudget(e);
-  });
-}
-function bmmRateOf(e){
-  const r = __bmmRate[e.code+'|'+(e.unit||'')];
-  return r && r.qty>0 ? r.budget/r.qty : 0;
-}
-function bmmPlanHasCode(code){ return Object.keys(__bmmRate).some(k=>k.split('|')[0]===code); }
-/* มูลค่าของรายการ: แผน = งบแผน ; ผล = ปริมาณ × ราคาตามแผน (ไม่มีราคาในแผน → ใช้ค่าใช้จ่ายจริง) */
-function bmmValueOf(e){
-  if(e.kind==='plan') return bmmBudget(e);
-  const rate = bmmRateOf(e);
-  return rate ? (e.qty||0)*rate : bmmBudget(e);
 }
 /* สถานะเทียบ % ผลงานกับ % เวลาที่ผ่านไปของปีงบ (ยอมคลาด 10 จุด) */
 function bmmStatusOf(pct, plan, actual, timePct){
@@ -6622,8 +6598,30 @@ function dwRefUnitCost(d, unit){
   });
   return q>0 && b>0 ? b/q : null;
 }
+/* หน่วยที่ใช้จับคู่ใบด้วยกัน: รหัสที่มีหลายหน่วย ("กิจกรรม, โครงการ") ถือค่ารวม/ว่าง เป็นหน่วยแรก */
+function dwUnitKey(d){
+  const u = String(d.unit||'').trim(), job = findJob(d.code), ju = String((job&&job.unit)||'').trim();
+  return (!u || u===ju) ? ju.split(',')[0].trim() : u;
+}
+/* Unit Cost สูตร RMMS2 (ง.4-02): ค่าใช้จ่ายจริงรวม ÷ ปริมาณรวม ของรหัสงาน+หน่วยเดียวกัน จากใบอื่น (ไม่นับใบที่กำลังตรวจ)
+   ใช้ใบในเดือนเดียวกันก่อน ถ้าเดือนนั้นยังไม่มีใบอื่น ใช้ 3 เดือนก่อนหน้า */
+function dwActualUnitCost(d){
+  if(!d.date || !d.code) return null;
+  const month = String(d.date).slice(0,7), key = dwUnitKey(d);
+  const idx = s => +s.slice(0,4)*12 + +s.slice(5,7);
+  const peers = dailyWorkOrders.filter(x=> x.code===d.code && x.date && !x.qtyPending && x.qty>0
+    && x!==d && !(d.no!=null && x.no===d.no) && dwTotal(x)>0 && dwUnitKey(x)===key);
+  let set = peers.filter(x=>x.date.slice(0,7)===month), label = 'เดือนเดียวกัน';
+  if(!set.length){
+    set = peers.filter(x=>{ const g = idx(month)-idx(x.date); return g>=1 && g<=3; });
+    label = '3 เดือนก่อนหน้า';
+  }
+  const q = set.reduce((s,x)=>s+x.qty,0);
+  return q>0 ? {rate:set.reduce((s,x)=>s+dwTotal(x),0)/q, n:set.length, label} : null;
+}
 /* ตรวจปริมาณงานที่น่าจะกรอกผิด (เพิ่ม 26 พ.ย. 2569): หน่วยไม่ตรงกับรหัสงาน หรือต้นทุนต่อหน่วยต่างจากราคาอ้างอิงเกิน 5 เท่า
-   (เช่น พิมพ์ศูนย์เกิน/ลืมจุดทศนิยม) — คืนข้อความเตือน หรือ null ถ้าปกติ */
+   (เช่น พิมพ์ศูนย์เกิน/ลืมจุดทศนิยม) — คืนข้อความเตือน หรือ null ถ้าปกติ
+   1 ธ.ค. 2569: ราคาแผนบางรหัสเป็นงบเหมา (21660) หรือห่างจากต้นทุนจริงมาก (21570) จึงต้องต่างจากต้นทุนจริงสูตร RMMS2 เกิน 5 เท่าด้วย จึงเตือน */
 const DW_QTY_ODD_FACTOR = 5;
 function dwQtyOddity(d){
   if(!d || d.qtyPending || !(d.qty>0) || !d.code) return null;
@@ -6637,11 +6635,15 @@ function dwQtyOddity(d){
   const ref = dwRefUnitCost(d, unit||jobUnit);
   if(!(ref>0)) return null;
   const per = tot/d.qty, u = unit||jobUnit||'หน่วย';
-  if(per < ref/DW_QTY_ODD_FACTOR)
-    return `ปริมาณ ${fmtQtyShort(d.qty)} ${u} อาจสูงเกินจริง — ต้นทุนเพียง ${fmtNum(per,2)} บาท/${u} (อ้างอิง ${fmtNum(ref,2)}) ปริมาณที่สมเหตุสมผลราว ${fmtQtyShort(Math.round(tot/ref*100)/100)} ${u}`;
-  if(per > ref*DW_QTY_ODD_FACTOR)
-    return `ปริมาณ ${fmtQtyShort(d.qty)} ${u} อาจต่ำเกินจริง — ต้นทุน ${fmtNum(per,2)} บาท/${u} สูงกว่าอ้างอิง ${fmtNum(ref,2)} เกิน ${DW_QTY_ODD_FACTOR} เท่า`;
-  return null;
+  const outOf = r => per < r/DW_QTY_ODD_FACTOR || per > r*DW_QTY_ODD_FACTOR;
+  if(!outOf(ref)) return null;
+  const act = dwActualUnitCost(d);
+  if(act && !outOf(act.rate)) return null;
+  const base = act ? act.rate : ref;
+  const baseTxt = act ? `ต้นทุนจริง${act.label} ${act.n} ใบ ${fmtNum(base,2)}` : `อ้างอิง ${fmtNum(base,2)}`;
+  if(per < base)
+    return `ปริมาณ ${fmtQtyShort(d.qty)} ${u} อาจสูงเกินจริง — ต้นทุนเพียง ${fmtNum(per,2)} บาท/${u} (${baseTxt}) ปริมาณที่สมเหตุสมผลราว ${fmtQtyShort(Math.round(tot/base*100)/100)} ${u}`;
+  return `ปริมาณ ${fmtQtyShort(d.qty)} ${u} อาจต่ำเกินจริง — ต้นทุน ${fmtNum(per,2)} บาท/${u} สูงกว่า${baseTxt} เกิน ${DW_QTY_ODD_FACTOR} เท่า`;
 }
 function dwFmtDT(iso){
   if(!iso) return '';
@@ -7237,6 +7239,7 @@ let __dwQtyOddOk = false;
 function dwFormQtyProbe(){
   const v = id => +(document.getElementById(id)?.value) || 0;
   return {
+    no: __dwEditingNo,   /* ตอนแก้ใบเดิม ไม่นับใบตัวเองในต้นทุนเฉลี่ย */
     code: document.getElementById('dw-job').value, date: document.getElementById('dw-date').value,
     qtyPending: document.getElementById('dw-qty-pending').checked, qty: v('dw-qty'),
     unit: document.getElementById('dw-unit').value || '',
