@@ -6629,7 +6629,9 @@ function dwQtyOddity(d){
   if(!d || d.qtyPending || !(d.qty>0) || !d.code) return null;
   const job = findJob(d.code);
   const unit = String(d.unit||'').trim(), jobUnit = String((job&&job.unit)||'').trim();
-  if(unit && jobUnit && unit!==jobUnit) return `หน่วยในใบ (${unit}) ไม่ตรงกับหน่วยของรหัสงาน (${jobUnit})`;
+  /* รหัสงานบางรหัสมีหลายหน่วยคั่นด้วยจุลภาค (เช่น 21660 "กิจกรรม, โครงการ") เลือกหน่วยใดหน่วยหนึ่งถือว่าถูก */
+  const jobUnits = jobUnit.split(',').map(s=>s.trim()).filter(Boolean);
+  if(unit && jobUnits.length && unit!==jobUnit && !jobUnits.includes(unit)) return `หน่วยในใบ (${unit}) ไม่ตรงกับหน่วยของรหัสงาน (${jobUnit})`;
   const tot = dwTotal(d);
   if(!(tot>0)) return null;
   const ref = dwRefUnitCost(d, unit||jobUnit);
