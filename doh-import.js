@@ -281,7 +281,7 @@
           if(!lvOn(date)) return false;
           const workDays = Math.round((a.laborHrs[k]||0)/7);
           return workDays > dates.filter(d=>!lvOn(d)).length;
-        });
+        }).filter(n=>dwLeaveBlockers(a.jobCode, [n], date).length);   // รหัส 21660 ลาได้ค่าจ้างลงชื่อได้
         if(onLeave.length) issues.push({ t:'attn', s:'มีบันทึกลาวันนี้แต่กรมลงว่าทำงาน '+onLeave.join(','), msg:'มีบันทึกการลาในวันนี้ แต่กรมลงว่าทำงาน: '+onLeave.join(', ') });
         if(i===0 && (a.extra>0 || (a.sum['ค่าตอบแทน']||0)>0 || (a.sum['ค่าใช้สอย']||0)>0)) issues.push({ t:'attn', s:'กรมมีค่าตอบแทน/ค่าใช้สอย/ล่วงเวลา ไม่ได้นำเข้า ให้ตรวจกับระบบกรม', msg:'กรมมีค่าตอบแทน '+(a.sum['ค่าตอบแทน']||0)+' / ค่าใช้สอย '+(a.sum['ค่าใช้สอย']||0)+' / ล่วงเวลา-เบี้ยเลี้ยงรายคน — ใบสั่งการไม่มีช่องเหล่านี้ จึงไม่ได้นำเข้า (ตรวจกับแผนนี้ในระบบกรม)' });
         if(approx.length && i===0) issues.push({ t:'info', msg:'จับคู่วัสดุโดยประมาณ: '+approx.join(' · ') });
@@ -634,7 +634,7 @@
         const moreStaff = sysStaff.filter(s=>!inDept(s));
         if(moreStaff.length) add('staffSys', 'คนที่อยู่ในใบของระบบแต่กรมไม่ได้ลง: '+moreStaff.join(', '), { names:moreStaff });
         // ลางาน (ใบลาในระบบ แต่ใบสั่งการของระบบลงชื่อว่าทำงาน)
-        ex.forEach(d=>{ const lv = (d.staff||[]).filter(n=>leaves.some(l=>l.name===n && l.from<=d.date && d.date<=l.to)); if(lv.length) add('leave', 'วันที่ '+dateTh(d.date)+' มีบันทึกลาแต่ลงว่าทำงาน: '+lv.join(', '), { date:d.date, id:d.__backendId, names:lv, inDept:lv.filter(inDept) }); });
+        ex.forEach(d=>{ const lv = dwLeaveBlockers(d.code, d.staff||[], d.date); if(lv.length) add('leave', 'วันที่ '+dateTh(d.date)+' มีบันทึกลาแต่ลงว่าทำงาน: '+lv.join(', '), { date:d.date, id:d.__backendId, names:lv, inDept:lv.filter(inDept) }); });
       }
       return c;
     });
@@ -1031,9 +1031,8 @@
   const CK = { mk:'' };
   /* ผู้ที่มีบันทึกลาในวันนั้น แต่ถูกลงว่าทำงานในใบ — ตรวจสดจากข้อมูลการลาปัจจุบัน (ครอบคลุมใบที่นำเข้าไว้ก่อนด้วย) */
   function leaveConflicts(d){
-    let leaves = []; try{ leaves = getLeaveHistoryX(); }catch(e){}
     const names = Array.isArray(d.staff) ? d.staff : [];
-    return names.filter(n=>leaves.some(l=>l.name===n && l.from<=d.date && d.date<=l.to));
+    try{ return dwLeaveBlockers(d.code, names, d.date); }catch(e){ return []; }
   }
   /* ข้อความ "ไม่พบวัสดุ …" ในหมายเหตุ: ตรวจสดกับทะเบียนพัสดุ+การจับคู่ที่จำไว้ — วัสดุที่จับคู่/เพิ่มเข้าทะเบียนแล้วไม่ถือเป็นจุดต้องตรวจอีก
      (ชื่อวัสดุคั่นด้วย "," แต่ชื่ออาจมีจุลภาคในตัวเลข เช่น "แบบที่ 7,8,9" → ท่อนที่ขึ้นต้นด้วยตัวเลขต่อกลับเข้าท่อนก่อนหน้า) */
