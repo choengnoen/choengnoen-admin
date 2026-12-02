@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table-standard.css?v=20261202">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -190,7 +191,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tab.active{color:var(--navy-900);border-bottom-color:var(--orange-600);font-weight:600;}
 
   table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;}
-  thead th{text-align:left;background:var(--paper-50);color:var(--ink-600);font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;}
   tbody td{padding:10px 14px;border-bottom:1px solid var(--paper-100);vertical-align:top;color:var(--ink-900);overflow-wrap:anywhere;}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:nth-child(even){background:#fafbfa;}
@@ -203,7 +203,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mat-filter-tabs .tab{padding:5px 11px;font-size:12px;border-radius:20px;background:var(--paper-100);border-bottom:none;}
   .mat-filter-tabs .tab.active{background:var(--navy-900);color:#fff;}
   @media (max-width:760px){
-    thead th{padding:8px 10px;font-size:10.5px;}
     tbody td{padding:8px 10px;font-size:13px;}
   }
 
@@ -372,8 +371,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   details.al-grp:not([open])>summary::after{transform:rotate(-90deg);}
   .al-grp-list{border-top:1px solid var(--al-line);padding:10px 18px 14px;font-size:14px;}
   .ct-tbl{width:100%;border-collapse:collapse;font-size:13.5px;}
-  #panel-alerts .ct-tbl th{text-align:left;font-size:12.5px;color:var(--ink-400);font-weight:700;background:#f8fafc;padding:8px 14px;border-top:1px solid var(--al-line);text-transform:none;letter-spacing:0;}
-  #panel-alerts .ct-tbl td{padding:11px 14px;border-top:1px solid var(--al-line);vertical-align:middle;}
+  #panel-alerts .ct-tbl th{padding:6px 14px;border-top:1px solid var(--al-line);}
+  #panel-alerts .ct-tbl td{padding:7px 14px;border-top:1px solid var(--al-line);vertical-align:middle;}
   .ct-tbl tr:hover td{background:#fafcff;}
   .ct-tbl small{display:block;color:var(--ink-600);font-size:12px;}
   .ct-tbl small.t-red{color:var(--danger);font-weight:700;} .ct-tbl small.t-amb{color:var(--al-amb);font-weight:700;} .ct-tbl small.t-blu{color:var(--al-blu);font-weight:700;}
@@ -1767,7 +1766,7 @@ function alContractHTML(o, tone){
     return `<tr><td>${r.noHTML}${mixed&&r.text?`<small class="t-${toneOf(r.level)}">${esc(r.text)}</small>`:''}</td><td class="c-rt">${r.rtHTML}</td><td class="c-qty">${r.qtyHTML}</td><td class="c-due">${esc(main)}${rest.map(s=>`<small>${esc(s)}</small>`).join('')}</td><td>${days?`<span class="pill ${cls}">${esc(days)}</span>`:''}</td><td>${btn}</td></tr>`;
   }).join('');
   const more = o.rows.length>limit ? `<button type="button" class="al-allbtn" onclick="alShowAll('${jsArg(o.id)}')">${all?'ย่อรายการ':`ดูทั้งหมด (อีก ${o.rows.length-limit} สัญญา)`}</button>` : '';
-  return `<table class="ct-tbl"><thead><tr><th>สัญญา</th><th>สายทาง</th><th>ปริมาณ</th><th>กำหนด</th><th>สถานะ</th><th></th></tr></thead><tbody>${body}</tbody></table>${more}`;
+  return `<table class="ct-tbl tbl-sm"><thead><tr><th>สัญญา</th><th>สายทาง</th><th>ปริมาณ</th><th>กำหนด</th><th>สถานะ</th><th></th></tr></thead><tbody>${body}</tbody></table>${more}`;
 }
 function renderAlerts(){
   const a = computeAlerts();
