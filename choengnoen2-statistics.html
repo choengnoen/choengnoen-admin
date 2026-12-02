@@ -1188,6 +1188,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <a class="nav-item" href="choengnoen1-saraban.html"><span class="num">1</span><span>งานสารบรรณ</span></a>
     <a class="nav-item active" id="nav-stat"><span class="num">2</span><span>งานสถิติ</span></a>
     <a class="nav-item" href="choengnoen3-supplies.html"><span class="num">3</span><span>งานพัสดุ</span></a>
+    <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     <a class="nav-item" href="choengnoen4-finance.html"><span class="num">4</span><span>งานบัญชี</span></a>
     </nav>
   </header>
@@ -1662,7 +1663,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                   <div class="f-row"><label>กม. สิ้นสุด <span class="dw-hintopt">(ถ้ามี)</span></label><input id="dw-loc-end" placeholder="เช่น 8+300" oninput="validateDwKm()"></div>
                 </div>
                 <div id="dw-loc-msg" style="margin:-6px 0 4px;"></div>
-                <div id="dw-case-banner" class="hidden" style="margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid #e0620f;border-radius:7px;background:#fff7ee;font-size:12.5px;"></div>
               </div>
               <div class="dw-card">
                 <div class="dw-card-title">📏 ปริมาณงาน</div>
@@ -7098,7 +7098,6 @@ function toggleDailyForm(){
   document.getElementById('dw-loc').value = '';
   document.getElementById('dw-loc-end').value = '';
   document.getElementById('dw-note').value = '';
-  document.getElementById('dw-case-banner').classList.add('hidden');
   document.getElementById('dw-qty').value = 0;
   document.getElementById('dw-qty').disabled = false;
   document.getElementById('dw-qty-pending').checked = false;
@@ -7152,7 +7151,6 @@ function editDailyEntry(no){
   document.getElementById('dw-loc-end').value = rec.kmEnd || '';
   validateDwKm();
   document.getElementById('dw-note').value = rec.note || '';
-  document.getElementById('dw-case-banner').classList.add('hidden');
 
   document.getElementById('dw-qty-pending').checked = !!rec.qtyPending;
   document.getElementById('dw-qty').value = rec.qtyPending ? 0 : (rec.qty||0);
@@ -7905,56 +7903,12 @@ function __toggleNote(id, btn){
 }
 
 renderAll();
-// เปิดหน้าเดิมที่ดูค้างไว้ (เช่น หลังรีเฟรชหน้า) รวมถึงหน้าย่อยของงานบำรุงปกติ — ลิงก์เคสอุบัติเหตุ (applyCaseHandoff) ทำงานทีหลังจึงมีผลเหนือกว่า
+// เปิดหน้าเดิมที่ดูค้างไว้ (เช่น หลังรีเฟรชหน้า) รวมถึงหน้าย่อยของงานบำรุงปกติ
 try{
   const last = sessionStorage.getItem('cn_statistics_view');
   const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${MAINT_VIEWS.includes(last)?'routine':last}"]`);
   if(t && t.style.display!=='none' && !t.classList.contains('fbl-tab-off')) showView(last);
 }catch(e){}
-/* ============================================================
-   แผน 12— รับข้อมูลเคสอุบัติเหตุ (ปุ่ม "ส่งไปทำใบสั่งการ") ผ่านส่วนท้ายลิงก์ #case=accident&id=…&hw=…&km=…&side=…&d=…
-   - ไม่มีข้อมูลส่วนบุคคล ไม่มีวัสดุ/ราคา — เติมได้เฉพาะ ทล./กม./ฝั่ง/เลขเคส ลงฟอร์ม ไม่บันทึกเอง
-   - อ่านแล้วล้างออกจากแถบที่อยู่ทันที; เก็บใน sessionStorage ไว้ 30 นาทีเผื่อต้องล็อกอินก่อน
-   ============================================================ */
-const CASE_HANDOFF_KEY = 'cn_case_handoff';
-(function stashCaseHandoff(){
-  try{
-    const h = location.hash || '';
-    if(h.indexOf('#case=') !== 0) return;
-    const p = new URLSearchParams(h.slice(1));
-    history.replaceState(null, '', location.pathname + location.search);
-    const clean = s => String(s||'').replace(/[^฀-๿\w\s./()-]/g,'').trim().slice(0,30);
-    const o = { from:p.get('case'), id:String(p.get('id')||''), hw:String(p.get('hw')||''), km:Number(p.get('km')), side:clean(p.get('side')), d:String(p.get('d')||''), t:Date.now() };
-    if(o.from!=='accident' || !/^[\w-]{3,40}$/.test(o.id) || !/^\d{1,4}$/.test(o.hw)) return;
-    if(!isFinite(o.km) || o.km<0 || o.km>2000000) return;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(o.d)) o.d = '';
-    sessionStorage.setItem(CASE_HANDOFF_KEY, JSON.stringify(o));
-  }catch(e){}
-})();
-function applyCaseHandoff(){
-  let o = null;
-  try{
-    o = JSON.parse(sessionStorage.getItem(CASE_HANDOFF_KEY) || 'null');
-    sessionStorage.removeItem(CASE_HANDOFF_KEY);
-  }catch(e){}
-  if(!o || Date.now() - o.t > 30*60*1000) return;
-  if(!isAdmin()){ alert('ข้อมูลเคสอุบัติเหตุที่ส่งมา ใช้ได้เฉพาะผู้มีสิทธิ์แก้ไขระบบที่ 2 (หัวหน้าหมวด/ผู้ช่วย) — ให้ผู้มีสิทธิ์กดปุ่ม "ส่งไปทำใบสั่งการ" จากเคสอีกครั้ง'); return; }
-  showView('routine');
-  toggleDailyForm();
-  const kmTxt = Math.floor(o.km/1000) + '+' + String(Math.round(o.km%1000)).padStart(3,'0');
-  const routeSel = document.getElementById('dw-route');
-  const hasRoute = !!findRoute(o.hw);
-  routeSel.value = hasRoute ? o.hw : '';
-  document.getElementById('dw-loc').value = kmTxt;
-  validateDwKm();
-  const label = 'อุบัติเหตุ ทล.' + o.hw + ' กม.' + kmTxt + (o.side ? ' ' + o.side : '') + (o.d ? ' (เกิดเหตุ ' + o.d + ')' : '');
-  document.getElementById('dw-note').value = '[เคส:accident:' + o.id + '] ' + label;
-  const ban = document.getElementById('dw-case-banner');
-  ban.innerHTML = '📎 <b>เติมจากเคสอุบัติเหตุ</b> — ' + esc(label)
-    + '<br><span style="color:var(--ink-400);">เติมให้เฉพาะ ทล./กม./หมายเหตุ ยังไม่ได้บันทึก — กรุณาเลือก <b>วันที่ซ่อมจริง</b> รหัสงาน ปริมาณงาน เจ้าหน้าที่ และวัสดุที่ใช้ซ่อมจริงเอง'
-    + (hasRoute ? '' : '<br><b style="color:var(--danger);">ไม่พบ ทล.' + esc(o.hw) + ' ในสายทางที่หมวดควบคุม — กรุณาเลือกสายทางเอง</b>') + '</span>';
-  ban.classList.remove('hidden');
-}
 (async function __initApiData(){
   // Firestore โหลดพร้อมกันได้ทุกตาราง (ไม่มีปัญหา quota แบบ Apps Script เดิม) — เร็วกว่าโหลดทีละตารางมาก
   // staff/leave_requests ของระบบที่ 1 โหลดเก็บไว้ให้ getStaffX()/getLeaveHistoryX() อ่าน
@@ -7984,7 +7938,6 @@ function applyCaseHandoff(){
   const numericCrewIds = fieldCrews.map(c=>Number(c.id)).filter(n=>!isNaN(n));
   __crewNextId = numericCrewIds.length ? Math.max(...numericCrewIds)+1 : 1;
   renderAll();
-  try{ applyCaseHandoff(); }catch(e){ console.error('เติมข้อมูลจากเคสอุบัติเหตุไม่สำเร็จ', e); }
 })();
 
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น (ไม่ปิดด้วยคลิกนอกกรอบ) */

@@ -2,8 +2,8 @@
    firebase-layer.js — ชั้นเชื่อมต่อ Firebase (Authentication + Firestore)
    ระบบงานหมวด หมวดทางหลวงเชิงเนิน (ฉบับ Firestore — แทน Code.gs + Google Sheets เดิม)
 
-   ใช้ร่วมกันทั้ง 5 หน้า (ระบบหลัก + ระบบรอง 1-4) — แต่ละหน้าโหลดไฟล์นี้ด้วย
-     <script src="firebase-layer.js" data-page="main|s1|s2|s3|s4"></script>
+   ใช้ร่วมกันทั้ง 5 หน้า (ระบบหลัก + ระบบรอง 1-5) — แต่ละหน้าโหลดไฟล์นี้ด้วย
+     <script src="firebase-layer.js" data-page="main|s1|s2|s3|s4|s5"></script>
 
    ทำหน้าที่:
      - ล็อกอินครั้งเดียวใช้ได้ทุกหน้า (Firebase Auth จำสถานะไว้ในเบราว์เซอร์ให้เอง)
@@ -75,9 +75,10 @@
     s1: { key: 's1', no: '1', label: 'งานสารบรรณและบุคลากร', short: 'ระบบ 1', file: 'choengnoen1-saraban.html' },
     s2: { key: 's2', no: '2', label: 'งานสถิติและบริการประชาชน', short: 'ระบบ 2', file: 'choengnoen2-statistics.html' },
     s3: { key: 's3', no: '3', label: 'งานพัสดุและเครื่องจักร', short: 'ระบบ 3', file: 'choengnoen3-supplies.html' },
-    s4: { key: 's4', no: '4', label: 'งานบัญชีและการเงิน', short: 'ระบบ 4', file: 'choengnoen4-finance.html' }
+    s4: { key: 's4', no: '4', label: 'งานบัญชีและการเงิน', short: 'ระบบ 4', file: 'choengnoen4-finance.html' },
+    s5: { key: 's5', no: '5', label: 'งานเครื่องจักร', short: 'ระบบ 5', file: 'choengnoen5-machinery.html' }
   };
-  const SUB_KEYS = ['s1', 's2', 's3', 's4'];
+  const SUB_KEYS = ['s1', 's2', 's3', 's4', 's5'];
   FBL.SECTIONS = SECTIONS;
   FBL.SUB_KEYS = SUB_KEYS;
 
@@ -90,8 +91,9 @@
     main: [['overview', 'ภาพรวม'], ['alerts', 'แจ้งเตือน'], ['inspect', 'ตรวจงานประจำสัปดาห์'], ['trash', 'ถังขยะ'], ['backup', 'สำรองข้อมูล'], ['users', 'ตั้งค่า']],
     s1: [['complaints', 'คำร้องทุกข์'], ['staff', 'บุคลากร'], ['leave-request', 'การลา'], ['leave-registry', 'ทะเบียนคุมลา']],
     s2: [['routine', 'งานบำรุงปกติ'], ['encroach', 'งานรุกล้ำ'], ['emergency', 'เหตุฉุกเฉิน'], ['contracts', 'สัญญา']],
-    s3: [['master', 'ทะเบียนพัสดุ'], ['inbound', 'ใบเบิกรับเข้า'], ['report', 'พ.1-02 วัสดุ'], ['reportfuel', 'พ.1-03 น้ำมัน'], ['machinery', 'EC 1-W'], ['vehreq', 'พ.4-08 ใช้รถ'], ['vehicles', 'ทะเบียนเครื่องจักร']],
-    s4: [['labor', 'บัญชีแรงงาน'], ['ot', 'งานนอกเวลาราชการ'], ['utility', 'ทะเบียนคุมสาธารณูปโภค']]
+    s3: [['master', 'ทะเบียนพัสดุ'], ['inbound', 'ใบเบิกรับเข้า'], ['report', 'พ.1-02 วัสดุ'], ['reportfuel', 'พ.1-03 น้ำมัน']],
+    s4: [['labor', 'บัญชีแรงงาน'], ['ot', 'งานนอกเวลาราชการ'], ['utility', 'ทะเบียนคุมสาธารณูปโภค']],
+    s5: [['vehday', 'ใช้รถรายวัน'], ['mileage', 'ลงเลขไมล์'], ['machinery', 'EC 1-W'], ['vehreq', 'พ.4-08 ใช้รถ'], ['vehicles', 'ทะเบียนเครื่องจักร']]
   };
   FBL.PAGE_TABS = PAGE_TABS;
   function cleanHideTabs(list) {
@@ -104,7 +106,7 @@
       return true;
     });
   }
-  // สิทธิ์ของแท็บหนึ่ง: 'edit' | 'view' | 'none' (k = 'main'|'s1'..'s4', s = data-sec ของแท็บ)
+  // สิทธิ์ของแท็บหนึ่ง: 'edit' | 'view' | 'none' (k = 'main'|'s1'..'s5', s = data-sec ของแท็บ)
   function tabAccess(perm, k, s) {
     const sys = k === 'main' ? (perm.main ? 'view' : 'none') : perm[k];
     const t = k + ':' + s;
@@ -139,11 +141,11 @@
   // สิทธิ์ตั้งต้นของแต่ละบทบาท (เจ้าของระบบปรับรายคนได้ภายหลังในหน้า "ผู้ใช้งานและสิทธิ์")
   function presetPerm(role, sections) {
     const own = Array.isArray(sections) ? sections : [];
-    const p = { main: false, s1: 'view', s2: 'view', s3: 'view', s4: 'view', delete: false, restore: false, purge: false, viewLog: false, unlockLedger: false, export: false, hideTabs: [], tabView: [] };
+    const p = { main: false, s1: 'view', s2: 'view', s3: 'view', s4: 'view', s5: 'view', delete: false, restore: false, purge: false, viewLog: false, unlockLedger: false, export: false, hideTabs: [], tabView: [] };
     if (role === 'owner') {
-      Object.assign(p, { main: true, s1: 'edit', s2: 'edit', s3: 'edit', s4: 'edit', delete: true, restore: true, purge: true, viewLog: true, unlockLedger: true, export: true });
+      Object.assign(p, { main: true, s1: 'edit', s2: 'edit', s3: 'edit', s4: 'edit', s5: 'edit', delete: true, restore: true, purge: true, viewLog: true, unlockLedger: true, export: true });
     } else if (role === 'chief' || role === 'assistant') { // หมวด = สิทธิ์เท่าผู้ช่วยหมวด
-      Object.assign(p, { main: true, s1: 'edit', s2: 'edit', s3: 'edit', s4: 'edit', delete: true, restore: true, viewLog: true, unlockLedger: true, export: true });
+      Object.assign(p, { main: true, s1: 'edit', s2: 'edit', s3: 'edit', s4: 'edit', s5: 'edit', delete: true, restore: true, viewLog: true, unlockLedger: true, export: true });
     } else { // staff
       SUB_KEYS.forEach(function (k) { if (own.indexOf(k) !== -1) p[k] = 'edit'; });
       p.delete = own.length > 0;
@@ -162,6 +164,14 @@
   function normalizePerm(perm, role) {
     const base = presetPerm(role || 'staff', []);
     const p = Object.assign({}, base, perm || {});
+    // ระบบ 5 (งานเครื่องจักร, 2 ธ.ค. 2569): ผู้ใช้ที่ยังไม่เคยถูกตั้งสิทธิ์ระบบ 5 ใช้ค่าเดียวกับระบบ 3 ไปก่อน — ต้องตรงกับ firestore.rules
+    // และสิทธิ์รายแท็บเดิมของแท็บที่ย้ายมา (s3:machinery / vehreq / vehicles) ย้ายตามมาเป็น s5:...
+    const noS5 = !perm || perm.s5 === undefined;
+    if (noS5 && role !== 'owner') {
+      p.s5 = p.s3;
+      const mv = function (list) { return (Array.isArray(list) ? list : []).map(function (t) { return /^s3:(machinery|vehreq|vehicles)$/.test(t) ? 's5:' + String(t).slice(3) : t; }); };
+      p.hideTabs = mv(p.hideTabs); p.tabView = mv(p.tabView);
+    }
     SUB_KEYS.forEach(function (k) { if (['edit', 'view', 'none'].indexOf(p[k]) === -1) p[k] = base[k]; });
     p.main = !!p.main;
     FLAGS.forEach(function (f) { p[f.key] = !!p[f.key]; });
@@ -215,11 +225,11 @@
 
     materials: { section: 's3', label: 'ทะเบียนพัสดุ', idField: 'code', idPrefix: null, columns: ['code', 'itemName', 'category', 'unit', 'openingStock', 'reorderPoint', 'status', 'lastUpdated', 'unitPrice', 'usage'], numericFields: ['openingStock', 'reorderPoint', 'unitPrice'] },
     material_transactions: { section: 's3', label: 'รับ-จ่ายวัสดุ', idField: 'id', idPrefix: 'MTX', columns: ['id', 'materialId', 'type', 'qty', 'unitPrice', 'totalPrice', 'refNo', 'date', 'note', 'relatedDailyWorkOrderId', 'lastUpdated', 'requester'], numericFields: ['qty', 'unitPrice', 'totalPrice'] },
-    machinery: { section: 's3', label: 'เครื่องจักร/ยานพาหนะ', idField: 'id', idPrefix: 'MCH', columns: ['id', 'regNumber', 'vehicleType', 'operatorName', 'mileageThresholdOverride', 'status', 'lastUpdated', 'label', 'fuelType', 'fuelRate', 'fuelRateUnit', 'monthlyRent', 'plate', 'fuelMode', 'operatorHistoryJson', 'returnDate', 'machSource', 'fuelRateRef', 'rentHistoryJson'], numericFields: ['mileageThresholdOverride', 'fuelRate', 'monthlyRent'], jsonFields: ['operatorHistoryJson', 'rentHistoryJson'] },
+    machinery: { section: 's5', label: 'เครื่องจักร/ยานพาหนะ', idField: 'id', idPrefix: 'MCH', columns: ['id', 'regNumber', 'vehicleType', 'operatorName', 'mileageThresholdOverride', 'status', 'lastUpdated', 'label', 'fuelType', 'fuelRate', 'fuelRateUnit', 'monthlyRent', 'plate', 'fuelMode', 'operatorHistoryJson', 'returnDate', 'machSource', 'fuelRateRef', 'rentHistoryJson'], numericFields: ['mileageThresholdOverride', 'fuelRate', 'monthlyRent'], jsonFields: ['operatorHistoryJson', 'rentHistoryJson'] },
     fuel_transactions: { section: 's3', label: 'รับ-จ่ายน้ำมัน', idField: 'id', idPrefix: 'FUEL', columns: ['id', 'vehicleId', 'fuelType', 'date', 'qty', 'mileage', 'note', 'lastUpdated', 'kind', 'ref', 'unitPrice', 'totalPrice', 'relatedDailyWorkOrderId', 'requester'], numericFields: ['qty', 'mileage', 'unitPrice', 'totalPrice'] },
-    machinery_logs: { section: 's3', label: 'บันทึกใช้เครื่องจักร (EC 1-W)', idField: 'id', idPrefix: 'LOG', columns: ['id', 'vehicleId', 'date', 'hrWO', 'hrFS', 'otherUnitCode', 'dayOff', 'routeValueOverride', 'routeLabelOverride', 'note', 'lastUpdated', 'driver', 'hrW', 'hrM', 'hrC', 'hrV', 'hrO', 'hrF', 'hrR', 'hrS', 'otherReason', 'locationsJson'], numericFields: ['hrWO', 'hrFS', 'hrW', 'hrM', 'hrC', 'hrV', 'hrO', 'hrF', 'hrR', 'hrS'], jsonFields: ['locationsJson'] },
-    vehicle_requests: { section: 's3', label: 'ขอใช้รถ', idField: 'id', idPrefix: 'VEQ', columns: ['id', 'requesterName', 'vehicleId', 'purpose', 'dateFrom', 'dateTo', 'destination', 'approverName', 'status', 'lastUpdated', 'requestDate', 'requesterPosition', 'passengers', 'driverName', 'mileageStart', 'mileageEnd', 'routeNosJson'], numericFields: ['passengers', 'mileageStart', 'mileageEnd'], jsonFields: ['routeNosJson'] },
-    vehicle_mileage_log: { section: 's3', label: 'เลขไมล์รายวัน', idField: 'id', idPrefix: 'VML', columns: ['id', 'vehicleId', 'date', 'mileage', 'lastUpdated'], numericFields: [], trash: false },
+    machinery_logs: { section: 's5', label: 'บันทึกใช้เครื่องจักร (EC 1-W)', idField: 'id', idPrefix: 'LOG', columns: ['id', 'vehicleId', 'date', 'hrWO', 'hrFS', 'otherUnitCode', 'dayOff', 'routeValueOverride', 'routeLabelOverride', 'note', 'lastUpdated', 'driver', 'hrW', 'hrM', 'hrC', 'hrV', 'hrO', 'hrF', 'hrR', 'hrS', 'otherReason', 'locationsJson'], numericFields: ['hrWO', 'hrFS', 'hrW', 'hrM', 'hrC', 'hrV', 'hrO', 'hrF', 'hrR', 'hrS'], jsonFields: ['locationsJson'] },
+    vehicle_requests: { section: 's5', label: 'ขอใช้รถ', idField: 'id', idPrefix: 'VEQ', columns: ['id', 'requesterName', 'vehicleId', 'purpose', 'dateFrom', 'dateTo', 'destination', 'approverName', 'status', 'lastUpdated', 'requestDate', 'requesterPosition', 'passengers', 'driverName', 'mileageStart', 'mileageEnd', 'routeNosJson'], numericFields: ['passengers', 'mileageStart', 'mileageEnd'], jsonFields: ['routeNosJson'] },
+    vehicle_mileage_log: { section: 's5', label: 'เลขไมล์รายวัน', idField: 'id', idPrefix: 'VML', columns: ['id', 'vehicleId', 'date', 'mileage', 'lastUpdated'], numericFields: [], trash: false },
     fuel_settings: { section: 's3', label: 'จุดสั่งซื้อน้ำมัน', idField: 'fuelType', idPrefix: null, columns: ['fuelType', 'reorderPoint', 'minOrder', 'lastUpdated'], numericFields: ['reorderPoint', 'minOrder'], trash: false },
     ledger_locks: { section: 's3', label: 'ล็อกเดือนบัญชี', idField: 'monthKey', idPrefix: null, columns: ['monthKey', 'lockedBy', 'lockedAt', 'lastUpdated'], numericFields: [], trash: false },
     // ตรวจน้ำมันรายวัน พ.1-03 (18 ต.ค. 2569): 1 วัน = 1 รายการ (dayKey 'YYYY-MM-DD'), checkedJson = รายชื่อรถ/เครื่องที่ติ๊กตรวจแล้ว, confirmed = '1' เมื่อยืนยันปิดวัน (ล็อกวัน)
@@ -227,7 +237,7 @@
     fuel_day_checks: { section: 's3', label: 'ตรวจน้ำมันรายวัน', idField: 'dayKey', idPrefix: null, columns: ['dayKey', 'checkedJson', 'checkedBy', 'checkedAt', 'confirmed', 'confirmedBy', 'confirmedAt', 'lastUpdated'], numericFields: [], jsonFields: ['checkedJson'], trash: false },
     mat_day_checks: { section: 's3', label: 'ตรวจวัสดุรายวัน (พ.1-02)', idField: 'dayKey', idPrefix: null, columns: ['dayKey', 'checkedJson', 'checkedBy', 'checkedAt', 'confirmed', 'confirmedBy', 'confirmedAt', 'lastUpdated'], numericFields: [], jsonFields: ['checkedJson'], trash: false },
     // ตรวจการใช้รถรายวัน (แท็บ "ใช้รถรายวัน" 21 พ.ย. 2569): โครงเดียวกับ fuel_day_checks — checkedJson = ป้ายรถที่ติ๊กตรวจแล้ว, confirmed = '1' ล็อกวัน
-    veh_day_checks: { section: 's3', label: 'ตรวจการใช้รถรายวัน', idField: 'dayKey', idPrefix: null, columns: ['dayKey', 'checkedJson', 'checkedBy', 'checkedAt', 'confirmed', 'confirmedBy', 'confirmedAt', 'lastUpdated'], numericFields: [], jsonFields: ['checkedJson'], trash: false },
+    veh_day_checks: { section: 's5', label: 'ตรวจการใช้รถรายวัน', idField: 'dayKey', idPrefix: null, columns: ['dayKey', 'checkedJson', 'checkedBy', 'checkedAt', 'confirmed', 'confirmedBy', 'confirmedAt', 'lastUpdated'], numericFields: [], jsonFields: ['checkedJson'], trash: false },
     // ตรวจใบสั่งการรายวัน (22 พ.ย. 2569): โครงเดียวกับ fuel_day_checks แต่อยู่ s2 (ผู้เข้าหน้าใบสั่งการอ่านสถานะได้) — checkedJson = รหัสใบสั่งการที่ติ๊กตรวจแล้ว, notesJson = หมายเหตุรับทราบข้อสังเกตรายใบ, confirmed = '1' ล็อกวัน
     order_day_checks: { section: 's2', label: 'ตรวจใบสั่งการรายวัน', idField: 'dayKey', idPrefix: null, columns: ['dayKey', 'checkedJson', 'notesJson', 'checkedBy', 'checkedAt', 'confirmed', 'confirmedBy', 'confirmedAt', 'lastUpdated'], numericFields: [], jsonFields: ['checkedJson', 'notesJson'], trash: false },
     ledger_overrides: { section: 's3', label: 'แก้ยอดยกมา/รับเข้า', idField: 'id', idPrefix: 'LOV', columns: ['id', 'kind', 'itemKey', 'monthKey', 'value', 'lastUpdated'], numericFields: ['value'], trash: false },
@@ -237,8 +247,8 @@
     utility_bills: { section: 's4', label: 'ค่าสาธารณูปโภค', idField: 'id', idPrefix: 'UTL', columns: ['id', 'cycle', 'billType', 'billAmount', 'dueDate', 'reportedToDistrict', 'paidDate', 'note', 'lastUpdated', 'status'], numericFields: ['billAmount'] },
     water_meter_log: { section: 's4', label: 'มิเตอร์น้ำประปา', idField: 'id', idPrefix: 'WTR', columns: ['id', 'cycle', 'mainReading', 'subAReading', 'subBReading', 'billAmount', 'paidDateA', 'paidDateB', 'usageOverrideA', 'usageOverrideB', 'note', 'lastUpdated', 'usageOverrideMain'], numericFields: ['mainReading', 'subAReading', 'subBReading', 'billAmount', 'usageOverrideA', 'usageOverrideB', 'usageOverrideMain'] }
   };
-  // ตารางที่ระบบรองที่ 2 เขียนข้ามไปได้ด้วย (ใบสั่งการรายวันตัดวัสดุ/น้ำมันจากคลังของระบบที่ 3)
-  const CROSS_WRITE = { material_transactions: ['s2'], fuel_transactions: ['s2'] };
+  // ตารางที่ระบบรองอื่นเขียนข้ามไปได้ด้วย (ระบบ 2: ใบสั่งการรายวันตัดวัสดุ/น้ำมันจากคลังของระบบ 3 · ระบบ 3: แถวเลขไมล์ใน พ.1-03 ของระบบ 5)
+  const CROSS_WRITE = { material_transactions: ['s2'], fuel_transactions: ['s2'], vehicle_mileage_log: ['s3'] }; // เลขไมล์: แถวเลขไมล์ใน พ.1-03 (ระบบ 3) บันทึกได้ด้วย
   FBL.TABLES = TABLES;
   // คอลัมน์ทั้งหมดของตารางเมื่อรวมส่วนที่แยกไปเก็บที่ตารางข้อมูลส่วนตัว (ใช้ส่งออก Excel)
   FBL.allColumns = function (table) {
@@ -722,7 +732,7 @@
   function sectionOf(table) { return TABLES[table] ? TABLES[table].section : null; }
   FBL.isOwner = function () { return !!(FBL.user && FBL.user.role === 'owner'); };
   FBL.perm = function () { return FBL.user ? FBL.user.perm : presetPerm('none'); };
-  // แก้ไขข้อมูลในระบบ sec ได้ไหม (sec = 's1'..'s4')
+  // แก้ไขข้อมูลในระบบ sec ได้ไหม (sec = 's1'..'s5')
   // ในหน้าของระบบนั้นเอง ดูแท็บที่เปิดอยู่ด้วย — แท็บที่ตั้ง "ดูอย่างเดียว" (perm.tabView) แก้ไขไม่ได้
   FBL.canEdit = function (sec) {
     if (!FBL.user) return false;

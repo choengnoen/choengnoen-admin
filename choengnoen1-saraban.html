@@ -545,6 +545,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       <a class="nav-item active" id="nav-saraban"><span class="num">1</span><span>งานสารบรรณ</span></a>
       <a class="nav-item" href="choengnoen2-statistics.html"><span class="num">2</span><span>งานสถิติ</span></a>
       <a class="nav-item" href="choengnoen3-supplies.html"><span class="num">3</span><span>งานพัสดุ</span></a>
+      <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
       <a class="nav-item" href="choengnoen4-finance.html"><span class="num">4</span><span>งานบัญชี</span></a>
     </nav>
   </header>
@@ -2024,28 +2025,35 @@ async function exportActiveStaffExcel(){
     const BORDER = {top:THIN, left:THIN, bottom:THIN, right:THIN};
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('รายชื่อเจ้าหน้าที่', {
-      properties:{defaultRowHeight:23},
+      properties:{defaultRowHeight:28},
       pageSetup:{paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0,
         margins:{left:0.7, right:0.7, top:0.75, bottom:0.75, header:0.3, footer:0.3}}
     });
-    ws.columns = [{width:6.84},{width:32.84},{width:32.84},{width:18.84}];
+    /* ระยะ (27 พ.ย. 2569): TH SarabunPSK 18 ต้องสูงแถว ~28 จึงไม่ชิดเส้น ; ข้อความชิดซ้ายเว้นจากเส้น 1 ช่อง (indent)
+       หัวเรื่องแยก 3 บรรทัด (ชื่อเรื่อง / วันที่-จำนวนรวม / จำนวนแต่ละประเภท) ไม่ให้ล้นขอบตาราง */
+    ws.columns = [{width:8.5},{width:34},{width:38},{width:20}];
+    const HDR = 5; // แถวหัวตาราง
     ws.addRow(['รายชื่อเจ้าหน้าที่ หมวดทางหลวงเชิงเนิน (ปฏิบัติงานอยู่ปัจจุบัน)']);
-    ws.addRow([`ข้อมูล ณ วันที่ ${today} · รวม ${list.length} คน (${count})`]);
+    ws.addRow([`ข้อมูล ณ วันที่ ${today} · รวม ${list.length} คน`]);
+    ws.addRow([`(${count})`]);
     ws.addRow([]);
-    ws.mergeCells('A1:D1'); ws.mergeCells('A2:D2');
+    ws.mergeCells('A1:D1'); ws.mergeCells('A2:D2'); ws.mergeCells('A3:D3');
     ws.addRow(['ลำดับ','ชื่อ-สกุล','ตำแหน่ง','ประเภทบุคลากร']);
     list.forEach((s,i)=> ws.addRow([i+1, s.name||'', __staffPosText(s), s.ptype||'']));
     ws.eachRow({includeEmpty:true}, (row, rn)=>{
-      row.height = 23;
+      row.height = rn===HDR-1 ? 12 : (rn<HDR ? 27 : 28);
       for(let c=1; c<=4; c++){
         const cell = row.getCell(c);
         cell.font = FONT;
-        if(rn>=4){
+        if(rn<HDR-1) cell.alignment = {vertical:'middle', horizontal:'left'};
+        if(rn>=HDR){
           cell.border = BORDER;
-          cell.alignment = {vertical:'middle', horizontal:(rn===4 || c===1) ? 'center' : 'left'};
+          const center = rn===HDR || c===1;
+          cell.alignment = center ? {vertical:'middle', horizontal:'center'} : {vertical:'middle', horizontal:'left', indent:1};
         }
       }
     });
+    ws.pageSetup.printTitlesRow = `${HDR}:${HDR}`; // หัวตารางซ้ำทุกหน้าเมื่อพิมพ์
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a = document.createElement('a');
