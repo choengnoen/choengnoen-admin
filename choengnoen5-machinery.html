@@ -1291,23 +1291,31 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     table.ml-tbl th.hide-s,table.ml-tbl td.hide-s{display:none;}
     table.ml-tbl input.ml-in{width:128px;}
   }
-  /* แบบฟอร์มรายเดือนสำหรับพิมพ์ (A4 แนวนอน) */
-  @page mlpage{size:A4 landscape;margin:0;}
-  #print-mileage .mlp{width:297mm;min-height:209mm;box-sizing:border-box;padding:9mm 10mm;background:#fff;color:#000;font-family:'Sarabun',sans-serif;font-size:9pt;line-height:1.25;}
+  .ml-print{position:relative;}
+  .ml-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(10,37,64,.18);padding:14px;}
+  .ml-pop.hidden{display:none;}
+  .ml-pop b{display:block;margin-bottom:10px;font-size:14px;color:var(--navy-900);}
+  .ml-pop-row{display:flex;gap:8px;margin-bottom:10px;}
+  .ml-pop select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
+  #ml-pm{flex:1;min-width:0;}
+  /* แบบฟอร์มรายเดือนสำหรับพิมพ์ (A4 แนวตั้ง คันละ 1 แผ่น) */
+  @page mlpage{size:A4 portrait;margin:0;}
+  #print-mileage .mlp{width:210mm;height:296mm;overflow:hidden;box-sizing:border-box;padding:10mm 12mm;background:#fff;color:#000;font-family:'Sarabun',sans-serif;font-size:9.5pt;line-height:1.15;break-after:page;}
+  #print-mileage .mlp:last-child{break-after:auto;}
   #print-mileage .mlp h1{margin:0 0 1mm;text-align:center;font-family:'Kanit',sans-serif;font-size:14pt;font-weight:600;color:#0a2540;}
   #print-mileage .mlp .sub{text-align:center;font-size:10.5pt;margin-bottom:3mm;}
+  #print-mileage .meta{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;margin-bottom:2mm;font-size:10.5pt;}
   #print-mileage table{width:100%;border-collapse:collapse;table-layout:fixed;}
-  #print-mileage th,#print-mileage td{border:.3mm solid #5a6b7d;padding:.5mm 1.2mm;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip;}
-  #print-mileage thead th{background:#0a2540;color:#fff;font-weight:600;}
-  #print-mileage thead tr.s2 th{background:#dfe8f2;color:#0a2540;font-size:8pt;}
-  #print-mileage td.d{font-weight:600;background:#f3f6f9;}
-  #print-mileage td.r{text-align:left;font-size:8pt;}
-  #print-mileage td.m{font-weight:600;font-size:9.5pt;}
-  #print-mileage tr.off td{background:#f1f1f1;}
-  #print-mileage tr.off td.d{background:#e6e6e6;}
-  #print-mileage tr.sum td{background:#fdf1e4;font-weight:700;border-top:.6mm solid #0a2540;}
-  #print-mileage h2{margin:4mm 0 1.5mm;font-family:'Kanit',sans-serif;font-size:10.5pt;font-weight:600;color:#1d4f86;}
-  #print-mileage .sig{display:flex;justify-content:space-around;margin-top:6mm;font-size:10pt;}
+  #print-mileage th,#print-mileage td{border:.25mm solid #66727f;padding:0 1.2mm;text-align:center;overflow:hidden;white-space:nowrap;}
+  #print-mileage thead th{height:7mm;background:#dfe6ee;color:#0a2540;font-weight:700;}
+  #print-mileage tbody td{height:6.8mm;}
+  #print-mileage td.d{font-weight:700;}
+  #print-mileage td.m{font-weight:600;font-size:10pt;}
+  #print-mileage td.r{text-align:left;font-size:8pt;white-space:normal;}
+  #print-mileage td.r div{max-height:6.4mm;overflow:hidden;line-height:1.1;}
+  #print-mileage tr.off td{background:#e9e9e9;}
+  #print-mileage tr.sum td{border-top:.6mm solid #0a2540;font-weight:700;}
+  #print-mileage .sig{display:flex;justify-content:space-around;margin-top:7mm;font-size:10pt;}
   @media print{
     body:has(#print-mileage.show-print) .app{display:none !important;}
     #print-mileage.show-print{page:mlpage;}
@@ -1527,9 +1535,16 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4"/><path d="M12 5v2M5 13h2M17 13h2"/></svg></span>
               ลงเลขไมล์รถและเครื่องจักร
             </h2>
-            <div class="toolbar" style="flex-wrap:wrap;">
-              <input type="month" id="ml-pmonth" title="เดือนที่จะพิมพ์">
-              <button type="button" class="btn btn-primary" data-ic="print" onclick="mlPrintMonth()">พิมพ์แบบฟอร์มรายเดือน</button>
+            <div class="ml-print no-print" id="ml-print">
+              <button type="button" class="btn btn-ghost" id="ml-print-btn" data-ic="print" aria-haspopup="true" aria-expanded="false" onclick="mlTogglePrint()">พิมพ์แบบฟอร์ม ▾</button>
+              <div class="ml-pop hidden" id="ml-print-pop">
+                <b>พิมพ์แบบฟอร์มรายเดือน</b>
+                <div class="ml-pop-row">
+                  <select id="ml-pm" aria-label="เดือน"></select>
+                  <select id="ml-py" aria-label="ปี พ.ศ."></select>
+                </div>
+                <button type="button" class="btn btn-primary" data-ic="print" onclick="mlPrintMonth()">พิมพ์</button>
+              </div>
             </div>
           </div>
           <div class="ml-bar no-print">
@@ -1598,7 +1613,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <!-- ============ PRINT TEMPLATES ============ -->
 <div class="print-only" id="print-fuel"></div>
 <div class="print-only print-a4-landscape" id="print-ec1w"></div>
-<div class="print-only print-a4-landscape" id="print-mileage"></div>
+<div class="print-only" id="print-mileage"></div>
 
 <!-- ============ แก้ไขใบเบิกรับเข้า (จากแขวง) ============ -->
 <div class="modal-overlay hidden no-print" id="ib-edit-overlay">
@@ -7193,7 +7208,6 @@ function renderMileageTab(){
   if(!wrap) return;
   const date = mlCurDate();
   const inp = document.getElementById('ml-date'); if(inp && inp.value!==date) inp.value = date;
-  const pm = document.getElementById('ml-pmonth'); if(pm && !pm.dataset.touched) pm.value = monthKeyOf(date);
   const dt = new Date(date+'T00:00:00'), hol = THAI_HOLIDAYS[date] || '';
   const lab = document.getElementById('ml-day-label');
   if(lab) lab.textContent = 'วัน'+['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dt.getDay()]+' '+fmtDate(date)+(hol?' · '+hol:'');
@@ -7220,7 +7234,6 @@ function renderMileageTab(){
 function mlGo(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return;
   mlDate = iso;
-  const pm = document.getElementById('ml-pmonth'); if(pm) delete pm.dataset.touched;
   renderMileageTab();
 }
 function mlShift(n){ const d = new Date(mlCurDate()+'T00:00:00'); d.setDate(d.getDate()+n); mlGo(toLocalISODate(d)); }
@@ -7271,61 +7284,69 @@ document.getElementById('ml-wrap')?.addEventListener('keydown', function(e){
   (ins[i+1] || e.target).focus();
   if(!ins[i+1]) e.target.blur();
 });
-document.getElementById('ml-pmonth')?.addEventListener('change', function(){ this.dataset.touched = '1'; });
-
-/* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวนอน) : แถว = วันที่ 1..สิ้นเดือน, ช่อง = เลขไมล์ + สายทาง ของรถแต่ละคัน ---- */
-function mlMonthTotal(v, mk, days){
-  let last = mileagePrevBefore(v.label, mk+'-01'); let prev = last ? last.val : null, total = 0, any = false;
-  days.forEach(d=>{
-    const n = mileageNumeric(vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]);
-    if(n==null) return;
-    any = true;
-    if(prev!=null && n>=prev) total += n - prev;
-    prev = n;
-  });
-  return any ? total : null;
+/* ปุ่ม "พิมพ์แบบฟอร์ม" : กดแล้วเลือกเดือน/ปี พ.ศ. (ค่าเริ่มต้น = เดือนของวันที่เลือกอยู่) */
+function mlTogglePrint(open){
+  const pop = document.getElementById('ml-print-pop'); if(!pop) return;
+  const show = open===undefined ? pop.classList.contains('hidden') : !!open;
+  if(show){
+    const [y, m] = monthKeyOf(mlCurDate()).split('-').map(Number);
+    const now = new Date().getFullYear(), from = Math.min(y, now-3), to = Math.max(y, now+1);
+    document.getElementById('ml-pm').innerHTML = monthNamesTh.map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}"${i+1===m?' selected':''}>${n}</option>`).join('');
+    let ys = ''; for(let a=from; a<=to; a++) ys += `<option value="${a}"${a===y?' selected':''}>${a+543}</option>`;
+    document.getElementById('ml-py').innerHTML = ys;
+  }
+  pop.classList.toggle('hidden', !show);
+  document.getElementById('ml-print-btn').setAttribute('aria-expanded', show ? 'true' : 'false');
 }
+document.addEventListener('click', e=>{ if(!e.target.closest('#ml-print')) mlTogglePrint(false); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(false); });
+
+/* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
 function mlRouteText(v, date){
   const raw = vehicleMileage[v.label+'|'+date];
   if(raw===undefined && !ec1wFindLog(v.label, date)) return '';
   try{ return Array.from(new Set((vdBase(v, date).locations||[]).map(vdLocText).filter(Boolean))).join(' / '); }catch(e){ return ''; }
 }
+/* 1 แผ่นต่อรถ 1 คัน — ระยะต่อวันและยอดรวมนับเฉพาะส่วนที่เพิ่มขึ้นจากเลขครั้งก่อน */
+function mlSheetHtml(v, mk, days){
+  const [yy, mm] = mk.split('-').map(Number);
+  const unit = mlUnit(v), fmt = n => esc(fmtNum(n,0));
+  const carry = mileagePrevBefore(v.label, mk+'-01');
+  let prev = carry ? carry.val : null, total = 0, any = false;
+  const body = days.map(d=>{
+    const date = dateStrFor(mk, d.day), off = d.dow==='ส.' || d.dow==='อา.' || d.hol;
+    const raw = vehicleMileage[v.label+'|'+date], n = mileageNumeric(raw);
+    let dist = '';
+    if(n!=null){
+      if(prev!=null && n>=prev){ dist = fmt(n-prev); total += n-prev; any = true; }
+      prev = n;
+    }
+    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${esc(mlRouteText(v, date))}</div></td><td></td></tr>`;
+  }).join('');
+  const code = mlCode(v.label);
+  return `<div class="mlp">
+    <h1>แบบฟอร์มจดบันทึกเลขไมล์รถ หมวดทางหลวงเชิงเนิน</h1>
+    <div class="sub">เดือน ${monthNamesTh[mm-1]} พ.ศ. ${yy+543}</div>
+    <div class="meta"><span><b>${code?'รถ '+esc(code)+' · ':''}</b>${esc(vehicleShortName(v.label))} ${esc(vehicleRegNo(v.label))}${vehIsDistrict(v)?' (เครื่องจักรแขวง)':''}</span><span>ผู้ขับ ........................................</span><span>ยกมา <b>${carry?fmt(carry.val):'..................'}</b> ${unit}</span></div>
+    <table><colgroup><col style="width:19mm"><col style="width:30mm"><col style="width:22mm"><col><col style="width:34mm"></colgroup>
+      <thead><tr><th>วันที่</th><th>${vdByHour(v)?'เลข ชม.':'เลขไมล์'}</th><th>${vdByHour(v)?'ชั่วโมง (ชม.)':'ระยะ (กม.)'}</th><th>สายทาง / งานที่ทำ</th><th>ลายมือชื่อผู้ขับ</th></tr></thead>
+      <tbody>${body}<tr class="sum"><td>รวม</td><td></td><td>${any?fmt(total):''}</td><td></td><td></td></tr></tbody></table>
+    <div class="sig"><div>ผู้จดบันทึก ................................................</div><div>ผู้ตรวจสอบ ................................................</div></div>
+  </div>`;
+}
 function mlPrintMonth(){
-  const pm = document.getElementById('ml-pmonth');
-  const mk = (pm && /^\d{4}-\d{2}$/.test(pm.value)) ? pm.value : monthKeyOf(mlCurDate());
+  const m = (document.getElementById('ml-pm')||{}).value, y = (document.getElementById('ml-py')||{}).value;
+  const mk = (m && y) ? y+'-'+m : monthKeyOf(mlCurDate());
+  mlTogglePrint(false);
   const days = daysInMonthArr(mk);
   const first = mk+'-01';
   const hasIn = v => days.some(d=> vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]!==undefined);
   const main = vehicles.filter(v=> !vehIsDistrict(v) && (hasIn(v) || (vdHasMile(v) && vehicleActiveOn(v, first))));
   const dist = vehicles.filter(v=> vehIsDistrict(v) && hasIn(v));
-  if(!main.length && !dist.length){ showAlertModal('เดือนนี้ยังไม่มีรถ/เครื่องจักรที่ต้องจดเลขไมล์'); return; }
+  const list = main.concat(dist);
+  if(!list.length){ showAlertModal('เดือนนี้ยังไม่มีรถ/เครื่องจักรที่ต้องจดเลขไมล์'); return; }
   const [yy, mm] = mk.split('-').map(Number);
-  const nv = Math.max(1, main.length);
-  const fs = nv>6 ? 'font-size:7.5pt;' : '';
-  const head1 = main.map(v=>`<th colspan="2">${mlCode(v.label)?'รถ '+esc(mlCode(v.label)):esc(vehicleShortName(v.label))}<br><span style="font-weight:400;font-size:7.5pt;">${esc(vehicleShortName(v.label))} ${esc(vehicleRegNo(v.label))}</span></th>`).join('');
-  const head2 = main.map(()=>'<th>เลขไมล์</th><th>สายทาง</th>').join('');
-  const body = days.map(d=>{
-    const date = dateStrFor(mk, d.day), off = d.dow==='ส.' || d.dow==='อา.' || d.hol;
-    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td>${main.map(v=>{
-      const raw = vehicleMileage[v.label+'|'+date];
-      return `<td class="m">${raw==null?'':esc(mileageNumeric(raw)!=null?fmtNum(mileageNumeric(raw),0):String(raw))}</td><td class="r">${esc(mlRouteText(v, date))}</td>`;
-    }).join('')}</tr>`;
-  }).join('');
-  const sum = `<tr class="sum"><td class="d">รวมระยะ</td>${main.map(v=>{ const t = mlMonthTotal(v, mk, days); return `<td colspan="2">${t==null?'—':esc(fmtNum(t,0))+' '+mlUnit(v)}</td>`; }).join('')}</tr>`;
-  let districtHtml = '';
-  if(dist.length){
-    const lines = [];
-    days.forEach(d=>{ const date = dateStrFor(mk, d.day); dist.forEach(v=>{ const raw = vehicleMileage[v.label+'|'+date]; if(raw!==undefined) lines.push({date, v, raw}); }); });
-    districtHtml = `<h2>เครื่องจักรแขวงที่มาปฏิบัติงานในพื้นที่หมวด</h2><table><thead><tr><th style="width:24mm">วันที่</th><th>เครื่องจักร</th><th style="width:34mm">เลขไมล์</th><th>สายทาง</th></tr></thead><tbody>${lines.map(l=>`<tr><td class="d">${esc(fmtDate(l.date))}</td><td class="r">${esc(vehicleShortName(l.v.label))} ${esc(vehicleRegNo(l.v.label))}</td><td class="m">${esc(mileageNumeric(l.raw)!=null?fmtNum(mileageNumeric(l.raw),0):String(l.raw))}</td><td class="r">${esc(mlRouteText(l.v, l.date))}</td></tr>`).join('')}</tbody></table>`;
-  }
-  document.getElementById('print-mileage').innerHTML = `<div class="mlp" style="${fs}">
-    <h1>แบบฟอร์มจดบันทึกเลขไมล์รถ หมวดทางหลวงเชิงเนิน</h1>
-    <div class="sub">เดือน ${monthNamesTh[mm-1]} พ.ศ. ${yy+543}</div>
-    ${main.length?`<table><colgroup><col style="width:19mm">${main.map(()=>'<col style="width:'+(nv>6?'14':'17')+'mm"><col>').join('')}</colgroup>
-      <thead><tr><th rowspan="2">วันที่</th>${head1}</tr><tr class="s2">${head2}</tr></thead><tbody>${body}${sum}</tbody></table>`:''}
-    ${districtHtml}
-    <div class="sig"><div>ผู้จดบันทึก ................................................</div><div>ผู้ตรวจสอบ ................................................</div></div>
-  </div>`;
+  document.getElementById('print-mileage').innerHTML = list.map(v=>mlSheetHtml(v, mk, days)).join('');
   const oldTitle = document.title; document.title = 'เลขไมล์รถ-'+monthNamesTh[mm-1]+'-'+(yy+543);
   const done = ()=>{ document.title = oldTitle; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
