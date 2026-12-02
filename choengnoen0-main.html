@@ -1854,7 +1854,7 @@ const INSPECT_DEFAULT = [
   ['i01','บัญชีและการเงิน','สมุดลงเวลาปฏิบัติงาน',''],
   ['i02','บัญชีและการเงิน','ใบลาเจ้าหน้าที่','leave'],
   ['i03','บัญชีและการเงิน','บัญชีการจ่ายค่าจ้าง','','monthly'],
-  ['i04','เครื่องจักร','ใบขออนุญาตใช้รถส่วนกลาง','vehreq'],
+  ['i04','เครื่องจักร','ใบขออนุญาตใช้รถส่วนกลาง',''],
   ['i05','เครื่องจักร','EC1-W','eclog'],
   ['i06','เครื่องจักร','บัญชีการใช้น้ำมัน','fuel','monthly'],
   ['i07','เครื่องจักร','บัญชีสภาพย่อเครื่องจักร','','monthly'],
@@ -1985,9 +1985,9 @@ async function loadInspectHints(mk){
   INSP_HINTS[mk] = 'loading';
   const from = mk+'-01', to = mk+'-31';
   const q = (t,f)=>FBL.apiQueryRange(t, f, from, to).catch(()=>null);
-  const [ml, vr, dwo, mc, fc, oc, vc] = await Promise.all([ q('machinery_logs','date'), q('vehicle_requests','dateFrom'), q('daily_work_orders','date'),
+  const [ml, dwo, mc, fc, oc, vc] = await Promise.all([ q('machinery_logs','date'), q('daily_work_orders','date'),
     q('mat_day_checks','dayKey'), q('fuel_day_checks','dayKey'), q('order_day_checks','dayKey'), q('veh_day_checks','dayKey') ]);
-  INSP_HINTS[mk] = { ml, vr, dwo, mc, fc, oc, vc };
+  INSP_HINTS[mk] = { ml, dwo, mc, fc, oc, vc };
   if(inspectOpen()) renderInspect();
 }
 function inspHint(kind, w){
@@ -2010,7 +2010,6 @@ function inspHint(kind, w){
       return {none: !lv.length, t: lv.length ? `ใบลา ${lv.length}`+(pend?` · รอ ${pend}`:'') : 'ใบลา · ไม่มี',
         f: lv.length ? `ใบลา ${lv.length} ใบ`+(pend?` · รออนุมัติ ${pend}`:'') : 'ใบลา: ไม่มีรายการ', warn: pend>0};
     }
-    case 'vehreq': { if(!H.vr) return null; const n = H.vr.filter(r=>inW(r.dateFrom)).length; return {none: !n, t: n ? `พ.4-08 ${n} ใบ` : 'พ.4-08 · ไม่มี'}; }
     case 'eclog': return H.ml ? withChk('EC 1-W', H.ml.filter(r=>inW(r.date)), H.vc) : null;
     case 'fuel': return withChk('น้ำมัน', D.fuelTx.filter(t=>t.kind==='issue' && inW(t.date)), H.fc);
     case 'mat': return withChk('วัสดุ', D.matTx.filter(t=>t.type!=='receive' && inW(t.date)), H.mc);
