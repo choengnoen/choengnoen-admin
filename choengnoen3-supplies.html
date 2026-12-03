@@ -685,6 +685,13 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
   #panel-inbound .mc-actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;}
   #panel-inbound .mc-actions .btn{padding:7px 16px;font-size:13px;white-space:nowrap;justify-content:center;text-align:center;}
+   /* ปุ่ม "รับของเข้า" + เมนูเลือกประเภทบัญชี */
+   #ib-split>#ib-add-btn{flex:1;gap:6px;border-radius:9px;}
+   #ib-split .icb{display:inline-flex;flex:none;}
+   #ib-split .bs-menu{white-space:nowrap;}
+   #ib-split .bs-menu button{gap:10px;}
+   #ib-split .bs-menu .icb{color:var(--orange-600,#e0620f);}
+   #ib-split .bs-menu small{display:block;font-size:11.5px;font-weight:400;color:var(--ink-400,#8b93a1);}
   .mc-usagebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px 0;}
   .mc-usagebar.hidden{display:none;}
   .mu-chip{border:1px solid var(--line);background:#fff;color:var(--ink-600);border-radius:99px;padding:6px 14px;font-family:'Sarabun',sans-serif;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
@@ -1364,7 +1371,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <div class="mc-upd" id="ib-sub"></div>
             </div>
             <div class="mc-actions">
-              <span class="btn-split" id="ib-split"><button class="btn btn-primary btn-ic" id="ib-add-btn" data-ic="plus" onclick="openIbCreate()" data-tip="รับของในบัญชี"></button><button type="button" class="btn btn-primary bs-caret" data-ic="caret" data-tip="ตัวเลือกอื่น" onclick="BtnStd.toggleMenu(this)"></button><div class="bs-menu"><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')" title="บันทึกพัสดุนอกบัญชีที่หมวดได้รับอนุเคราะห์หรือจัดหาเอง (ไม่ได้มาจากใบเบิกแขวง)">รับของนอกบัญชี</button></div></span>
+              <span class="btn-split" id="ib-split"><button type="button" class="btn btn-primary" id="ib-add-btn" data-ic="down" aria-haspopup="true" onclick="BtnStd.toggleMenu(this)">รับของเข้า<span class="icb" data-ic="caret"></span></button><div class="bs-menu"><button type="button" onclick="BtnStd.closeMenus();openIbCreate()"><span class="icb" data-ic="doc"></span><span>ในบัญชี<small>ตามใบเบิกแขวง</small></span></button><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.500 7.500 6c.7 1 4.5 1 4.5 1zm0 0c2-4 6-3.500 4.500-1-.7 1-4.500 1-4.500 1z"/></svg></span><span>นอกบัญชี<small>อนุเคราะห์ / จัดหาเอง</small></span></button></div></span>
             </div>
           </div>
           <div class="mc-tabrow">
