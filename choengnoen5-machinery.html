@@ -1279,7 +1279,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-bar input[type=date],.ml-bar input[type=month],.ml-bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
   .ml-note{margin:14px 20px 0;padding:10px 14px;border-radius:9px;font-size:13px;background:var(--paper-100);color:var(--ink-600);border:1px solid var(--line);}
   .ml-note.lock{background:#fff4e0;border-color:#e2a03f;color:#7a4b06;}
-  .ml-cols,.ml-row{display:grid;grid-template-columns:minmax(190px,1.1fr) 112px 160px minmax(250px,1.6fr) 126px;column-gap:16px;}
+  .ml-cols,.ml-row{display:grid;grid-template-columns:minmax(190px,1.1fr) 96px 176px minmax(250px,1.6fr) 126px;column-gap:16px;}
   .ml-cols{background:var(--paper-100);border-radius:9px 9px 0 0;border-bottom:2px solid #c9ced6;padding:9px 14px 9px 18px;font-size:13px;font-weight:700;color:var(--ink-600);}
   .ml-cols .r{text-align:left;}
   .ml-list{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;}
@@ -1322,6 +1322,12 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-field:has(input.ml-warn){border-color:#e2a03f;background:#fff4e0;}
   .ml-pair{display:block;font-size:12px;color:var(--ink-600);}
   .ml-pair + .ml-pair{margin-top:6px;}
+  .ml-diff{margin-top:5px;text-align:right;font-size:13px;color:var(--ink-600);}
+  .ml-diff b{font-size:15px;color:var(--ink-900);}
+  .ml-chk{margin-top:4px;border-radius:7px;padding:3px 8px;text-align:right;font-size:12.5px;font-weight:600;line-height:1.4;}
+  .ml-chk.ok{background:var(--success-bg);color:var(--success);}
+  .ml-chk.w{background:#fff4e0;color:#a3660a;}
+  .ml-chk.b{background:var(--danger-bg);color:var(--danger);}
   .ml-rt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:6px 8px 6px 10px;margin-bottom:6px;background:#fff;}
   .ml-rt em{font-style:normal;font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;color:#fff;background:var(--navy-800);border-radius:6px;padding:2px 8px;white-space:nowrap;}
   .ml-rt>div{flex:1;min-width:0;font-size:13.5px;line-height:1.3;}
@@ -1382,12 +1388,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #print-mileage .meta{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;margin-bottom:2mm;font-size:10.5pt;}
   #print-mileage table{width:100%;border-collapse:collapse;table-layout:fixed;}
   #print-mileage th,#print-mileage td{border:.25mm solid #66727f;padding:0 1.2mm;text-align:center;overflow:hidden;white-space:nowrap;}
-  #print-mileage thead th{height:5mm;background:#dfe6ee;color:#0a2540;font-weight:700;}
+  /* เส้นหัวตารางต้องเท่ากับเส้นตาราง — ทับ border-bottom หนาสีเทา และ sticky จาก table-standard.css */
+  #print-mileage thead th{height:5mm;background:#dfe6ee;color:#0a2540;font-weight:700;border-bottom:.25mm solid #66727f;position:static;}
   #print-mileage tbody td{height:6.8mm;}
   #print-mileage td.d{font-weight:700;}
   #print-mileage td.m{font-weight:600;font-size:10pt;}
   #print-mileage td.r{text-align:left;font-size:8pt;white-space:normal;}
   #print-mileage td.r div{max-height:6.4mm;overflow:hidden;line-height:1.1;}
+  #print-mileage td.r.one{font-size:9.5pt;}   /* สายทางเดียวและสั้นพอ 1 บรรทัด : ขนาดเท่าช่องอื่น */
   #print-mileage tr.off td{background:#ffd8a8;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   #print-mileage tr.sum td{border-top:.6mm solid #0a2540;font-weight:700;}
   #print-mileage .sig{display:flex;justify-content:space-around;margin-top:7mm;font-size:10pt;}
@@ -1611,15 +1619,22 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4"/><path d="M12 5v2M5 13h2M17 13h2"/></svg></span>
               ลงเลขไมล์รถและเครื่องจักร
             </h2>
-            <div class="ml-print no-print" id="ml-print">
-              <button type="button" class="btn btn-primary btn-ic" id="ml-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์มรายเดือน" aria-label="พิมพ์แบบฟอร์มรายเดือน" aria-haspopup="true" aria-expanded="false" onclick="mlTogglePrint()"></button>
-              <div class="ml-pop hidden" id="ml-print-pop">
-                <b>พิมพ์แบบฟอร์มรายเดือน</b>
-                <div class="ml-pop-row">
-                  <select id="ml-pm" aria-label="เดือน"></select>
-                  <select id="ml-py" aria-label="ปี พ.ศ."></select>
+            <div class="toolbar no-print" style="flex-wrap:nowrap;">
+              <button type="button" class="btn btn-ghost btn-ic" data-ic="calchk" data-tip="ปฏิทินภาพรวมการลงเลขไมล์รายเดือน" aria-label="ปฏิทินภาพรวมการลงเลขไมล์รายเดือน" onclick="openMlCal()"></button>
+              <div class="ml-print" id="ml-print">
+                <button type="button" class="btn btn-primary btn-ic" id="ml-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์มรายเดือน" aria-label="พิมพ์แบบฟอร์มรายเดือน" aria-haspopup="true" aria-expanded="false" onclick="mlTogglePrint()"></button>
+                <div class="ml-pop hidden" id="ml-print-pop">
+                  <b>พิมพ์แบบฟอร์มรายเดือน</b>
+                  <div class="ml-pop-row">
+                    <select id="ml-pm" aria-label="เดือน"></select>
+                    <select id="ml-py" aria-label="ปี พ.ศ."></select>
+                  </div>
+                  <div class="ec1w-fmt ml-fmt" role="group" aria-label="ชนิดไฟล์">
+                    <button type="button" data-fmt="pdf" aria-pressed="true" onclick="mlSetFormat('pdf')">PDF</button>
+                    <button type="button" data-fmt="xlsx" aria-pressed="false" onclick="mlSetFormat('xlsx')">Excel</button>
+                  </div>
+                  <div class="ml-pop-foot"><button type="button" class="btn btn-primary" id="ml-print-go" data-ic="print" onclick="mlPrintPicked()"><span id="ml-print-go-label">พิมพ์</span></button></div>
                 </div>
-                <div class="ml-pop-foot"><button type="button" class="btn btn-primary" data-ic="print" onclick="mlPrintMonth()">พิมพ์</button></div>
               </div>
             </div>
           </div>
@@ -1748,6 +1763,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       <button type="button" class="modal-close" onclick="closeVdCal()">✕</button>
     </div>
     <div class="modal-body" id="vd-cal-body"></div>
+  </div>
+</div>
+
+<!-- ============ ปฏิทินภาพรวมรายเดือน ลงเลขไมล์ ============ -->
+<div class="modal-overlay hidden no-print" id="ml-cal-overlay">
+  <div class="modal-box modal-l">
+    <div class="modal-head">
+      <div class="modal-head-icon" data-ic="calchk" style="color:#fff;"></div>
+      <h3>ปฏิทินภาพรวมการลงเลขไมล์</h3>
+      <button type="button" class="modal-close" onclick="closeMlCal()">✕</button>
+    </div>
+    <div class="modal-body" id="ml-cal-body"></div>
   </div>
 </div>
 
@@ -3266,7 +3293,7 @@ function openVehDetail(id){
   const rate = v.fuelRate!=null && v.fuelRate!=='' ? `${fmtNum(v.fuelRate,2)} ${esc(v.fuelRateUnit||'')}`.trim() : '';
   const refRow = v.fuelRateRef ? FUEL_RATE_STD.find(v.fuelRateRef) : null;
   const modeHtml = noFuel ? '' : (mode==='daily' ? 'เบิกสม่ำเสมอ<small>ตรวจรายวัน</small>' : 'เบิกเป็นครั้ง<small>ตรวจข้ามรอบ</small>');
-  const kmHtml = v.maxKmPerDay!=null ? `${fmtNum(v.maxKmPerDay,0)} กม./วัน` : (mower||noFuel ? '' : '300 กม./วัน<small>ค่ามาตรฐาน</small>');
+  const kmHtml = v.maxKmPerDay!=null ? `${fmtNum(v.maxKmPerDay,0)} กม./วัน` : (mower||noFuel ? '' : `${mileageMaxDist(v)} กม./วัน<small>ค่ามาตรฐาน</small>`);
   const typeIc = mower ? '<path d="M21 4 11 14"/><circle cx="8" cy="17" r="4"/><path d="M8 13v8M4 17h8"/>' : '<path d="M14 18V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M14 9h4l3 3v5a1 1 0 0 1-1 1h-1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>';
   document.getElementById('veh-detail-head').innerHTML = `<div class="vd-ic">${VEH_DETAIL_IC(typeIc,'#fff')}</div>
     <div class="vd-title"><h3>${esc(typeName)}</h3><div class="vd-code">รหัส ${esc(code)}${vehIsDistrict(v)?' · เครื่องจักรแขวง':''}</div></div>
@@ -3638,7 +3665,7 @@ function openVehicleModal(id){
       <div class="vm-g2">
         <div class="vm-f" id="vm-maxkm-field"><label for="vm-maxkm">เกณฑ์เลขไมล์สูงสุด</label>
           <div class="vm-unit"><input type="number" step="1" min="0" class="edit-input" id="vm-maxkm" value="${v&&v.maxKmPerDay!=null?v.maxKmPerDay:''}" placeholder="300"><span>กม./วัน</span></div>
-          <div class="vm-hint">เว้นว่าง = ค่ามาตรฐาน 300 กม./วัน</div></div>
+          <div class="vm-hint">เว้นว่าง = ค่ามาตรฐาน 300 กม./วัน (รถ 44 = 600)</div></div>
       </div>
     </section>`;
   document.getElementById('veh-modal-foot').innerHTML = `
@@ -6085,15 +6112,15 @@ function getDailyWorkOrdersX(){
   return __dwoRows.map(r=>{
     let vehicles = r.machineryJson;
     if(typeof vehicles === 'string'){ try{ vehicles = JSON.parse(vehicles||'[]'); }catch(e){ vehicles = []; } }
-    return { date:r.date, route:r.routeValue||'', kmStart:r.kmStart||'', kmEnd:r.kmEnd||'', vehicles: Array.isArray(vehicles) ? vehicles : [] };
+    return { date:r.date, jobCode:String(r.jobCode||''), route:r.routeValue||'', kmStart:r.kmStart||'', kmEnd:r.kmEnd||'', vehicles: Array.isArray(vehicles) ? vehicles : [] };
   });
 }
 /* รหัสสถานที่ปฏิบัติงานแบบพิเศษที่ไม่ใช่สายทาง (ขท.ระยอง/ขท.เชิงเนิน) จากใบสั่งการรายวันของระบบรองที่ 2 —
    ต้องแปลงเป็นข้อความอ่านง่ายก่อนแสดงผล ไม่ใช่ค่ารหัสดิบ (เช่น "__khtor_choengnoen__") */
 const OFFICE_ROUTE_LABELS_X = { '__khtor_rayong__':'ขท.ระยอง', '__khtor_choengnoen__':'ขท.เชิงเนิน' };
 function officeRouteLabelX(val){ return OFFICE_ROUTE_LABELS_X[val] || ''; }
-function dailyWorkOrderLocationsForVehicleDate(vehicle, date){
-  const orders = getDailyWorkOrdersX().filter(d=> d.date===date && Array.isArray(d.vehicles) && d.vehicles.some(v=>v.label===vehicle));
+function dailyWorkOrderLocationsForVehicleDate(vehicle, date, pick){   // pick (ไม่บังคับ) = กรองใบสั่งการก่อนรวมสายทาง
+  const orders = getDailyWorkOrdersX().filter(d=> d.date===date && Array.isArray(d.vehicles) && d.vehicles.some(v=>v.label===vehicle) && (!pick || pick(d)));
   const locs = orders.map(d=>{
     const officeLabel = officeRouteLabelX(d.route);
     return {
@@ -6554,7 +6581,7 @@ function ec1wPrintWeekChanged(){
 let __ec1wFmt = 'pdf';
 function ec1wSetFormat(f){
   __ec1wFmt = f;
-  document.querySelectorAll('.ec1w-fmt button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.fmt===f ? 'true' : 'false'));
+  document.querySelectorAll('#ec1w-print .ec1w-fmt button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.fmt===f ? 'true' : 'false'));
   ec1wPrintWeekChanged();
 }
 function ec1wTogglePrint(open){
@@ -6972,13 +6999,8 @@ function vdFlags(v, d, date){
   }
   if(!use && fuel>0) f.push(['b','ไม่ได้ใช้รถ แต่มีการเบิกน้ำมัน '+fmtNum(fuel,1)+' ล. ใน พ.1-03','ไม่ใช้แต่เบิก']);
   if(use && vdHasMile(v) && fuel>0 && mileageNumeric(d.end)==null) f.push(['w','เบิกน้ำมันแต่ยังไม่กรอกมิเตอร์เลิกงาน','ไม่มีไมล์']);
-  const dd = vdDist(v, d, date);
-  if(dd){
-    const maxPerDay = (v.maxKmPerDay!=null && v.maxKmPerDay!=='') ? parseFloat(v.maxKmPerDay) : FUEL_CHECK_MAX_KM_PER_DAY;
-    const gap = Math.max(1, Math.round((new Date(date)-new Date(dd.prev.date))/86400000));
-    if(dd.val<0) f.push(['b','มิเตอร์ลดลง '+fmtNum(-dd.val,0)+' จากครั้งก่อน','ไมล์ลดลง']);
-    else if(!vdByHour(v) && !/^44-/.test(vehicleRegNo(v.label)) && dd.val>maxPerDay*gap) f.push(['w','มิเตอร์เพิ่ม '+fmtNum(dd.val,0)+' กม. สูงผิดปกติ','ไมล์ผิดปกติ']);
-  }
+  const hit = vdHasMile(v) ? mileageCheck(v, date, mileageNumeric(d.end), mileagePrevBefore(v.label, date)) : null;
+  if(hit) f.push([hit.level, hit.text, hit.short]);
   if(use && !d.locations.some(x=>x.route||x.km||x.officeLabel)) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
   const miss = use ? routesMissingFromLog(v.label, date, d.locations) : [];
   if(miss.length) f.push(['w','สายทางไม่ตรงใบสั่งการ (ใบสั่งการมี '+miss.map(r=>'ทล.'+r).join(', ')+')','สายทางไม่ตรง']);
@@ -7556,20 +7578,54 @@ function mlRowsFor(date){
 }
 function mlCode(label){ const m = String(vehicleRegNo(label)||'').match(/^(\d+)-/); return m ? m[1] : ''; }
 function mlUnit(v){ return vdByHour(v) ? 'ชม.' : 'กม.'; }
-/* ระยะจากครั้งก่อน + ข้อสังเกต (ลดลง = แดง, เพิ่มเกินเกณฑ์/วัน = เหลือง — เกณฑ์เดียวกับแท็บใช้รถรายวัน) */
+/* ---- ตรวจความปกติของระยะ (3 ธ.ค. 2569) : ใช้ร่วมแท็บลงเลขไมล์ + ใช้รถรายวัน
+   เทียบระยะต่างจากครั้งก่อนกับเกณฑ์ตรงๆ (ไม่คูณจำนวนวันที่ห่าง) · เครื่องที่นับเป็นชั่วโมงไม่ตรวจเพดาน ---- */
+const MILE_MAX_PATROL = 600;   // รถ 44 (ลาดตะเวน) ; รถอื่นใช้ FUEL_CHECK_MAX_KM_PER_DAY · ตั้งรายคันในทะเบียนมาก่อนเสมอ
+function mileageMaxDist(v){
+  if(v.maxKmPerDay!=null && v.maxKmPerDay!=='') return parseFloat(v.maxKmPerDay);
+  return /^44-/.test(vehicleRegNo(v.label)) ? MILE_MAX_PATROL : FUEL_CHECK_MAX_KM_PER_DAY;
+}
+/* เลขที่จดไว้ในวันถัดจาก date ที่ใกล้ที่สุด (ใช้จับการกรอกย้อนหลังที่เกินเลขของวันหลัง) ; วันเดียวกันมีไมล์ตั้งต้นให้ใช้ค่าตั้งต้น */
+function mileageNextRecorded(label, date){
+  const pre = label+'|'; let best = null;
+  [vehicleMileageStart, vehicleMileage].forEach(store=>Object.keys(store).forEach(k=>{
+    if(k.indexOf(pre)!==0) return;
+    const d = k.slice(pre.length), n = mileageNumeric(store[k]);
+    if(d>date && n!=null && (!best || d<best.date)) best = {date:d, val:n};
+  }));
+  return best;
+}
+/* คืน null = ไม่พบข้อสังเกต ; level 'b' = แดง, 'w' = เหลือง */
+function mileageCheck(v, date, now, prev){
+  if(now==null) return null;
+  const dist = prev ? now - prev.val : null;
+  if(dist!=null && dist<0) return {level:'b', short:'ไมล์ลดลง', text:'น้อยกว่า'+(prev.start?'ไมล์ตั้งต้น':'ครั้งก่อน')+' ตรวจเลขอีกครั้ง'};
+  const max = vdByHour(v) ? null : mileageMaxDist(v);
+  const over = max!=null && dist!=null && dist>max;
+  const digits = n => String(Math.floor(n)).length;
+  if(over && digits(now)>digits(prev.val)) return {level:'b', short:'หลักเกิน', text:'จำนวนหลักเกิน ตรวจเลขอีกครั้ง'};
+  const next = mileageNextRecorded(v.label, date);
+  if(next && now>next.val) return {level:'b', short:'เกินเลขวันหลัง', text:'มากกว่าเลขของ '+fmtDate(next.date)+' ('+Math.round(next.val)+')'};
+  if(over) return {level:'w', short:'ไมล์ผิดปกติ', text:'ระยะสูงผิดปกติ (เกิน '+fmtNum(max,0)+' กม.)'};
+  return null;
+}
+/* ระยะจากครั้งก่อน + ผลตรวจ */
 function mlCalc(v, date){
   const raw = vehicleMileage[v.label+'|'+date];
   const now = mileageNumeric(raw), prev = mileagePrevBefore(v.label, date);
   const start = vehicleMileageStart[v.label+'|'+date];
-  let dist = null, flag = null;
-  if(now!=null && prev){
-    dist = now - prev.val;
-    const maxPerDay = (v.maxKmPerDay!=null && v.maxKmPerDay!=='') ? parseFloat(v.maxKmPerDay) : FUEL_CHECK_MAX_KM_PER_DAY;
-    const gap = Math.max(1, Math.round((new Date(date)-new Date(prev.date))/86400000));
-    if(dist<0) flag = ['b','มิเตอร์ลดลง '+fmtNum(-dist,0)+(prev.start?' จากไมล์ตั้งต้น':' จากครั้งก่อน')];
-    else if(!vdByHour(v) && !/^44-/.test(vehicleRegNo(v.label)) && dist>maxPerDay*gap) flag = ['w','เพิ่มสูงผิดปกติ ('+fmtNum(dist,0)+' '+mlUnit(v)+')'];
-  }
+  const dist = now!=null && prev ? now - prev.val : null;
+  const hit = mileageCheck(v, date, now, prev);
+  const flag = hit ? [hit.level, hit.text] : null;
   return { raw, now, prev, start, dist, flag, filled: (raw!=null && String(raw).trim()!=='') || start!=null };
+}
+/* ใต้ช่องเลขไมล์วันนี้ : ระยะต่างจากครั้งก่อน + ผลตรวจ */
+function mlInfoHtml(v, c){
+  let h = '';
+  if(c.dist!=null) h += `<div class="ml-diff">ระยะต่าง <b>${c.dist<0?'−':'+'}${fmtNum(Math.abs(c.dist), Number.isInteger(c.dist)?0:1)} ${esc(mlUnit(v))}</b></div>`;
+  if(c.flag) h += `<div class="ml-chk ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</div>`;
+  else if(c.dist!=null && !vdByHour(v)) h += '<div class="ml-chk ok">✔ ระยะปกติ</div>';
+  return h;
 }
 /* ---- สถานะการบันทึก (3 ธ.ค. 2569) : แยกเลขไมล์กับสายทาง
    ok = ฐานข้อมูลกลางตอบรับแล้ว · busy = กำลังบันทึก · off = ยังไม่ถึงเซิร์ฟเวอร์ (เน็ตหลุด/ช้า) · fail = ไม่สำเร็จ · '' = ยังไม่กรอก ---- */
@@ -7656,8 +7712,7 @@ function mlStatusHtml(v, date, c){
     + chip('สายทาง', st.route)
     + (st.route.s==='fail' ? msg(' b', 'บันทึกสายทางไม่สำเร็จ — เลือกใหม่') : '')
     + (st.driver==='fail' ? msg(' b', 'บันทึกผู้ขับไม่สำเร็จ') : st.driver==='busy' ? msg('', 'กำลังบันทึกผู้ขับ…') : '')
-    + ([st.mile.s, st.route.s, st.driver].includes('off') ? msg('', 'รอเน็ต — อย่าเพิ่งปิดหน้านี้') : '')
-    + (c.flag ? msg(' '+c.flag[0], c.flag[1]) : '');
+    + ([st.mile.s, st.route.s, st.driver].includes('off') ? msg('', 'รอเน็ต — อย่าเพิ่งปิดหน้านี้') : '');
 }
 /* ---- สายทางของแต่ละคัน (3 ธ.ค. 2569) : 1 คัน/วัน เลือกได้หลายสาย
    มีบันทึก EC 1-W ของคัน/วันนั้นแล้ว → เก็บในบันทึกนั้น ; ยังไม่มี → เก็บไว้กับแถวเลขไมล์ (ไม่สร้าง EC 1-W เปล่า ไม่งั้นจะถูกนับว่า "ไม่ใช้รถ")
@@ -7836,7 +7891,7 @@ function mlRowHtml(v, date, canEdit){
   return `<div class="ml-row ${mlState(v, date, c).cls}${dist?' ml-dist':''}" data-mlk="${esc(key)}">
     <div data-ml="veh">${mlVehCellHtml(v, date)}</div>
     <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(String(Math.round(last.val)))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
-    <div class="ml-now">${meter}</div>
+    <div class="ml-now">${meter}<div data-ml="info">${mlInfoHtml(v, c)}</div></div>
     <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
     <div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>
   </div>`;
@@ -7864,15 +7919,17 @@ function renderMileageTab(){
   wrap.innerHTML = rows.length
     ? `<div class="ml-cols"><span>รถ / เครื่องจักร</span><span class="r">ครั้งก่อน</span><span>วันนี้</span><span>สายทางที่ปฏิบัติงาน</span><span>สถานะ</span></div><div class="ml-list">${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</div>`
     : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มลงตาราง" ด้านล่าง</div>';
-  // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรแขวงขึ้นก่อน
+  // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรประจำหมวดขึ้นก่อน
   const shown = new Set(rows.map(v=>v.label));
   const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date) && mlIsVehicle(v));
   const opt = v=>`<option value="${esc(v.label)}">${esc((mlCode(v.label)?'รถ '+mlCode(v.label)+' · ':'')+vehicleShortName(v.label)+' ('+vehicleRegNo(v.label)+')')}</option>`;
   const dRest = rest.filter(vehIsDistrict), oRest = rest.filter(v=>!vehIsDistrict(v));
   const sel = document.getElementById('ml-add-sel');
+  // หัวกลุ่มเป็น option ที่กดไม่ได้ : รายการแบบของระบบ (dsel.js) ไม่แสดงชื่อ optgroup
+  const group = (title, list)=> list.length ? '<option value="" disabled>── '+title+' ──</option>'+list.map(opt).join('') : '';
   if(sel) sel.innerHTML = '<option value="">เลือกรถ/เครื่องจักรที่จะเพิ่ม…</option>'
-    + (dRest.length?'<optgroup label="เครื่องจักรแขวง">'+dRest.map(opt).join('')+'</optgroup>':'')
-    + (oRest.length?'<optgroup label="ประจำหมวด / อื่นๆ">'+oRest.map(opt).join('')+'</optgroup>':'');
+    + group('เครื่องจักรหมวด', oRest)
+    + group('เครื่องจักรแขวง', dRest);
   const bar = document.getElementById('ml-add-block'); if(bar) bar.style.display = canEdit ? '' : 'none';
 }
 function mlGo(iso){
@@ -7902,6 +7959,7 @@ function mlRefreshRow(key){
   input.classList.toggle('ml-warn', !!c.flag && c.flag[0]==='w');
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
   set('st', mlStatusHtml(v, date, c));
+  set('info', mlInfoHtml(v, c));
   const st = mlState(v, date, c);
   ['done','warn','bad'].forEach(n=>tr.classList.toggle(n, n===st.cls));
   /* กรอบ+เครื่องหมายในช่องไมล์และกล่องสายทาง : แก้เฉพาะคลาส ไม่วาดใหม่ (กันช่องที่กำลังพิมพ์/รายการที่กำลังเลือกหลุด) */
@@ -8002,11 +8060,100 @@ function mlTogglePrint(open){
 document.addEventListener('click', e=>{ if(!e.target.closest('#ml-print, .dsel-menu')) mlTogglePrint(false); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(false); });
 
+/* ---- ปฏิทินภาพรวมการลงเลขไมล์ (3 ธ.ค. 2569) : นับจากเลขไมล์ "วันนี้" ของคันที่ขึ้นตารางวันนั้น (ไม่เกี่ยวกับ EC 1-W)
+   วันหยุดไม่ตัดสินว่า "ไม่ครบ" เพราะไม่ได้ออกทำงานทุกคัน : แสดงแค่จำนวนที่ลง ---- */
+let mlCalMk = null;
+const ML_CAL_FIRST = '2025-10';   // เดือนแรกของปีงบ 2569
+function mlCalStatus(iso, off){
+  const rows = mlRowsFor(iso);
+  let done = 0, warn = 0;
+  rows.forEach(v=>{
+    const c = mlCalc(v, iso);
+    if(c.raw!=null && String(c.raw).trim()!=='') done++;
+    if(c.flag) warn++;
+  });
+  const st = warn ? 'bad' : (!done || off) ? 'none' : done>=rows.length ? 'ok' : 'wait';
+  return { st, done, warn, total: rows.length };
+}
+function openMlCal(){
+  mlTogglePrint(false);
+  mlCalMk = monthKeyOf(mlCurDate());
+  renderMlCal();
+  document.getElementById('ml-cal-overlay').classList.remove('hidden');
+}
+function closeMlCal(){ document.getElementById('ml-cal-overlay').classList.add('hidden'); }
+function renderMlCal(){
+  const box = document.getElementById('ml-cal-body');
+  if(!box || !mlCalMk) return;
+  if(!mlReady){ box.innerHTML = '<div class="ml-empty">กำลังโหลดข้อมูล…</div>'; return; }
+  const mk = mlCalMk, [yy,mm] = mk.split('-').map(Number), todayIso = toLocalISODate(new Date()), curIso = mlCurDate();
+  const count = {ok:0, bad:0, wait:0, none:0};
+  let cells = '<div></div>'.repeat((new Date(yy, mm-1, 1).getDay()+6)%7);
+  daysInMonthArr(mk).forEach(d=>{
+    const iso = dateStrFor(mk, d.day), off = isWeekendDay(mk, d.day) || !!d.hol, future = iso>todayIso;
+    const s = mlCalStatus(iso, off);
+    const part = 'ลง '+s.done+'/'+s.total+' คัน';
+    let stHtml = '', tip = '';
+    if(s.st==='bad'){
+      stHtml = `<div class="fc-st">⚠<span class="fc-t"> ผิดปกติ ${s.warn}</span></div><div class="fc-sub">${part}</div>`;
+      tip = 'เลขไมล์ผิดปกติ '+s.warn+' คัน · '+part;
+    } else if(s.st==='ok'){
+      stHtml = `<div class="fc-st">✔<span class="fc-t"> ลงครบ</span></div><div class="fc-sub">${s.done} คัน</div>`;
+      tip = 'ลงเลขไมล์ครบ '+s.done+' คัน';
+    } else if(s.st==='wait'){
+      stHtml = `<div class="fc-st">⏳<span class="fc-t"> ลงไม่ครบ</span></div><div class="fc-sub">${part}</div>`;
+      tip = part;
+    } else if(off && s.done){
+      stHtml = `<div class="fc-sub">ลง ${s.done} คัน</div>`;
+      tip = 'ลงเลขไมล์ '+s.done+' คัน';
+    } else if(!off && !future && s.total){
+      stHtml = '<div class="fc-mut">ยังไม่ลง</div>';
+      count.none++;
+    }
+    if(s.st!=='none') count[s.st]++;
+    if(d.hol){ stHtml += `<div class="fc-mut fc-holn">${esc(d.hol)}</div>`; tip = d.hol+(tip?' · '+tip:''); }
+    cells += `<button type="button" class="fc-d fc-${s.st}${off?' off':''}${iso===todayIso?' today':''}${iso===curIso?' cur':''}" data-fcal="${iso}"${tip?` data-tip="${esc(tip)}"`:''}>
+      <span class="fc-top"><b>${d.day}</b>${vdDayRec(iso).confirmed?'<small>🔒</small>':''}</span>${stHtml}</button>`;
+  });
+  const prev = dayCalShiftMk(mk,-1), next = dayCalShiftMk(mk,1);
+  const last = [monthKeyOf(todayIso), monthKeyOf(curIso)].sort()[1];
+  box.innerHTML = `<div class="fc-head">
+      <button type="button" class="btn btn-ghost btn-ic" data-ic="left" data-fcalmk="${prev}" data-tip="เดือนก่อนหน้า"${prev>=ML_CAL_FIRST?'':' disabled'}></button>
+      <h4>${monthNamesTh[mm-1]} ${yy+543}</h4>
+      <button type="button" class="btn btn-ghost btn-ic" data-ic="right" data-fcalmk="${next}" data-tip="เดือนถัดไป"${next<=last?'':' disabled'}></button></div>
+    <div class="fc-sum">
+      <div class="fc-s fc-ok"><b>${count.ok}</b><span>✔ ลงครบ</span></div>
+      <div class="fc-s fc-bad"><b>${count.bad}</b><span>⚠ เลขไมล์ผิดปกติ</span></div>
+      <div class="fc-s fc-wait"><b>${count.wait}</b><span>⏳ ลงไม่ครบ</span></div>
+      <div class="fc-s fc-none"><b>${count.none}</b><span>วันทำการที่ยังไม่ลง</span></div>
+    </div>
+    <div class="fc-grid">${[['จันทร์','จ.'],['อังคาร','อ.'],['พุธ','พ.'],['พฤหัสบดี','พฤ.'],['ศุกร์','ศ.'],['เสาร์','ส.'],['อาทิตย์','อา.']].map(w=>`<div class="fc-w"><span class="fc-wf">${w[0]}</span><span class="fc-ws">${w[1]}</span></div>`).join('')}${cells}</div>
+    <div class="fc-note">กดที่วันเพื่อไปยังหน้าลงเลขไมล์ของวันนั้น</div>`;
+}
+document.getElementById('ml-cal-body')?.addEventListener('click', function(e){
+  const mkBtn = e.target.closest('[data-fcalmk]');
+  if(mkBtn){ if(!mkBtn.disabled){ mlCalMk = mkBtn.dataset.fcalmk; renderMlCal(); } return; }
+  const day = e.target.closest('[data-fcal]');
+  if(day){ closeMlCal(); mlGo(day.dataset.fcal); }
+});
+
 /* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
-/* สายทางในแบบฟอร์ม : EC 1-W → ที่ลงเองในแท็บลงเลขไมล์ → ใบสั่งการรายวัน (แสดงแม้วันนั้นยังไม่ลงเลขไมล์) */
+/* สายทางในแบบฟอร์ม : EC 1-W → ที่ลงเองในแท็บลงเลขไมล์ → ใบสั่งการรายวัน (แสดงแม้วันนั้นยังไม่ลงเลขไมล์)
+   ไม่ใส่สายทางที่มาจากใบสั่งการรหัส 21660 (รวมที่ถูกคัดลอกลง EC 1-W แล้ว) ; ถ้ารหัสอื่นในวันเดียวกันมีสายทาง/กม. เดียวกันยังแสดง
+   ที่ลงเองในแท็บลงเลขไมล์แสดงตามที่ลง */
+const ML_NO_PRINT_JOB = '21660';
 function mlRouteText(v, date){
   const l = ec1wFindLog(v.label, date);
-  const locs = l && l.locations && l.locations.length ? l.locations : linkedLocationsForVehicleDate(v.label, date);
+  const saved = l && l.locations && l.locations.length ? l.locations : null;
+  const own = vehicleRoutes[v.label+'|'+date];
+  let locs = saved || own;
+  if(saved || !(own && own.length)){
+    const key = x => (x.officeLabel || x.route || '') + '|' + String(x.km||'').trim();
+    const from = pick => dailyWorkOrderLocationsForVehicleDate(v.label, date, pick);
+    const keep = new Set(from(d=>d.jobCode!==ML_NO_PRINT_JOB).map(key));
+    const hide = new Set(from(d=>d.jobCode===ML_NO_PRINT_JOB).map(key).filter(k=>!keep.has(k)));
+    locs = (saved || from()).filter(x=>!hide.has(key(x)));
+  }
   return Array.from(new Set((locs||[]).map(x=> x.route ? mlPrintRoute(x) : vdLocText(x)).filter(Boolean)));
 }
 /* "ทล.3 กม.225+000 - กม.230+000" : ใช้ กม. ที่บันทึกไว้ ; ไม่ได้บันทึก กม. ใช้ช่วงที่หมวดรับผิดชอบของสายทางนั้น */
@@ -8051,7 +8198,10 @@ function mlSheetHtml(v, mk, days){
       if(prev!=null && n>=prev){ before = fmt(prev); dist = fmt(n-prev); total += n-prev; any = true; }
       prev = n;
     }
-    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${before}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${mlRouteText(v, date).map(esc).join('<br>')}</div></td><td></td></tr>`;
+    const routes = mlRouteText(v, date);
+    /* ไม่นับสระบน/ล่างและวรรณยุกต์ เพราะไม่กินความกว้าง ; เกินนี้ใช้ตัวเล็กเพื่อไม่ให้ถูกตัด */
+    const one = routes.length===1 && routes[0].replace(/[ัิ-ฺ็-๎]/g,'').length<=36;
+    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${before}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r${one?' one':''}"><div>${routes.map(esc).join('<br>')}</div></td><td></td></tr>`;
   }).join('');
   const code = mlCode(v.label);
   const drv = mlSheetDrivers(v, mk, days);
@@ -8066,25 +8216,151 @@ function mlSheetHtml(v, mk, days){
     <div class="note"><b>หมายเหตุ</b> ${drv.note?esc(drv.note):'................................................................................................................................'}</div>
   </div>`;
 }
-async function mlPrintMonth(){
+/* ชนิดไฟล์ในกล่องพิมพ์: 'pdf' = หน้าต่างพิมพ์ของเบราว์เซอร์ ; 'xlsx' = ดาวน์โหลดไฟล์ Excel */
+let __mlFmt = 'pdf';
+function mlSetFormat(f){
+  __mlFmt = f;
+  document.querySelectorAll('#ml-print .ml-fmt button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.fmt===f ? 'true' : 'false'));
+  const xl = f==='xlsx';
+  document.getElementById('ml-print-go-label').textContent = xl ? 'ดาวน์โหลด' : 'พิมพ์';
+  const ic = document.querySelector('#ml-print-go>svg.bs-i');
+  if(ic && window.BtnStd) ic.outerHTML = BtnStd.icon(xl?'down':'print');
+}
+function mlPrintPicked(){ if(__mlFmt==='xlsx') mlExcelMonth(); else mlPrintMonth(); }
+/* เดือนที่เลือกในกล่องพิมพ์ + รถที่ต้องมีแผ่น — ใช้ร่วมกันทั้ง PDF และ Excel ; คืน null เมื่อพิมพ์ไม่ได้ */
+async function mlPickedMonth(){
   const m = (document.getElementById('ml-pm')||{}).value, y = (document.getElementById('ml-py')||{}).value;
   const mk = (m && y) ? y+'-'+m : monthKeyOf(mlCurDate());
   mlTogglePrint(false);
   await ensureDwoMonths([mk+'-01']);   // เดือนที่พิมพ์อาจยังไม่ได้โหลดใบสั่งการ
-  if(__dwoErr[mk]){ showAlertModal('โหลดใบสั่งการรายวันของเดือนนี้ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วพิมพ์ใหม่'); return; }
+  if(__dwoErr[mk]){ showAlertModal('โหลดใบสั่งการรายวันของเดือนนี้ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วพิมพ์ใหม่'); return null; }
   const days = daysInMonthArr(mk);
   const first = mk+'-01';
   const hasIn = v => days.some(d=> vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]!==undefined || vehicleMileageStart[v.label+'|'+dateStrFor(mk, d.day)]!==undefined);
   const main = vehicles.filter(v=> !vehIsDistrict(v) && (hasIn(v) || (vdHasMile(v) && vehicleActiveOn(v, first))));
   const dist = vehicles.filter(v=> vehIsDistrict(v) && hasIn(v));
   const list = main.concat(dist);
-  if(!list.length){ showAlertModal('เดือนนี้ยังไม่มีรถ/เครื่องจักรที่ต้องจดเลขไมล์'); return; }
+  if(!list.length){ showAlertModal('เดือนนี้ยังไม่มีรถ/เครื่องจักรที่ต้องจดเลขไมล์'); return null; }
   const [yy, mm] = mk.split('-').map(Number);
+  return { mk, days, list, yy, mm };
+}
+async function mlPrintMonth(){
+  const p = await mlPickedMonth(); if(!p) return;
+  const { mk, days, list, yy, mm } = p;
   document.getElementById('print-mileage').innerHTML = list.map(v=>mlSheetHtml(v, mk, days)).join('');
   const oldTitle = document.title; document.title = 'เลขไมล์รถ-'+monthNamesTh[mm-1]+'-'+(yy+543);
   const done = ()=>{ document.title = oldTitle; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   printForm('print-mileage');
+}
+/* ---- ส่งออกแบบฟอร์มรายเดือนเป็น Excel (คันละ 1 ชีต, A4 แนวตั้ง พอดี 1 หน้า) ----
+   ค่าทุกช่องอ่านจาก mlSheetHtml() ตัวเดียวกับที่ใช้พิมพ์ PDF — ตัวเลข/สายทางจึงตรงกันเสมอ */
+function mlExcelSheet(wb, name, v, mk, days){
+  const ws = wb.addWorksheet(name, {
+    pageSetup:{paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:1, horizontalCentered:true,
+      margins:{left:0.4, right:0.4, top:0.35, bottom:0.35, header:0, footer:0}},
+    views:[{showGridLines:false}]
+  });
+  /* ความกว้างคอลัมน์เป็น mm ตามแบบฟอร์มพิมพ์ */
+  ws.columns = [17,24,24,20,69,32].map(w=>({width:Math.round((w*96/25.4)/7*100)/100}));
+  const FONT = 'TH SarabunPSK', THIN = {style:'thin'};
+  const BOX = {top:THIN, left:THIN, bottom:THIN, right:THIN};
+  const fill = argb => ({type:'pattern', pattern:'solid', fgColor:{argb}});
+  const put = (range, value, o)=>{
+    o = o || {};
+    const [a, b] = range.split(':');
+    if(b) ws.mergeCells(range);
+    const cell = ws.getCell(a);
+    cell.value = value;
+    cell.font = {name:FONT, size:o.size||14, bold:!!o.bold};
+    cell.alignment = {horizontal:o.h||'center', vertical:o.v||'middle', wrapText:!!o.wrap, shrinkToFit:!o.wrap};
+    if(o.border || o.fill){
+      const p = s=>({col:s.charCodeAt(0)-64, row:+s.slice(1)});
+      const s = p(a), e = p(b||a);
+      for(let r=s.row; r<=e.row; r++) for(let c=s.col; c<=e.col; c++){
+        const x = ws.getCell(r,c);
+        if(o.border) x.border = o.border;
+        if(o.fill) x.fill = o.fill;
+      }
+    }
+  };
+  const doc = document.createElement('div');
+  doc.innerHTML = mlSheetHtml(v, mk, days);
+  const text = el => el ? el.textContent.trim() : '';
+  const meta = Array.from(doc.querySelectorAll('.meta>span')).map(text);
+
+  put('A1:F1', text(doc.querySelector('h1')), {bold:true, size:18});
+  put('A2:F2', text(doc.querySelector('.sub')), {size:15});
+  put('A3:C3', meta[0], {h:'left'});
+  put('D3:E3', meta[1], {h:'center'});
+  put('F3', meta[2], {h:'right'});
+  [26,20,22].forEach((h,i)=>{ ws.getRow(i+1).height = h; });
+
+  const hd = {border:BOX, bold:true, wrap:true, fill:fill('FFDFE6EE')};
+  const th = Array.from(doc.querySelectorAll('thead th')).map(text);   // วันที่, เลขไมล์, ระยะ, สายทาง, ลายมือชื่อ, ก่อน, หลัง
+  put('A4:A5', th[0], hd); put('B4:C4', th[1], hd); put('B5', th[5], hd); put('C5', th[6], hd);
+  put('D4:D5', th[2], hd); put('E4:E5', th[3], hd); put('F4:F5', th[4], hd);
+
+  /* ช่องเลขไมล์/ระยะเก็บเป็นตัวเลข เพื่อให้คำนวณต่อใน Excel ได้ */
+  const num = s => s==='' ? null : /^\d[\d,]*(\.\d+)?$/.test(s) ? Number(s.replace(/,/g,'')) : s;
+  const rows = Array.from(doc.querySelectorAll('tbody tr'));
+  rows.forEach((tr, i)=>{
+    const rn = 6+i, tds = tr.children, sum = tr.classList.contains('sum');
+    const base = {border: sum ? Object.assign({}, BOX, {top:{style:'medium'}}) : BOX, bold:sum};
+    if(tr.classList.contains('off')) base.fill = fill('FFFFD8A8');
+    put('A'+rn, text(tds[0]), Object.assign({}, base, {bold:true}));
+    ['B','C','D'].forEach((col, k)=>{
+      const val = num(text(tds[k+1]));
+      put(col+rn, val, base);
+      if(typeof val==='number') ws.getCell(col+rn).numFmt = '#,##0';
+    });
+    const box = tds[4].querySelector('div');
+    const routes = box ? box.innerHTML.split(/<br\s*\/?>/i).map(h=>{ const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }) : [];
+    const route = routes.join('\n');
+    put('E'+rn, route||null, Object.assign({}, base, {h:'left', wrap:true, size:11}));
+    put('F'+rn, null, base);
+    /* แถวสูงขึ้นตามจำนวนบรรทัดของสายทาง ไม่ตัดข้อความทิ้ง (ประมาณ 48 ตัวอักษรต่อบรรทัด) */
+    const lines = routes.reduce((n,s)=>n+Math.max(1, Math.ceil(s.length/48)), 0);
+    ws.getRow(rn).height = Math.max(19.5, lines*13);
+  });
+
+  const end = 6 + rows.length;
+  ws.getRow(end).height = 26;
+  put('A'+(end+1)+':C'+(end+1), text(doc.querySelectorAll('.sig>div')[0]));
+  put('D'+(end+1)+':F'+(end+1), text(doc.querySelectorAll('.sig>div')[1]));
+  put('A'+(end+3)+':F'+(end+3), text(doc.querySelector('.note')), {h:'left', v:'top', wrap:true, size:13});
+  ws.getRow(end+3).height = 36;
+}
+let __mlExcelBusy = false;
+async function mlExcelMonth(){
+  if(__mlExcelBusy) return;
+  __mlExcelBusy = true;
+  try{
+    const p = await mlPickedMonth(); if(!p) return;
+    try{ await ec1wLoadExcelJS(); }
+    catch(e){ showAlertModal('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); return; }
+    const wb = new ExcelJS.Workbook(), used = new Set();
+    p.list.forEach(v=>{
+      /* ชื่อชีต = ทะเบียน/หมายเลขรถ (Excel ห้ามอักขระ []:*?/\ ยาวไม่เกิน 31 และห้ามซ้ำ) */
+      const reg = String(vehicleRegNo(v.label)||'').trim();
+      const base = (reg && reg!=='—' ? reg : String(v.label)).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28) || 'เลขไมล์';
+      let name = base;
+      for(let i=2; used.has(name.toLowerCase()); i++) name = base+' '+i;
+      used.add(name.toLowerCase());
+      mlExcelSheet(wb, name, v, p.mk, p.days);
+    });
+    const blob = new Blob([await wb.xlsx.writeBuffer()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `เลขไมล์รถ-${monthNamesTh[p.mm-1]}-${p.yy+543}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  }catch(err){
+    console.error(err);
+    showAlertModal('สร้างไฟล์ Excel ไม่สำเร็จ: ' + err.message);
+  }finally{
+    __mlExcelBusy = false;
+  }
 }
 
 /* ============================================================
@@ -8373,7 +8649,7 @@ document.getElementById('nav-machinery').addEventListener('click', ()=>{
     loadVehDayChecksFromApi()
   ];
   const routesLoad = loadControlledRoutesCacheFromApi();   // เสร็จเมื่อไรเติมช่องสายทางเอง ไม่ต้องให้ตารางรอ
-  const mileageReady = Promise.all(mileageLoads).then(()=>{ mlReady = true; renderMileageTab(); });
+  const mileageReady = Promise.all(mileageLoads).then(()=>{ mlReady = true; renderMileageTab(); renderMlCal(); });
   staffLoad.then(()=>mlRefreshVehCells());
   await Promise.all([
     staffLoad,
