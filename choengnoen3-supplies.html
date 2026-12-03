@@ -4285,6 +4285,7 @@ async function loadFuelSettingsFromApi(){
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
+let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
    ด้านล่างเฉพาะ key ที่มีข้อมูลจริงแล้วเท่านั้น — key ที่ยังไม่เคยย้ายเข้า backend ยังเห็น seed อยู่ */
@@ -4295,7 +4296,9 @@ async function loadVehicleMileageFromApi(){
       const key = r.vehicleId+'|'+r.date;
       const hasStart = r.startMileage!=null && r.startMileage!=='';
       if(hasStart) vehicleMileageStart[key] = r.startMileage;
-      if(!(hasStart && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      const hasRoutes = Array.isArray(r.routesJson) && r.routesJson.length>0;
+      if(hasRoutes) vehicleRoutes[key] = r.routesJson;
+      if(!((hasStart || hasRoutes) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -4320,14 +4323,15 @@ async function __saveMileageEntryNow(vehicle, date){
   const start = vehicleMileageStart[key];
   const existingId = vehicleMileageIds[key];
   try{
-    if(value===undefined && start===undefined){
+    const routes = vehicleRoutes[key] || [];
+    if(value===undefined && start===undefined && !routes.length){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
   }catch(err){
@@ -6522,9 +6526,14 @@ function dailyWorkOrderLocationsForVehicleDate(vehicle, date){
   return locs.filter(l=>{ const k=l.route+'|'+l.km+'|'+l.officeLabel; if(seen.has(k)) return false; seen.add(k); return true; });
 }
 /* ใช้แสดงในแถว "🛣️ สายทาง" ของตาราง พ.1-03 — อ่านสายทางที่บันทึกไว้ใน EC1-W ของคัน/วันเดียวกันก่อน ถ้ายังไม่มีค่อยย้อนไปดูใบสั่งการรายวันของระบบรองที่ 2 แสดงเฉพาะหมายเลขสายทาง เช่น "3574" (ไม่มีคำนำหน้า "ทล.", ไม่แสดงรายการที่ไม่ได้เลือกจากฐานข้อมูลสายทางที่ควบคุม) หรือชื่อสถานที่ เช่น "ขท.เชิงเนิน" ถ้าเป็นรหัสสถานที่พิเศษ */
+/* สายทางที่ใช้เมื่อ EC 1-W ของคัน/วันนั้นยังไม่ระบุ : ที่ลงไว้ในแท็บ "ลงเลขไมล์" ก่อน ถ้าไม่มีค่อยดึงจากใบสั่งการรายวัน */
+function linkedLocationsForVehicleDate(vehicle, date){
+  const own = vehicleRoutes[vehicle+'|'+date];
+  return (own && own.length) ? own : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+}
 function routeLabelForVehicleDate(vehicle, date){
   const l = ec1wFindLog(vehicle, date);
-  const locs = (l && l.locations && l.locations.length) ? l.locations : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
   if(!locs || !locs.length) return '';
   const labels = locs.map(loc=> (loc && loc.route) ? loc.route : ((loc && loc.officeLabel) ? loc.officeLabel : '')).filter(Boolean);
   const uniq = Array.from(new Set(labels));
@@ -6674,7 +6683,7 @@ function ec1wHasThaiFont(){
 function ec1wNum(n){ n = Number(n)||0; return n ? String(Math.round(n*100)/100) : '-'; }
 /* สถานที่ปฏิบัติงาน (ฟอร์มมีได้ 2 บรรทัดต่อวัน) — สายทางแสดงเฉพาะหมายเลขแบบต้นฉบับ เช่น "3574" */
 function ec1wLocLines(l, vehicle, date){
-  const locs = (l && l.locations && l.locations.length) ? l.locations : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
   const lines = (locs||[]).map(x=>({ route: x.route ? x.route : (x.officeLabel || (x.km ? 'อื่นๆ' : '')), km: x.km || '' }));
   /* แบบฟอร์มมีวันละ 2 บรรทัด — เกิน 2 สายทาง (เช่น เพิ่มสายทางที่ไปตรวจ) บรรทัดที่ 2 รวมที่เหลือไว้ด้วยกัน */
   if(lines.length<=2) return lines;
@@ -6754,7 +6763,7 @@ function ec1wSheetHtml(vehicle, dates, interactive){
 function ec1wEditorHtml(vehicle, date){
   const l = ec1wFindLog(vehicle, date);
   const v = vehicles.find(x=>x.label===vehicle);
-  const linkedLocs = (!l || !l.locations || !l.locations.length) ? dailyWorkOrderLocationsForVehicleDate(vehicle, date) : [];
+  const linkedLocs = (!l || !l.locations || !l.locations.length) ? linkedLocationsForVehicleDate(vehicle, date) : [];
   const loc1 = (l && l.locations && l.locations[0]) || linkedLocs[0] || {route:'',km:''};
   const loc2 = (l && l.locations && l.locations[1]) || linkedLocs[1] || {route:'',km:''};
   const dayOffChecked = l && l.dayOff!=null ? l.dayOff : ec1wAutoDayOff(date);
@@ -7097,11 +7106,11 @@ function vdBase(v, date){
   let st = '';
   if(l){ const nz = VD_HR.filter(k=>hrs[k]>0); st = nz.length>1 ? 'MIX' : nz.length===1 ? nz[0] : (l.dayOff ? 'OFF' : 'X'); }
   const own = l && l.locations && l.locations.length ? l.locations : null;
-  const linked = own ? [] : dailyWorkOrderLocationsForVehicleDate(v.label, date);
+  const linked = own ? [] : linkedLocationsForVehicleDate(v.label, date);
   const locs = (own || linked).map(x=>({route:x.route||'', km:x.km||'', officeLabel:x.officeLabel||''}));
   const m = vehicleMileage[v.label+'|'+date];
   /* ผู้ขับ: ชื่อที่บันทึกไว้ใน EC 1-W ก่อน — ถ้าว่าง ใช้ vdDefaultDriver (ผู้เบิกใน พ.1-03 → ผู้รับผิดชอบตามทะเบียน) */
-  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0,
+  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0 && !(vehicleRoutes[v.label+'|'+date]||[]).length,
     otherUnitCode: l ? l.otherUnitCode : '', otherReason: l ? l.otherReason : '', note: l ? l.note : '',
     end: m!=null ? String(m) : '', p408: !!req, purpose: req ? (req.purpose||'') : '',
     passengers: req && req.passengers!=null ? String(req.passengers) : '' };

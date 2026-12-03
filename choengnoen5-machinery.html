@@ -1295,9 +1295,24 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   table.ml-tbl .ml-flag.b{color:var(--danger);}
   table.ml-tbl .ml-flag.w{color:#a3660a;}
   .ml-empty{padding:28px;text-align:center;color:var(--ink-600);}
+  table.ml-tbl td.ml-rtd{min-width:300px;}
+  table.ml-tbl .ml-rt{display:flex;align-items:flex-start;gap:8px;padding:3px 0;line-height:1.35;}
+  table.ml-tbl .ml-rt>div{flex:1;min-width:0;font-size:12.5px;color:var(--ink-600);}
+  table.ml-tbl .ml-rt b{color:var(--navy-900);font-size:13.5px;}
+  table.ml-tbl .ml-rt small{display:block;font-size:12px;}
+  table.ml-tbl .ml-rtx{border:1px solid var(--line);background:#fff;color:var(--ink-600);border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;flex:none;}
+  table.ml-tbl .ml-rtx:hover{color:var(--danger);border-color:var(--danger);}
+  table.ml-tbl select.ml-rtadd{width:100%;max-width:340px;height:34px;margin-top:4px;border:1px dashed var(--line);border-radius:8px;padding:0 8px;font-size:12.5px;background:#fff;color:var(--ink-900);font-family:inherit;}
+  table.ml-tbl .ml-rtsrc{font-size:11.5px;color:var(--ink-600);}
   @media (max-width:760px){
     table.ml-tbl th.hide-s,table.ml-tbl td.hide-s{display:none;}
     table.ml-tbl input.ml-in{width:128px;}
+    table.ml-tbl,table.ml-tbl tbody{display:block;}
+    table.ml-tbl thead{display:none;}
+    table.ml-tbl tbody tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);}
+    table.ml-tbl tbody td{border-bottom:0;}
+    table.ml-tbl tbody td:first-child{flex:1;min-width:0;}
+    table.ml-tbl tbody td.ml-rtd{order:9;flex-basis:100%;min-width:0;}
   }
   .ml-print{position:relative;}
   .ml-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(10,37,64,.18);padding:14px;}
@@ -1307,6 +1322,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-pop select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
   #ml-pm{flex:1;min-width:0;}
   .ml-pop-foot{display:flex;justify-content:flex-end;}
+  #ec1w-print-week{flex:1;min-width:0;}
+  .ec1w-pop-foot{display:flex;flex-direction:column;gap:8px;}
+  .ec1w-pop-foot .btn{justify-content:center;width:100%;}
   /* แบบฟอร์มรายเดือนสำหรับพิมพ์ (A4 แนวตั้ง คันละ 1 แผ่น) */
   @page mlpage{size:A4 portrait;margin:0;}
   #print-mileage .mlp{width:210mm;height:296mm;overflow:hidden;box-sizing:border-box;padding:10mm 12mm;background:#fff;color:#000;font-family:'Sarabun',sans-serif;font-size:9.5pt;line-height:1.15;break-after:page;}
@@ -1579,8 +1597,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M5 17h-.5A2.5 2.5 0 0 1 2 14.5V13l3-5h9l3 4h2a2 2 0 0 1 2 2v3h-2"/></svg></span>
               รายงานการปฏิบัติงานของเครื่องจักร (EC1-W)
             </h2>
-            <div class="toolbar">
-              <button class="btn btn-primary btn-ic" data-ic="print" onclick="printMachinery()" data-tip="พิมพ์แบบฟอร์ม EC1-W"></button>
+            <div class="ml-print no-print" id="ec1w-print">
+              <button type="button" class="btn btn-primary btn-ic" id="ec1w-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์ม EC1-W" aria-label="พิมพ์แบบฟอร์ม EC1-W" aria-haspopup="true" aria-expanded="false" onclick="ec1wTogglePrint()"></button>
+              <div class="ml-pop hidden" id="ec1w-print-pop">
+                <b>พิมพ์แบบฟอร์ม EC1-W</b>
+                <div class="ml-pop-row">
+                  <select id="ec1w-print-week" aria-label="สัปดาห์" onchange="ec1wPrintWeekChanged()"></select>
+                </div>
+                <div class="ec1w-pop-foot">
+                  <button type="button" class="btn btn-primary" id="ec1w-print-all" data-ic="print" onclick="ec1wPrintPickedAll()"><span id="ec1w-print-n">พิมพ์ทุกคัน</span></button>
+                  <button type="button" class="btn btn-ghost" onclick="ec1wPrintPickedOne()">เฉพาะคันที่เปิดอยู่</button>
+                </div>
+              </div>
             </div>
           </div>
           <div class="toolbar" style="padding:14px 20px 0;flex-wrap:wrap;">
@@ -3768,6 +3796,7 @@ async function loadFuelSettingsFromApi(){
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
+let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
    ด้านล่างเฉพาะ key ที่มีข้อมูลจริงแล้วเท่านั้น — key ที่ยังไม่เคยย้ายเข้า backend ยังเห็น seed อยู่ */
@@ -3778,7 +3807,9 @@ async function loadVehicleMileageFromApi(){
       const key = r.vehicleId+'|'+r.date;
       const hasStart = r.startMileage!=null && r.startMileage!=='';
       if(hasStart) vehicleMileageStart[key] = r.startMileage;
-      if(!(hasStart && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      const hasRoutes = Array.isArray(r.routesJson) && r.routesJson.length>0;
+      if(hasRoutes) vehicleRoutes[key] = r.routesJson;
+      if(!((hasStart || hasRoutes) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -3803,14 +3834,15 @@ async function __saveMileageEntryNow(vehicle, date){
   const start = vehicleMileageStart[key];
   const existingId = vehicleMileageIds[key];
   try{
-    if(value===undefined && start===undefined){
+    const routes = vehicleRoutes[key] || [];
+    if(value===undefined && start===undefined && !routes.length){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return true;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
     return true;
@@ -5918,7 +5950,7 @@ function ensureDwoMonths(dates){
     FBL.apiQueryRange('daily_work_orders', 'date', ym, ym+'\uf8ff').then(rows=>{
       __dwoRows = __dwoRows.filter(r=>String(r.date||'').slice(0,7)!==ym).concat(rows);
     }).catch(e=>{ console.error('โหลดใบสั่งการรายวันเดือน '+ym+' ไม่สำเร็จ', e); __dwoErr[ym] = true; })
-      .then(()=>{ __dwoMonths[ym] = true; delete __dwoLoading[ym]; if(typeof renderMachinery==='function') renderMachinery(); refreshWorkAreaBoxes(); if(typeof renderVehDay==='function') renderVehDay(); });
+      .then(()=>{ __dwoMonths[ym] = true; delete __dwoLoading[ym]; if(typeof mlRefreshRoutes==='function') mlRefreshRoutes(); if(typeof renderMachinery==='function') renderMachinery(); refreshWorkAreaBoxes(); if(typeof renderVehDay==='function') renderVehDay(); });
   });
 }
 /* ---- พื้นที่ปฏิบัติงานของวัน (แบบ ก, 2569-11-21) ----
@@ -6007,9 +6039,14 @@ function dailyWorkOrderLocationsForVehicleDate(vehicle, date){
   return locs.filter(l=>{ const k=l.route+'|'+l.km+'|'+l.officeLabel; if(seen.has(k)) return false; seen.add(k); return true; });
 }
 /* ใช้แสดงในแถว "🛣️ สายทาง" ของตาราง พ.1-03 — อ่านสายทางที่บันทึกไว้ใน EC1-W ของคัน/วันเดียวกันก่อน ถ้ายังไม่มีค่อยย้อนไปดูใบสั่งการรายวันของระบบรองที่ 2 แสดงเฉพาะหมายเลขสายทาง เช่น "3574" (ไม่มีคำนำหน้า "ทล.", ไม่แสดงรายการที่ไม่ได้เลือกจากฐานข้อมูลสายทางที่ควบคุม) หรือชื่อสถานที่ เช่น "ขท.เชิงเนิน" ถ้าเป็นรหัสสถานที่พิเศษ */
+/* สายทางที่ใช้เมื่อ EC 1-W ของคัน/วันนั้นยังไม่ระบุ : ที่ลงไว้ในแท็บ "ลงเลขไมล์" ก่อน ถ้าไม่มีค่อยดึงจากใบสั่งการรายวัน */
+function linkedLocationsForVehicleDate(vehicle, date){
+  const own = vehicleRoutes[vehicle+'|'+date];
+  return (own && own.length) ? own : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+}
 function routeLabelForVehicleDate(vehicle, date){
   const l = ec1wFindLog(vehicle, date);
-  const locs = (l && l.locations && l.locations.length) ? l.locations : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
   if(!locs || !locs.length) return '';
   const labels = locs.map(loc=> (loc && loc.route) ? loc.route : ((loc && loc.officeLabel) ? loc.officeLabel : '')).filter(Boolean);
   const uniq = Array.from(new Set(labels));
@@ -6161,7 +6198,7 @@ function ec1wHasThaiFont(){
 function ec1wNum(n){ n = Number(n)||0; return n ? String(Math.round(n*100)/100) : '-'; }
 /* สถานที่ปฏิบัติงาน (ฟอร์มมีได้ 2 บรรทัดต่อวัน) — สายทางแสดงเฉพาะหมายเลขแบบต้นฉบับ เช่น "3574" */
 function ec1wLocLines(l, vehicle, date){
-  const locs = (l && l.locations && l.locations.length) ? l.locations : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
   const lines = (locs||[]).map(x=>({ route: x.route ? x.route : (x.officeLabel || (x.km ? 'อื่นๆ' : '')), km: x.km || '' }));
   /* แบบฟอร์มมีวันละ 2 บรรทัด — เกิน 2 สายทาง (เช่น เพิ่มสายทางที่ไปตรวจ) บรรทัดที่ 2 รวมที่เหลือไว้ด้วยกัน */
   if(lines.length<=2) return lines;
@@ -6241,7 +6278,7 @@ function ec1wSheetHtml(vehicle, dates, interactive){
 function ec1wEditorHtml(vehicle, date){
   const l = ec1wFindLog(vehicle, date);
   const v = vehicles.find(x=>x.label===vehicle);
-  const linkedLocs = (!l || !l.locations || !l.locations.length) ? dailyWorkOrderLocationsForVehicleDate(vehicle, date) : [];
+  const linkedLocs = (!l || !l.locations || !l.locations.length) ? linkedLocationsForVehicleDate(vehicle, date) : [];
   const loc1 = (l && l.locations && l.locations[0]) || linkedLocs[0] || {route:'',km:''};
   const loc2 = (l && l.locations && l.locations[1]) || linkedLocs[1] || {route:'',km:''};
   const dayOffChecked = l && l.dayOff!=null ? l.dayOff : ec1wAutoDayOff(date);
@@ -6253,7 +6290,7 @@ function ec1wEditorHtml(vehicle, date){
       <label>พนักงานขับ/ควบคุม (ตามที่รายงาน) <span class="req">*</span></label>
       <input class="edit-input" id="em-driver" value="${esc(l?l.driver:vehicleOperatorOn(v, date))}" placeholder="ชื่อพนักงานขับรถ" style="margin-bottom:8px;">
       <label>สถานที่ปฏิบัติงาน (สายทาง / กม.) — ได้ 2 แห่ง</label>
-      ${linkedLocs.length?'<div class="auto" style="margin-bottom:6px;">🔗 ดึงจากใบสั่งการรายวันของระบบงานสถิติฯ อัตโนมัติ — แก้ไขได้ตามจริง</div>':''}
+      ${linkedLocs.length?'<div class="auto" style="margin-bottom:6px;">'+((vehicleRoutes[vehicle+'|'+date]||[]).length?'🔗 ดึงจากแท็บลงเลขไมล์':'🔗 ดึงจากใบสั่งการรายวันของระบบงานสถิติฯ อัตโนมัติ')+' — แก้ไขได้ตามจริง</div>':''}
       <div class="loc"><select class="edit-input" id="em-route1" onchange="validateRouteKm('em-route1','em-km1','em-msg1')">${routeOptionsHtml(loc1.route)}</select>
         <input class="edit-input" id="em-km1" value="${esc(loc1.km)}" placeholder="กม. เช่น 247+902" oninput="validateRouteKm('em-route1','em-km1','em-msg1')"></div>
       <div id="em-msg1" style="margin-bottom:6px;"></div>
@@ -6341,6 +6378,10 @@ async function saveMachineryLogModal(){
   const r2 = document.getElementById('em-route2').value, k2 = (document.getElementById('em-km2').value||'').trim();
   if(k1 || (r1 && r1!=='__other__')) locations.push({route:(r1&&r1!=='__other__')?r1:'', km:k1});
   if(k2 || (r2 && r2!=='__other__')) locations.push({route:(r2&&r2!=='__other__')?r2:'', km:k2});
+  /* ช่องกรอกนี้มี 2 แห่ง : สายทางที่ 3 ขึ้นไป (เพิ่มจากแท็บลงเลขไมล์/ใช้รถรายวัน) คงไว้ ไม่ให้หาย */
+  const prevLog = ec1wFindLog(vehicle, date);
+  const prevLocs = (prevLog && prevLog.locations && prevLog.locations.length) ? prevLog.locations : linkedLocationsForVehicleDate(vehicle, date);
+  prevLocs.slice(2).forEach(x=>locations.push(Object.assign({}, x)));
   const num = id => parseFloat(document.getElementById(id).value)||0;
   const entry = {
     vehicle, date, driver, locations,
@@ -6397,13 +6438,79 @@ function removeMachineryLog(id){
     showSuccessModal('ลบรายการ EC1-W เรียบร้อยแล้ว');
   });
 }
-function printMachinery(){
+/* พิมพ์จากฟังก์ชันเดียวกับที่แสดงบนจอ = ได้แบบฟอร์ม EC 1-W ของกรมตรงทุกจุด (A4 แนวนอน ไม่มีช่องกรอก/คำแนะนำติดไป)
+   รอใบสั่งการรายวันของเดือนในสัปดาห์นั้นโหลดเสร็จก่อน (สัปดาห์เก่ายังไม่ถูกโหลด สายทางจะว่าง) — รอไม่เกิน 8 วินาที */
+function ec1wWhenDwoReady(week, fn){
+  ensureDwoMonths(week);
+  const until = Date.now() + 8000;
+  (function wait(){
+    if(week.some(d=>__dwoLoading[String(d).slice(0,7)]) && Date.now()<until) setTimeout(wait, 150);
+    else fn();
+  })();
+}
+/* รถที่มีบันทึก EC1-W อย่างน้อย 1 วันในสัปดาห์ */
+function ec1wVehiclesWithLogs(week){
+  return vehicles.filter(v=>week.some(d=>ec1wFindLog(v.label, d))).map(v=>v.label);
+}
+function ec1wPrintAllVehicles(week){
+  const labels = ec1wVehiclesWithLogs(week);
+  if(!labels.length){ showAlertModal('สัปดาห์นี้ยังไม่มีการบันทึกใช้รถ — ยังไม่มีแบบฟอร์ม EC 1-W ให้พิมพ์'); return; }
+  ec1wWhenDwoReady(week, ()=>{
+    document.getElementById('print-ec1w').innerHTML = labels.map(l=>`<div class="vd-pg">${ec1wSheetHtml(l, week, false)}</div>`).join('');
+    printForm('print-ec1w');
+  });
+}
+/* ปุ่มพิมพ์ในหัวแท็บ EC1-W : เลือกสัปดาห์ แล้วพิมพ์ทุกคันที่มีบันทึก หรือเฉพาะคันที่เปิดดูอยู่ */
+function ec1wPrintWeek(){
+  const mon = document.getElementById('ec1w-print-week').value;
+  return ec1wWeekDatesFrom(mon || ec1wSelectedWeekDates()[0]);
+}
+function ec1wPrintWeekChanged(){
+  const week = ec1wPrintWeek();
+  ensureDwoMonths(week);
+  const n = ec1wVehiclesWithLogs(week).length;
+  document.getElementById('ec1w-print-all').disabled = !n;
+  document.getElementById('ec1w-print-n').textContent = n ?'พิมพ์ทุกคัน ('+n+' แผ่น)' : 'สัปดาห์นี้ยังไม่มีข้อมูล';
+}
+function ec1wTogglePrint(open){
+  const pop = document.getElementById('ec1w-print-pop'); if(!pop) return;
+  const show = open===undefined ? pop.classList.contains('hidden') : !!open;
+  if(show){
+    /* รายการ = สัปดาห์ที่มีบันทึก (ใหม่ไปเก่า) + สัปดาห์ที่เปิดดูอยู่ ซึ่งเป็นค่าเริ่มต้น */
+    const cur = ec1wSelectedWeekDates()[0];
+    const mondays = new Set(machineryLogs.filter(l=>l.date).map(l=>ec1wMonday(l.date)));
+    mondays.add(cur);
+    document.getElementById('ec1w-print-week').innerHTML = Array.from(mondays).sort().reverse().map(m=>{
+      const week = ec1wWeekDatesFrom(m), n = ec1wVehiclesWithLogs(week).length;
+      return `<option value="${m}"${m===cur?' selected':''}>${esc(fmtDate(week[0])+' – '+fmtDate(week[6]))} · ${n} คัน</option>`;
+    }).join('');
+    ec1wPrintWeekChanged();
+  }
+  pop.classList.toggle('hidden', !show);
+  document.getElementById('ec1w-print-btn').setAttribute('aria-expanded', show ? 'true' : 'false');
+}
+function ec1wPrintPickedAll(){
+  const week = ec1wPrintWeek();
+  ec1wTogglePrint(false);
+  ec1wPrintAllVehicles(week);
+}
+function ec1wPrintPickedOne(){
+  const week = ec1wPrintWeek();
+  ec1wTogglePrint(false);
+  printMachinery(week);
+}
+/* กดเลือกในรายการของ dsel.js (อยู่นอกกล่อง) ต้องไม่ปิดกล่อง */
+document.addEventListener('click', e=>{ if(!e.target.closest('#ec1w-print, .dsel-menu')) ec1wTogglePrint(false); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') ec1wTogglePrint(false); });
+function printMachinery(week){
   const sel = document.getElementById('ec1w-veh-select');
   const vehicle = sel ? sel.value : (vehicles[0] && vehicles[0].label) || '';
   if(!vehicle){ showAlertModal('ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ'); return; }
-  /* พิมพ์จากฟังก์ชันเดียวกับที่แสดงบนจอ = ได้แบบฟอร์ม EC 1-W ของกรมตรงทุกจุด (A4 แนวนอน ไม่มีช่องกรอก/คำแนะนำติดไป) */
-  document.getElementById('print-ec1w').innerHTML = ec1wSheetHtml(vehicle, ec1wSelectedWeekDates(), false);
-  printForm('print-ec1w');
+  const dates = week || ec1wSelectedWeekDates();
+  ec1wWhenDwoReady(dates, ()=>{
+    document.getElementById('print-ec1w').innerHTML = ec1wSheetHtml(vehicle, dates, false);
+    printForm('print-ec1w');
+  });
 }
 
 /* ============================================================
@@ -6582,11 +6689,11 @@ function vdBase(v, date){
   let st = '';
   if(l){ const nz = VD_HR.filter(k=>hrs[k]>0); st = nz.length>1 ? 'MIX' : nz.length===1 ? nz[0] : (l.dayOff ? 'OFF' : 'X'); }
   const own = l && l.locations && l.locations.length ? l.locations : null;
-  const linked = own ? [] : dailyWorkOrderLocationsForVehicleDate(v.label, date);
+  const linked = own ? [] : linkedLocationsForVehicleDate(v.label, date);
   const locs = (own || linked).map(x=>({route:x.route||'', km:x.km||'', officeLabel:x.officeLabel||''}));
   const m = vehicleMileage[v.label+'|'+date];
   /* ผู้ขับ: ชื่อที่บันทึกไว้ใน EC 1-W ก่อน — ถ้าว่าง ใช้ vdDefaultDriver (ผู้เบิกใน พ.1-03 → ผู้รับผิดชอบตามทะเบียน) */
-  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0,
+  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0 && !(vehicleRoutes[v.label+'|'+date]||[]).length,
     otherUnitCode: l ? l.otherUnitCode : '', otherReason: l ? l.otherReason : '', note: l ? l.note : '',
     end: m!=null ? String(m) : '' };
 }
@@ -6919,12 +7026,7 @@ async function vdSaveOne(label, date, d){
   }
 }
 function vdPrintEc1w(){
-  const week = ec1wWeekDatesFrom(ec1wMonday(vdCurDate()));
-  ensureDwoMonths(week);
-  const labels = vehicles.filter(v=>week.some(d=>ec1wFindLog(v.label, d))).map(v=>v.label);
-  if(!labels.length){ showAlertModal('สัปดาห์นี้ยังไม่มีการบันทึกใช้รถ — ยังไม่มีแบบฟอร์ม EC 1-W ให้พิมพ์'); return; }
-  document.getElementById('print-ec1w').innerHTML = labels.map(l=>`<div class="vd-pg">${ec1wSheetHtml(l, week, false)}</div>`).join('');
-  printForm('print-ec1w');
+  ec1wPrintAllVehicles(ec1wWeekDatesFrom(ec1wMonday(vdCurDate())));
 }
 /* เหตุการณ์ของหน้า (ผูกครั้งเดียว) */
 (function(){
@@ -7184,9 +7286,15 @@ const mlSaveState = {};  // key `คัน|วัน` -> 'saving' | 'ok' | 'fail
 function mlCurDate(){ if(!mlDate) mlDate = toLocalISODate(TODAY); return mlDate; }
 function mlLockKind(date){ return isMonthLocked(date) ? 'month' : (vdDayRec(date).confirmed ? 'day' : ''); }
 function mlCanEdit(date){ return isAdmin() && !mlLockKind(date); }
+/* รายการที่ให้กด "เพิ่ม" ได้ : เฉพาะรถบรรทุก/เครื่องจักรหนัก และคันดีเซลอื่นที่มีเลขไมล์ — ไม่เอากลุ่ม "เครื่องมือ" (เครื่องตัดหญ้า ฯลฯ) */
+function mlIsVehicle(v){
+  const type = vehicleShortName(v.label);
+  if(VM_TYPE_GROUPS[0][1].includes(type)) return false;
+  return VM_TYPE_GROUPS[1][1].includes(type) || VM_TYPE_GROUPS[2][1].includes(type) || vdHasMile(v);
+}
 function mlRowsFor(date){
   const added = mlAdded[date] || new Set();
-  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined
+  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined || (vehicleRoutes[v.label+'|'+date]||[]).length
     || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date)))
     .sort((a,b)=> (vehIsDistrict(a)?1:0) - (vehIsDistrict(b)?1:0));
 }
@@ -7214,13 +7322,98 @@ function mlStatusHtml(key, hasVal){
   if(s==='ok' || hasVal) return '<span class="ml-st ok">✔ บันทึกแล้ว</span>';
   return '<span class="ml-st">ยังไม่กรอก</span>';
 }
+/* ---- สายทางของแต่ละคัน (3 ธ.ค. 2569) : 1 คัน/วัน เลือกได้หลายสาย
+   มีบันทึก EC 1-W ของคัน/วันนั้นแล้ว → เก็บในบันทึกนั้น ; ยังไม่มี → เก็บไว้กับแถวเลขไมล์ (ไม่สร้าง EC 1-W เปล่า ไม่งั้นจะถูกนับว่า "ไม่ใช้รถ")
+   กม. ที่แสดง = ช่วงที่หมวดรับผิดชอบของสายทางนั้น จากฐานข้อมูลกลาง ---- */
+function mlRoutes(v, date){
+  const l = ec1wFindLog(v.label, date);
+  if(l && l.locations && l.locations.length) return { list: l.locations, src: '' };
+  const own = vehicleRoutes[v.label+'|'+date];
+  if(own && own.length) return { list: own, src: '' };
+  return { list: dailyWorkOrderLocationsForVehicleDate(v.label, date), src: 'dwo' };
+}
+function mlKmSpan(ranges){ return ranges.map(([s,e])=>`กม.${kmFmt(s)} - กม.${kmFmt(e)}`).join(', '); }
+/* ค่า กม. ที่บันทึกลง EC 1-W เมื่อเลือกสายทาง (รูปแบบเดียวกับช่องกรอกเดิม ไม่มีคำนำหน้า กม.) */
+function mlKmValue(r){ return r.ranges.map(([s,e])=>`${kmFmt(s)} - ${kmFmt(e)}`).join(', '); }
+/* ตอนควบคุมของสายทางที่บันทึกไว้ : ทล. เดียวกันมีหลายตอน → เลือกตอนที่ กม. ที่บันทึกตกอยู่ในช่วง ; ระบุไม่ได้ → แสดงทุกตอนของ ทล. นั้น */
+function mlRouteMatches(x){
+  const all = getControlledRoutes().filter(r=>String(r.routeNo)===String(x.route));
+  if(all.length<2) return all;
+  const kms = extractAllKm(x.km);
+  const hit = kms.length ? all.filter(r=>kms.every(k=>kmInRoute(r,k))) : [];
+  return hit.length ? hit : all;
+}
+function mlRouteItemHtml(x){
+  if(!x.route) return `<b>${esc(x.officeLabel || 'อื่นๆ')}</b>${x.km?`<small>กม. ${esc(x.km)}</small>`:''}`;
+  const m = mlRouteMatches(x);
+  if(!m.length) return `<b>ทล.${esc(x.route)}</b>${x.km?`<small>กม. ${esc(x.km)}</small>`:''}`;
+  return m.map(r=>`<b>ทล.${esc(r.routeNo)}</b> ${r.section?'ตอน '+esc(r.section):''}<small>${esc(mlKmSpan(r.ranges))}</small>`).join('');
+}
+function mlRouteCellHtml(v, date, canEdit){
+  const key = v.label+'|'+date, { list, src } = mlRoutes(v, date);
+  const items = list.map((x,i)=>`<div class="ml-rt"><div>${mlRouteItemHtml(x)}</div>${
+    canEdit && !(src==='dwo' && list.length===1) ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
+  let add = '';
+  if(canEdit){
+    const used = new Set();
+    list.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
+    const opts = getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''} (${esc(mlKmSpan(r.ranges))})</option>`).join('');
+    if(opts) add = `<select class="ml-rtadd no-print" data-mlradd="${esc(key)}" aria-label="เพิ่มสายทาง"><option value="">＋ เพิ่มสายทาง…</option>${opts}</select>`;
+  }
+  return items + (src==='dwo' && list.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + add || '—';
+}
+/* วาดเฉพาะช่องสายทาง (ไม่แตะช่องเลขไมล์ที่กำลังพิมพ์อยู่) */
+function mlRefreshRoutes(key){
+  document.querySelectorAll('#ml-wrap tr[data-mlk]').forEach(tr=>{
+    const k = tr.dataset.mlk;
+    if(key && k!==key) return;
+    const i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = tr.querySelector('[data-ml="route"]');
+    if(v && td) td.innerHTML = mlRouteCellHtml(v, k.slice(i+1), mlCanEdit(k.slice(i+1)));
+  });
+}
+/* บันทึกรายการสายทางของคัน/วัน — ไม่สำเร็จคืนค่าเดิม */
+async function mlSaveRoutes(key, list){
+  const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
+  if(!mlCanEdit(date)){ renderMileageTab(); return; }
+  const clean = list.map(x=>{ const o = {route:x.route||'', km:String(x.km||'').trim()}; if(x.officeLabel) o.officeLabel = x.officeLabel; return o; });
+  const log = ec1wFindLog(label, date);
+  const oldLog = log ? log.locations : null, oldOwn = vehicleRoutes[key];
+  mlSaveState[key] = 'saving';
+  if(log){ log.locations = clean; delete vehicleRoutes[key]; }
+  else if(clean.length) vehicleRoutes[key] = clean;
+  else delete vehicleRoutes[key];
+  mlRefreshRoutes(key); mlRefreshRow(key);
+  let ok = true;
+  if(log){
+    try{
+      await apiPost('update', 'machinery_logs', machineryLogToApi(log));
+      if(oldOwn) ok = await __saveMileageEntry(label, date);
+    }catch(err){
+      console.error('บันทึกสายทางไม่สำเร็จ', err);
+      showAlertModal('บันทึกสายทางไม่สำเร็จ: ' + err.message + '\nกรุณาลองใหม่อีกครั้ง');
+      ok = false;
+    }
+  } else ok = await __saveMileageEntry(label, date);
+  if(ok===false){
+    if(log) log.locations = oldLog;
+    if(oldOwn) vehicleRoutes[key] = oldOwn; else delete vehicleRoutes[key];
+  } else if(vdDraftDate===date && vdDraft[label]){   // มีร่างค้างในแท็บใช้รถรายวัน : ให้สายทางตรงกัน กันกดบันทึกแล้วทับของใหม่
+    vdDraft[label].locations = clean.map(x=>({route:x.route, km:x.km, officeLabel:x.officeLabel||''}));
+    vdDraft[label].linked = false;
+  }
+  mlSaveState[key] = ok===false ? 'fail' : 'ok';
+  mlRefreshRoutes(key); mlRefreshRow(key);
+  renderVehDay(); renderMachinery();
+}
+function mlRowList(key){
+  const i = key.lastIndexOf('|'), v = vehicles.find(x=>x.label===key.slice(0,i));
+  return v ? mlRoutes(v, key.slice(i+1)).list.slice() : null;
+}
 function mlRowHtml(v, date, canEdit){
   const key = v.label+'|'+date, c = mlCalc(v, date);
   const code = mlCode(v.label), dist = vehIsDistrict(v);
   const drv = vdDefaultDriver(v, date);
   const inCls = c.flag ? (c.flag[0]==='b' ? ' ml-bad' : ' ml-warn') : '';
-  const lc = vdBase(v, date).locations || [];
-  const route = Array.from(new Set(lc.map(vdLocText).filter(Boolean))).join(' / ');
   const last = mileagePrevRecorded(v.label, date);
   const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}" placeholder="${esc(mlUnit(v))}"${canEdit?'':' disabled'}`;
   const endIn = `<input class="ml-in${inCls}" ${attrs} value="${esc(c.raw==null?'':c.raw)}">`;
@@ -7232,7 +7425,7 @@ function mlRowHtml(v, date, canEdit){
     <td class="n hide-s" data-ml="prev">${last?esc(fmtNum(last.val,0))+'<small style="display:block;color:var(--ink-600);font-size:11.5px;">'+esc(fmtDate(last.date))+'</small>':'—'}</td>
     <td class="n">${meter}</td>
     <td class="n hide-s" data-ml="dist">${c.dist!=null?esc(fmtNum(c.dist,0))+' '+mlUnit(v):'—'}</td>
-    <td class="hide-s" style="font-size:12.5px;color:var(--ink-600);">${esc(route||'—')}</td>
+    <td class="ml-rtd" data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</td>
     <td data-ml="st">${c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:''}${mlStatusHtml(key, c.filled)}</td>
   </tr>`;
 }
@@ -7240,6 +7433,7 @@ function renderMileageTab(){
   const wrap = document.getElementById('ml-wrap');
   if(!wrap) return;
   const date = mlCurDate();
+  ensureDwoMonths([date]);
   const inp = document.getElementById('ml-date'); if(inp && inp.value!==date) inp.value = date;
   const dt = new Date(date+'T00:00:00'), hol = THAI_HOLIDAYS[date] || '';
   const lab = document.getElementById('ml-day-label');
@@ -7251,11 +7445,11 @@ function renderMileageTab(){
     : !isAdmin() ? '<div class="ml-note">ดูอย่างเดียว — บัญชีนี้ไม่มีสิทธิ์แก้ไขงานเครื่องจักร</div>' : '';
   const rows = mlRowsFor(date);
   wrap.innerHTML = rows.length
-    ? `<table class="ml-tbl"><thead><tr><th>รถ / เครื่องจักร</th><th class="n hide-s">เลขไมล์ครั้งก่อน</th><th class="n">เลขไมล์วันนี้</th><th class="n hide-s">ระยะจากครั้งก่อน</th><th class="hide-s">สายทาง (จาก EC 1-W / ใบสั่งการ)</th><th>สถานะ</th></tr></thead><tbody>${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</tbody></table>`
+    ? `<table class="ml-tbl"><thead><tr><th>รถ / เครื่องจักร</th><th class="n hide-s">เลขไมล์ครั้งก่อน</th><th class="n">เลขไมล์วันนี้</th><th class="n hide-s">ระยะจากครั้งก่อน</th><th class="ml-rth">สายทางที่ปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</tbody></table>`
     : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มรถ/เครื่องจักร" ด้านล่าง</div>';
   // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรแขวงขึ้นก่อน
   const shown = new Set(rows.map(v=>v.label));
-  const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date));
+  const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date) && mlIsVehicle(v));
   const opt = v=>`<option value="${esc(v.label)}">${esc((mlCode(v.label)?'รถ '+mlCode(v.label)+' · ':'')+vehicleShortName(v.label)+' ('+vehicleRegNo(v.label)+')')}</option>`;
   const dRest = rest.filter(vehIsDistrict), oRest = rest.filter(v=>!vehIsDistrict(v));
   const sel = document.getElementById('ml-add-sel');
@@ -7320,6 +7514,20 @@ document.getElementById('ml-wrap')?.addEventListener('keydown', function(e){
   (ins[i+1] || e.target).focus();
   if(!ins[i+1]) e.target.blur();
 });
+document.getElementById('ml-wrap')?.addEventListener('change', function(e){
+  const key = e.target.dataset && e.target.dataset.mlradd;
+  if(!key || e.target.value==='') return;
+  const r = getControlledRoutes()[Number(e.target.value)], list = mlRowList(key);
+  if(r && list) mlSaveRoutes(key, list.concat([{route:r.routeNo, km:mlKmValue(r)}]));
+});
+document.getElementById('ml-wrap')?.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-mlrdel]');
+  if(!btn) return;
+  const key = btn.dataset.mlk2, list = mlRowList(key);
+  if(!list) return;
+  list.splice(Number(btn.dataset.mlrdel), 1);
+  mlSaveRoutes(key, list);
+});
 /* ปุ่ม "พิมพ์แบบฟอร์ม" : กดแล้วเลือกเดือน/ปี พ.ศ. (ค่าเริ่มต้น = เดือนของวันที่เลือกอยู่) */
 function mlTogglePrint(open){
   const pop = document.getElementById('ml-print-pop'); if(!pop) return;
@@ -7341,7 +7549,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(fal
 /* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
 function mlRouteText(v, date){
   const raw = vehicleMileage[v.label+'|'+date];
-  if(raw===undefined && !ec1wFindLog(v.label, date)) return '';
+  if(raw===undefined && !ec1wFindLog(v.label, date) && !(vehicleRoutes[v.label+'|'+date]||[]).length) return '';
   try{ return Array.from(new Set((vdBase(v, date).locations||[]).map(vdLocText).filter(Boolean))).join(' / '); }catch(e){ return ''; }
 }
 /* 1 แผ่นต่อรถ 1 คัน — ระยะต่อวันและยอดรวมนับเฉพาะส่วนที่เพิ่มขึ้นจากเลขครั้งก่อน */
@@ -7437,6 +7645,7 @@ function subsys2RouteFromApi(row){
 async function loadControlledRoutesCacheFromApi(){
   try{
     __controlledRoutesCache = (await apiGet('controlled_routes')).map(subsys2RouteFromApi);
+    if(typeof mlRefreshRoutes==='function') mlRefreshRoutes();
     if(typeof populateRouteSelects==='function') populateRouteSelects(); // ฟังก์ชันนี้ถูกลบไปแล้วในหน้านี้ (บั๊กเดิม: เคยทำให้ขึ้น error ทุกครั้งที่โหลด)
   }catch(err){
     console.error('โหลดข้อมูลสายทางควบคุมจากฐานข้อมูลกลางล้มเหลว', err);
