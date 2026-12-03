@@ -3525,7 +3525,7 @@ function vmSyncFields(){
   vmSyncRef();
   document.getElementById('vm-status-wrap').dataset.st = document.getElementById('vm-status').value;
   /* เกณฑ์เลขไมล์ใช้กับเครื่องที่นับเป็นกิโลเมตร — เครื่องที่นับเป็นชั่วโมงซ่อนไว้ ยกเว้นเคยตั้งค่าไว้แล้ว (ซ่อนแล้วค่าเดิมยังอยู่) */
-  const maxKm = document.getElementById('vm-maxkm'), byHour = /ชม/.test(document.getElementById('vm-fuelrateunit').value||'');
+  const maxKm = document.getElementById('vm-maxkm'), byHour = !vdIsRoadType(vmTypeValue()) && /ชม/.test(document.getElementById('vm-fuelrateunit').value||'');
   document.getElementById('vm-maxkm-field').classList.toggle('hidden', mower || noFuel || (byHour && !maxKm.value));
   document.getElementById('vm-return-field')?.classList.toggle('hidden', document.getElementById('vm-status').value!=='ret');
   /* คำอธิบายขึ้นเฉพาะตัวเลือกที่กำลังเลือก จะได้ไม่รกหน้าจอ */
@@ -4920,7 +4920,7 @@ function fuelDayRows(date, fuelTypes, q, showAll, added){
       const flags = [];
       let dist = null, kmpl = null, lph = null;
       const isIssue = vehicleFuelMode(v)==='issue';   // เบิกเป็นครั้ง: ตรวจข้ามรอบ (ไมล์จากครั้งก่อน ÷ ลิตรที่เติมครั้งก่อน)
-      const byHour = /ชม/.test(v.fuelRateUnit||'');   // เครื่องที่นับเป็นชั่วโมง: มิเตอร์ไม่ใช่กิโลเมตร จึงไม่คำนวณ กม./ลิตร
+      const byHour = vdByHour(v);   // เครื่องที่นับเป็นชั่วโมง: มิเตอร์ไม่ใช่กิโลเมตร จึงไม่คำนวณ กม./ลิตร
       if(lit>0 && approvedLeaveOnDate(fuelEffWho(ft, v.label, date) || opName, date)) flags.push({c:'w', t:'ผู้เบิกลาในวันนี้', s:'ลา'});
       if(lit>0 && hasMile && (mRaw==null || String(mRaw).trim()==='')) flags.push({c:'w', t:'ยังไม่กรอกเลขไมล์', s:'ไม่มีไมล์'});
       // จุดอ้างอิงไมล์: เบิกเป็นครั้ง = ไมล์ ณ วันที่เบิกครั้งก่อน, เบิกสม่ำเสมอ = ไมล์ล่าสุดก่อนวันนี้
@@ -6009,17 +6009,16 @@ function ec1wFindLog(vehicle, date){ return machineryLogs.find(x=>x.vehicle===ve
 /* ใบสั่งการโตทุกปี → ไม่ฟังทั้งตารางแล้ว โหลดเป็นรายเดือนตามสัปดาห์ที่เปิดดูใน EC 1-W (ครั้งเดียวต่อเดือนต่อการเปิดหน้า) */
 let __dwoRows = [];
 const __dwoMonths = {}, __dwoLoading = {}, __dwoErr = {};
-function ensureDwoMonths(dates){
-  if(!(window.FBL && FBL.apiQueryRange)) return;
-  dates.forEach(d=>{
+function ensureDwoMonths(dates){   // คืน Promise ที่เสร็จเมื่อเดือนที่ขอโหลดครบ (ใช้ตอนพิมพ์แบบฟอร์ม)
+  if(!(window.FBL && FBL.apiQueryRange)) return Promise.resolve();
+  return Promise.all(dates.map(d=>{
     const ym = String(d).slice(0,7);
-    if(__dwoMonths[ym] || __dwoLoading[ym]) return;
-    __dwoLoading[ym] = true;
-    FBL.apiQueryRange('daily_work_orders', 'date', ym, ym+'\uf8ff').then(rows=>{
+    if(__dwoMonths[ym] || __dwoLoading[ym]) return __dwoLoading[ym];
+    return __dwoLoading[ym] = FBL.apiQueryRange('daily_work_orders', 'date', ym, ym+'\uf8ff').then(rows=>{
       __dwoRows = __dwoRows.filter(r=>String(r.date||'').slice(0,7)!==ym).concat(rows);
     }).catch(e=>{ console.error('โหลดใบสั่งการรายวันเดือน '+ym+' ไม่สำเร็จ', e); __dwoErr[ym] = true; })
       .then(()=>{ __dwoMonths[ym] = true; delete __dwoLoading[ym]; if(typeof mlRefreshRoutes==='function') mlRefreshRoutes(); if(typeof renderMachinery==='function') renderMachinery(); refreshWorkAreaBoxes(); if(typeof renderVehDay==='function') renderVehDay(); });
-  });
+  }));
 }
 /* ---- พื้นที่ปฏิบัติงานของวัน (แบบ ก, 2569-11-21) ----
    แสดงใต้กล่อง "ไม่พบความผิดปกติ" ของหน้า พ.1-02 และ พ.1-03: 1 แถว = ใบสั่งการรายวัน 1 ใบของวันนั้น
@@ -6913,7 +6912,9 @@ function vdCurDate(){
   return vdDate;
 }
 function vdHasMile(v){ return !!v && v.fuelType==='ดีเซล'; }
-function vdByHour(v){ return !!v && /ชม/.test(v.fuelRateUnit||''); }
+/* มิเตอร์นับเป็นชั่วโมงหรือไม่ — รถยนต์/รถบรรทุกมีเลขไมล์เสมอ แม้อัตราน้ำมันในทะเบียนจะตั้งเป็น ลิตร/ชม. */
+function vdIsRoadType(type){ return /^(รถยนต์|รถบรรทุก|รถดัมพ์|รถกระบะ|รถปิคอัพ|รถตู้)/.test(String(type||'').trim()); }
+function vdByHour(v){ return !!v && !vdIsRoadType(vehicleShortName(v.label)) && /ชม/.test(v.fuelRateUnit||''); }
 function vdFuel(label, date){ return fuelForVehicleDate(label, date, 'ดีเซล') + fuelForVehicleDate(label, date, 'เบนซิน'); }
 /* รถที่ขึ้นเป็นแถว: รถดีเซลประจำหมวดที่ยังไม่คืน (ขึ้นอัตโนมัติ) + คันที่มีบันทึก EC 1-W/เบิกดีเซลในวันนั้น + คันที่กดเพิ่มเอง
    เครื่องจักรแขวง (machSource='แขวง') ไม่ขึ้นอัตโนมัติ — ขึ้นเฉพาะวันที่มีบันทึก/เบิกน้ำมัน หรือกดเพิ่มเอง */
@@ -7540,10 +7541,16 @@ function mlIsVehicle(v){
   if(VM_TYPE_GROUPS[0][1].includes(type)) return false;
   return VM_TYPE_GROUPS[1][1].includes(type) || VM_TYPE_GROUPS[2][1].includes(type) || vdHasMile(v);
 }
+/* รถบรรทุกน้ำขึ้นตารางเองเฉพาะวันเสาร์ ส่วนรถบดล้อเหล็กไม่ขึ้นเอง — วันที่ออกทำงานให้กดเพิ่มเอง (วันที่ลงข้อมูลไว้แล้วยังแสดงตามปกติ) */
+function mlAutoDay(v, date){
+  const type = vehicleShortName(v.label);
+  if(type==='รถบดล้อเหล็ก') return false;
+  return type!=='รถบรรทุกน้ำ' || new Date(date+'T00:00:00').getDay()===6;
+}
 function mlRowsFor(date){
   const added = mlAdded[date] || new Set();
   return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined || (vehicleRoutes[v.label+'|'+date]||[]).length || vehicleDrivers[v.label+'|'+date]
-    || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date)))
+    || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && mlAutoDay(v, date)))
     .sort((a,b)=> (vehIsDistrict(a)?1:0) - (vehIsDistrict(b)?1:0));
 }
 function mlCode(label){ const m = String(vehicleRegNo(label)||'').match(/^(\d+)-/); return m ? m[1] : ''; }
@@ -7995,10 +8002,11 @@ document.addEventListener('click', e=>{ if(!e.target.closest('#ml-print, .dsel-m
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(false); });
 
 /* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
+/* สายทางในแบบฟอร์ม : EC 1-W → ที่ลงเองในแท็บลงเลขไมล์ → ใบสั่งการรายวัน (แสดงแม้วันนั้นยังไม่ลงเลขไมล์) */
 function mlRouteText(v, date){
-  const raw = vehicleMileage[v.label+'|'+date];
-  if(raw===undefined && !ec1wFindLog(v.label, date) && !(vehicleRoutes[v.label+'|'+date]||[]).length) return '';
-  try{ return Array.from(new Set((vdBase(v, date).locations||[]).map(vdLocText).filter(Boolean))).join(' / '); }catch(e){ return ''; }
+  const l = ec1wFindLog(v.label, date);
+  const locs = l && l.locations && l.locations.length ? l.locations : linkedLocationsForVehicleDate(v.label, date);
+  return Array.from(new Set((locs||[]).map(x=> x.route ? 'ทล.'+x.route : vdLocText(x)).filter(Boolean))).join(' / ');
 }
 /* 1 แผ่นต่อรถ 1 คัน — ระยะต่อวันและยอดรวมนับเฉพาะส่วนที่เพิ่มขึ้นจากเลขครั้งก่อน */
 function mlSheetHtml(v, mk, days){
@@ -8029,10 +8037,12 @@ function mlSheetHtml(v, mk, days){
     <div class="sig"><div>ผู้จดบันทึก ................................................</div><div>ผู้ตรวจสอบ ................................................</div></div>
   </div>`;
 }
-function mlPrintMonth(){
+async function mlPrintMonth(){
   const m = (document.getElementById('ml-pm')||{}).value, y = (document.getElementById('ml-py')||{}).value;
   const mk = (m && y) ? y+'-'+m : monthKeyOf(mlCurDate());
   mlTogglePrint(false);
+  await ensureDwoMonths([mk+'-01']);   // เดือนที่พิมพ์อาจยังไม่ได้โหลดใบสั่งการ
+  if(__dwoErr[mk]){ showAlertModal('โหลดใบสั่งการรายวันของเดือนนี้ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วพิมพ์ใหม่'); return; }
   const days = daysInMonthArr(mk);
   const first = mk+'-01';
   const hasIn = v => days.some(d=> vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]!==undefined || vehicleMileageStart[v.label+'|'+dateStrFor(mk, d.day)]!==undefined);
