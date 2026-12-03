@@ -470,6 +470,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="fy-picker.js"></script>
 <script src="firebase-layer.js" data-page="s1"></script>
 <script src="labor-calc.js?v=20261026"></script>
+<script src="staff-export.js?v=20261203" defer></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
 <style>
@@ -618,7 +619,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="toolbar">
               <div class="search-box">🔍 <input id="staff-search" placeholder="ค้นหาชื่อ / ชื่อเล่น"></div>
               <span class="tb-sep"></span>
-              <button class="btn btn-ghost btn-ic" id="btn-staff-xlsx" data-ic="down" data-tip="ดาวน์โหลดรายชื่อเจ้าหน้าที่ปัจจุบัน (Excel)" aria-label="ดาวน์โหลดรายชื่อเจ้าหน้าที่ปัจจุบัน (Excel)" onclick="exportActiveStaffExcel()"></button>
+              <button class="btn btn-ghost btn-ic" id="btn-staff-xlsx" data-ic="down" data-tip="ดาวน์โหลดข้อมูลบุคลากร (Excel)" aria-label="ดาวน์โหลดข้อมูลบุคลากร (Excel)" onclick="openStaffExport()"></button>
               <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openAddStaff()" data-tip="เพิ่มเจ้าหน้าที่"></button>
             </div>
           </div>
@@ -1942,100 +1943,7 @@ function renderStaff(){
   document.getElementById('staff-foot').textContent = `ปฏิบัติงาน ${activeStaff().length} · ลาออก ${staff.length-activeStaff().length} (คงข้อมูลไว้ตรวจสอบ) · ทั้งหมด ${staff.length} คน` + (isAdmin()?' · โหมดแก้ไข: เปิด':' · โหมดแก้ไข: ปิด (ดูอย่างเดียว)');
 }
 
-/* ---------- ดาวน์โหลดรายชื่อเจ้าหน้าที่ที่ปฏิบัติงานอยู่ปัจจุบัน (status='ok') เป็น Excel ----------
-   ลำดับ: ผู้บริหารหมวด (หัวหน้า → ผู้ช่วย) แล้วตามประเภท ข้าราชการ > ลูกจ้างประจำ > พนักงานราชการ > ลูกจ้างชั่วคราว
-   รูปแบบตามไฟล์ตัวอย่างที่ผู้ใช้จัดเอง (27 พ.ย. 2569): TH SarabunPSK 18 ทั้งแผ่น, หัวเรื่อง 2 บรรทัดผสานเซลล์ A:D,
-   ตารางมีเส้นขอบบาง, คอลัมน์ลำดับและหัวตารางจัดกึ่งกลาง ; ตำแหน่ง = ตำแหน่งทางราชการ + (หน.หมวด)/(ผช.หมวด) + (ยาม) + (หน้าที่ที่ได้รับมอบหมาย)
-   ใช้ ExcelJS (SheetJS รุ่นฟรีเขียนฟอนต์/เส้นขอบไม่ได้) โหลดเมื่อกดปุ่มครั้งแรกเท่านั้น */
-function __loadExcelJS(){
-  if(typeof ExcelJS!=='undefined') return Promise.resolve();
-  return new Promise((ok, fail)=>{
-    const sc = document.createElement('script');
-    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
-    sc.onload = ()=> typeof ExcelJS!=='undefined' ? ok() : fail(new Error('no ExcelJS'));
-    sc.onerror = ()=> fail(new Error('load failed'));
-    document.head.appendChild(sc);
-  });
-}
-const EXEC_ROLE_ABBR = {head:'หน.หมวด', assist:'ผช.หมวด'};
-function __staffPosText(s){
-  const r = execRoleOfStaff(s);
-  const tags = [];
-  if(r) tags.push(EXEC_ROLE_ABBR[r]);
-  if(__isGuard(s)) tags.push('ยาม');
-  else if(s.duty) tags.push(String(s.duty).trim());       // หน้าที่พิเศษแบบเก่า (ข้อมูลเดิม) ที่ไม่ใช่ยาม
-  if(s.dutyNote) tags.push(String(s.dutyNote).trim());
-  const base = String(s.role||'').trim();
-  return [base, ...tags.filter(Boolean).map(t=>`(${t})`)].filter(Boolean).join(' ');
-}
-async function exportActiveStaffExcel(){
-  const btn = document.getElementById('btn-staff-xlsx');
-  const list = activeStaff().slice();
-  if(!list.length){ alert('ยังไม่มีรายชื่อเจ้าหน้าที่ที่ปฏิบัติงานอยู่'); return; }
-  if(btn) btn.disabled = true;   // ปุ่มเป็นไอคอน — ปิดปุ่มชั่วคราวระหว่างสร้างไฟล์ ไม่เปลี่ยนข้อความ (ไม่งั้นไอคอนหาย)
-  try{
-    await __loadExcelJS();
-  }catch(e){
-    alert('โหลดไลบรารี Excel ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
-    if(btn) btn.disabled = false;
-    return;
-  }
-  try{
-    // ลำดับตามระบบ: ผู้บริหาร (หัวหน้า → ผู้ช่วย) แล้วตามประเภท — ภายในกลุ่มคงลำดับเดิมในฐานข้อมูล (sort เสถียร)
-    const rank = s=>{ const r = execRoleOfStaff(s); return r==='head' ? 0 : r==='assist' ? 1 : 2; };
-    const tier = s=>{ const i = PTYPE_ORDER.indexOf(s.ptype); return i===-1 ? PTYPE_ORDER.length : i; };
-    list.sort((a,b)=> rank(a)-rank(b) || tier(a)-tier(b));
-    const today = __fmtDateBE(__todayISO());
-    const count = PTYPE_ORDER.map(p=>`${p} ${list.filter(s=>s.ptype===p).length}`).join(' · ');
-
-    const FONT = {name:'TH SarabunPSK', size:18};
-    const THIN = {style:'thin', color:{argb:'FF000000'}};
-    const BORDER = {top:THIN, left:THIN, bottom:THIN, right:THIN};
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('รายชื่อเจ้าหน้าที่', {
-      properties:{defaultRowHeight:28},
-      pageSetup:{paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0,
-        margins:{left:0.7, right:0.7, top:0.75, bottom:0.75, header:0.3, footer:0.3}}
-    });
-    /* ระยะ (27 พ.ย. 2569): TH SarabunPSK 18 ต้องสูงแถว ~28 จึงไม่ชิดเส้น ; ข้อความชิดซ้ายเว้นจากเส้น 1 ช่อง (indent)
-       หัวเรื่องแยก 3 บรรทัด (ชื่อเรื่อง / วันที่-จำนวนรวม / จำนวนแต่ละประเภท) ไม่ให้ล้นขอบตาราง */
-    ws.columns = [{width:8.5},{width:34},{width:38},{width:20}];
-    const HDR = 5; // แถวหัวตาราง
-    ws.addRow(['รายชื่อเจ้าหน้าที่ หมวดทางหลวงเชิงเนิน (ปฏิบัติงานอยู่ปัจจุบัน)']);
-    ws.addRow([`ข้อมูล ณ วันที่ ${today} · รวม ${list.length} คน`]);
-    ws.addRow([`(${count})`]);
-    ws.addRow([]);
-    ws.mergeCells('A1:D1'); ws.mergeCells('A2:D2'); ws.mergeCells('A3:D3');
-    ws.addRow(['ลำดับ','ชื่อ-สกุล','ตำแหน่ง','ประเภทบุคลากร']);
-    list.forEach((s,i)=> ws.addRow([i+1, s.name||'', __staffPosText(s), s.ptype||'']));
-    ws.eachRow({includeEmpty:true}, (row, rn)=>{
-      row.height = rn===HDR-1 ? 12 : (rn<HDR ? 27 : 28);
-      for(let c=1; c<=4; c++){
-        const cell = row.getCell(c);
-        cell.font = FONT;
-        if(rn<HDR-1) cell.alignment = {vertical:'middle', horizontal:'left'};
-        if(rn>=HDR){
-          cell.border = BORDER;
-          const center = rn===HDR || c===1;
-          cell.alignment = center ? {vertical:'middle', horizontal:'center'} : {vertical:'middle', horizontal:'left', indent:1};
-        }
-      }
-    });
-    ws.pageSetup.printTitlesRow = `${HDR}:${HDR}`; // หัวตารางซ้ำทุกหน้าเมื่อพิมพ์
-    const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `รายชื่อเจ้าหน้าที่-ปฏิบัติงาน-${__todayISO()}.xlsx`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
-  }catch(err){
-    console.error(err);
-    alert('สร้างไฟล์ Excel ไม่สำเร็จ: ' + err.message);
-  }finally{
-    if(btn) btn.disabled = false;
-  }
-}
+/* ปุ่มดาวน์โหลดในฐานข้อมูลบุคลากร → หน้าต่างเลือกข้อมูลและสร้าง Excel อยู่ในไฟล์ staff-export.js */
 
 /* ============================================================
    ทะเบียนผู้บริหารหมวด (หัวหน้าหมวด / ผู้ช่วยหมวด) — ตาราง exec_terms
