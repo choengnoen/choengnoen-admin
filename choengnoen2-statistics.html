@@ -1475,7 +1475,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                         <div class="thdate-wrap" onclick="openThaiDatePicker(this)"><input type="date" id="ct-accept" class="thdate-native" onchange="thdateSync(this);ctAutoDates()"><div class="thdate-box"><span class="thdate-text placeholder">เลือกวันที่</span><svg class="thdate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div></div></div>
                       <div class="f-row"><label for="ct-type">ประเภทงาน</label>
                         <select id="ct-type" onchange="ctTypeChanged()"><option value="">— เลือก —</option><option value="ไฟฟ้า">งานไฟฟ้า (ค้ำ 3 ปี)</option><option value="ผิวทาง">งานผิวทาง (ค้ำ 2 ปี)</option><option value="อื่น ๆ">อื่น ๆ</option></select></div>
-                      <div class="f-row"><label for="ct-wyears">กำหนดค้ำประกัน (ปี)</label><input type="number" min="0" step="1" id="ct-wyears" placeholder="เช่น 2" oninput="ctAutoDates()"></div>
+                      <div class="f-row"><label for="ct-wnum">กำหนดค้ำประกัน</label><div style="display:flex;gap:6px;"><input type="number" min="0" step="1" id="ct-wnum" placeholder="จำนวน" style="flex:1;min-width:0;" oninput="ctAutoDates()"><select id="ct-wunit" aria-label="หน่วยระยะค้ำประกัน" style="width:72px;flex:none;" onchange="ctAutoDates()"><option value="d">วัน</option><option value="y">ปี</option></select></div></div>
                       <div class="f-row"><label>วันคืนค้ำประกัน<span class="ct-auto-tag" id="ct-warr-tag" hidden>คำนวณให้</span></label>
                         <div class="thdate-wrap" onclick="openThaiDatePicker(this)"><input type="date" id="ct-warr" class="thdate-native" onchange="thdateSync(this);this.dataset.manual='1';ctAutoDates()"><div class="thdate-box"><span class="thdate-text placeholder">เลือกวันที่</span><svg class="thdate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div></div></div>
                     </div>
@@ -3386,13 +3386,29 @@ document.getElementById('enc-search').addEventListener('input', ()=>renderEnc())
    แก้ไข/เพิ่ม/ลบได้เฉพาะผู้มีสิทธิ์แก้ไขระบบที่ 2 (isAdmin) · คนอื่นดูอย่างเดียว · ลบแล้วเข้าถังขยะ
    ============================================================ */
 let contractsList = [];
+/* ระยะค้ำประกันเลือกหน่วยได้: เก็บใน warrantyYears (ปี) หรือ warrantyDays (วัน) อย่างใดอย่างหนึ่ง
+   ข้อมูลเดิมที่ช่องปีเกิน 10 = ผู้ใช้กรอกเป็นจำนวนวันไว้ → ใช้เป็นวัน และแก้วันคืนค้ำที่เคยคำนวณเป็นปีให้ถูก */
+var CT_MAX_WYEARS = 10;
+function ctReadWarranty(row){
+  const iso = v => String(v||'').slice(0,10);
+  let days = Number(row.warrantyDays)||'', years = days ? '' : (Number(row.warrantyYears)||''), end = iso(row.warrantyEnd);
+  if(years > CT_MAX_WYEARS){
+    const base = iso(row.acceptDate) || iso(row.deliveryDate);
+    days = years; years = '';
+    if(base && end===ctAddMonths(base, days*12)) end = ctCalcWarrEnd(base, days, 'd');
+  }
+  return {warrantyDays:days, warrantyYears:years, warrantyEnd:end};
+}
+/* จำนวน + หน่วย ('y' ปี / 'd' วัน) ของสัญญา */
+function ctWarrTerm(c){ return c && c.warrantyYears ? {n:c.warrantyYears, u:'y'} : {n:(c && c.warrantyDays) || '', u:'d'}; }
+function ctWarrText(c){ const w = ctWarrTerm(c); return w.n ? w.n + (w.u==='y' ? ' ปี' : ' วัน') : ''; }
 function ctFromApi(row){
   const ranges = Array.isArray(row.rangesJson) ? row.rangesJson : [];
   return { id:row.id, fiscalYear:Number(row.fiscalYear)||'', contractNo:row.contractNo||'', name:row.name||'', contractor:row.contractor||'',
     amount:Number(row.amount)||0, startDate:String(row.startDate||'').slice(0,10), endDate:String(row.endDate||'').slice(0,10),
-    warrantyEnd:String(row.warrantyEnd||'').slice(0,10), supervisor:row.supervisor||'', status:row.status||'', note:row.note||'',
+    ...ctReadWarranty(row), supervisor:row.supervisor||'', status:row.status||'', note:row.note||'',
     workQty:row.workQty||'', deliveryDate:String(row.deliveryDate||'').slice(0,10), acceptDate:String(row.acceptDate||'').slice(0,10),
-    workType:row.workType||'', warrantyYears:Number(row.warrantyYears)||'', reflectNeeded:row.reflectNeeded===true || row.reflectNeeded==='true',
+    workType:row.workType||'', reflectNeeded:row.reflectNeeded===true || row.reflectNeeded==='true',
     refl12Done:String(row.refl12Done||'').slice(0,10), refl24Done:String(row.refl24Done||'').slice(0,10),
     signDate:String(row.signDate||'').slice(0,10), durationDays:Number(row.durationDays)||'', penaltyPerDay:Number(row.penaltyPerDay)||0,
     committee:row.committee||'', negotiateDate:String(row.negotiateDate||'').slice(0,10), notifyDate:String(row.notifyDate||'').slice(0,10),
@@ -3404,7 +3420,7 @@ function ctToApi(c){
   return { id:c.id, fiscalYear:c.fiscalYear===''?'':c.fiscalYear, contractNo:c.contractNo, name:c.name, contractor:c.contractor, amount:c.amount||0,
     startDate:c.startDate||'', endDate:c.endDate||'', warrantyEnd:c.warrantyEnd||'', supervisor:c.supervisor||'', status:c.status||'', note:c.note||'',
     workQty:c.workQty||'', deliveryDate:c.deliveryDate||'', acceptDate:c.acceptDate||'', workType:c.workType||'',
-    warrantyYears:c.warrantyYears===''?'':c.warrantyYears, reflectNeeded:!!c.reflectNeeded,
+    warrantyDays:c.warrantyDays||'', warrantyYears:c.warrantyYears||'', reflectNeeded:!!c.reflectNeeded,
     refl12Done:c.refl12Done||'', refl24Done:c.refl24Done||'',
     signDate:c.signDate||'', durationDays:c.durationDays===''?'':c.durationDays, penaltyPerDay:c.penaltyPerDay||0,
     committee:c.committee||'', negotiateDate:c.negotiateDate||'', notifyDate:c.notifyDate||'',
@@ -3578,7 +3594,7 @@ function openContractDetail(id){
   const wEndVal = !c.warrantyEnd ? dash : `<b>${d(c.warrantyEnd)}</b> ` + (wa ? badge(wa.months===1?'red':'amber','เหลือ '+wa.days+' วัน') : c.warrantyEnd < today ? badge('green','ครบกำหนดแล้ว') : (ctDaysTo(c.warrantyEnd)!==null ? badge('gray','อีก '+ctDaysTo(c.warrantyEnd)+' วัน') : ''));
   const dmgVal = c.damageCheckDate ? `${d(c.damageCheckDate)}` + (c.damageResult ? `<br><span class="ctv-sub">${esc((FU && FU.RESULTS[c.damageResult])||c.damageResult)}</span>` : '') : muted('ยังไม่บันทึก');
   const warrCard = card('ค้ำประกัน', dl(
-    kv('ระยะค้ำประกัน', c.warrantyYears ? `${c.warrantyYears} ปี` + (wBase ? ` <span class="ctv-sub">นับจาก ${d(wBase)}</span>` : '') : dash) +
+    kv('ระยะค้ำประกัน', ctWarrText(c) ? ctWarrText(c) + (wBase ? ` <span class="ctv-sub">นับจาก ${d(wBase)}</span>` : '') : dash) +
     kv('คืนค้ำประกัน', wEndVal) +
     kv('ตรวจความเสียหาย', dmgVal)));
   // วัดค่าสะท้อนแสง: ตารางรอบ 12 / 24 เดือน
@@ -4106,12 +4122,17 @@ function validateContractRanges(){
   msg.innerHTML = h;
 }
 function closeContractForm(){ document.getElementById('ct-form-overlay').classList.add('hidden'); }
-function ctCalcWarrEnd(base, years){ return base && Number(years)>0 ? ctAddMonths(base, Number(years)*12) : ''; }
-/* เลือกประเภทงาน → ตั้งปีค้ำประกัน (ไฟฟ้า 3 ปี / ผิวทาง 2 ปี) และติ๊กวัดค่าสะท้อนแสงให้งานผิวทาง */
+function ctCalcWarrEnd(base, num, unit){ // วันนับ + จำนวนปี (ตามปฏิทิน) หรือ + จำนวนวัน
+  if(!base || !(Number(num)>0)) return '';
+  return unit==='y' ? ctAddMonths(base, Number(num)*12) : ctCalcEnd(base, Number(num)+1);
+}
+/* เลือกประเภทงาน → ตั้งระยะค้ำประกัน (ไฟฟ้า 3 ปี / ผิวทาง 2 ปี) · อื่น ๆ เริ่มที่หน่วยวัน และติ๊กวัดค่าสะท้อนแสงให้งานผิวทาง */
 function ctTypeChanged(){
   const t = document.getElementById('ct-type').value;
   const yrs = {'ไฟฟ้า':3, 'ผิวทาง':2}[t];
-  if(yrs) document.getElementById('ct-wyears').value = yrs;
+  const numEl = document.getElementById('ct-wnum'), unitEl = document.getElementById('ct-wunit');
+  if(yrs){ numEl.value = yrs; unitEl.value = 'y'; }
+  else if(!numEl.value) unitEl.value = 'd'; // กรอกตัวเลขไว้แล้ว ไม่เปลี่ยนหน่วยให้
   if(t==='ผิวทาง') document.getElementById('ct-refl').checked = true;
   if(t==='ไฟฟ้า') document.getElementById('ct-refl').checked = false;
   document.getElementById('ct-warr').dataset.manual = '';
@@ -4120,17 +4141,19 @@ function ctTypeChanged(){
 function ctReflToggled(){ ctAutoDates(); }
 /* สัญญาที่กำลังแก้ (ใช้แสดงสถานะหนังสือแจ้งแขวงในการ์ดรอบวัด และคงค่าวันที่วัดแล้วเดิมไว้ตอนบันทึก) */
 let ctFormPrev = {};
-/* คำนวณวันคืนค้ำประกัน (วันตรวจรับ + ปี; ยังไม่ตรวจรับใช้วันส่งงาน) และแสดงกำหนดวัดค่าสะท้อนแสงของแต่ละรอบ */
+/* คำนวณวันคืนค้ำประกัน (วันตรวจรับ + ระยะค้ำประกัน; ยังไม่ตรวจรับใช้วันส่งงาน) และแสดงกำหนดวัดค่าสะท้อนแสงของแต่ละรอบ */
 function ctAutoDates(){
   const v = id => document.getElementById(id).value;
   const c = {deliveryDate:v('ct-deliver'), acceptDate:v('ct-accept'), reflectNeeded:document.getElementById('ct-refl').checked};
-  const base = ctWarrantyBase(c), yrs = v('ct-wyears');
+  const base = ctWarrantyBase(c), num = v('ct-wnum'), unit = v('ct-wunit');
   const warrEl = document.getElementById('ct-warr');
-  const calc = ctCalcWarrEnd(base, yrs);
+  const tooLong = unit==='y' && Number(num)>CT_MAX_WYEARS;
+  const calc = tooLong ? '' : ctCalcWarrEnd(base, num, unit);
   if(calc && !warrEl.dataset.manual){ warrEl.value = calc; thdateSync(warrEl); }
   document.getElementById('ct-warr-tag').hidden = !(calc && warrEl.value===calc);
   document.getElementById('ct-auto-msg').innerHTML = (calc && warrEl.value!==calc)
-    ? `วันคืนค้ำประกันตามสูตร: <b>${fmtDateShort(calc)}</b> (${c.acceptDate?'วันตรวจรับ':'วันส่งงาน'} + ${yrs} ปี) · <a href="#" onclick="document.getElementById('ct-warr').dataset.manual='';ctAutoDates();return false;">ใช้วันที่ตามสูตร</a>` : '';
+    ? `วันคืนค้ำประกันตามสูตร: <b>${fmtDateShort(calc)}</b> (${c.acceptDate?'วันตรวจรับ':'วันส่งงาน'} + ${num} ${unit==='y'?'ปี':'วัน'}) · <a href="#" onclick="document.getElementById('ct-warr').dataset.manual='';ctAutoDates();return false;">ใช้วันที่ตามสูตร</a>` : '';
+  if(tooLong) document.getElementById('ct-auto-msg').innerHTML = `<span style="color:var(--danger)">⚠ ${Number(num)} ปี นานผิดปกติ ถ้าเป็นจำนวนวัน ให้เปลี่ยนหน่วยเป็น "วัน"</span>`;
   // สถานะแต่ละรอบ: หนังสือแจ้งแขวง (หรือวันที่วัดแล้วของข้อมูลเดิม) มาจากสัญญาที่บันทึกไว้
   const p = ctFormPrev || {};
   const dues = ctReflDates({...c, reflNotify12:p.reflNotify12, reflNotify24:p.reflNotify24, refl12Done:p.refl12Done, refl24Done:p.refl24Done}), today = ctTodayIso();
@@ -4169,20 +4192,22 @@ function openContractForm(id){
   document.getElementById('ct-deliver').value = c ? c.deliveryDate : '';
   document.getElementById('ct-accept').value = c ? c.acceptDate : '';
   document.getElementById('ct-type').value = c ? c.workType : '';
-  document.getElementById('ct-wyears').value = c ? c.warrantyYears : '';
+  const wt = ctWarrTerm(c);
+  document.getElementById('ct-wnum').value = wt.n;
+  document.getElementById('ct-wunit').value = wt.u;
   document.getElementById('ct-refl').checked = c ? c.reflectNeeded : false;
   ctFormPrev = c || {};
   const warrEl = document.getElementById('ct-warr');
   warrEl.value = c ? c.warrantyEnd : '';
   // วันคืนค้ำที่ไม่ตรงกับสูตร (กรอกเองไว้เดิม) → ถือว่ากรอกเอง ไม่คำนวณทับ
-  warrEl.dataset.manual = (c && c.warrantyEnd && c.warrantyEnd !== ctCalcWarrEnd(ctWarrantyBase(c), c.warrantyYears)) ? '1' : '';
+  warrEl.dataset.manual = (c && c.warrantyEnd && c.warrantyEnd !== ctCalcWarrEnd(ctWarrantyBase(c), wt.n, wt.u)) ? '1' : '';
   ['ct-sign','ct-start','ct-end','ct-deliver','ct-accept','ct-warr'].forEach(i=>thdateSync(document.getElementById(i)));
   ctAutoEnd();
   ctAutoDates();
   document.getElementById('ct-note').value = c ? c.note : '';
   document.getElementById('ct-ranges').innerHTML = '';
   if(c && c.ranges.length) c.ranges.forEach(r=>addContractRangeRow(r,true)); else addContractRangeRow(null,true); document.getElementById('ct-qty').dataset.auto = ''; document.getElementById('ct-qty-total').hidden = false; ctRefreshRanges(); ctByClose();
-  document.getElementById('ct-later').classList.toggle('closed', !(c && (c.deliveryDate||c.acceptDate||c.workType||c.warrantyYears||c.warrantyEnd||c.reflectNeeded))); document.getElementById('ct-form-overlay').classList.remove('hidden'); document.getElementById('ct-form-body').scrollTop = 0;
+  document.getElementById('ct-later').classList.toggle('closed', !(c && (c.deliveryDate||c.acceptDate||c.workType||wt.n||c.warrantyEnd||c.reflectNeeded))); document.getElementById('ct-form-overlay').classList.remove('hidden'); document.getElementById('ct-form-body').scrollTop = 0;
 }
 async function saveContract(){
   if(!isAdmin()) return;
@@ -4194,6 +4219,7 @@ async function saveContract(){
   if(!ranges.length){ alert('กรุณาเพิ่มช่วงทางหลวงที่สัญญาครอบคลุมอย่างน้อย 1 ช่วง'); return; }
   const cm = collectPeople('committee'), sup = collectPeople('sup');
   if(cm.errors.length || sup.errors.length){ alert('ข้อมูลคณะกรรมการ/ผู้ควบคุมงานยังไม่ครบ\n• ' + cm.errors.concat(sup.errors).join('\n• ')); return; }
+  if(g('ct-wunit')==='y' && Number(g('ct-wnum'))>CT_MAX_WYEARS){ alert('ระยะค้ำประกันหน่วยปีต้องไม่เกิน '+CT_MAX_WYEARS+' ปี\nถ้าเป็นจำนวนวัน กรุณาเปลี่ยนหน่วยเป็น "วัน"'); return; }
   const start = g('ct-start'), end = g('ct-end'), warr = g('ct-warr');
   if(start && end && end < start){ alert('วันสิ้นสุดสัญญาต้องไม่ก่อนวันเริ่มสัญญา'); return; }
   const sign = g('ct-sign');
@@ -4212,7 +4238,7 @@ async function saveContract(){
     id: id || undefined, fiscalYear: g('ct-f-fy') ? Number(g('ct-f-fy')) : '', contractNo:no, name, contractor:g('ct-by'),
     amount: ctNum(g('ct-amount')), startDate:start, endDate:end, warrantyEnd:warr, supervisor:sup.text,
     workQty, deliveryDate:deliver, acceptDate:accept, workType:g('ct-type'),
-    warrantyYears: g('ct-wyears') ? Number(g('ct-wyears')) : '', reflectNeeded:document.getElementById('ct-refl').checked,
+    warrantyDays: g('ct-wunit')==='d' && g('ct-wnum') ? Number(g('ct-wnum')) : '', warrantyYears: g('ct-wunit')==='y' && g('ct-wnum') ? Number(g('ct-wnum')) : '', reflectNeeded:document.getElementById('ct-refl').checked,
     // วันที่วัดแล้ว: ไม่มีช่องในฟอร์มแล้ว (หมวดไม่รู้วันที่เขตมาวัดจริง) — คงค่าเดิมไว้
     refl12Done:prev.refl12Done||'', refl24Done:prev.refl24Done||'',
     signDate:sign, durationDays: g('ct-days') ? Number(g('ct-days')) : '', penaltyPerDay: ctNum(g('ct-penalty')),
@@ -4256,14 +4282,14 @@ function deleteContract(id){
 function exportContractsCsv(){
   if(!contractsList.length){ alert('ยังไม่มีข้อมูลสัญญา'); return; }
   const cell = v => { v = v==null?'':String(v); return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
-  const rows = [['ชื่อโครงการ','เลขที่สัญญา','ผู้รับจ้าง','ปีงบ','ทล.','ตอน','กม.เริ่ม','กม.สิ้นสุด','วันเริ่มสัญญา','วันสิ้นสุดสัญญา','ค้ำประกันถึง','สถานะ','หมายเหตุ','ปริมาณงาน','วันส่งงาน','วันตรวจรับงาน','ประเภทงาน','ค้ำประกัน(ปี)','วัดค่าสะท้อนแสง 12 ด.','แจ้งแขวง 12 ด.','วัดค่าสะท้อนแสง 24 ด.','แจ้งแขวง 24 ด.','วันลงนามสัญญา','กำหนดแล้วเสร็จ(วัน)','คณะกรรมการตรวจรับ','ผู้ควบคุมงาน','วันต่อรองเป็นที่ยุติ','วันแจ้งทำสัญญา']];
+  const rows = [['ชื่อโครงการ','เลขที่สัญญา','ผู้รับจ้าง','ปีงบ','ทล.','ตอน','กม.เริ่ม','กม.สิ้นสุด','วันเริ่มสัญญา','วันสิ้นสุดสัญญา','ค้ำประกันถึง','สถานะ','หมายเหตุ','ปริมาณงาน','วันส่งงาน','วันตรวจรับงาน','ประเภทงาน','ระยะค้ำประกัน','วัดค่าสะท้อนแสง 12 ด.','แจ้งแขวง 12 ด.','วัดค่าสะท้อนแสง 24 ด.','แจ้งแขวง 24 ด.','วันลงนามสัญญา','กำหนดแล้วเสร็จ(วัน)','คณะกรรมการตรวจรับ','ผู้ควบคุมงาน','วันต่อรองเป็นที่ยุติ','วันแจ้งทำสัญญา']];
   contractsList.forEach(c=>{
     const st = ctStatus(c).label;
     const rs = c.ranges.length ? c.ranges : [{route:'',k1:0,k2:0}];
     rs.forEach(r=>{
       const rt = findRoute(r.route), ds = c.ranges.length ? ctSectionAt(r.route, r.k1) : null;
       rows.push([c.name, c.contractNo, c.contractor, c.fiscalYear, r.route, r.controlNo || (ds ? ds.controlNo : (rt?rt.controlNo||'':'')), c.ranges.length?kmFmt(r.k1):'', c.ranges.length?kmFmt(r.k2):'', c.startDate, c.endDate, c.warrantyEnd, st, c.note,
-        r.qty || c.workQty, c.deliveryDate, c.acceptDate, c.workType, c.warrantyYears, ...[0,1].flatMap(i=>{ const r = ctReflDates(c)[i]||{}; return [r.date||'', r.done||'']; }),
+        r.qty || c.workQty, c.deliveryDate, c.acceptDate, c.workType, ctWarrText(c), ...[0,1].flatMap(i=>{ const r = ctReflDates(c)[i]||{}; return [r.date||'', r.done||'']; }),
         c.signDate, c.durationDays, c.committee.replace(/\n/g,' / '), c.supervisor.replace(/\n/g,' / '), c.negotiateDate, c.notifyDate]);
     });
   });
