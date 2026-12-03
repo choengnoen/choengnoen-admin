@@ -903,7 +903,7 @@
   setTimeout(function () {
     onDomReady(function () {
       if (gateEl && !gateEl.classList.contains('hidden') && gateEl.querySelector('.fbl-checking')) {
-        showLogin('ตรวจสอบสถานะล็อกอินช้ากว่าปกติ กรุณาเข้าสู่ระบบอีกครั้ง');
+        showLogin(); // 3 ธ.ค. 2569: ไม่แสดงข้อความแจ้งเตือน "ตรวจสอบช้า" ตามที่ผู้ใช้ขอ
       }
     });
   }, 6000);
