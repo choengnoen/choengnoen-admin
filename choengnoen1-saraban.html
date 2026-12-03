@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table-standard.css?v=20261202">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -131,7 +132,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tab.active{color:var(--navy-900);border-bottom-color:var(--orange-600);font-weight:600;}
 
   table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;}
-  thead th{text-align:left;background:var(--paper-50);color:var(--ink-600);font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;}
   tbody td{padding:10px 14px;border-bottom:1px solid var(--paper-100);vertical-align:middle;color:var(--ink-900);}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:nth-child(even){background:#fafbfa;}
@@ -139,8 +139,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   .table-wrap-scroll{max-height:62vh;overflow-y:auto;}
   /* หัวตารางสูงคงที่ 40px + แถบเลื่อนเริ่มใต้หัวตาราง (track margin-top) เพื่อไม่ให้ปุ่มเลื่อนขึ้น-ลงเลยขึ้นไปอยู่ระดับแถวชื่อคอลัมน์ ; พื้นหลังช่อง 40px บนสุดฝั่งขวาเป็นสีหัวตารางต่อเนื่อง */
-  .table-wrap-scroll{background:linear-gradient(to bottom,var(--paper-50) 38px,var(--line) 38px,var(--line) 40px) top/100% 40px no-repeat;}
-  .table-wrap-scroll thead th{box-shadow:0 1px 0 var(--line);height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0;}
+  .table-wrap-scroll{background:linear-gradient(to bottom,#eceee9 38px,#c3cad3 38px,#c3cad3 40px) top/100% 40px no-repeat;}
+  .table-wrap-scroll thead th{box-shadow:0 1px 0 #c3cad3;height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0;}
   .table-wrap-scroll::-webkit-scrollbar-track{margin-top:40px;}
   /* การลา: การ์ดตารางชิดขอบเหมือนหน้าบุคลากร เลื่อนขึ้น-ลงในกรอบ */
   .lr-grid.lr-flush{padding:0;gap:0;}
@@ -150,7 +150,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #complaint-body td{text-align:center;}
   #complaint-body td:nth-child(6), #complaint-body td:nth-child(7){text-align:left;}
   @media (max-width:760px){
-    thead th{padding:8px 10px;font-size:10.5px;}
     tbody td{padding:8px 10px;font-size:13px;}
   }
 
@@ -545,8 +544,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       <a class="nav-item active" id="nav-saraban"><span class="num">1</span><span>งานสารบรรณ</span></a>
       <a class="nav-item" href="choengnoen2-statistics.html"><span class="num">2</span><span>งานสถิติ</span></a>
       <a class="nav-item" href="choengnoen3-supplies.html"><span class="num">3</span><span>งานพัสดุ</span></a>
-      <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
       <a class="nav-item" href="choengnoen4-finance.html"><span class="num">4</span><span>งานบัญชี</span></a>
+      <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     </nav>
   </header>
 

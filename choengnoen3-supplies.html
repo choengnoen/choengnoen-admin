@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table-standard.css?v=20261202">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -156,27 +157,25 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tab.active{color:var(--navy-900);border-bottom-color:var(--orange-600);font-weight:600;}
 
   table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;}
-  thead th{text-align:left;background:var(--paper-50);color:var(--ink-600);font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;}
   tbody td{padding:10px 14px;border-bottom:1px solid var(--paper-100);vertical-align:middle;color:var(--ink-900);}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:nth-child(even){background:#fafbfa;}
   tbody tr:hover{background:#f2f5f8;}
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   @media (max-width:760px){
-    thead th{padding:8px 10px;font-size:10.5px;}
     tbody td{padding:8px 10px;font-size:13px;}
   }
   /* ตารางกริดหนาแน่นแบบพิเศษ (บัญชีเดินสะพัด/ตารางลงเวลา EC1-W) คงสีของเดิมไว้ ไม่ใส่สีสลับแถวทับ กันดูรก */
   table.dgrid tbody tr:nth-child(even), .ec1w-table tbody tr:nth-child(even){background:none;}
   #mat-table-wrap{max-height:600px;overflow-y:auto;}
   #mat-table-wrap table{table-layout:fixed;}
-  #mat-table-wrap thead th{text-align:center;white-space:normal;background:var(--paper-50);box-shadow:0 1px 0 var(--line);}
+  #mat-table-wrap thead th{text-align:center;white-space:normal;box-shadow:0 1px 0 var(--line);}
   #mat-table-wrap td{vertical-align:top;}
   #mat-table-wrap td.mv-name{text-align:left;}
   #mat-table-wrap td.mv-center{text-align:center;}
   #mat-table-wrap th.mv-status,#mat-table-wrap td.mv-status{padding-right:24px;}
   #veh-table-wrap{max-height:600px;overflow-y:auto;}
-  #veh-table-wrap thead th{background:var(--paper-50);box-shadow:0 1px 0 var(--line);}
+  #veh-table-wrap thead th{box-shadow:0 1px 0 var(--line);}
   tr.veh-grp-row td{background:var(--paper-100);font-weight:700;color:var(--navy-900);padding:8px 14px;font-size:12.5px;}
   td.veh-code{color:var(--ink-400);font-size:12px;font-weight:600;white-space:nowrap;}
   /* บอร์ดสถานะเครื่องจักร/ยานพาหนะ */
@@ -996,9 +995,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   table.fd-table{border-collapse:collapse;width:100%;min-width:1040px;background:#fff;table-layout:fixed;}
   .fd-table tbody tr{height:60px;}
   .fd-table tbody td{height:60px;overflow:hidden;text-overflow:ellipsis;}
-  .fd-table th{background:var(--navy-900);color:#fff;font-size:12px;padding:7px 8px;text-align:center;font-weight:600;position:sticky;top:0;z-index:2;}
-  .fd-table th small{font-weight:400;opacity:.8;}
-  .fd-table th.fd-cur{background:var(--orange-600);}
+  .fd-table th{padding:7px 8px;text-align:center;font-weight:600;position:sticky;top:0;z-index:2;}
+  .fd-table th small{font-weight:400;}
+  .fd-table th.fd-cur{background:#fde3cc;color:#8a3a05;}
   .fd-table td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px;white-space:nowrap;}
   .fd-table td.fd-flags{white-space:nowrap;}
   .fd-table td.fd-flags .fd-fl{white-space:nowrap;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -1128,7 +1127,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .fhist-tbl.fh-all{min-width:740px;}
   .fhist-tbl col.fh-col-month{width:160px;}
   .fhist-tbl td,.fhist-tbl th{white-space:nowrap;}
-  .fhist-tbl thead th{padding:6px 10px;background:#fff;color:#7a8594;font-weight:500;border-bottom:1px solid #d5dbe3;}
   .fhist-tbl th.grp{text-align:center;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;padding:7px 10px;}
   .fhist-tbl th.g-d{color:#16457a;border-bottom:3px solid #2f6fbf;}
   .fhist-tbl th.g-b{color:#a8470a;border-bottom:3px solid #e0620f;}
@@ -1303,8 +1301,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <a class="nav-item" href="choengnoen1-saraban.html"><span class="num">1</span><span>งานสารบรรณ</span></a>
     <a class="nav-item" href="choengnoen2-statistics.html"><span class="num">2</span><span>งานสถิติ</span></a>
     <a class="nav-item active" id="nav-store"><span class="num">3</span><span>งานพัสดุ</span></a>
-    <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     <a class="nav-item" href="choengnoen4-finance.html"><span class="num">4</span><span>งานบัญชี</span></a>
+    <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     </nav>
   </header>
 
@@ -2334,7 +2332,7 @@ function fuelHistoryMonthsHtml(fy){
       <td class="num"${close<0?' style="color:var(--danger);"':''}>${fmtNum(close,1)}</td>`;
   }).join('');
   const sub = `<th class="num sep">ยกมา</th><th class="num">รับเข้า</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th>`;
-  return `<div class="table-wrap"><table class="fhist-tbl fh-all">
+  return `<div class="table-wrap"><table class="fhist-tbl fh-all tbl-sm">
     <colgroup><col class="fh-col-month"></colgroup>
     <thead>
       <tr><th rowspan="2">เดือน</th><th class="grp g-d sep" colspan="4">🛢️ ดีเซล (ลิตร)</th><th class="grp g-b sep" colspan="4">⛽ เบนซิน (ลิตร)</th></tr>
@@ -2514,7 +2512,7 @@ function renderInbound(){
       const grand = s.lines.reduce((a,l)=>a+lineTot(l),0);
       const hasAnyPrice = s.lines.some(l=>l.unitPrice);
       const body = s.lines.map(l=>`<tr><td>${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="c-qty">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="c-price">${l.unitPrice ? fmtNum(l.unitPrice,2) : '<span class="na">–</span>'}</td><td class="c-total">${l.unitPrice ? fmtNum(lineTot(l),2) : '<span class="na">–</span>'}</td></tr>`).join('');
-      detail = `<tr class="ib-lines"><td class="ib-lines-gap"></td><td colspan="${ncol-1}"><table class="ib-lt"><thead><tr><th>รายการ</th><th class="c-qty">จำนวน</th><th class="c-price">ราคา/หน่วย (บาท)</th><th class="c-total">รวม (บาท)</th></tr></thead><tbody>${body}</tbody>${hasAnyPrice ? `<tfoot><tr><td colspan="3">รวมทั้งใบ</td><td class="c-total">${fmtNum(grand,2)}</td></tr></tfoot>` : ''}</table></td></tr>`;
+      detail = `<tr class="ib-lines"><td class="ib-lines-gap"></td><td colspan="${ncol-1}"><table class="ib-lt tbl-sm"><thead><tr><th>รายการ</th><th class="c-qty">จำนวน</th><th class="c-price">ราคา/หน่วย (บาท)</th><th class="c-total">รวม (บาท)</th></tr></thead><tbody>${body}</tbody>${hasAnyPrice ? `<tfoot><tr><td colspan="3">รวมทั้งใบ</td><td class="c-total">${fmtNum(grand,2)}</td></tr></tfoot>` : ''}</table></td></tr>`;
     }
     return `<tr class="ib-row${open?' open':''}" onclick="ibToggle('${kj}',this)">
       <td class="ib-date">${fmtDate(s.date)}</td>
@@ -2523,7 +2521,7 @@ function renderInbound(){
       <td>${status}</td>${acts}
     </tr>${detail}`;
   }).join('');
-  listEl.innerHTML = `<div class="table-wrap"><table class="ib-tbl">
+  listEl.innerHTML = `<div class="table-wrap"><table class="ib-tbl tbl-sm">
     <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก</th><th>รายการในใบ <small>(กดแถวเพื่อดูรายละเอียด)</small></th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
     <tbody>${trs}</tbody></table></div>`;
   ibStickyVars();
@@ -2588,7 +2586,7 @@ function renderIbEdit(){
       <td class="r" id="ib-e-t${i}">–</td>
       <td class="c"><button type="button" class="ib-x" data-ic="trash" data-tip="เอารายการนี้ออกจากใบ" aria-label="เอารายการนี้ออกจากใบ" onclick="ibRemoveLine(${i})"></button></td>
     </tr>`).join('');
-  const lineHtml = live.length ? `<div class="ib-tbw"><table class="ib-tb"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th style="width:128px">จำนวน</th><th style="width:120px">ราคา/หน่วย</th><th class="r" style="width:100px">รวม (บาท)</th><th style="width:44px"></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`
+  const lineHtml = live.length ? `<div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th style="width:128px">จำนวน</th><th style="width:120px">ราคา/หน่วย</th><th class="r" style="width:100px">รวม (บาท)</th><th style="width:44px"></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`
     : (E.nf ? '' : `<div class="ib-noline">${E.key===null ? (E.off ? 'ยังไม่มีรายการ — ค้นหาพัสดุจากช่องด้านบน' : 'ยังไม่มีรายการ — ค้นหาวัสดุ หรือกดเพิ่มน้ำมันจากด้านบน') : 'ไม่เหลือรายการในใบนี้ — กด "ลบทั้งใบ" ถ้าต้องการลบใบเบิกนี้'}</div>`);
   const hasFt = ft => live.some(x=>x.l.fuelType===ft);
   const nf = E.nf;

@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table-standard.css?v=20261202">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -138,7 +139,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .tab.active{color:var(--navy-900);border-bottom-color:var(--orange-600);font-weight:600;}
 
   table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;}
-  thead th{text-align:left;background:var(--paper-50);color:var(--ink-600);font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:9px 14px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;}
   tbody td{padding:10px 14px;border-bottom:1px solid var(--paper-100);vertical-align:middle;color:var(--ink-900);}
   tbody tr:last-child td{border-bottom:none;}
   tbody tr:nth-child(even){background:#fafbfa;}
@@ -147,7 +147,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .table-wrap-sticky{overflow:auto;max-height:520px;}
   .table-wrap-sticky thead th{box-shadow:0 1px 0 var(--line);}
   @media (max-width:760px){
-    thead th{padding:8px 10px;font-size:10.5px;}
     tbody td{padding:8px 10px;font-size:13px;}
   }
   .bmm-inner-table{table-layout:fixed;font-size:12px;width:100%;border-collapse:collapse;}
@@ -291,7 +290,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .uc-mix-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
   .uc-ord-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
   .uc-ord-table th{font-size:11.5px;color:var(--ink-400);font-weight:500;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff;}
-  .cost-detail .uc-ord-table td{font-size:13px;padding:9px 12px !important;border-bottom:1px solid var(--paper-100) !important;background:#fff !important;}
+  .cost-detail .uc-ord-table td{font-size:13px;padding:7px 12px !important;border-bottom:1px solid var(--paper-100) !important;background:#fff !important;}
   .uc-ord-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
   .uc-ord{cursor:pointer;} .cost-detail .uc-ord:hover td{background:#fbfbfa !important;}
   .uc-ord.row-open .row-chev{transform:rotate(90deg);}
@@ -515,7 +514,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ctv-tbl th{font-size:12px;font-weight:500;color:var(--ink-400);text-align:left;padding:8px 6px 6px;border-bottom:1px solid var(--line);}
   .ctv-tbl td{padding:9px 6px;border-bottom:1px dashed var(--line);color:var(--ink-900);}
   .ctv-tbl tr:last-child td{border-bottom:0;}
-  .ctv-tbl th:first-child,.ctv-tbl td:first-child{padding-left:0;}
   /* แถบต้องติดตาม (บนสุดของเนื้อหา) */
   /* แถบต้องติดตาม: กระชับ บรรทัดเดียว (หัวข้อตัวหนา + รายละเอียดต่อท้าย ตัดบรรทัดเองเมื่อจอแคบ) */
   .ctv-alerts{display:grid;gap:6px;margin-bottom:20px;}
@@ -1148,7 +1146,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="labor-calc.js?v=20261026"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
-<script src="doh-import.js?v=20261201" defer></script>
+<script src="doh-import.js?v=20261202" defer></script>
 <style>
 /* ส่วนหัวขวา: แสดงเหมือนระบบงานอุบัติเหตุ — "ผู้บันทึก: ชื่อ" + ปุ่มออกจากระบบ (ไม่มีเมนูรูปโปรไฟล์) */
 .route-header .topbar-right{flex-direction:column;align-items:flex-end;gap:6px}
@@ -1188,8 +1186,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <a class="nav-item" href="choengnoen1-saraban.html"><span class="num">1</span><span>งานสารบรรณ</span></a>
     <a class="nav-item active" id="nav-stat"><span class="num">2</span><span>งานสถิติ</span></a>
     <a class="nav-item" href="choengnoen3-supplies.html"><span class="num">3</span><span>งานพัสดุ</span></a>
-    <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     <a class="nav-item" href="choengnoen4-finance.html"><span class="num">4</span><span>งานบัญชี</span></a>
+    <a class="nav-item" href="choengnoen5-machinery.html"><span class="num">5</span><span>งานเครื่องจักร</span></a>
     </nav>
   </header>
 
@@ -2525,11 +2523,11 @@ function ucFormulaTableHtml(r){
       <div style="font-size:11.5px;color:var(--ink-600);">ปริมาณงาน/วัน: <b style="color:var(--ink-900);">${fmtNum(r.qtyPerDay,2)} ${esc(unitLabel)}</b></div>
     </div>
     <div style="font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;color:var(--orange-600);margin-bottom:5px;">1) ค่าแรงงาน / วัน</div>
-    <table class="uc-formula-table"><thead><tr><th>แรงงาน</th><th>จำนวน (คน)</th><th>อัตรา/วัน</th><th>เป็นเงิน (บาท)</th></tr></thead><tbody>${laborRows}</tbody></table>
+    <table class="uc-formula-table tbl-sm"><thead><tr><th>แรงงาน</th><th>จำนวน (คน)</th><th>อัตรา/วัน</th><th>เป็นเงิน (บาท)</th></tr></thead><tbody>${laborRows}</tbody></table>
     <div style="font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;color:var(--orange-600);margin-bottom:5px;">2) ค่าวัสดุอุปกรณ์ / วัน</div>
-    <table class="uc-formula-table"><thead><tr><th>วัสดุ</th><th>อัตราใช้/หน่วยงาน</th><th>ปริมาณจริง</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>เป็นเงิน (บาท)</th></tr></thead><tbody>${matRows}</tbody></table>
+    <table class="uc-formula-table tbl-sm"><thead><tr><th>วัสดุ</th><th>อัตราใช้/หน่วยงาน</th><th>ปริมาณจริง</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>เป็นเงิน (บาท)</th></tr></thead><tbody>${matRows}</tbody></table>
     <div style="font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;color:var(--orange-600);margin-bottom:5px;">3) ค่าเครื่องจักร/ยานพาหนะ / วัน</div>
-    <table class="uc-formula-table"><thead><tr><th>เครื่องจักร/ยานพาหนะ</th><th>น้ำมัน (ลิตร)</th><th>ราคา/ลิตร</th><th>เป็นเงินน้ำมัน</th><th>ค่าเช่า/วัน</th></tr></thead><tbody>${vehRows}</tbody></table>
+    <table class="uc-formula-table tbl-sm"><thead><tr><th>เครื่องจักร/ยานพาหนะ</th><th>น้ำมัน (ลิตร)</th><th>ราคา/ลิตร</th><th>เป็นเงินน้ำมัน</th><th>ค่าเช่า/วัน</th></tr></thead><tbody>${vehRows}</tbody></table>
     <div style="background:#fdf6ee;border:1px solid var(--amber-400);border-radius:10px;padding:14px 18px;">
       <div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px;font-size:11.5px;color:var(--ink-600);">
         <div>ค่าแรงงาน <b style="color:var(--ink-900);">${fmtNum(t.labor,2)}</b></div>
@@ -3587,7 +3585,7 @@ function openContractDetail(id){
   let reflBody;
   if(!c.reflectNeeded) reflBody = `<div class="ctv-empty">สัญญานี้ไม่ต้องวัดค่าสะท้อนแสง</div>`;
   else if(!c.deliveryDate) reflBody = `<div class="ctv-empty">รอวันส่งงาน จึงจะคำนวณกำหนดวัดได้</div>`;
-  else reflBody = `<table class="ctv-tbl"><thead><tr><th>รอบ</th><th>กำหนดวัด</th><th>หนังสือแจ้งแขวง</th></tr></thead><tbody>${ctReflDates(c).map(r=>{
+  else reflBody = `<table class="ctv-tbl tbl-sm"><thead><tr><th>รอบ</th><th>กำหนดวัด</th><th>หนังสือแจ้งแขวง</th></tr></thead><tbody>${ctReflDates(c).map(r=>{
       const dd = ctDaysTo(r.date);
       const res = r.done ? badge('green','✓ '+ctReflDoneText(r)) : dd<0 ? badge('red','ยังไม่แจ้ง · เลยกำหนด '+(-dd)+' วัน') : dd<=60 ? badge(dd<=45?'red':'amber','ยังไม่แจ้ง · อีก '+dd+' วัน') : badge('gray','อีก '+dd+' วัน');
       return `<tr><td><b>${r.months} เดือน</b></td><td>${fmtDateShort(r.date)}</td><td>${res}</td></tr>`; }).join('')}</tbody></table>`;
@@ -6672,7 +6670,7 @@ function dwEquipHtml(d){
     });
   }
   if(!rows.length) return '<div style="color:var(--ink-400);font-size:13.5px;padding:6px 0;">ไม่มีการใช้เครื่องจักรหรือวัสดุ</div>';
-  return `<table class="dwv-tab"><thead><tr><th>ประเภท</th><th>เลขประจำเครื่อง/รหัส</th><th class="n">จำนวนเบิก</th><th>หน่วย</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return `<table class="dwv-tab tbl-sm"><thead><tr><th>ประเภท</th><th>เลขประจำเครื่อง/รหัส</th><th class="n">จำนวนเบิก</th><th>หน่วย</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 /* ข้อมูลสถานะ/คำเตือนของใบ — ใช้ข้อมูลที่โหลดอยู่แล้ว ยกเว้นการตัดคลังที่ตรวจจากเซิร์ฟเวอร์ */
 function dwViewInfo(d){
@@ -7725,7 +7723,7 @@ function unitCostDetailHtml(r, unitLabel, ref){
     </div>
     <div class="uc-mix">${bar}</div>
     <div class="uc-mix-legend">${legend}</div>
-    <table class="uc-ord-table">
+    <table class="uc-ord-table tbl-sm">
       <thead><tr><th>วันที่</th><th>สายทาง</th><th class="num">ปริมาณ</th><th class="num">ค่าใช้จ่าย (บาท)</th><th class="num">ต่อหน่วย</th><th></th></tr></thead>
       <tbody>${orderRows}</tbody>
     </table>
