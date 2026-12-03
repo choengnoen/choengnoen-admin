@@ -1266,55 +1266,78 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 </style>
 <style id="ml-style">
   /* ===== ลงเลขไมล์ (ระบบ 5 งานเครื่องจักร) ===== */
-  #ml-wrap{padding:0 20px 8px;}
-  .ml-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 20px 14px;}
+  /* แบ่งหน้าเป็น 3 ขั้นตอน (3 ธ.ค. 2569) */
+  .ml-block{padding:18px 20px;border-bottom:1px solid var(--line);}
+  .ml-block:last-child{border-bottom:0;}
+  .ml-step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-family:'Kanit',sans-serif;font-weight:600;font-size:15px;color:var(--navy-900);}
+  .ml-step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--orange-600);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;}
+  #ml-add-block{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  #ml-add-block .ml-step{margin:0;}
+  #ml-add-block .ml-bar{margin-left:auto;}
+  .ml-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;}
   .ml-bar .ml-day{font-family:'Kanit',sans-serif;font-weight:600;font-size:15px;color:var(--navy-900);}
   .ml-bar input[type=date],.ml-bar input[type=month],.ml-bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
-  .ml-note{margin:0 20px 12px;padding:10px 14px;border-radius:9px;font-size:13px;background:var(--paper-100);color:var(--ink-600);border:1px solid var(--line);}
+  .ml-note{margin:14px 20px 0;padding:10px 14px;border-radius:9px;font-size:13px;background:var(--paper-100);color:var(--ink-600);border:1px solid var(--line);}
   .ml-note.lock{background:#fff4e0;border-color:#e2a03f;color:#7a4b06;}
-  table.ml-tbl{width:100%;border-collapse:collapse;font-size:14px;}
-  table.ml-tbl th{padding:9px 10px;text-align:left;}
-  table.ml-tbl th.n,table.ml-tbl td.n{text-align:right;}
-  table.ml-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
-  table.ml-tbl tr.ml-dist td{background:#eef3f9;}
-  table.ml-tbl .ml-veh{font-weight:600;color:var(--navy-900);line-height:1.35;}
-  table.ml-tbl .ml-veh small{display:block;font-weight:400;color:var(--ink-600);font-size:12px;}
-  table.ml-tbl .ml-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#d8e6f6;color:#1d4f86;font-size:11px;font-weight:600;vertical-align:middle;}
-  table.ml-tbl input.ml-in{width:104px;max-width:100%;height:40px;font-size:17px;font-weight:600;text-align:right;padding:0 8px;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-900);font-family:inherit;}
-  /* คอลัมน์เลขไมล์กว้างเท่าเนื้อหา — พื้นที่ที่เหลือยกให้ชื่อรถ/สายทาง */
-  table.ml-tbl th:nth-child(2),table.ml-tbl td:nth-child(2),table.ml-tbl th:nth-child(3),table.ml-tbl td:nth-child(3){width:1%;white-space:nowrap;padding-left:6px;padding-right:6px;}
-  table.ml-tbl .ml-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12.5px;color:var(--ink-600);}
-  table.ml-tbl .ml-pair span{white-space:nowrap;}
-  table.ml-tbl .ml-pair + .ml-pair{margin-top:6px;}
-  table.ml-tbl input.ml-in:focus{outline:none;border-color:var(--orange-500);box-shadow:0 0 0 3px rgba(240,122,31,.18);}
-  table.ml-tbl input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
-  table.ml-tbl input.ml-in.ml-bad{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);}
-  table.ml-tbl input.ml-in.ml-warn{border-color:#e2a03f;background:#fff4e0;color:#a3660a;}
-  table.ml-tbl .ml-st{font-size:12.5px;white-space:nowrap;}
-  table.ml-tbl .ml-st.ok{color:var(--success);}
-  table.ml-tbl .ml-st.fail{color:var(--danger);font-weight:600;}
-  table.ml-tbl .ml-flag{font-size:12.5px;font-weight:600;}
-  table.ml-tbl .ml-flag.b{color:var(--danger);}
-  table.ml-tbl .ml-flag.w{color:#a3660a;}
+  .ml-cols,.ml-row{display:grid;grid-template-columns:minmax(190px,1.1fr) 112px 160px minmax(270px,1.6fr) 112px;column-gap:16px;}
+  .ml-cols{background:var(--paper-100);border-radius:9px 9px 0 0;border-bottom:2px solid #c9ced6;padding:9px 14px 9px 18px;font-size:13px;font-weight:700;color:var(--ink-600);}
+  .ml-cols .r{text-align:right;}
+  .ml-list{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;}
+  .ml-row{padding:14px;border-bottom:1px solid var(--line);border-left:4px solid var(--paper-100);align-items:start;}
+  .ml-row:last-child{border-bottom:0;}
+  .ml-row.ml-dist{background:#eef3f9;}
+  .ml-row.done{border-left-color:var(--success);}
+  .ml-row.warn{border-left-color:#e2a03f;}
+  .ml-row.bad{border-left-color:var(--danger);}
+  .ml-row:focus-within{background:#fffaf5;border-left-color:var(--orange-500);}
+  .ml-veh{font-weight:600;color:var(--navy-900);line-height:1.35;}
+  .ml-veh small{display:block;font-weight:400;color:var(--ink-600);font-size:12.5px;}
+  .ml-veh small.ml-drv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .ml-veh small.ml-drv.leave{color:var(--danger);font-weight:700;}
+  .ml-veh small.ml-drv em{font-style:normal;font-size:11.5px;background:var(--danger-bg);border-radius:99px;padding:1px 8px;white-space:nowrap;}
+  .ml-drvin{width:100%;max-width:200px;height:34px;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink-900);}
+  .ml-drvin.need{border:2px solid var(--danger);}
+  .ml-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#d8e6f6;color:#1d4f86;font-size:11px;font-weight:600;vertical-align:middle;}
+  .ml-prev{text-align:right;font-size:17px;font-weight:600;padding-top:3px;}
+  .ml-prev small{display:block;font-weight:400;font-size:12px;color:var(--ink-400);}
+  .ml-field{display:flex;align-items:center;height:44px;border:2px solid #c9ced6;border-radius:10px;background:#fff;overflow:hidden;}
+  .ml-field:focus-within{border-color:var(--orange-500);box-shadow:0 0 0 3px rgba(240,122,31,.18);}
+  .ml-field input.ml-in{flex:1;min-width:0;width:100%;height:100%;border:0;border-radius:0;outline:0;box-shadow:none;margin:0;padding:0 8px;text-align:right;font-family:inherit;font-size:19px;font-weight:700;color:var(--ink-900);background:transparent;}
+  .ml-field span{height:100%;display:flex;align-items:center;padding:0 10px;background:var(--paper-100);font-size:13px;color:var(--ink-600);}
+  .ml-field input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
+  .ml-field:has(input.ml-bad){border-color:var(--danger);background:var(--danger-bg);}
+  .ml-field:has(input.ml-warn){border-color:#e2a03f;background:#fff4e0;}
+  .ml-pair{display:block;font-size:12px;color:var(--ink-600);}
+  .ml-pair + .ml-pair{margin-top:6px;}
+  .ml-rt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:6px 8px 6px 10px;margin-bottom:6px;background:#fff;}
+  .ml-rt em{font-style:normal;font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;color:#fff;background:var(--navy-800);border-radius:6px;padding:2px 8px;white-space:nowrap;}
+  .ml-rt>div{flex:1;min-width:0;font-size:13.5px;line-height:1.3;}
+  .ml-rt small{display:block;color:var(--ink-400);font-size:12px;}
+  .ml-rtx{border:0;background:transparent;color:var(--ink-400);font-size:15px;width:30px;height:30px;border-radius:7px;cursor:pointer;flex:none;}
+  .ml-rtx:hover{background:var(--danger-bg);color:var(--danger);}
+  select.ml-rtadd{width:100%;height:36px;border:1px dashed var(--line);border-radius:9px;padding:0 8px;font-size:13.5px;background:#fff;color:var(--ink-600);font-family:inherit;}
+  .ml-rtsrc{font-size:11.5px;color:var(--ink-600);margin:0 0 6px;}
+  .ml-status{padding-top:8px;}
+  .ml-st{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--paper-100);color:var(--ink-600);}
+  .ml-st.ok{background:var(--success-bg);color:var(--success);}
+  .ml-st.warn{background:#fff4e0;color:#a3660a;}
+  .ml-st.fail{background:var(--danger-bg);color:var(--danger);}
+  .ml-msg{margin-top:5px;font-size:12px;font-weight:600;line-height:1.3;color:#a3660a;}
+  .ml-msg.b{color:var(--danger);}
+  .ml-mlabel{display:none;}
   .ml-empty{padding:28px;text-align:center;color:var(--ink-600);}
-  table.ml-tbl td.ml-rtd{min-width:300px;}
-  table.ml-tbl .ml-rt{display:flex;align-items:flex-start;gap:8px;padding:3px 0;line-height:1.35;}
-  table.ml-tbl .ml-rt>div{flex:1;min-width:0;font-size:12.5px;color:var(--ink-600);}
-  table.ml-tbl .ml-rt b{color:var(--navy-900);font-size:13.5px;}
-  table.ml-tbl .ml-rt small{display:block;font-size:12px;}
-  table.ml-tbl .ml-rtx{border:1px solid var(--line);background:#fff;color:var(--ink-600);border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;flex:none;}
-  table.ml-tbl .ml-rtx:hover{color:var(--danger);border-color:var(--danger);}
-  table.ml-tbl select.ml-rtadd{width:100%;max-width:340px;height:34px;margin-top:4px;border:1px dashed var(--line);border-radius:8px;padding:0 8px;font-size:12.5px;background:#fff;color:var(--ink-900);font-family:inherit;}
-  table.ml-tbl .ml-rtsrc{font-size:11.5px;color:var(--ink-600);}
-  @media (max-width:760px){
-    table.ml-tbl th.hide-s,table.ml-tbl td.hide-s{display:none;}
-    table.ml-tbl tbody td:nth-child(3){width:auto;}
-    table.ml-tbl,table.ml-tbl tbody{display:block;}
-    table.ml-tbl thead{display:none;}
-    table.ml-tbl tbody tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);}
-    table.ml-tbl tbody td{border-bottom:0;}
-    table.ml-tbl tbody td:first-child{flex:1;min-width:0;}
-    table.ml-tbl tbody td.ml-rtd{order:9;flex-basis:100%;min-width:0;}
+  @media (max-width:900px){
+    .ml-cols{display:none;}
+    .ml-list{border-top:1px solid var(--line);border-radius:9px;}
+    .ml-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"veh status" "prev now" "route route";row-gap:12px;}
+    .ml-row>[data-ml="veh"]{grid-area:veh;}
+    .ml-status{grid-area:status;text-align:right;padding-top:0;}
+    .ml-prev{grid-area:prev;text-align:left;}
+    .ml-now{grid-area:now;}
+    .ml-row>[data-ml="route"]{grid-area:route;}
+    .ml-mlabel{display:block;font-size:12px;font-weight:400;color:var(--ink-400);}
+    #ml-add-block .ml-bar{width:100%;margin-left:0;}
+    #ml-add-sel{width:100%;}
   }
   .ml-print{position:relative;}
   .ml-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(10,37,64,.18);padding:14px;}
@@ -1576,18 +1599,27 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               </div>
             </div>
           </div>
-          <div class="ml-bar no-print">
-            <button type="button" class="btn btn-ghost btn-ic" data-ic="left" data-tip="วันก่อนหน้า" onclick="mlShift(-1)"></button>
-            <input type="date" id="ml-date" onchange="mlGo(this.value)">
-            <button type="button" class="btn btn-ghost btn-ic" data-ic="right" data-tip="วันถัดไป" onclick="mlShift(1)"></button>
-            <button type="button" class="btn btn-ghost" onclick="mlGo(toLocalISODate(new Date()))">วันนี้</button>
-            <span class="ml-day" id="ml-day-label"></span>
+          <div class="ml-block no-print">
+            <div class="ml-step"><i>1</i>เลือกวันที่</div>
+            <div class="ml-bar">
+              <button type="button" class="btn btn-ghost btn-ic" data-ic="left" data-tip="วันก่อนหน้า" onclick="mlShift(-1)"></button>
+              <input type="date" id="ml-date" onchange="mlGo(this.value)">
+              <button type="button" class="btn btn-ghost btn-ic" data-ic="right" data-tip="วันถัดไป" onclick="mlShift(1)"></button>
+              <button type="button" class="btn btn-ghost" onclick="mlGo(toLocalISODate(new Date()))">วันนี้</button>
+              <span class="ml-day" id="ml-day-label"></span>
+            </div>
           </div>
           <div id="ml-note"></div>
-          <div id="ml-wrap"></div>
-          <div class="ml-bar no-print" id="ml-add-bar" style="margin-top:14px;">
-            <select id="ml-add-sel" aria-label="เลือกรถ/เครื่องจักรที่จะเพิ่ม"></select>
-            <button type="button" class="btn btn-ghost" id="ml-add-btn" onclick="mlAddVehicle()">➕ เพิ่มรถ/เครื่องจักร</button>
+          <div class="ml-block">
+            <div class="ml-step"><i>2</i>กรอกเลขไมล์และสายทาง</div>
+            <div id="ml-wrap"></div>
+          </div>
+          <div class="ml-block no-print" id="ml-add-block">
+            <div class="ml-step"><i>3</i>เพิ่มรถ/เครื่องจักร (ถ้ามี)</div>
+            <div class="ml-bar">
+              <select id="ml-add-sel" aria-label="เลือกรถ/เครื่องจักรที่จะเพิ่ม"></select>
+              <button type="button" class="btn btn-ghost" id="ml-add-btn" onclick="mlAddVehicle()">＋ เพิ่มลงตาราง</button>
+            </div>
           </div>
         </div>
       </div>
@@ -3798,6 +3830,7 @@ async function loadFuelSettingsFromApi(){
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
+let vehicleDrivers = {};          // key เดียวกัน -> ผู้ขับที่เปลี่ยนจากแท็บ "ลงเลขไมล์" (ใช้เมื่อยังไม่มี EC 1-W ของวันนั้น)
 let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
@@ -3811,7 +3844,9 @@ async function loadVehicleMileageFromApi(){
       if(hasStart) vehicleMileageStart[key] = r.startMileage;
       const hasRoutes = Array.isArray(r.routesJson) && r.routesJson.length>0;
       if(hasRoutes) vehicleRoutes[key] = r.routesJson;
-      if(!((hasStart || hasRoutes) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      const hasDriver = !!r.driver;
+      if(hasDriver) vehicleDrivers[key] = r.driver;
+      if(!((hasStart || hasRoutes || hasDriver) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -3837,14 +3872,15 @@ async function __saveMileageEntryNow(vehicle, date){
   const existingId = vehicleMileageIds[key];
   try{
     const routes = vehicleRoutes[key] || [];
-    if(value===undefined && start===undefined && !routes.length){
+    const driver = vehicleDrivers[key] || '';
+    if(value===undefined && start===undefined && !routes.length && !driver){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return true;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes, driver };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
     return true;
@@ -6290,7 +6326,7 @@ function ec1wEditorHtml(vehicle, date){
     <input type="hidden" id="em-vehicle" value="${esc(vehicle)}"><input type="hidden" id="em-date" value="${date}">
     <div><h4>${l?'แก้ไข':'บันทึก'}ข้อมูลวัน${EC1W_DOW_FULL[new Date(date+'T00:00:00').getDay()]}ที่ ${fmtDate(date)}</h4>
       <label>พนักงานขับ/ควบคุม (ตามที่รายงาน) <span class="req">*</span></label>
-      <input class="edit-input" id="em-driver" value="${esc(l?l.driver:vehicleOperatorOn(v, date))}" placeholder="ชื่อพนักงานขับรถ" style="margin-bottom:8px;">
+      <input class="edit-input" id="em-driver" value="${esc(l?l.driver:(vehicleDrivers[v.label+'|'+date]||vehicleOperatorOn(v, date)))}" placeholder="ชื่อพนักงานขับรถ" style="margin-bottom:8px;">
       <label>สถานที่ปฏิบัติงาน (สายทาง / กม.) — ได้ 2 แห่ง</label>
       ${linkedLocs.length?'<div class="auto" style="margin-bottom:6px;">'+((vehicleRoutes[vehicle+'|'+date]||[]).length?'🔗 ดึงจากแท็บลงเลขไมล์':'🔗 ดึงจากใบสั่งการรายวันของระบบงานสถิติฯ อัตโนมัติ')+' — แก้ไขได้ตามจริง</div>':''}
       <div class="loc"><select class="edit-input" id="em-route1" onchange="validateRouteKm('em-route1','em-km1','em-msg1')">${routeOptionsHtml(loc1.route)}</select>
@@ -6703,6 +6739,10 @@ function vdBase(v, date){
    ถ้าไม่มี ใช้ผู้รับผิดชอบเครื่อง ณ วันนั้นตามทะเบียนเครื่องจักร */
 function vdDefaultDriver(v, date){
   if(!v) return '';
+  return vehicleDrivers[v.label+'|'+date] || vdRegisterDriver(v, date);
+}
+/* ผู้ขับก่อนมีการเปลี่ยนจากแท็บ "ลงเลขไมล์" */
+function vdRegisterDriver(v, date){
   return fuelEffWho('ดีเซล', v.label, date) || fuelEffWho('เบนซิน', v.label, date) || vehicleOperatorOn(v, date) || '';
 }
 function vdGet(v, date){ return (vdDraftDate===date && vdDraft[v.label]) || vdBase(v, date); }
@@ -7297,7 +7337,7 @@ function mlIsVehicle(v){
 }
 function mlRowsFor(date){
   const added = mlAdded[date] || new Set();
-  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined || (vehicleRoutes[v.label+'|'+date]||[]).length
+  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined || (vehicleRoutes[v.label+'|'+date]||[]).length || vehicleDrivers[v.label+'|'+date]
     || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date)))
     .sort((a,b)=> (vehIsDistrict(a)?1:0) - (vehIsDistrict(b)?1:0));
 }
@@ -7318,12 +7358,20 @@ function mlCalc(v, date){
   }
   return { raw, now, prev, start, dist, flag, filled: (raw!=null && String(raw).trim()!=='') || start!=null };
 }
-function mlStatusHtml(key, hasVal){
+function mlState(key, c){
   const s = mlSaveState[key];
-  if(s==='saving') return '<span class="ml-st">กำลังบันทึก…</span>';
-  if(s==='fail') return '<span class="ml-st fail">⛔ บันทึกไม่สำเร็จ — กรอกใหม่อีกครั้ง</span>';
-  if(s==='ok' || hasVal) return '<span class="ml-st ok">✔ บันทึกแล้ว</span>';
-  return '<span class="ml-st">ยังไม่กรอก</span>';
+  if(s==='saving') return { cls:'', st:'', text:'กำลังบันทึก…', msg:'' };
+  if(s==='fail') return { cls:'bad', st:'fail', text:'⛔ ไม่สำเร็จ', msg:'<div class="ml-msg b">บันทึกไม่สำเร็จ — กรอกใหม่อีกครั้ง</div>' };
+  if(c.flag){
+    const b = c.flag[0]==='b';
+    return { cls:b?'bad':'warn', st:b?'fail':'warn', text:'ตรวจสอบ', msg:`<div class="ml-msg ${c.flag[0]}">${esc(c.flag[1])}</div>` };
+  }
+  if(c.filled) return { cls:'done', st:'ok', text:'✔ บันทึกแล้ว', msg:'' };
+  return { cls:'', st:'', text:'รอกรอก', msg:'' };
+}
+function mlStatusHtml(key, c){
+  const s = mlState(key, c);
+  return `<span class="ml-st ${s.st}">${s.text}</span>${s.msg}`;
 }
 /* ---- สายทางของแต่ละคัน (3 ธ.ค. 2569) : 1 คัน/วัน เลือกได้หลายสาย
    มีบันทึก EC 1-W ของคัน/วันนั้นแล้ว → เก็บในบันทึกนั้น ; ยังไม่มี → เก็บไว้กับแถวเลขไมล์ (ไม่สร้าง EC 1-W เปล่า ไม่งั้นจะถูกนับว่า "ไม่ใช้รถ")
@@ -7346,31 +7394,33 @@ function mlRouteMatches(x){
   const hit = kms.length ? all.filter(r=>kms.every(k=>kmInRoute(r,k))) : [];
   return hit.length ? hit : all;
 }
+const ML_MAX_ROUTES = 2;   // เลือกได้ไม่เกิน 2 สายทาง/คัน/วัน (ข้อมูลเดิมที่เกินยังแสดงครบ)
 function mlRouteItemHtml(x){
-  if(!x.route) return `<b>${esc(x.officeLabel || 'อื่นๆ')}</b>${x.km?`<small>กม. ${esc(x.km)}</small>`:''}`;
-  const m = mlRouteMatches(x);
-  if(!m.length) return `<b>ทล.${esc(x.route)}</b>${x.km?`<small>กม. ${esc(x.km)}</small>`:''}`;
-  return m.map(r=>`<b>ทล.${esc(r.routeNo)}</b> ${r.section?'ตอน '+esc(r.section):''}<small>${esc(mlKmSpan(r.ranges))}</small>`).join('');
+  const km = x.km ? `<small>กม. ${esc(x.km)}</small>` : '';
+  if(!x.route) return `<div>${esc(x.officeLabel || 'อื่นๆ')}${km}</div>`;
+  const m = mlRouteMatches(x), badge = `<em>ทล.${esc(x.route)}</em>`;
+  if(!m.length) return `${badge}<div>${km}</div>`;
+  return badge + '<div>' + m.map(r=>`${r.section?esc(r.section):''}<small>${esc(mlKmSpan(r.ranges))}</small>`).join('') + '</div>';
 }
 function mlRouteCellHtml(v, date, canEdit){
   const key = v.label+'|'+date, { list, src } = mlRoutes(v, date);
-  const items = list.map((x,i)=>`<div class="ml-rt"><div>${mlRouteItemHtml(x)}</div>${
+  const items = list.map((x,i)=>`<div class="ml-rt">${mlRouteItemHtml(x)}${
     canEdit && !(src==='dwo' && list.length===1) ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
   let add = '';
-  if(canEdit){
+  if(canEdit && list.length < ML_MAX_ROUTES){
     const used = new Set();
     list.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
     const opts = getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''} (${esc(mlKmSpan(r.ranges))})</option>`).join('');
-    if(opts) add = `<select class="ml-rtadd no-print" data-mlradd="${esc(key)}" aria-label="เพิ่มสายทาง"><option value="">＋ เพิ่มสายทาง…</option>${opts}</select>`;
+    if(opts) add = `<select class="ml-rtadd no-print" data-mlradd="${esc(key)}" aria-label="เพิ่มสายทาง"><option value="">${list.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${opts}</select>`;
   }
   return items + (src==='dwo' && list.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + add || '—';
 }
 /* วาดเฉพาะช่องสายทาง (ไม่แตะช่องเลขไมล์ที่กำลังพิมพ์อยู่) */
 function mlRefreshRoutes(key){
-  document.querySelectorAll('#ml-wrap tr[data-mlk]').forEach(tr=>{
-    const k = tr.dataset.mlk;
+  document.querySelectorAll('#ml-wrap .ml-row').forEach(row=>{
+    const k = row.dataset.mlk;
     if(key && k!==key) return;
-    const i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = tr.querySelector('[data-ml="route"]');
+    const i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = row.querySelector('[data-ml="route"]');
     if(v && td) td.innerHTML = mlRouteCellHtml(v, k.slice(i+1), mlCanEdit(k.slice(i+1)));
   });
 }
@@ -7412,34 +7462,88 @@ function mlRowList(key){
   const i = key.lastIndexOf('|'), v = vehicles.find(x=>x.label===key.slice(0,i));
   return v ? mlRoutes(v, key.slice(i+1)).list.slice() : null;
 }
-function mlVehCellHtml(v, date){
-  const code = mlCode(v.label), drv = vdDefaultDriver(v, date);
-  return `<div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${vehIsDistrict(v)?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}${drv?' · '+esc(drv):''}</small></div>`;
+/* ผู้ขับของคัน/วัน : ที่บันทึกใน EC 1-W ก่อน ถ้าไม่มีใช้ vdDefaultDriver */
+function mlDriver(v, date){
+  const l = ec1wFindLog(v.label, date);
+  return (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date);
 }
-/* ชื่อผู้ขับอ้างอิงรายการน้ำมันซึ่งโหลดเสร็จทีหลังตาราง : เติมเฉพาะช่องชื่อรถ ไม่แตะช่องที่กำลังพิมพ์ */
-function mlRefreshVehCells(){
-  document.querySelectorAll('#ml-wrap tr[data-mlk]').forEach(tr=>{
-    const k = tr.dataset.mlk, i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = tr.querySelector('[data-ml="veh"]');
-    if(v && td) td.innerHTML = mlVehCellHtml(v, k.slice(i+1));
+/* ใบลาของผู้ขับในวันนั้น (ช่องผู้เบิกอาจมีหลายชื่อคั่นด้วยจุลภาค) */
+function mlLeaveOf(name, date){
+  for(const n of String(name||'').split(',')){ const r = approvedLeaveOnDate(n.trim(), date); if(r) return r; }
+  return null;
+}
+function mlLeaveLabel(r){ const t = String(r.type||''); return !t ? 'ลา' : (/^(ลา|ขาด)/.test(t) ? t : 'ลา'+t); }
+function mlVehCellHtml(v, date){
+  const code = mlCode(v.label), drv = mlDriver(v, date), leave = mlLeaveOf(drv, date);
+  const base = vdRegisterDriver(v, date), changed = !!drv && drv!==base;
+  const line = !drv ? '' : leave ? `<small class="ml-drv leave">${esc(drv)}<em>${esc(mlLeaveLabel(leave))}</em></small>` : `<small class="ml-drv">${esc(drv)}</small>`;
+  /* ช่องเปลี่ยนผู้ขับขึ้นเมื่อมีคนลา หรือเปลี่ยนไปแล้ว (ใช้รายการบุคลากรเดิม คนที่ลาเลือกไม่ได้) */
+  const pick = mlCanEdit(date) && (leave || mlLeaveOf(base, date) || vehicleDrivers[v.label+'|'+date])
+    ? `<input class="ml-drvin no-print${leave?' need':''}" data-pick="staff" data-date="${date}" data-mldrv="${esc(v.label+'|'+date)}" autocomplete="off" value="${esc(changed && !leave ? drv : '')}" placeholder="เปลี่ยนผู้ขับ…" aria-label="เปลี่ยนผู้ขับ">` : '';
+  return `<div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${vehIsDistrict(v)?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}</small>${line}</div>${pick}`;
+}
+/* ชื่อผู้ขับ/ใบลาโหลดเสร็จทีหลังตาราง : เติมเฉพาะช่องชื่อรถ ไม่แตะช่องที่กำลังพิมพ์ */
+function mlRefreshVehCells(key){
+  document.querySelectorAll('#ml-wrap .ml-row').forEach(row=>{
+    const k = row.dataset.mlk;
+    if(key && k!==key) return;
+    const i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = row.querySelector('[data-ml="veh"]');
+    if(v && td && (key || !td.contains(document.activeElement))) td.innerHTML = mlVehCellHtml(v, k.slice(i+1));
   });
+}
+/* บันทึกผู้ขับที่เปลี่ยน (name ว่าง = กลับไปใช้คนเดิม) : มี EC 1-W แล้วเก็บในบันทึกนั้น ยังไม่มีเก็บกับแถวเลขไมล์ — ไม่สำเร็จคืนค่าเดิม */
+async function mlSaveDriver(key, name){
+  const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
+  if(!mlCanEdit(date)){ renderMileageTab(); return; }
+  const v = vehicles.find(x=>x.label===label); if(!v) return;
+  if(name && mlLeaveOf(name, date)){ showAlertModal('"'+name+'" ลางานในวันนี้ — เลือกผู้ขับคนอื่น'); mlRefreshVehCells(key); return; }
+  const log = ec1wFindLog(label, date);
+  const oldLog = log ? log.driver : null, oldOwn = vehicleDrivers[key];
+  if(name===(log ? String(log.driver||'') : (oldOwn||''))){ mlRefreshVehCells(key); return; }
+  mlSaveState[key] = 'saving';
+  if(log){ log.driver = name; delete vehicleDrivers[key]; }
+  else if(name && name!==vdRegisterDriver(v, date)) vehicleDrivers[key] = name;
+  else delete vehicleDrivers[key];
+  mlRefreshVehCells(key); mlRefreshRow(key);
+  let ok = true;
+  if(log){
+    try{
+      await apiPost('update', 'machinery_logs', machineryLogToApi(log));
+      if(oldOwn) ok = await __saveMileageEntry(label, date);
+    }catch(err){
+      console.error('บันทึกผู้ขับไม่สำเร็จ', err);
+      showAlertModal('บันทึกผู้ขับไม่สำเร็จ: ' + err.message + '\nกรุณาลองใหม่อีกครั้ง');
+      ok = false;
+    }
+  } else ok = await __saveMileageEntry(label, date);
+  if(ok===false){
+    if(log) log.driver = oldLog;
+    if(oldOwn) vehicleDrivers[key] = oldOwn; else delete vehicleDrivers[key];
+  } else if(vdDraftDate===date && vdDraft[label]){   // มีร่างค้างในแท็บใช้รถรายวัน : ให้ผู้ขับตรงกัน
+    vdDraft[label].driver = mlDriver(v, date);
+  }
+  mlSaveState[key] = ok===false ? 'fail' : 'ok';
+  mlRefreshVehCells(key); mlRefreshRow(key);
+  renderVehDay(); renderMachinery();
 }
 function mlRowHtml(v, date, canEdit){
   const key = v.label+'|'+date, c = mlCalc(v, date);
   const dist = vehIsDistrict(v);
   const inCls = c.flag ? (c.flag[0]==='b' ? ' ml-bad' : ' ml-warn') : '';
   const last = mileagePrevRecorded(v.label, date);
-  const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}" placeholder="${esc(mlUnit(v))}"${canEdit?'':' disabled'}`;
-  const endIn = `<input class="ml-in${inCls}" ${attrs} value="${esc(c.raw==null?'':c.raw)}">`;
+  const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}"${canEdit?'':' disabled'}`;
+  const field = (cls, val, label)=>`<div class="ml-field"><input class="ml-in${cls}" ${attrs} value="${esc(val==null?'':val)}" aria-label="${esc(label+' '+vehicleShortName(v.label))}"><span>${esc(mlUnit(v))}</span></div>`;
+  const endIn = field(inCls, c.raw, 'เลขไมล์วันนี้');
   const meter = (dist || c.start!=null)   // เครื่องจักรแขวง: มีช่องไมล์ตั้งต้น (ทำงานที่หมวดอื่นมาก่อน)
-    ? `<label class="ml-pair"><span>ตั้งต้น</span><input class="ml-in ml-start" ${attrs} value="${esc(c.start==null?'':c.start)}"></label><label class="ml-pair"><span>วันนี้</span>${endIn}</label>`
-    : endIn;
-  return `<tr data-mlk="${esc(key)}"${dist?' class="ml-dist"':''}>
-    <td data-ml="veh">${mlVehCellHtml(v, date)}</td>
-    <td class="n hide-s" data-ml="prev">${last?esc(fmtNum(last.val,0))+'<small style="display:block;color:var(--ink-600);font-size:11.5px;">'+esc(fmtDate(last.date))+'</small>':'—'}</td>
-    <td class="n">${meter}</td>
-    <td class="ml-rtd" data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</td>
-    <td data-ml="st">${c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:''}${mlStatusHtml(key, c.filled)}</td>
-  </tr>`;
+    ? `<label class="ml-pair">ตั้งต้น${field(' ml-start', c.start, 'เลขไมล์ตั้งต้น')}</label><label class="ml-pair">วันนี้${endIn}</label>`
+    : `<span class="ml-mlabel">วันนี้</span>${endIn}`;
+  return `<div class="ml-row ${mlState(key, c).cls}${dist?' ml-dist':''}" data-mlk="${esc(key)}">
+    <div data-ml="veh">${mlVehCellHtml(v, date)}</div>
+    <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(fmtNum(last.val,0))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
+    <div class="ml-now">${meter}</div>
+    <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
+    <div class="ml-status" data-ml="st">${mlStatusHtml(key, c)}</div>
+  </div>`;
 }
 function renderMileageTab(){
   const wrap = document.getElementById('ml-wrap');
@@ -7452,7 +7556,7 @@ function renderMileageTab(){
   if(lab) lab.textContent = 'วัน'+['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dt.getDay()]+' '+fmtDate(date)+(hol?' · '+hol:'');
   if(!mlReady){
     wrap.innerHTML = '<div class="ml-empty">กำลังโหลดข้อมูล…</div>';
-    const b = document.getElementById('ml-add-bar'); if(b) b.style.display = 'none';
+    const b = document.getElementById('ml-add-block'); if(b) b.style.display = 'none';
     return;
   }
   const lock = mlLockKind(date), canEdit = mlCanEdit(date);
@@ -7462,8 +7566,8 @@ function renderMileageTab(){
     : !isAdmin() ? '<div class="ml-note">ดูอย่างเดียว — บัญชีนี้ไม่มีสิทธิ์แก้ไขงานเครื่องจักร</div>' : '';
   const rows = mlRowsFor(date);
   wrap.innerHTML = rows.length
-    ? `<table class="ml-tbl"><thead><tr><th>รถ / เครื่องจักร</th><th class="n hide-s">เลขไมล์ครั้งก่อน</th><th class="n">เลขไมล์วันนี้</th><th class="ml-rth">สายทางที่ปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</tbody></table>`
-    : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มรถ/เครื่องจักร" ด้านล่าง</div>';
+    ? `<div class="ml-cols"><span>รถ / เครื่องจักร</span><span class="r">ครั้งก่อน</span><span>วันนี้</span><span>สายทางที่ปฏิบัติงาน</span><span>สถานะ</span></div><div class="ml-list">${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</div>`
+    : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มลงตาราง" ด้านล่าง</div>';
   // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรแขวงขึ้นก่อน
   const shown = new Set(rows.map(v=>v.label));
   const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date) && mlIsVehicle(v));
@@ -7473,7 +7577,7 @@ function renderMileageTab(){
   if(sel) sel.innerHTML = '<option value="">เลือกรถ/เครื่องจักรที่จะเพิ่ม…</option>'
     + (dRest.length?'<optgroup label="เครื่องจักรแขวง">'+dRest.map(opt).join('')+'</optgroup>':'')
     + (oRest.length?'<optgroup label="ประจำหมวด / อื่นๆ">'+oRest.map(opt).join('')+'</optgroup>':'');
-  const bar = document.getElementById('ml-add-bar'); if(bar) bar.style.display = canEdit ? '' : 'none';
+  const bar = document.getElementById('ml-add-block'); if(bar) bar.style.display = canEdit ? '' : 'none';
 }
 function mlGo(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return;
@@ -7490,7 +7594,7 @@ function mlAddVehicle(){
   const ins = Array.from(document.querySelectorAll('#ml-wrap input.ml-in')).filter(i=>i.dataset.mlv===sel.value);
   if(ins[0]){ ins[0].scrollIntoView({block:'nearest', behavior:'smooth'}); ins[0].focus(); }
 }
-function mlFindRow(key){ return Array.from(document.querySelectorAll('#ml-wrap tr[data-mlk]')).find(r=>r.dataset.mlk===key); }
+function mlFindRow(key){ return Array.from(document.querySelectorAll('#ml-wrap .ml-row')).find(r=>r.dataset.mlk===key); }
 /* อัปเดตเฉพาะแถวเดียว (ไม่วาดทั้งตารางใหม่ เพื่อไม่ให้โฟกัสหลุดตอนกรอกคันถัดไป) */
 function mlRefreshRow(key){
   const tr = mlFindRow(key); if(!tr) return;
@@ -7501,7 +7605,9 @@ function mlRefreshRow(key){
   input.classList.toggle('ml-bad', !!c.flag && c.flag[0]==='b');
   input.classList.toggle('ml-warn', !!c.flag && c.flag[0]==='w');
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
-  set('st', (c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:'') + mlStatusHtml(key, c.filled));
+  set('st', mlStatusHtml(key, c));
+  const cls = mlState(key, c).cls;
+  ['done','warn','bad'].forEach(n=>tr.classList.toggle(n, n===cls));
 }
 function mlCommit(el){
   const label = el.dataset.mlv, date = el.dataset.mld, key = label+'|'+date;
@@ -7535,6 +7641,10 @@ document.getElementById('ml-wrap')?.addEventListener('change', function(e){
   if(!key || e.target.value==='') return;
   const r = getControlledRoutes()[Number(e.target.value)], list = mlRowList(key);
   if(r && list) mlSaveRoutes(key, list.concat([{route:r.routeNo, km:mlKmValue(r)}]));
+});
+document.getElementById('ml-wrap')?.addEventListener('change', function(e){
+  const key = e.target.dataset && e.target.dataset.mldrv;
+  if(key) mlSaveDriver(key, String(e.target.value||'').trim());
 });
 document.getElementById('ml-wrap')?.addEventListener('click', function(e){
   const btn = e.target.closest('[data-mlrdel]');
@@ -7903,6 +8013,7 @@ document.getElementById('nav-machinery').addEventListener('click', ()=>{
   ];
   const routesLoad = loadControlledRoutesCacheFromApi();   // เสร็จเมื่อไรเติมช่องสายทางเอง ไม่ต้องให้ตารางรอ
   const mileageReady = Promise.all(mileageLoads).then(()=>{ mlReady = true; renderMileageTab(); });
+  staffLoad.then(()=>mlRefreshVehCells());
   await Promise.all([
     staffLoad,
     mileageReady,
