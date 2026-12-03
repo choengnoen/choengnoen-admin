@@ -1317,6 +1317,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-rtx:hover{background:var(--danger-bg);color:var(--danger);}
   select.ml-rtadd{width:100%;height:36px;border:1px dashed var(--line);border-radius:9px;padding:0 8px;font-size:13.5px;background:#fff;color:var(--ink-600);font-family:inherit;}
   .ml-rtsrc{font-size:11.5px;color:var(--ink-600);margin:0 0 6px;}
+  .ml-rtwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4e0;color:#a3660a;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;}
+  .ml-rtwarn span{flex:1;min-width:140px;}
+  .ml-rtwarn button{border:1px solid #a3660a;background:#fff;color:#a3660a;border-radius:7px;min-height:32px;padding:0 12px;font:inherit;cursor:pointer;}
   .ml-status{padding-top:8px;}
   .ml-st{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--paper-100);color:var(--ink-600);}
   .ml-st.ok{background:var(--success-bg);color:var(--success);}
@@ -6083,6 +6086,13 @@ function dailyWorkOrderLocationsForVehicleDate(vehicle, date){
   const seen = new Set();
   return locs.filter(l=>{ const k=l.route+'|'+l.km+'|'+l.officeLabel; if(seen.has(k)) return false; seen.add(k); return true; });
 }
+/* สายทางในใบสั่งการของคัน/วัน ที่ยังไม่มีในรายการที่ลงไว้ (เทียบเฉพาะเลขสายทาง ไม่ดู กม.)
+   ยังไม่ได้ลงอะไรไว้ = ไม่ถือว่าไม่ตรง ; ลงเกินจากใบสั่งการได้ ; ใบสั่งการแบบสถานที่อื่น (ไม่มีเลขสายทาง) ไม่นำมาเทียบ */
+function routesMissingFromLog(vehicle, date, locations){
+  if(!(locations||[]).some(x=>x.route || x.km || x.officeLabel)) return [];
+  const have = new Set(locations.map(x=>String(x.route||'')));
+  return Array.from(new Set(dailyWorkOrderLocationsForVehicleDate(vehicle, date).map(x=>String(x.route||'')).filter(r=>r && !have.has(r))));
+}
 /* ใช้แสดงในแถว "🛣️ สายทาง" ของตาราง พ.1-03 — อ่านสายทางที่บันทึกไว้ใน EC1-W ของคัน/วันเดียวกันก่อน ถ้ายังไม่มีค่อยย้อนไปดูใบสั่งการรายวันของระบบรองที่ 2 แสดงเฉพาะหมายเลขสายทาง เช่น "3574" (ไม่มีคำนำหน้า "ทล.", ไม่แสดงรายการที่ไม่ได้เลือกจากฐานข้อมูลสายทางที่ควบคุม) หรือชื่อสถานที่ เช่น "ขท.เชิงเนิน" ถ้าเป็นรหัสสถานที่พิเศษ */
 /* สายทางที่ใช้เมื่อ EC 1-W ของคัน/วันนั้นยังไม่ระบุ : ที่ลงไว้ในแท็บ "ลงเลขไมล์" ก่อน ถ้าไม่มีค่อยดึงจากใบสั่งการรายวัน */
 function linkedLocationsForVehicleDate(vehicle, date){
@@ -6948,6 +6958,8 @@ function vdFlags(v, d, date){
     else if(!vdByHour(v) && !/^44-/.test(vehicleRegNo(v.label)) && dd.val>maxPerDay*gap) f.push(['w','มิเตอร์เพิ่ม '+fmtNum(dd.val,0)+' กม. สูงผิดปกติ','ไมล์ผิดปกติ']);
   }
   if(use && !d.locations.some(x=>x.route||x.km||x.officeLabel)) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
+  const miss = use ? routesMissingFromLog(v.label, date, d.locations) : [];
+  if(miss.length) f.push(['w','สายทางไม่ตรงใบสั่งการ (ใบสั่งการมี '+miss.map(r=>'ทล.'+r).join(', ')+')','สายทางไม่ตรง']);
   if(d.hrs.O>0 && !String(d.otherUnitCode||'').trim()) f.push(['w','มีชั่วโมง O แต่ยังไม่ระบุรหัสหน่วยงาน','ไม่มีรหัสหน่วย']);
   if(use && !String(d.driver||'').trim()) f.push(['w','ยังไม่ระบุผู้ขับ','ไม่มีผู้ขับ']);
   else if(use && approvedLeaveOnDate(String(d.driver).trim(), date)) f.push(['b','ผู้ขับ "'+String(d.driver).trim()+'" ลาในวันนี้ — แก้ชื่อเป็นคนขับแทน (หรือแก้ผู้เบิกใน พ.1-03)','ผู้ขับลา']);
@@ -7585,7 +7597,10 @@ function mlRouteCellHtml(v, date, canEdit){
     const opts = getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''} (${esc(mlKmSpan(r.ranges))})</option>`).join('');
     if(opts) add = `<select class="ml-rtadd no-print" data-mlradd="${esc(key)}" aria-label="เพิ่มสายทาง"><option value="">${list.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${opts}</select>`;
   }
-  return items + (src==='dwo' && list.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + add || '—';
+  /* ลงสายทางไว้เองแล้วใบสั่งการ (อาจเพิ่มทีหลัง) มีสายอื่น : เตือน ไม่แก้ทับเอง */
+  const miss = src==='dwo' ? [] : routesMissingFromLog(v.label, date, list);
+  const warn = miss.length ? `<div class="ml-rtwarn no-print"><span>⚠ ใบสั่งการระบุ ${esc(miss.map(r=>'ทล.'+r).join(', '))}</span>${canEdit?`<button type="button" data-mlruse="${esc(key)}">ใช้ตามใบสั่งการ</button>`:''}</div>` : '';
+  return items + (src==='dwo' && list.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + warn + add || '—';
 }
 /* วาดเฉพาะช่องสายทาง (ไม่แตะช่องเลขไมล์ที่กำลังพิมพ์อยู่) */
 function mlRefreshRoutes(key){
@@ -7623,7 +7638,7 @@ async function mlSaveRoutes(key, list){
     if(log) log.locations = oldLog;
     if(oldOwn) vehicleRoutes[key] = oldOwn; else delete vehicleRoutes[key];
   } else if(vdDraftDate===date && vdDraft[label]){   // มีร่างค้างในแท็บใช้รถรายวัน : ให้สายทางตรงกัน กันกดบันทึกแล้วทับของใหม่
-    vdDraft[label].locations = clean.map(x=>({route:x.route, km:x.km, officeLabel:x.officeLabel||''}));
+    vdDraft[label].locations = (clean.length ? clean : dailyWorkOrderLocationsForVehicleDate(label, date)).map(x=>({route:x.route, km:x.km, officeLabel:x.officeLabel||''}));
     vdDraft[label].linked = false;
   }
   mlSaveState[key] = ok===false ? 'fail' : 'ok';
@@ -7817,6 +7832,13 @@ document.getElementById('ml-wrap')?.addEventListener('change', function(e){
 document.getElementById('ml-wrap')?.addEventListener('change', function(e){
   const key = e.target.dataset && e.target.dataset.mldrv;
   if(key) mlSaveDriver(key, String(e.target.value||'').trim());
+});
+/* "ใช้ตามใบสั่งการ" : มี EC 1-W แล้ว เขียนสายทางจากใบสั่งการลงบันทึกนั้น ; ยังไม่มี ล้างค่าที่ลงเอง ให้ตามใบสั่งการต่อไป */
+document.getElementById('ml-wrap')?.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-mlruse]');
+  if(!btn) return;
+  const key = btn.dataset.mlruse, i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
+  mlSaveRoutes(key, ec1wFindLog(label, date) ? dailyWorkOrderLocationsForVehicleDate(label, date) : []);
 });
 document.getElementById('ml-wrap')?.addEventListener('click', function(e){
   const btn = e.target.closest('[data-mlrdel]');
