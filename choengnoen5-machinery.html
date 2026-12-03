@@ -1296,6 +1296,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-pop-row{display:flex;gap:8px;margin-bottom:10px;}
   .ml-pop select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
   #ml-pm{flex:1;min-width:0;}
+  .ml-pop-foot{display:flex;justify-content:flex-end;}
   /* แบบฟอร์มรายเดือนสำหรับพิมพ์ (A4 แนวตั้ง คันละ 1 แผ่น) */
   @page mlpage{size:A4 portrait;margin:0;}
   #print-mileage .mlp{width:210mm;height:296mm;overflow:hidden;box-sizing:border-box;padding:10mm 12mm;background:#fff;color:#000;font-family:'Sarabun',sans-serif;font-size:9.5pt;line-height:1.15;break-after:page;}
@@ -1541,7 +1542,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                   <select id="ml-pm" aria-label="เดือน"></select>
                   <select id="ml-py" aria-label="ปี พ.ศ."></select>
                 </div>
-                <button type="button" class="btn btn-primary" data-ic="print" onclick="mlPrintMonth()">พิมพ์</button>
+                <div class="ml-pop-foot"><button type="button" class="btn btn-primary" data-ic="print" onclick="mlPrintMonth()">พิมพ์</button></div>
               </div>
             </div>
           </div>
@@ -1569,7 +1570,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               รายงานการปฏิบัติงานของเครื่องจักร (EC1-W)
             </h2>
             <div class="toolbar">
-              <button class="btn btn-primary" data-ic="print" onclick="printMachinery()">พิมพ์แบบฟอร์ม EC1-W</button>
+              <button class="btn btn-primary btn-ic" data-ic="print" onclick="printMachinery()" data-tip="พิมพ์แบบฟอร์ม EC1-W"></button>
             </div>
           </div>
           <div class="toolbar" style="padding:14px 20px 0;flex-wrap:wrap;">
@@ -1599,7 +1600,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M5 17h-.5A2.5 2.5 0 0 1 2 14.5V13l3-5h9l3 4h2a2 2 0 0 1 2 2v3h-2"/></svg></span>
               ทะเบียนเครื่องจักร/ยานพาหนะ
             </h2>
-            <div class="toolbar"><div class="search-box" id="veh-search-box">🔍 <input id="veh-search" oninput="renderVehicles()" placeholder="ค้นหา..."></div><button class="btn btn-primary" data-ic="plus" onclick="openVehicleModal(null)">เพิ่มเครื่องจักร/รถ</button></div>
+            <div class="toolbar"><div class="search-box" id="veh-search-box">🔍 <input id="veh-search" oninput="renderVehicles()" placeholder="ค้นหา..."></div><button class="btn btn-primary btn-ic" data-ic="plus" onclick="openVehicleModal(null)" data-tip="เพิ่มเครื่องจักร/รถ"></button></div>
           </div>
           <div class="vb-board" id="veh-board"></div>
         </div>

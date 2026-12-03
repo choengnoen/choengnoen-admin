@@ -520,7 +520,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="modal-body">
           <div class="toolbar" style="margin-bottom:12px;justify-content:flex-end;">
             <select id="labor-cycle" onchange="renderLabor()"></select>
-            <span class="tb-sep"></span><button class="btn btn-ghost" data-ic="pen" style="box-sizing:border-box;height:29px;padding:0 12px;" onclick="openPayerModal()">แก้ไขผู้จ่ายเงิน / หมายเหตุ</button><button class="btn btn-primary" data-ic="print" onclick="printPaymentEvidence()">พิมพ์</button>
+            <span class="tb-sep"></span><button class="btn btn-ghost" data-ic="pen" style="box-sizing:border-box;height:29px;padding:0 12px;" onclick="openPayerModal()">แก้ไขผู้จ่ายเงิน / หมายเหตุ</button><button class="btn btn-primary btn-ic" data-ic="print" onclick="printPaymentEvidence()" data-tip="พิมพ์"></button>
           </div>
           <div class="table-wrap" id="labor-table-wrap">
             <!-- ฟอร์ม ง.3-26 แบบเดียวกับที่พิมพ์ (buildPaymentEvidenceSVG) -->
@@ -610,7 +610,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar no-print">
               <select id="ot-fy" data-fy onchange="renderOT()"></select>
-              <span class="tb-sep"></span><button class="btn btn-primary no-print" data-ic="plus" onclick="openOTModal()">ยื่นขออนุมัติ</button>
+              <span class="tb-sep"></span><button class="btn btn-primary btn-ic no-print" data-ic="plus" onclick="openOTModal()" data-tip="ยื่นขออนุมัติ"></button>
             </div>
           </div>
           <div class="table-wrap"><table id="ot-table"></table></div>
@@ -666,7 +666,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar no-print">
               <select id="util-fy-select" data-fy onchange="onUtilFyChange(this.value)"></select>
-              <span class="tb-sep"></span><button class="btn btn-primary" data-ic="plus" onclick="toggleUtilForm(true)">บันทึกบิลใหม่</button>
+              <span class="tb-sep"></span><button class="btn btn-primary btn-ic" data-ic="plus" onclick="toggleUtilForm(true)" data-tip="บันทึกบิลใหม่"></button>
             </div>
           </div>
           <div id="util-form-overlay" class="modal-overlay hidden no-print">
@@ -712,7 +712,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               คำนวนค่าน้ำประปา
             </h2>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button class="btn btn-primary no-print" data-ic="plus" onclick="toggleWaterForm(true)">บันทึกข้อมูลประจำเดือน</button>
+              <button class="btn btn-primary btn-ic no-print" data-ic="plus" onclick="toggleWaterForm(true)" data-tip="บันทึกข้อมูลประจำเดือน"></button>
               <button class="btn btn-ghost btn-ic no-print" data-ic="print" data-tip="พิมพ์รายงานค่าน้ำประปา" onclick="printWaterReport()"></button>
             </div>
           </div>

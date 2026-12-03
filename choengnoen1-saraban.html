@@ -342,10 +342,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .exec-pill.head{background:#d9f3ef;color:#0f766e;}
   .exec-pill.assist{background:#fef9c3;color:#a16207;}
   .exec-since{font-size:11px;color:var(--ink-400);margin-top:2px;}
-  tr.exec-grp td{background:var(--paper-100);font-size:12px;font-weight:700;color:var(--ink-600);padding:7px 14px;}
-  tr.exec-grp .btn{float:right;padding:3px 12px;font-size:11.5px;}
-  tr.exec-row td:first-child{box-shadow:inset 4px 0 0 #0f766e;}
-  tr.exec-row.assist td:first-child{box-shadow:inset 4px 0 0 #facc15;}
   .sd-acc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;}
   .sd-acc>summary{padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;background:var(--paper-100);list-style:none;}
   .sd-acc>summary::-webkit-details-marker{display:none;}
@@ -354,41 +350,12 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .sd-acc .acc-b{padding:14px 16px;}
   .exec-note{font-size:12.5px;color:var(--ink-600);background:var(--paper-100);border-left:3px solid var(--orange-600);border-radius:8px;padding:9px 12px;margin-bottom:12px;}
   .exec-empty{padding:26px;text-align:center;color:var(--ink-400);font-size:13px;}
-  /* ทะเบียนผู้บริหารแบบสองคอลัมน์: ซ้าย = หัวหน้าหมวด, ขวา = ผู้ช่วยหมวด */
-  .ec-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  .ec-col{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;min-width:0;}
-  .ec-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);}
-  .ec-col.head .ec-h{background:linear-gradient(90deg,#d9f3ef,#fff);box-shadow:inset 4px 0 0 #0f766e;}
-  .ec-col.assist .ec-h{background:linear-gradient(90deg,#fef9c3,#fff);box-shadow:inset 4px 0 0 #facc15;}
-  .ec-star{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex-shrink:0;}
-  .ec-col.head .ec-star{background:#0f766e;}
-  .ec-col.assist .ec-star{background:#facc15;color:#713f12;}
-  .ec-h h4{margin:0;font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;color:var(--ink-900);}
-  .ec-h .ec-cnt{font-size:11.5px;color:var(--ink-400);}
-  .ec-h .btn{margin-left:auto;padding:4px 12px;font-size:12px;}
-  .ec-b{padding:14px 14px 4px;}
-  .ec-tl{position:relative;padding-left:22px;}
-  .ec-tl:before{content:"";position:absolute;left:6px;top:10px;bottom:22px;border-left:2px solid var(--line);}
-  .ec-it{position:relative;margin-bottom:12px;}
-  .ec-it:before{content:"";position:absolute;left:-22px;top:14px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #b9b5a8;box-sizing:border-box;}
-  .ec-it.cur:before{background:var(--orange-600);border-color:#fff;box-shadow:0 0 0 3px var(--orange-600);}
-  .ec-dt{font-size:12px;color:var(--ink-400);font-weight:600;margin-bottom:4px;}
-  .ec-cd{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;}
-  .ec-col.head .ec-it.cur .ec-cd{background:#f0faf8;border-color:#a9ddd5;}
-  .ec-col.assist .ec-it.cur .ec-cd{background:#fefce8;border-color:#fde047;}
-  .ec-cd .ec-m{flex:1;min-width:0;}
-  .ec-cd .meta{font-size:12px;color:var(--ink-400);}
+  /* ฐานข้อมูลบุคลากร: ใช้โทนตารางเดียวกับทะเบียนคุมลา (reg-table reg-ov) */
   .exec-mini{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px;}
   .exec-mini:last-child{border-bottom:0;}
-  @media (max-width:760px){ .ec-cols{grid-template-columns:1fr;} }
-  .er-inline{padding:16px 20px 20px;}
-  /* หัวแท็บทะเบียนผู้บริหาร: ใช้สีเขียวหัวเป็ดของผู้บริหาร + ดาว + เส้นคั่นจากแท็บประเภทบุคลากร ให้เห็นว่าเป็นคนละหมวด */
-  #staff-tabs{align-items:center;}
-  #staff-tabs .tab[data-stafftab="exec"]{display:inline-flex;align-items:center;gap:6px;margin:6px 10px 6px 0;padding:6px 14px;border:1px solid #a9ddd5;border-radius:99px;background:#f0faf8;color:#0f766e;font-weight:600;position:relative;}
-  #staff-tabs .tab[data-stafftab="exec"]::before{content:'★';font-size:12px;}
-  #staff-tabs .tab[data-stafftab="exec"]::after{content:'';position:absolute;right:-11px;top:4px;bottom:4px;border-right:1px solid var(--line);}
-  #staff-tabs .tab[data-stafftab="exec"]:hover{background:#d9f3ef;}
-  #staff-tabs .tab[data-stafftab="exec"].active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 2px 6px rgba(15,118,110,.25);}
+  .reg-ov-group .btn{float:right;background:#fff;}
+  #er-body .exec-note{margin:12px 20px;}
+  #er-body .reg-table.reg-ov tbody tr{cursor:default;}
   .lr-stat-panel{background:var(--paper-100);border-radius:10px;padding:11px 14px;margin-top:4px;display:flex;flex-direction:column;gap:7px;}
   .lr-stat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .lr-stat-label{font-size:11px;color:var(--ink-400);font-weight:600;min-width:88px;}
@@ -614,7 +581,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <select id="complaint-route-filter" data-fy data-fy-label="สายทาง" onchange="renderComplaints()">
                 <option value="all">ทุกสาย</option>
               </select>
-              <button class="btn btn-primary" data-ic="plus" onclick="openAddComplaint()">เพิ่มคำร้องทุกข์</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openAddComplaint()" data-tip="เพิ่มคำร้องทุกข์"></button>
             </div>
           </div>
           <div class="table-wrap"><table>
@@ -650,20 +617,21 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar">
               <div class="search-box">🔍 <input id="staff-search" placeholder="ค้นหาชื่อ / ชื่อเล่น"></div>
+              <span class="tb-sep"></span>
               <button class="btn btn-ghost btn-ic" id="btn-staff-xlsx" data-ic="down" data-tip="ดาวน์โหลดรายชื่อเจ้าหน้าที่ปัจจุบัน (Excel)" aria-label="ดาวน์โหลดรายชื่อเจ้าหน้าที่ปัจจุบัน (Excel)" onclick="exportActiveStaffExcel()"></button>
-              <button class="btn btn-primary" data-ic="plus" onclick="openAddStaff()">เพิ่มเจ้าหน้าที่</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openAddStaff()" data-tip="เพิ่มเจ้าหน้าที่"></button>
             </div>
           </div>
-          <div class="tabs" id="staff-tabs">
-            <div class="tab active" data-stafftab="exec">ทะเบียนผู้บริหาร</div>
-            <div class="tab" data-stafftab="ข้าราชการ">ข้าราชการ</div>
-            <div class="tab" data-stafftab="ลูกจ้างประจำ">ลูกจ้างประจำ</div>
-            <div class="tab" data-stafftab="พนักงานราชการ">พนักงานราชการ</div>
-            <div class="tab" data-stafftab="ลูกจ้างชั่วคราว">ลูกจ้างชั่วคราว</div>
+          <div class="lr-filter no-print" id="staff-tabs">
+            <button type="button" class="lr-filter-btn active" data-stafftab="exec">ผู้บริหาร</button>
+            <button type="button" class="lr-filter-btn" data-stafftab="ข้าราชการ">ข้าราชการ</button>
+            <button type="button" class="lr-filter-btn" data-stafftab="ลูกจ้างประจำ">ลูกจ้างประจำ</button>
+            <button type="button" class="lr-filter-btn" data-stafftab="พนักงานราชการ">พนักงานราชการ</button>
+            <button type="button" class="lr-filter-btn" data-stafftab="ลูกจ้างชั่วคราว">ลูกจ้างชั่วคราว</button>
           </div>
-          <div id="er-body" class="er-inline"></div>
-          <div class="table-wrap table-wrap-scroll" id="staff-table-wrap"><table>
-            <thead><tr><th>ชื่อ-สกุล</th><th>ตำแหน่งทางราชการ</th><th>ประเภทบุคลากร</th><th>เบอร์โทรศัพท์</th><th>สถานะ</th></tr></thead>
+          <div id="er-body"></div>
+          <div class="table-wrap table-wrap-scroll" id="staff-table-wrap"><table class="reg-table reg-ov">
+            <thead><tr><th>ชื่อ-สกุล</th><th>ตำแหน่งทางราชการ</th><th>ประเภทบุคลากร</th><th>เบอร์โทรศัพท์</th><th>สถานะ</th><th></th></tr></thead>
             <tbody id="staff-body"></tbody>
           </table></div>
           <div class="legend-block" id="staff-foot-block">
@@ -685,7 +653,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <div class="search-box">🔍 <input id="lr-approved-search" placeholder="ค้นหาชื่อผู้ลา" oninput="renderLeaveRequestList()"></div>
               <span class="tb-sep"></span>
               <button class="btn btn-ghost btn-ic" data-ic="cal" data-tip="วันหยุดนักขัตฤกษ์" onclick="openHolidayModal()"></button>
-              <button class="btn btn-primary" data-ic="plus" onclick="openLeaveModal()">บันทึกข้อมูลการลา</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openLeaveModal()" data-tip="บันทึกข้อมูลการลา"></button>
             </div>
           </div>
           <div class="lr-filter no-print" id="lr-filter-bar"></div>
@@ -886,7 +854,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <div class="search-box" style="position:relative;min-width:210px;">🔍 <input id="reg-name" placeholder="ค้นหาพนักงาน" autocomplete="off" oninput="__filterRegNameSuggest()" onchange="renderRegistry()" onfocus="this.select()" onclick="this.select()"><div id="reg-name-suggest" class="ac-suggest hidden"></div></div>
               <span class="tb-sep"></span>
               <button class="btn btn-ghost btn-ic" data-ic="calq" data-tip="ค้นหาช่วงวันที่" onclick="openLeaveRangeModal()"></button>
-              <button class="btn btn-primary" data-ic="print" onclick="printRegistry()">พิมพ์ จ.3-03</button>
+              <button class="btn btn-primary btn-ic" data-ic="print" onclick="printRegistry()" data-tip="พิมพ์ จ.3-03"></button>
             </div>
           </div>
           <div id="registry-onscreen"></div>
@@ -1911,16 +1879,16 @@ function ptypeBadge(ptype){
   return `<div class="p-avatar" style="background:${b.bg};" title="${esc(ptype)}">${b.svg}</div>`;
 }
 
-const STAFF_TAB_LABELS = {exec:'ทะเบียนผู้บริหาร', 'ข้าราชการ':'ข้าราชการ', 'ลูกจ้างประจำ':'ลูกจ้างประจำ', 'พนักงานราชการ':'พนักงานราชการ', 'ลูกจ้างชั่วคราว':'ลูกจ้างชั่วคราว'};
+const STAFF_TAB_LABELS = {exec:'ผู้บริหาร','ข้าราชการ':'ข้าราชการ', 'ลูกจ้างประจำ':'ลูกจ้างประจำ', 'พนักงานราชการ':'พนักงานราชการ', 'ลูกจ้างชั่วคราว':'ลูกจ้างชั่วคราว'};
 function renderStaffTabCounts(){
   document.querySelectorAll('#staff-tabs [data-stafftab]').forEach(t=>{
     const key = t.dataset.stafftab;
     const label = STAFF_TAB_LABELS[key] || key;
-    if(key==='exec'){ t.textContent = label; return; } // แท็บทะเบียนผู้บริหาร ไม่แสดงจำนวน
-    const count = key==='all' ? activeStaff().length
+    const count = key==='exec' ? ['head','assist'].filter(r=>execHolderAt(r)).length
+      : key==='all' ? activeStaff().length
       : key==='ลูกจ้างชั่วคราว' ? staff.filter(s=>s.ptype===key && s.status==='ok').length
       : staff.filter(s=>s.ptype===key && s.status!=='retired').length;
-    t.textContent = `${label} (${count})`;
+    t.innerHTML = `${esc(label)} <span class="n">${count}</span>`;
   });
 }
 const PTYPE_ORDER = ['ข้าราชการ','ลูกจ้างประจำ','พนักงานราชการ','ลูกจ้างชั่วคราว'];
@@ -1957,19 +1925,20 @@ function renderStaff(){
   const rowHTML = (i)=>{
     const s = staff[i];
     const eRole = execRoleOfStaff(s);
-    return `<tr class="${eRole?'exec-row '+eRole:''}" style="cursor:pointer;" ondblclick="openStaffDetail(${i})" title="ดับเบิ้ลคลิกเพื่อดูรายละเอียด">
-      <td><div class="person">${ptypeBadge(s.ptype)}<div><div class="p-name">${esc(s.name)}</div>${s.nickname?`<div class="p-sub">(${esc(s.nickname)})</div>`:''}</div></div></td>
+    return `<tr class="${s.status==='resigned'||s.status==='retired'?'reg-ov-former':''}" ondblclick="openStaffDetail(${i})" title="ดับเบิ้ลคลิกเพื่อดูรายละเอียด">
+      <td><b>${esc(s.name)}</b>${eRole?` <span class="p-sub">${EXEC_ROLE_SHORT[eRole]}</span>`:''}${s.nickname?`<div class="p-sub">(${esc(s.nickname)})</div>`:''}</td>
       <td>${s.role?esc(s.role):'<span style="color:var(--ink-400);font-size:12.5px">ยังไม่ระบุ</span>'}${s.duty?` <span class="pill pill-warn" style="font-size:10.5px;"${__isGuard(s)?` title="จ้างรวมวันเสาร์${s.dutyStart?' ตั้งแต่ '+fmtDate(s.dutyStart):''}"`:''}>ปฏิบัติหน้าที่${esc(s.duty)}${__isGuard(s)?' (ส.)':''}</span>`:''}${s.dutyNote?` <span class="pill pill-neutral" style="font-size:10.5px;">${esc(s.dutyNote)}</span>`:''}${(()=>{const el=__leaveEligibleDate(s); if(!el || TODAY.toISOString().slice(0,10)>=el) return ''; return ` <span class="pill pill-danger" style="font-size:10.5px;" title="ยังไม่มีสิทธิ์ลาถึง ${fmtDate(el)}">🔒 ทดลองงาน</span>`;})()}${(()=>{const ri=__retirementInfo(s); if(!ri || s.status!=='ok') return ''; return ri.status==='overdue' ? ` <span class="pill pill-danger" style="font-size:10.5px;" title="ครบกำหนดเกษียณอายุเมื่อ ${fmtDate(ri.date)}">⏳ ถึงกำหนดเกษียณ</span>` : ` <span class="pill pill-warn" style="font-size:10.5px;" title="ครบกำหนดเกษียณอายุ ${fmtDate(ri.date)}">⏳ ใกล้เกษียณอายุ</span>`;})()}</td>
       <td><span class="pill pill-neutral">${esc(s.ptype)}</span></td>
       <td style="white-space:nowrap;">${s.phone?esc(__fmtPhone(s.phone)):''}</td>      <td>${__staffStatusPill(s)}</td>
+      <td><button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="right" data-tip="ดูรายละเอียด" onclick="openStaffDetail(${i})"></button></td>
     </tr>`;
   };
   if(execIdx.length){
-    html += `<tr class="exec-grp"><td colspan="5">ผู้บริหารหมวด<button type="button" class="btn btn-ghost" onclick="openExecReg()">ทะเบียนผู้บริหาร</button></td></tr>` + execIdx.map(rowHTML).join('');
-    if(restIdx.length) html += `<tr class="exec-grp"><td colspan="5">เจ้าหน้าที่ (${restIdx.length})</td></tr>`;
+    html += `<tr class="reg-ov-group first"><td colspan="6">ผู้บริหารหมวด<span>${execIdx.length} คน</span><button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="hist" data-tip="ทะเบียนผู้บริหาร" onclick="openExecReg()"></button></td></tr>` + execIdx.map(rowHTML).join('');
+    if(restIdx.length) html += `<tr class="reg-ov-group"><td colspan="6">เจ้าหน้าที่<span>${restIdx.length} คน</span></td></tr>`;
   }
   html += restIdx.map(rowHTML).join('');
-  body.innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:20px;">ไม่พบรายการ</td></tr>';
+  body.innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:var(--ink-400);padding:20px;">ไม่พบรายการ</td></tr>';
   document.getElementById('staff-foot').textContent = `ปฏิบัติงาน ${activeStaff().length} · ลาออก ${staff.length-activeStaff().length} (คงข้อมูลไว้ตรวจสอบ) · ทั้งหมด ${staff.length} คน` + (isAdmin()?' · โหมดแก้ไข: เปิด':' · โหมดแก้ไข: ปิด (ดูอย่างเดียว)');
 }
 
@@ -2113,7 +2082,7 @@ function execRoleCellHTML(s, role){
   return __execPill(role) + (t ? `<div class="exec-since">ตั้งแต่ ${__fmtDateBE(t.startDate)}</div>` : '');
 }
 
-/* ---------- ทะเบียนผู้บริหาร: สองคอลัมน์ (หัวหน้าหมวด | ผู้ช่วยหมวด) แสดงในแท็บแรกของฐานข้อมูลบุคลากร ---------- */
+/* ---------- ทะเบียนผู้บริหาร: ตารางแบ่งกลุ่ม (หัวหน้าหมวด / ผู้ช่วยหมวด) แสดงในแท็บแรกของฐานข้อมูลบุคลากร ---------- */
 function openExecReg(){
   document.getElementById('staff-search').value = '';
   document.querySelectorAll('[data-stafftab]').forEach(x=>x.classList.toggle('active', x.dataset.stafftab==='exec'));
@@ -2121,28 +2090,30 @@ function openExecReg(){
 }
 function renderExecReg(){
   const admin = isAdmin();
-  const col = r => {
+  const group = (r, gi) => {
     const list = execTermsOfRole(r);
-    const items = list.map(t=>{
+    const rows = list.map(t=>{
       const s = execStaffOf(t), cur = execIsActive(t);
       const name = s ? s.name : (t.staffName || '—');
-      return `<div class="ec-it ${cur?'cur':''}">
-        <div class="ec-dt">${__fmtDateBE(t.startDate)} – ${t.endDate ? __fmtDateBE(t.endDate) : 'ปัจจุบัน'}</div>
-        <div class="ec-cd">${s ? ptypeBadge(s.ptype) : ''}<div class="ec-m"><div style="font-weight:600;">${esc(name)} ${cur?'<span class="pill pill-ok">ปัจจุบัน</span>':''}</div>
-          <div class="meta">ดำรงตำแหน่ง ${execDuration(t.startDate, t.endDate)}${s && s.status==='resigned' ? ' · ลาออก' : ''}${s && s.status==='retired' ? ' · เกษียณอายุ' : ''}</div>
-          ${t.ref ? `<div class="meta">${esc(t.ref)}</div>` : ''}</div>
-          ${admin ? `<button type="button" class="btn btn-ghost" style="padding:3px 12px;font-size:12px;" onclick="openExecTerm('${esc(t.id)}')">แก้ไข</button>` : ''}</div>
-      </div>`;
+      const left = s && s.status==='resigned' ? 'ลาออก' : s && s.status==='retired' ? 'เกษียณอายุ' : '';
+      return `<tr class="${cur?'':'reg-ov-former'}">
+        <td><b>${esc(name)}</b>${left?` <span class="p-sub">${left}</span>`:''}</td>
+        <td>${__fmtDateBE(t.startDate)} – ${t.endDate ? __fmtDateBE(t.endDate) : 'ปัจจุบัน'}</td>
+        <td>${execDuration(t.startDate, t.endDate)}</td>
+        <td>${t.ref ? esc(t.ref) : '—'}</td>
+        <td>${cur ? '<span class="pill pill-ok">ปัจจุบัน</span>' : t.startDate>__todayISO() ? '<span class="pill pill-warn">ยังไม่เริ่ม</span>' : '<span class="pill pill-neutral">สิ้นสุดวาระ</span>'}</td>
+        <td>${admin ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="pen" data-tip="แก้ไข" onclick="openExecTerm('${esc(t.id)}')"></button>` : ''}</td>
+      </tr>`;
     }).join('');
-    return `<section class="ec-col ${r}">
-      <div class="ec-h"><span class="ec-star">${r==='head'?'★':'☆'}</span><div><h4>${EXEC_ROLE_NAME[r]}</h4><div class="ec-cnt">${list.length} วาระ</div></div>
-        ${admin ? `<button type="button" class="btn btn-primary" onclick="openExecTerm(null,'${r}')">＋ แต่งตั้ง</button>` : ''}</div>
-      <div class="ec-b">${items ? `<div class="ec-tl">${items}</div>` : `<div class="exec-empty">ยังไม่มีข้อมูลวาระ${admin ? ' — กด "แต่งตั้ง" เพื่อบันทึกวาระแรก' : ''}</div>`}</div>
-    </section>`;
+    return `<tr class="reg-ov-group${gi?'':' first'}"><td colspan="6">${EXEC_ROLE_NAME[r]}<span>${list.length} วาระ</span>${admin ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="plus" data-tip="แต่งตั้ง" onclick="openExecTerm(null,'${r}')"></button>` : ''}</td></tr>`
+      + (rows || '<tr><td colspan="6" class="exec-empty">ยังไม่มีข้อมูลวาระ</td></tr>');
   };
   document.getElementById('er-body').innerHTML = `
     ${execTermsLoaded ? '' : '<div class="exec-note">ยังโหลดทะเบียนผู้บริหารจากฐานข้อมูลกลางไม่ได้ (ตรวจสอบว่าเผยแพร่กฎ Firestore ฉบับล่าสุดแล้ว และอินเทอร์เน็ตปกติ) แล้วรีเฟรชหน้านี้</div>'}
-    <div class="ec-cols">${col('head')}${col('assist')}</div>`;
+    <div class="table-wrap"><table class="reg-table reg-ov">
+      <thead><tr><th>ชื่อ-สกุล</th><th>ช่วงดำรงตำแหน่ง</th><th>ระยะเวลา</th><th>คำสั่งที่</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody>${group('head',0)}${group('assist',1)}</tbody>
+    </table></div>`;
 }
 
 /* ---------- ฟอร์มแต่งตั้ง / แก้ไขวาระ ---------- */

@@ -862,7 +862,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="toolbar">
             <select id="insp-month" onchange="renderInspect()"></select>
             <button class="btn btn-ghost" id="insp-items-btn" data-ic="pen" style="display:none" onclick="openInspectItems()">รายการตรวจ</button>
-            <button class="btn btn-primary" data-ic="print" onclick="printInspect()">พิมพ์</button>
+            <button class="btn btn-primary btn-ic" data-ic="print" onclick="printInspect()" data-tip="พิมพ์"></button>
           </div>
         </div>
         <div id="insp-body"></div>
@@ -875,7 +875,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="toolbar">
               <select id="report-fy" data-fy onchange="renderSummaryReport()"></select>
               <select id="report-month" onchange="renderSummaryReport()"></select>
-              <button class="btn btn-primary" data-ic="print" onclick="printExecReport()">พิมพ์รายงานภาพรวม</button>
+              <button class="btn btn-primary btn-ic" data-ic="print" onclick="printExecReport()" data-tip="พิมพ์รายงานภาพรวม"></button>
             </div>
           </div>
           <div style="padding:18px 20px;font-size:13px;color:var(--ink-600);line-height:1.7;">
@@ -903,7 +903,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>
               ระบบควบคุมการเข้าใช้งาน<span class="presence-chip" id="presence-chip" style="display:none"></span>
             </h2>
-            <div class="toolbar"><button class="btn btn-primary" id="btn-add-user" data-ic="plus" style="display:none" onclick="openUserModal(null)">เพิ่มผู้ใช้งาน</button></div>
+            <div class="toolbar"><button class="btn btn-primary btn-ic" id="btn-add-user" data-ic="plus" style="display:none" onclick="openUserModal(null)" data-tip="เพิ่มผู้ใช้งาน"></button></div>
           </div>
           <div class="um-ms">
             <div class="um-list-wrap">

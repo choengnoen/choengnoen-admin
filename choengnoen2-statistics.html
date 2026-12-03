@@ -1219,7 +1219,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
           <button type="button" class="icb" id="dwc-cal-btn" onclick="openDwCal()" title="ปฏิทินภาพรวมการตรวจใบสั่งการรายเดือน" aria-label="ปฏิทินภาพรวมการตรวจ" data-ic="calchk"></button>
         </div>
-        <button type="button" class="btn btn-primary" id="nav-add-btn" data-ic="plus" onclick="toggleDailyForm()">บันทึกใบสั่งการ</button>
+        <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="toggleDailyForm()" data-tip="บันทึกใบสั่งการ"></button>
         <button class="btn btn-primary hidden" id="rollup-commit-btn" style="flex:none;white-space:nowrap;" onclick="commitRollupToActual()">ปิดยอดเดือนนี้</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act-bmm" data-ic="plus" onclick="openBmmForm()">บันทึกแผน/ผลรายเดือน</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act-crews" data-ic="plus" onclick="openCrewModal(null)">เพิ่มชุดทำงาน</button>
@@ -1328,7 +1328,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="toolbar">
               <select id="enc-fy" data-fy onchange="renderEnc()"></select>
 <div class="search-box">🔍 <input id="enc-search" placeholder="ค้นหาชื่อผู้รุกล้ำ / กม."></div>
-              <button class="btn btn-primary" data-ic="plus" onclick="toggleEncForm()">บันทึกรายใหม่</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="toggleEncForm()" data-tip="บันทึกรายใหม่"></button>
             </div>
           </div>
           <div id="enc-form-overlay" class="modal-overlay hidden no-print">
@@ -1406,7 +1406,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <span class="tb-sep"></span>
               <div class="search-box" data-tip="ค้นหา">🔍 <input id="ct-search" placeholder="ค้นหาเลขที่สัญญา / โครงการ / สายทาง / ผู้รับจ้าง"></div>
               <button class="btn btn-ghost btn-ic" data-ic="down" data-tip="ส่งออก CSV (ให้เครื่องมือแผนที่)" onclick="exportContractsCsv()"></button>
-              <button class="btn btn-primary" data-ic="plus" onclick="openContractForm(null)">เพิ่มสัญญา</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openContractForm(null)" data-tip="เพิ่มสัญญา"></button>
             </div>
           </div>
           <div id="ct-form-overlay" class="modal-overlay hidden no-print">
@@ -2086,7 +2086,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="toolbar">
               <select id="em-fy" data-fy onchange="renderEm()"></select>
 <div class="search-box">🔍 <input id="em-search" placeholder="ค้นหาตำแหน่ง / ประเภทเหตุ"></div>
-              <button class="btn btn-primary" data-ic="plus" onclick="toggleEmForm()">แจ้งเหตุฉุกเฉิน</button>
+              <button class="btn btn-primary btn-ic" data-ic="plus" onclick="toggleEmForm()" data-tip="แจ้งเหตุฉุกเฉิน"></button>
             </div>
           </div>
           <div id="em-form-overlay" class="modal-overlay hidden no-print">
