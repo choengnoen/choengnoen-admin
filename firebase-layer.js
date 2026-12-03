@@ -1299,6 +1299,7 @@
         s.created = {};
         docs.forEach(function (d) { s.created[d.id] = d.get('_c') || 0; });
         s.rows = docs.map(function (d) { return toRow(table, d.data()); });
+        s.pending = new Set(docs.filter(function (d) { return d.metadata.hasPendingWrites; }).map(function (d) { return d.id; }));
         if (!s.firstDone) {
           // รอข้อมูลล่าสุดจากเซิร์ฟเวอร์ก่อน (กันหน้าเว็บวาดจากแคชเก่า) — ถ้าออฟไลน์เกิน 4 วินาทีค่อยใช้แคชในเครื่องแทน
           if (!snap.metadata.fromCache) done();
@@ -1335,6 +1336,8 @@
   // อ่านจากแคชในหน่วยความจำทันที (ต้องเคย apiGet ตารางนั้นมาก่อน) — ไม่รอเน็ต
   FBL.rows = function (table) { return subs[table] ? clone(subs[table].rows) : []; };
   FBL.loaded = function (table) { return !!(subs[table] && subs[table].firstDone); };
+  // รายการนี้ยังค้างอยู่ในเครื่อง (ยังไม่ถึงเซิร์ฟเวอร์) หรือไม่ — ต้องเคย apiGet ตารางนั้นมาก่อน
+  FBL.isPending = function (table, id) { return !!(id && subs[table] && subs[table].pending && subs[table].pending.has(docKey(id))); };
   // อนุมัติ/ไม่อนุมัติใบลา (ผู้เข้าหน้าหลักได้) — แตะเฉพาะฟิลด์การอนุมัติ ไม่แก้ข้อมูลลาอื่น + บันทึกประวัติในคำสั่งเดียวกัน
   // approval: '' (ใบลาเดิมก่อนมีระบบอนุมัติ) | 'pending' | 'approved' | 'rejected'
   FBL.canApproveLeave = function () { return FBL.can('main'); };

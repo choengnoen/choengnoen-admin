@@ -1279,7 +1279,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-bar input[type=date],.ml-bar input[type=month],.ml-bar select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:#fff;color:var(--ink-900);font-family:inherit;}
   .ml-note{margin:14px 20px 0;padding:10px 14px;border-radius:9px;font-size:13px;background:var(--paper-100);color:var(--ink-600);border:1px solid var(--line);}
   .ml-note.lock{background:#fff4e0;border-color:#e2a03f;color:#7a4b06;}
-  .ml-cols,.ml-row{display:grid;grid-template-columns:minmax(190px,1.1fr) 112px 160px minmax(270px,1.6fr) 112px;column-gap:16px;}
+  .ml-cols,.ml-row{display:grid;grid-template-columns:minmax(190px,1.1fr) 112px 160px minmax(250px,1.6fr) 126px;column-gap:16px;}
   .ml-cols{background:var(--paper-100);border-radius:9px 9px 0 0;border-bottom:2px solid #c9ced6;padding:9px 14px 9px 18px;font-size:13px;font-weight:700;color:var(--ink-600);}
   .ml-cols .r{text-align:right;}
   .ml-list{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;}
@@ -1303,8 +1303,21 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-field{display:flex;align-items:center;height:44px;border:2px solid #c9ced6;border-radius:10px;background:#fff;overflow:hidden;}
   .ml-field:focus-within{border-color:var(--orange-500);box-shadow:0 0 0 3px rgba(240,122,31,.18);}
   .ml-field input.ml-in{flex:1;min-width:0;width:100%;height:100%;border:0;border-radius:0;outline:0;box-shadow:none;margin:0;padding:0 8px;text-align:right;font-family:inherit;font-size:19px;font-weight:700;color:var(--ink-900);background:transparent;}
-  .ml-field span{height:100%;display:flex;align-items:center;padding:0 10px;background:var(--paper-100);font-size:13px;color:var(--ink-600);}
+  .ml-field>span:not(.emj){height:100%;display:flex;align-items:center;padding:0 10px;background:var(--paper-100);font-size:13px;color:var(--ink-600);}
   .ml-field input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
+  /* สถานะการบันทึกของแต่ละช่อง : ok = ถึงฐานข้อมูลแล้ว · busy = กำลังบันทึก · off = รอเน็ต · fail = ไม่สำเร็จ */
+  .ml-field>b{display:none;flex:none;padding-left:8px;font-size:16px;}
+  .ml-field.ok,.ml-rt.ok{border-color:var(--success);background:var(--success-bg);}
+  .ml-field.busy,.ml-rt.busy{border-color:#1d4f86;}
+  .ml-field.off,.ml-rt.off{border-color:#e2a03f;background:#fff4e0;}
+  .ml-field.fail,.ml-rt.fail{border-color:var(--danger);background:var(--danger-bg);}
+  .ml-field.ok>b,.ml-field.busy>b,.ml-field.off>b,.ml-field.fail>b{display:block;}
+  .ml-field.ok:focus-within{border-color:var(--orange-500);}
+  .ml-field.ok>b,.ml-rt.ok>b{color:var(--success);}
+  .ml-field.busy>b,.ml-rt.busy>b{color:#1d4f86;}
+  .ml-field.off>b,.ml-rt.off>b{color:#a3660a;}
+  .ml-field.fail>b,.ml-rt.fail>b{color:var(--danger);}
+  .ml-rt>b{flex:none;font-size:16px;}
   .ml-field:has(input.ml-bad){border-color:var(--danger);background:var(--danger-bg);}
   .ml-field:has(input.ml-warn){border-color:#e2a03f;background:#fff4e0;}
   .ml-pair{display:block;font-size:12px;color:var(--ink-600);}
@@ -1320,11 +1333,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-rtwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4e0;color:#a3660a;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;}
   .ml-rtwarn span{flex:1;min-width:140px;}
   .ml-rtwarn button{border:1px solid #a3660a;background:#fff;color:#a3660a;border-radius:7px;min-height:32px;padding:0 12px;font:inherit;cursor:pointer;}
-  .ml-status{padding-top:8px;}
-  .ml-st{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--paper-100);color:var(--ink-600);}
+  .ml-status{display:flex;flex-direction:column;gap:5px;}
+  .ml-st{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;box-sizing:border-box;border:0;margin:0;padding:3px 9px;border-radius:99px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;text-align:left;background:var(--paper-100);color:var(--ink-600);}
+  .ml-st i{font-style:normal;font-weight:400;}
   .ml-st.ok{background:var(--success-bg);color:var(--success);}
-  .ml-st.warn{background:#fff4e0;color:#a3660a;}
+  .ml-st.busy{background:#d8e6f6;color:#1d4f86;}
+  .ml-st.off{background:#fff4e0;color:#a3660a;}
   .ml-st.fail{background:var(--danger-bg);color:var(--danger);}
+  button.ml-st{cursor:pointer;min-height:32px;border:1px solid var(--danger);}
   .ml-msg{margin-top:5px;font-size:12px;font-weight:600;line-height:1.3;color:#a3660a;}
   .ml-msg.b{color:var(--danger);}
   .ml-mlabel{display:none;}
@@ -1334,11 +1350,12 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .ml-list{border-top:1px solid var(--line);border-radius:9px;}
     .ml-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"veh status" "prev now" "route route";row-gap:12px;}
     .ml-row>[data-ml="veh"]{grid-area:veh;}
-    .ml-status{grid-area:status;text-align:right;padding-top:0;}
+    .ml-status{grid-area:status;justify-self:end;align-self:start;width:132px;}
     .ml-prev{grid-area:prev;text-align:left;}
     .ml-now{grid-area:now;}
     .ml-row>[data-ml="route"]{grid-area:route;}
     .ml-mlabel{display:block;font-size:12px;font-weight:400;color:var(--ink-400);}
+    .ml-field>b{display:none !important;}   /* ช่องแคบ : ดูสถานะจากสีกรอบและป้าย ไม่ให้ตัวเลขถูกตัด */
     #ml-add-block .ml-bar{width:100%;margin-left:0;}
     #ml-add-sel{width:100%;}
   }
@@ -3839,6 +3856,7 @@ async function loadFuelSettingsFromApi(){
 }
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
+let vehicleMileageSavedAt = {};   // key เดียวกัน -> เวลาที่บันทึกแถวนั้นล่าสุด (lastUpdated) ใช้แสดงในสถานะแท็บ "ลงเลขไมล์"
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
 let vehicleDrivers = {};          // key เดียวกัน -> ผู้ขับที่เปลี่ยนจากแท็บ "ลงเลขไมล์" (ใช้เมื่อยังไม่มี EC 1-W ของวันนั้น)
 let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
@@ -3858,6 +3876,7 @@ async function loadVehicleMileageFromApi(){
       if(hasDriver) vehicleDrivers[key] = r.driver;
       if(!((hasStart || hasRoutes || hasDriver) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
+      vehicleMileageSavedAt[key] = r.lastUpdated;
     });
   }catch(err){
     console.error('โหลดเลขไมล์จากฐานข้อมูลกลางไม่สำเร็จ', err);
@@ -3893,6 +3912,7 @@ async function __saveMileageEntryNow(vehicle, date){
     const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes, driver };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
+    if(saved && saved.lastUpdated) vehicleMileageSavedAt[key] = saved.lastUpdated;
     return true;
   }catch(err){
     console.error('บันทึกเลขไมล์ไปยังฐานข้อมูลกลางไม่สำเร็จ', err);
@@ -5926,7 +5946,7 @@ function machineryLogFromApi(row){
     locations: Array.isArray(row.locationsJson) ? row.locationsJson : [],
     hrW:Number(row.hrW)||0, hrM:Number(row.hrM)||0, hrC:Number(row.hrC)||0, hrV:Number(row.hrV)||0, hrO:Number(row.hrO)||0,
     otherUnitCode:row.otherUnitCode||'', hrF:Number(row.hrF)||0, hrR:Number(row.hrR)||0, hrS:Number(row.hrS)||0,
-    otherReason:row.otherReason||'', dayOff:!!row.dayOff, note:row.note||'' };
+    otherReason:row.otherReason||'', dayOff:!!row.dayOff, note:row.note||'', savedAt:row.lastUpdated||'' };
 }
 function machineryLogToApi(l){
   return { id:l.id, vehicleId:l.vehicle, date:l.date, driver:l.driver||'', locationsJson:l.locations||[],
@@ -7509,7 +7529,8 @@ function p204Print(title, body){
 let mlDate = null;
 let mlReady = false;     // โหลดข้อมูลที่ตารางลงเลขไมล์ต้องใช้ครบแล้ว (ก่อนหน้านั้นแสดง "กำลังโหลด" และไม่ให้กรอก)
 const mlAdded = {};      // date -> Set(label) ที่กดเพิ่มเอง
-const mlSaveState = {};  // key `คัน|วัน` -> 'saving' | 'ok' | 'fail'
+const mlSaveState = {};  // key `คัน|วัน` -> { mile|start|route|driver : {s:'saving'|'ok'|'fail', t, slow} } เฉพาะที่บันทึกตั้งแต่เปิดหน้านี้
+let mlPendingWait = false;
 function mlCurDate(){ if(!mlDate) mlDate = toLocalISODate(TODAY); return mlDate; }
 function mlLockKind(date){ return isMonthLocked(date) ? 'month' : (vdDayRec(date).confirmed ? 'day' : ''); }
 function mlCanEdit(date){ return isAdmin() && !mlLockKind(date); }
@@ -7542,20 +7563,93 @@ function mlCalc(v, date){
   }
   return { raw, now, prev, start, dist, flag, filled: (raw!=null && String(raw).trim()!=='') || start!=null };
 }
-function mlState(key, c){
-  const s = mlSaveState[key];
-  if(s==='saving') return { cls:'', st:'', text:'กำลังบันทึก…', msg:'' };
-  if(s==='fail') return { cls:'bad', st:'fail', text:'⛔ ไม่สำเร็จ', msg:'<div class="ml-msg b">บันทึกไม่สำเร็จ — กรอกใหม่อีกครั้ง</div>' };
-  if(c.flag){
-    const b = c.flag[0]==='b';
-    return { cls:b?'bad':'warn', st:b?'fail':'warn', text:'ตรวจสอบ', msg:`<div class="ml-msg ${c.flag[0]}">${esc(c.flag[1])}</div>` };
-  }
-  if(c.filled) return { cls:'done', st:'ok', text:'✔ บันทึกแล้ว', msg:'' };
-  return { cls:'', st:'', text:'รอกรอก', msg:'' };
+/* ---- สถานะการบันทึก (3 ธ.ค. 2569) : แยกเลขไมล์กับสายทาง
+   ok = ฐานข้อมูลกลางตอบรับแล้ว · busy = กำลังบันทึก · off = ยังไม่ถึงเซิร์ฟเวอร์ (เน็ตหลุด/ช้า) · fail = ไม่สำเร็จ · '' = ยังไม่กรอก ---- */
+const ML_ICON = { ok:'✔', busy:'⏳', off:'⚠', fail:'⛔' };
+/* เริ่มบันทึก คืน token ไว้ปิดงาน — ถ้ามีการบันทึกช่องเดิมซ้อนมาใหม่ ผลของครั้งเก่าจะไม่ทับ */
+function mlBegin(key, field){
+  const tok = { s:'saving' };
+  (mlSaveState[key] || (mlSaveState[key] = {}))[field] = tok;
+  tok.timer = setTimeout(()=>{ tok.slow = true; mlRefreshRow(key); }, 8000);
+  return tok;
 }
-function mlStatusHtml(key, c){
-  const s = mlState(key, c);
-  return `<span class="ml-st ${s.st}">${s.text}</span>${s.msg}`;
+function mlEnd(tok, ok){
+  clearTimeout(tok.timer);
+  tok.s = ok===false ? 'fail' : 'ok';
+  tok.t = new Date().toISOString();
+}
+/* สถานะจากการบันทึกที่กำลังทำ/ล้มเหลวของช่องนั้น ('' = ไม่มี) */
+function mlRunning(key, field){
+  const x = (mlSaveState[key]||{})[field];
+  if(!x) return '';
+  if(x.s==='fail') return 'fail';
+  if(x.s==='saving') return (x.slow || navigator.onLine===false) ? 'off' : 'busy';
+  return '';
+}
+function mlOkTime(key, field){ const x = (mlSaveState[key]||{})[field]; return x && x.s==='ok' ? x.t : ''; }
+/* ค่าที่โหลดมาแต่ยังค้างในเครื่อง (เช่น กดรีเฟรชตอนเน็ตหลุด) */
+function mlStored(table, id){
+  if(!(window.FBL && FBL.isPending && FBL.isPending(table, id))) return 'ok';
+  if(!mlPendingWait && FBL.db){
+    mlPendingWait = true;
+    FBL.db.waitForPendingWrites().then(()=>setTimeout(()=>{ mlPendingWait = false; mlRefreshAll(); }, 300)).catch(()=>{ mlPendingWait = false; });
+  }
+  return 'off';
+}
+/* ช่องเลขไมล์ 1 ช่อง : field = 'mile' (วันนี้) | 'start' (ตั้งต้น) */
+function mlFieldState(key, field){
+  const run = mlRunning(key, field);
+  if(run) return run;
+  const val = (field==='start' ? vehicleMileageStart : vehicleMileage)[key];
+  if(val==null || String(val).trim()==='' || !vehicleMileageIds[key]) return '';
+  return mlStored('vehicle_mileage_log', vehicleMileageIds[key]);
+}
+/* ป้าย "ไมล์" : ดูเลขวันนี้เป็นหลัก ; ไมล์ตั้งต้นมีผลเฉพาะตอนกำลังบันทึก/ไม่สำเร็จ */
+function mlMilePart(key){
+  const start = mlRunning(key, 'start');
+  const s = mlRunning(key, 'mile')==='fail' || start==='fail' ? 'fail' : (start || mlFieldState(key, 'mile'));
+  return { s, t: s==='ok' ? (mlOkTime(key, 'mile') || vehicleMileageSavedAt[key] || '') : '' };
+}
+function mlRoutePart(v, date){
+  const key = v.label+'|'+date, run = mlRunning(key, 'route');
+  if(run) return { s:run, t:'' };
+  const { list, src } = mlRoutes(v, date);
+  if(!list.length) return { s:'', t:'' };
+  if(src==='dwo') return { s:'ok', t:'', dwo:true };   // ยังไม่ได้ลงเอง : มาจากใบสั่งการรายวัน
+  const log = ec1wFindLog(v.label, date), inLog = !!(log && log.locations && log.locations.length);
+  const s = inLog ? mlStored('machinery_logs', log.id) : mlStored('vehicle_mileage_log', vehicleMileageIds[key]);
+  return { s, t: s==='ok' ? (mlOkTime(key, 'route') || (inLog ? log.savedAt : vehicleMileageSavedAt[key]) || '') : '' };
+}
+/* วันนี้แสดงเวลา วันอื่นแสดงวันที่ */
+function mlTimeText(iso){
+  const d = iso ? new Date(iso) : null;
+  if(!d || isNaN(d)) return '';
+  const day = toLocalISODate(d);
+  return day===toLocalISODate(new Date()) ? String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0') : fmtDate(day).replace(/\s+\d+$/,'');
+}
+function mlState(v, date, c){
+  const key = v.label+'|'+date, mile = mlMilePart(key), route = mlRoutePart(v, date), driver = mlRunning(key, 'driver');
+  const all = [mile.s, route.s, driver];
+  const cls = all.includes('fail') || (c.flag && c.flag[0]==='b') ? 'bad'
+    : c.flag || all.includes('off') ? 'warn'
+    : mile.s==='ok' && route.s==='ok' ? 'done'
+    : mile.s==='ok' || route.s==='ok' ? 'warn' : '';
+  return { cls, mile, route, driver };
+}
+function mlStatusHtml(v, date, c){
+  const key = v.label+'|'+date, st = mlState(v, date, c);
+  const chip = (name, p)=>{
+    const info = p.dwo ? 'ใบสั่ง' : mlTimeText(p.t);
+    return `<span class="ml-st ${p.s}"><span>${ML_ICON[p.s]||'–'} ${name}</span><i>${esc(info)}</i></span>`;
+  };
+  const retry = st.mile.s==='fail' && mlCanEdit(date);
+  const msg = (cls, text)=>`<div class="ml-msg${cls}">${esc(text)}</div>`;
+  return (retry ? `<button type="button" class="ml-st fail no-print" data-mlretry="${esc(key)}"><span>⛔ ไมล์</span><i>ลองใหม่</i></button>` : chip('ไมล์', st.mile))
+    + chip('สายทาง', st.route)
+    + (st.route.s==='fail' ? msg(' b', 'บันทึกสายทางไม่สำเร็จ — เลือกใหม่') : '')
+    + (st.driver==='fail' ? msg(' b', 'บันทึกผู้ขับไม่สำเร็จ') : st.driver==='busy' ? msg('', 'กำลังบันทึกผู้ขับ…') : '')
+    + ([st.mile.s, st.route.s, st.driver].includes('off') ? msg('', 'รอเน็ต — อย่าเพิ่งปิดหน้านี้') : '')
+    + (c.flag ? msg(' '+c.flag[0], c.flag[1]) : '');
 }
 /* ---- สายทางของแต่ละคัน (3 ธ.ค. 2569) : 1 คัน/วัน เลือกได้หลายสาย
    มีบันทึก EC 1-W ของคัน/วันนั้นแล้ว → เก็บในบันทึกนั้น ; ยังไม่มี → เก็บไว้กับแถวเลขไมล์ (ไม่สร้าง EC 1-W เปล่า ไม่งั้นจะถูกนับว่า "ไม่ใช้รถ")
@@ -7588,7 +7682,8 @@ function mlRouteItemHtml(x){
 }
 function mlRouteCellHtml(v, date, canEdit){
   const key = v.label+'|'+date, { list, src } = mlRoutes(v, date);
-  const items = list.map((x,i)=>`<div class="ml-rt">${mlRouteItemHtml(x)}${
+  const rs = mlRoutePart(v, date).s;
+  const items = list.map((x,i)=>`<div class="ml-rt ${rs}">${mlRouteItemHtml(x)}<b>${ML_ICON[rs]||''}</b>${
     canEdit && !(src==='dwo' && list.length===1) ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
   let add = '';
   if(canEdit && list.length < ML_MAX_ROUTES){
@@ -7618,7 +7713,7 @@ async function mlSaveRoutes(key, list){
   const clean = list.map(x=>{ const o = {route:x.route||'', km:String(x.km||'').trim()}; if(x.officeLabel) o.officeLabel = x.officeLabel; return o; });
   const log = ec1wFindLog(label, date);
   const oldLog = log ? log.locations : null, oldOwn = vehicleRoutes[key];
-  mlSaveState[key] = 'saving';
+  const tok = mlBegin(key, 'route');
   if(log){ log.locations = clean; delete vehicleRoutes[key]; }
   else if(clean.length) vehicleRoutes[key] = clean;
   else delete vehicleRoutes[key];
@@ -7626,7 +7721,8 @@ async function mlSaveRoutes(key, list){
   let ok = true;
   if(log){
     try{
-      await apiPost('update', 'machinery_logs', machineryLogToApi(log));
+      const saved = await apiPost('update', 'machinery_logs', machineryLogToApi(log));
+      if(saved && saved.lastUpdated) log.savedAt = saved.lastUpdated;
       if(oldOwn) ok = await __saveMileageEntry(label, date);
     }catch(err){
       console.error('บันทึกสายทางไม่สำเร็จ', err);
@@ -7641,7 +7737,8 @@ async function mlSaveRoutes(key, list){
     vdDraft[label].locations = (clean.length ? clean : dailyWorkOrderLocationsForVehicleDate(label, date)).map(x=>({route:x.route, km:x.km, officeLabel:x.officeLabel||''}));
     vdDraft[label].linked = false;
   }
-  mlSaveState[key] = ok===false ? 'fail' : 'ok';
+  mlEnd(tok, ok);
+  if(ok!==false && (!log || oldOwn)) mlClearFailedMile(key);
   mlRefreshRoutes(key); mlRefreshRow(key);
   renderVehDay(); renderMachinery();
 }
@@ -7687,7 +7784,7 @@ async function mlSaveDriver(key, name){
   const log = ec1wFindLog(label, date);
   const oldLog = log ? log.driver : null, oldOwn = vehicleDrivers[key];
   if(name===(log ? String(log.driver||'') : (oldOwn||''))){ mlRefreshVehCells(key); return; }
-  mlSaveState[key] = 'saving';
+  const tok = mlBegin(key, 'driver');
   if(log){ log.driver = name; delete vehicleDrivers[key]; }
   else if(name && name!==vdRegisterDriver(v, date)) vehicleDrivers[key] = name;
   else delete vehicleDrivers[key];
@@ -7709,7 +7806,8 @@ async function mlSaveDriver(key, name){
   } else if(vdDraftDate===date && vdDraft[label]){   // มีร่างค้างในแท็บใช้รถรายวัน : ให้ผู้ขับตรงกัน
     vdDraft[label].driver = mlDriver(v, date);
   }
-  mlSaveState[key] = ok===false ? 'fail' : 'ok';
+  mlEnd(tok, ok);
+  if(ok!==false && (!log || oldOwn)) mlClearFailedMile(key);
   mlRefreshVehCells(key); mlRefreshRow(key);
   renderVehDay(); renderMachinery();
 }
@@ -7719,17 +7817,20 @@ function mlRowHtml(v, date, canEdit){
   const inCls = c.flag ? (c.flag[0]==='b' ? ' ml-bad' : ' ml-warn') : '';
   const last = mileagePrevRecorded(v.label, date);
   const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}"${canEdit?'':' disabled'}`;
-  const field = (cls, val, label)=>`<div class="ml-field"><input class="ml-in${cls}" ${attrs} value="${esc(val==null?'':val)}" aria-label="${esc(label+' '+vehicleShortName(v.label))}"><span>${esc(mlUnit(v))}</span></div>`;
+  const field = (cls, val, label)=>{
+    const fs = mlFieldState(key, cls.includes('ml-start') ? 'start' : 'mile');
+    return `<div class="ml-field ${fs}"><b>${ML_ICON[fs]||''}</b><input class="ml-in${cls}" ${attrs} value="${esc(val==null?'':val)}" aria-label="${esc(label+' '+vehicleShortName(v.label))}"><span>${esc(mlUnit(v))}</span></div>`;
+  };
   const endIn = field(inCls, c.raw, 'เลขไมล์วันนี้');
   const meter = (dist || c.start!=null)   // เครื่องจักรแขวง: มีช่องไมล์ตั้งต้น (ทำงานที่หมวดอื่นมาก่อน)
     ? `<label class="ml-pair">ตั้งต้น${field(' ml-start', c.start, 'เลขไมล์ตั้งต้น')}</label><label class="ml-pair">วันนี้${endIn}</label>`
     : `<span class="ml-mlabel">วันนี้</span>${endIn}`;
-  return `<div class="ml-row ${mlState(key, c).cls}${dist?' ml-dist':''}" data-mlk="${esc(key)}">
+  return `<div class="ml-row ${mlState(v, date, c).cls}${dist?' ml-dist':''}" data-mlk="${esc(key)}">
     <div data-ml="veh">${mlVehCellHtml(v, date)}</div>
-    <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(fmtNum(last.val,0))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
+    <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(String(Math.round(last.val)))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
     <div class="ml-now">${meter}</div>
     <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
-    <div class="ml-status" data-ml="st">${mlStatusHtml(key, c)}</div>
+    <div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>
   </div>`;
 }
 function renderMileageTab(){
@@ -7792,10 +7893,40 @@ function mlRefreshRow(key){
   input.classList.toggle('ml-bad', !!c.flag && c.flag[0]==='b');
   input.classList.toggle('ml-warn', !!c.flag && c.flag[0]==='w');
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
-  set('st', mlStatusHtml(key, c));
-  const cls = mlState(key, c).cls;
-  ['done','warn','bad'].forEach(n=>tr.classList.toggle(n, n===cls));
+  set('st', mlStatusHtml(v, date, c));
+  const st = mlState(v, date, c);
+  ['done','warn','bad'].forEach(n=>tr.classList.toggle(n, n===st.cls));
+  /* กรอบ+เครื่องหมายในช่องไมล์และกล่องสายทาง : แก้เฉพาะคลาส ไม่วาดใหม่ (กันช่องที่กำลังพิมพ์/รายการที่กำลังเลือกหลุด) */
+  const mark = (el, s)=>{
+    ['ok','busy','off','fail'].forEach(n=>el.classList.toggle(n, n===s));
+    const b = el.querySelector(':scope>b'); if(b) b.textContent = ML_ICON[s] || '';
+  };
+  tr.querySelectorAll('input.ml-in').forEach(el=>mark(el.parentElement, mlFieldState(key, el.classList.contains('ml-start') ? 'start' : 'mile')));
+  tr.querySelectorAll('.ml-rt').forEach(el=>mark(el, st.route.s));
 }
+function mlRefreshAll(){ document.querySelectorAll('#ml-wrap .ml-row').forEach(r=>mlRefreshRow(r.dataset.mlk)); }
+window.addEventListener('online', mlRefreshAll);
+window.addEventListener('offline', mlRefreshAll);
+/* การบันทึกแถวเลขไมล์ส่งทั้งแถว : สำเร็จแล้วถือว่าเลขไมล์ที่เคยล้มเหลวถูกบันทึกไปด้วย */
+function mlClearFailedMile(key){
+  const m = mlSaveState[key] || {};
+  ['mile','start'].forEach(f=>{ if(m[f] && m[f].s==='fail') delete m[f]; });
+}
+function mlSaveMile(key, field){
+  const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
+  const tok = mlBegin(key, field); mlRefreshRow(key);
+  __saveMileageEntry(label, date).then(ok=>{
+    mlEnd(tok, ok);
+    if(ok!==false) mlClearFailedMile(key);
+    mlRefreshRow(key);
+  });
+}
+document.getElementById('ml-wrap')?.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-mlretry]');
+  if(!btn) return;
+  const key = btn.dataset.mlretry, m = mlSaveState[key] || {};
+  if(mlCanEdit(key.slice(key.lastIndexOf('|')+1))) mlSaveMile(key, m.start && m.start.s==='fail' ? 'start' : 'mile');
+});
 function mlCommit(el){
   const label = el.dataset.mlv, date = el.dataset.mld, key = label+'|'+date;
   if(!mlCanEdit(date)){ renderMileageTab(); return; }
@@ -7803,16 +7934,13 @@ function mlCommit(el){
   const isStart = el.classList.contains('ml-start');
   const store = isStart ? vehicleMileageStart : vehicleMileage;
   const had = store[key];
-  if(raw === (had==null ? '' : String(had))) return;
+  const field = isStart ? 'start' : 'mile';
+  if(raw === (had==null ? '' : String(had)) && mlRunning(key, field)!=='fail') return;
   const n = mileageNumeric(raw);
   if(isStart && raw!=='' && n==null){ showAlertModal('เลขไมล์ตั้งต้นต้องเป็นตัวเลข'); el.value = had==null ? '' : had; return; }
   if(raw!=='' && n!=null && n<0){ showAlertModal('เลขไมล์ต้องไม่ติดลบ'); el.value = had==null ? '' : had; return; }
   if(raw==='') delete store[key]; else store[key] = raw;
-  mlSaveState[key] = 'saving'; mlRefreshRow(key);
-  __saveMileageEntry(label, date).then(ok=>{
-    mlSaveState[key] = ok===false ? 'fail' : 'ok';
-    mlRefreshRow(key);
-  });
+  mlSaveMile(key, field);
 }
 document.getElementById('ml-wrap')?.addEventListener('change', function(e){ if(e.target.classList && e.target.classList.contains('ml-in')) mlCommit(e.target); });
 document.getElementById('ml-wrap')?.addEventListener('keydown', function(e){
