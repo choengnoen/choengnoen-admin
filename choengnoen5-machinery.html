@@ -1391,6 +1391,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #print-mileage tr.off td{background:#ffd8a8;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   #print-mileage tr.sum td{border-top:.6mm solid #0a2540;font-weight:700;}
   #print-mileage .sig{display:flex;justify-content:space-around;margin-top:7mm;font-size:10pt;}
+  #print-mileage .note{margin-top:3mm;font-size:9pt;line-height:1.3;overflow:hidden;}
   @media print{
     body:has(#print-mileage.show-print) .app{display:none !important;}
     #print-mileage.show-print{page:mlpage;}
@@ -8006,9 +8007,35 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(fal
 function mlRouteText(v, date){
   const l = ec1wFindLog(v.label, date);
   const locs = l && l.locations && l.locations.length ? l.locations : linkedLocationsForVehicleDate(v.label, date);
-  return Array.from(new Set((locs||[]).map(x=> x.route ? 'ทล.'+x.route : vdLocText(x)).filter(Boolean))).join(' / ');
+  return Array.from(new Set((locs||[]).map(x=> x.route ? mlPrintRoute(x) : vdLocText(x)).filter(Boolean)));
 }
-/* 1 แผ่นต่อรถ 1 คัน — ระยะต่อวันและยอดรวมนับเฉพาะส่วนที่เพิ่มขึ้นจากเลขครั้งก่อน */
+/* "ทล.3 กม.225+000 - กม.230+000" : ใช้ กม. ที่บันทึกไว้ ; ไม่ได้บันทึก กม. ใช้ช่วงที่หมวดรับผิดชอบของสายทางนั้น */
+function mlPrintRoute(x){
+  const saved = String(x.km||'').split(',').map(part=>
+    part.split(/\s*[-–]\s*/).map(k=>k.replace(/^\s*กม\.?\s*/,'').trim()).filter(Boolean).map(k=>'กม.'+k).join(' - ')
+  ).filter(Boolean).join(', ');
+  const km = saved || mlRouteMatches(x).map(r=>mlKmSpan(r.ranges)).join(', ');
+  return 'ทล.' + x.route + (km ? ' ' + km : '');
+}
+/* ผู้ขับในแบบฟอร์ม : หัวกระดาษ = ผู้ประจำเครื่องตามทะเบียน ; หมายเหตุ = วันที่ผู้ขับของวันนั้น (mlDriver) เป็นคนอื่น */
+function mlSheetDrivers(v, mk, days){
+  const names = s => String(s||'').split(',').map(n=>n.trim()).filter(Boolean);
+  const regular = new Set(), subs = new Map();
+  days.forEach(d=>{
+    const date = dateStrFor(mk, d.day), own = names(vehicleOperatorOn(v, date));
+    if(!own.length) return;
+    own.forEach(n=>regular.add(n));
+    names(mlDriver(v, date)).filter(n=>!own.includes(n)).forEach(n=>{
+      if(!subs.has(n)) subs.set(n, []);
+      subs.get(n).push(d.day);
+    });
+  });
+  /* วันที่ติดกันรวมเป็นช่วง เช่น 3-5, 9 */
+  const span = list => list.reduce((a,n)=>{ const last = a[a.length-1]; if(last && n===last[1]+1) last[1] = n; else a.push([n,n]); return a; }, [])
+    .map(([s,e])=> s===e ? String(s) : s+'-'+e).join(', ');
+  return { regular: Array.from(regular).join(', '), note: Array.from(subs, ([n, list])=>`วันที่ ${span(list)} ${n} ขับแทน`).join(' ; ') };
+}
+/* 1 แผ่นต่อรถ 1 คัน —ระยะต่อวันและยอดรวมนับเฉพาะส่วนที่เพิ่มขึ้นจากเลขครั้งก่อน */
 function mlSheetHtml(v, mk, days){
   const [yy, mm] = mk.split('-').map(Number);
   const unit = mlUnit(v), fmt = n => esc(fmtNum(n,0));
@@ -8024,17 +8051,19 @@ function mlSheetHtml(v, mk, days){
       if(prev!=null && n>=prev){ before = fmt(prev); dist = fmt(n-prev); total += n-prev; any = true; }
       prev = n;
     }
-    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${before}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${esc(mlRouteText(v, date))}</div></td><td></td></tr>`;
+    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${before}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${mlRouteText(v, date).map(esc).join('<br>')}</div></td><td></td></tr>`;
   }).join('');
   const code = mlCode(v.label);
+  const drv = mlSheetDrivers(v, mk, days);
   return `<div class="mlp">
     <h1>แบบฟอร์มจดบันทึกเลขไมล์รถ หมวดทางหลวงเชิงเนิน</h1>
     <div class="sub">เดือน ${monthNamesTh[mm-1]} พ.ศ. ${yy+543}</div>
-    <div class="meta"><span><b>${code?'รถ '+esc(code)+' · ':''}</b>${esc(vehicleShortName(v.label))} ${esc(vehicleRegNo(v.label))}${vehIsDistrict(v)?' (เครื่องจักรแขวง)':''}</span><span>ผู้ขับ ........................................</span><span>ยกมา <b>${carry?fmt(carry.val):'..................'}</b> ${unit}</span></div>
+    <div class="meta"><span><b>${code?'รถ '+esc(code)+' · ':''}</b>${esc(vehicleShortName(v.label))} ${esc(vehicleRegNo(v.label))}${vehIsDistrict(v)?' (เครื่องจักรแขวง)':''}</span><span>ผู้ขับ ${drv.regular?'<b>'+esc(drv.regular)+'</b>':'........................................'}</span><span>ยกมา <b>${carry?fmt(carry.val):'..................'}</b> ${unit}</span></div>
     <table><colgroup><col style="width:17mm"><col style="width:24mm"><col style="width:24mm"><col style="width:20mm"><col><col style="width:32mm"></colgroup>
-      <thead><tr><th rowspan="2">วันที่</th><th colspan="2">${vdByHour(v)?'เลข ชม.':'เลขไมล์'}</th><th rowspan="2">${vdByHour(v)?'ชั่วโมง (ชม.)':'ระยะ (กม.)'}</th><th rowspan="2">สายทาง / งานที่ทำ</th><th rowspan="2">ลายมือชื่อผู้ขับ</th></tr><tr><th>ก่อน</th><th>หลัง</th></tr></thead>
+      <thead><tr><th rowspan="2">วันที่</th><th colspan="2">${vdByHour(v)?'เลข ชม.':'เลขไมล์'}</th><th rowspan="2">${vdByHour(v)?'ชั่วโมง (ชม.)':'ระยะ (กม.)'}</th><th rowspan="2">สายทาง</th><th rowspan="2">ลายมือชื่อผู้ขับ</th></tr><tr><th>ก่อน</th><th>หลัง</th></tr></thead>
       <tbody>${body}<tr class="sum"><td>รวม</td><td></td><td></td><td>${any?fmt(total):''}</td><td></td><td></td></tr></tbody></table>
     <div class="sig"><div>ผู้จดบันทึก ................................................</div><div>ผู้ตรวจสอบ ................................................</div></div>
+    <div class="note"><b>หมายเหตุ</b> ${drv.note?esc(drv.note):'................................................................................................................................'}</div>
   </div>`;
 }
 async function mlPrintMonth(){
