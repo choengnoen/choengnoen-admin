@@ -1350,6 +1350,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #ec1w-print-week{flex:1;min-width:0;}
   .ec1w-pop-foot{display:flex;flex-direction:column;gap:8px;}
   .ec1w-pop-foot .btn{justify-content:center;width:100%;}
+  .ec1w-fmt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin-bottom:10px;background:var(--paper-100);border-radius:9px;}
+  .ec1w-fmt button{height:32px;border:none;border-radius:7px;background:transparent;color:var(--ink-600);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+  .ec1w-fmt button[aria-pressed="true"]{background:#fff;color:var(--orange-600);box-shadow:0 1px 4px rgba(10,37,64,.18);}
   /* แบบฟอร์มรายเดือนสำหรับพิมพ์ (A4 แนวตั้ง คันละ 1 แผ่น) */
   @page mlpage{size:A4 portrait;margin:0;}
   #print-mileage .mlp{width:210mm;height:296mm;overflow:hidden;box-sizing:border-box;padding:10mm 12mm;background:#fff;color:#000;font-family:'Sarabun',sans-serif;font-size:9.5pt;line-height:1.15;break-after:page;}
@@ -1637,6 +1640,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <b>พิมพ์แบบฟอร์ม EC1-W</b>
                 <div class="ml-pop-row">
                   <select id="ec1w-print-week" aria-label="สัปดาห์" onchange="ec1wPrintWeekChanged()"></select>
+                </div>
+                <div class="ec1w-fmt" role="group" aria-label="ชนิดไฟล์">
+                  <button type="button" data-fmt="pdf" aria-pressed="true" onclick="ec1wSetFormat('pdf')">PDF</button>
+                  <button type="button" data-fmt="xlsx" aria-pressed="false" onclick="ec1wSetFormat('xlsx')">Excel</button>
                 </div>
                 <div class="ec1w-pop-foot">
                   <button type="button" class="btn btn-primary" id="ec1w-print-all" data-ic="print" onclick="ec1wPrintPickedAll()"><span id="ec1w-print-n">พิมพ์ทุกคัน</span></button>
@@ -6508,7 +6515,17 @@ function ec1wPrintWeekChanged(){
   ensureDwoMonths(week);
   const n = ec1wVehiclesWithLogs(week).length;
   document.getElementById('ec1w-print-all').disabled = !n;
-  document.getElementById('ec1w-print-n').textContent = n ?'พิมพ์ทุกคัน ('+n+' แผ่น)' : 'สัปดาห์นี้ยังไม่มีข้อมูล';
+  const xl = __ec1wFmt==='xlsx';
+  document.getElementById('ec1w-print-n').textContent = n ? (xl?'ดาวน์โหลดทุกคัน (':'พิมพ์ทุกคัน (')+n+' แผ่น)' : 'สัปดาห์นี้ยังไม่มีข้อมูล';
+  const ic = document.querySelector('#ec1w-print-all>svg.bs-i');
+  if(ic && window.BtnStd) ic.outerHTML = BtnStd.icon(xl?'down':'print');
+}
+/* ชนิดไฟล์ที่เลือกในกล่องพิมพ์: 'pdf' = หน้าต่างพิมพ์ของเบราว์เซอร์ (พิมพ์ลงกระดาษหรือบันทึกเป็น PDF) ; 'xlsx' = ดาวน์โหลดไฟล์ Excel */
+let __ec1wFmt = 'pdf';
+function ec1wSetFormat(f){
+  __ec1wFmt = f;
+  document.querySelectorAll('.ec1w-fmt button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.fmt===f ? 'true' : 'false'));
+  ec1wPrintWeekChanged();
 }
 function ec1wTogglePrint(open){
   const pop = document.getElementById('ec1w-print-pop'); if(!pop) return;
@@ -6530,12 +6547,167 @@ function ec1wTogglePrint(open){
 function ec1wPrintPickedAll(){
   const week = ec1wPrintWeek();
   ec1wTogglePrint(false);
-  ec1wPrintAllVehicles(week);
+  if(__ec1wFmt==='xlsx') ec1wExcelAllVehicles(week);
+  else ec1wPrintAllVehicles(week);
 }
 function ec1wPrintPickedOne(){
   const week = ec1wPrintWeek();
   ec1wTogglePrint(false);
-  printMachinery(week);
+  if(__ec1wFmt==='xlsx') ec1wExcelOne(week);
+  else printMachinery(week);
+}
+/* ---------- ส่งออก EC 1-W เป็น Excel (คันละ 1 ชีต, A4 แนวนอน พอดี 1 หน้า) ----------
+   ค่าในแถวรายวันอ่านจาก ec1wSheetHtml() ตัวเดียวกับที่ใช้พิมพ์ PDF — ตัวเลข/สายทางจึงตรงกันเสมอ ไม่คำนวณซ้ำอีกชุด
+   ความกว้างคอลัมน์เทียบจากความกว้างจริงของแบบฟอร์ม (pt) ใช้ ExcelJS โหลดเมื่อกดครั้งแรกเท่านั้น */
+function ec1wLoadExcelJS(){
+  if(typeof ExcelJS!=='undefined') return Promise.resolve();
+  return new Promise((ok, fail)=>{
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    sc.onload = ()=> typeof ExcelJS!=='undefined' ? ok() : fail(new Error('no ExcelJS'));
+    sc.onerror = ()=>{ sc.remove(); fail(new Error('load failed')); };
+    document.head.appendChild(sc);
+  });
+}
+function ec1wExcelSheet(wb, name, vehicle, week){
+  const ws = wb.addWorksheet(name, {
+    pageSetup:{paperSize:9, orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:1, horizontalCentered:true, verticalCentered:true,
+      margins:{left:0.2, right:0.2, top:0.2, bottom:0.2, header:0, footer:0}},
+    views:[{showGridLines:false}]
+  });
+  ws.columns = [99,22.5,46,141.5,27,27,27,27,27,54,27,27,27,53.5,27,27.5,27,38.5,39].map(pt=>({width:Math.round((pt*4/3)/7*100)/100}));
+  const FONT = 'TH SarabunPSK', THIN = {style:'thin'}, DOT = {style:'dotted'};
+  const BOX = {top:THIN, left:THIN, bottom:THIN, right:THIN};
+  /* เขียนค่าลงช่อง (ผสานเซลล์เมื่อระบุเป็นช่วง) แล้วจัดฟอนต์/ตำแหน่ง/เส้นขอบ */
+  const put = (range, value, o)=>{
+    o = o || {};
+    const [a, b] = range.split(':');
+    if(b) ws.mergeCells(range);
+    const cell = ws.getCell(a);
+    cell.value = value;
+    cell.font = {name:FONT, size:o.size||13, bold:!!o.bold, underline:!!o.underline};
+    cell.alignment = {horizontal:o.h||'center', vertical:o.v||'middle', wrapText:!!o.wrap, shrinkToFit:!!o.shrink};
+    if(o.border){
+      const p = s=>({col:s.replace(/\d+/,'').charCodeAt(0)-64, row:+s.replace(/[A-Z]+/,'')});
+      const s = p(a), e = p(b||a);
+      for(let r=s.row; r<=e.row; r++) for(let c=s.col; c<=e.col; c++) ws.getCell(r,c).border = o.border;
+    }
+    return cell;
+  };
+  const doc = document.createElement('div');
+  doc.innerHTML = ec1wSheetHtml(vehicle, week, false);
+
+  [20,16,17,17,10,17,33].forEach((h,i)=>{ ws.getRow(i+1).height = h; });
+  put('A1:Q1', 'รายงานการปฏิบัติงานของเครื่องจักร - ยานพาหนะประจำสัปดาห์', {bold:true, size:16});
+  put('R1:S1', 'EC 1 - W', {border:BOX});
+  put('R2:S2', 'เริ่มใช้ 1 พฤษภาคม 2549', {size:11, shrink:true});
+  put('A3:D3', 'ชื่อหน่วยงาน (สำนักงานทางหลวง,แขวง,หมวดฯ,ศูนย์,ฯลฯ) / รหัส', {border:BOX, shrink:true});
+  put('A4:C4', EC1W_UNIT_NAME, {border:BOX, shrink:true});
+  put('D4', EC1W_UNIT_CODE, {border:BOX});
+  put('G3:J3', 'หมายเลขเครื่องจักร - ยานพาหนะ', {border:BOX, shrink:true});
+  put('G4:J4', doc.querySelector('.f-mc>div+div').textContent, {border:BOX, shrink:true});
+  put('M3:O3', 'ชื่อพนักงานขับ / ควบคุม', {border:BOX, shrink:true});
+  put('M4:O4', doc.querySelector('.f-dr>div+div').textContent, {border:BOX, shrink:true});
+  put('R3:S3', 'สำเนาฉบับที่.........', {border:BOX, shrink:true});
+
+  const hd = {border:BOX, wrap:true, size:12};
+  put('A6:A7', 'วัน/เดือน/ปี', hd); put('B6:B7', 'วัน\nหยุด\n(/)', hd);
+  put('C6:D6', 'สถานที่ปฏิบัติงาน', hd); put('C7', 'หมายเลข\nสายทาง', hd); put('D7', 'กิโลเมตร', hd);
+  put('E6:I6', 'ชั่วโมงปฏิบัติงาน', hd); ['W','M','C','V','O'].forEach((k,i)=>put(String.fromCharCode(69+i)+'7', k, hd));
+  put('J6:J7', 'รหัสหน่วยงาน\nที่ปฏิบัติงาน\nอื่นๆ (O)', Object.assign({}, hd, {size:11}));
+  put('K6:M6', 'ชั่วโมงที่ไม่ปฏิบัติงาน', Object.assign({}, hd, {shrink:true, wrap:false})); put('K7', 'F', hd); put('L7', 'R', hd); put('M7', 'S', hd);
+  put('N6:N7', 'สาเหตุอื่นๆ\nที่ไม่\nปฏิบัติงาน', hd);
+  put('O6:Q6', 'น้ำมันเชื้อเพลิงที่เติม (ลิตร)', Object.assign({}, hd, {size:10, shrink:true, wrap:false}));
+  put('O7', 'เบน\nซิน', hd); put('P7', 'ดี\nเซล', hd); put('Q7', 'อื่นๆ\n......', Object.assign({}, hd, {size:10}));
+  put('R6:R7', 'มิเตอร์\nเลิกงาน', hd); put('S6:S7', 'หมายเหตุ', hd);
+
+  const COLS = 'ABCDEFGHIJKLMNOPQRS';
+  const NUMERIC = 'EFGHIKLMOPR';   // ช่องชั่วโมง/ลิตร/มิเตอร์ เก็บเป็นตัวเลข เพื่อให้รวมยอดใน Excel ได้
+  const rows = doc.querySelectorAll('.ec1w-table tbody tr.r');
+  rows.forEach((tr, i)=>{
+    const rn = 8+i, tds = tr.children;
+    ws.getRow(rn).height = 32;
+    for(let c=0; c<COLS.length; c++){
+      const td = tds[c], col = COLS[c];
+      let val = '';
+      if(td){
+        if(c===0){ const w = td.querySelector('.w').textContent; val = w + '  ' + td.textContent.slice(w.length); }
+        else if(td.classList.contains('two')) val = Array.from(td.children).map(d=>d.textContent).join('\n');
+        else val = td.textContent.trim();
+      }
+      if(NUMERIC.includes(col) && /^\d+(\.\d+)?$/.test(val)) val = Number(val);
+      put(col+rn, val===''?null:val, {
+        h: c===0 ? 'left' : 'center', wrap: c===2 || c===3 || c===13 || c===18, shrink: !(c===2 || c===3 || c===13 || c===18),
+        size: (c===13 || c===18) ? 11 : 13,
+        border:{left:THIN, right:THIN, top: i ? DOT : THIN, bottom: i===rows.length-1 ? THIN : DOT}
+      });
+    }
+  });
+
+  /* ส่วนท้าย: คำอธิบายรหัส + ช่องลงชื่อ 2 ช่อง */
+  const base = 8 + rows.length + 1;
+  ws.getRow(base-1).height = 14;
+  const sup = sectionSupervisorAt(toLocalISODate(TODAY));
+  const today = fmtDateFull(toLocalISODate(TODAY)).replace(' พ.ศ.','');
+  const line = (i, range, text, o)=>{
+    const [a, b] = range.split(':');
+    put(a+(base+i)+':'+b+(base+i), text, Object.assign({h:'left', shrink:true}, o));
+  };
+  const head = {bold:true, underline:true};
+  ['สถานที่ปฏิบัติงาน','กรณีไม่ได้ปฏิบัติงาน','สนาม ให้ระบุหน่วย-','งานที่ปฏิบัติงาน','',''].forEach((t,i)=>line(i,'A:B',t, i?{}:head));
+  ['ชั่วโมงปฏิบัติงาน','W = งานตามหน้าที่ปกติของหน่วยงาน','M = งานของผู้ให้เช่า','C = งานฉุกเฉิน/บริการสาธารณะ','V = งานอื่นๆของหน่วยงานที่ไม่ใช้หน้าที่','O = งานที่ใช้งบประมาณส่วนราชการอื่น']
+    .forEach((t,i)=>line(i,'C:D',t, i?{}:head));
+  ['ชั่วโมงที่ไม่ปฏิบัติงาน','F = ความผิดของผู้ให้เช่า','      หรืออุปสรรคธรรมชาติ','R = ชำรุด/บริการหล่อลื่น','S = รองานทุกกรณี','']
+    .forEach((t,i)=>line(i,'E:J',t, i?{}:head));
+  ['ลงชื่อ ........................................','( '+sup.name+' )', sup.pos, 'ผู้ควบคุมงาน', 'วันที่  '+today, ''].forEach((t,i)=>line(i,'K:N',t,{h:'center'}));
+  ['ลงชื่อ ........................................','( '+EC1W_LESSOR.name+' )', EC1W_LESSOR.pos, 'ผู้ให้เช่า', 'วันที่ ........................................', ''].forEach((t,i)=>line(i,'O:S',t,{h:'center'}));
+  for(let i=0; i<6; i++) ws.getRow(base+i).height = 18;
+  ws.getRow(base+6).height = 14;
+  line(7,'A:S','หมายเหตุ: ระบุข้อเสนอแนะ/อุปสรรค เช่น จัดส่ง พ.1 - 26 วันนี้');
+  line(8,'A:S','อธิบายความหมายเพิ่มเติม รหัส F คือการไม่ได้ปฏิบัติงานเนื่องจากความผิดของผู้ให้เช่า เช่น กรณีเครื่องจักรที่ปฏิบัติงานร่วมกันมีคันใดคันหนึ่งชำรุดทำให้เครื่องจักรอื่นปฏิบัติงานไม่ได้');
+}
+let __ec1wExcelBusy = false;
+function ec1wExportExcel(labels, week){
+  if(__ec1wExcelBusy) return;
+  __ec1wExcelBusy = true;
+  ec1wWhenDwoReady(week, async ()=>{
+    try{
+      try{ await ec1wLoadExcelJS(); }
+      catch(e){ showAlertModal('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); return; }
+      const wb = new ExcelJS.Workbook(), used = new Set();
+      labels.forEach(l=>{
+        /* ชื่อชีต = ทะเบียน/หมายเลขรถ (Excel ห้ามอักขระ []:*?/\ ยาวไม่เกิน 31 และห้ามซ้ำ) */
+        const reg = String(vehicleRegNo(l)||'').trim();
+        const base = (reg && reg!=='—' ? reg : String(l)).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28) || 'EC1-W';
+        let name = base;
+        for(let i=2; used.has(name.toLowerCase()); i++) name = base+' '+i;
+        used.add(name.toLowerCase());
+        ec1wExcelSheet(wb, name, l, week);
+      });
+      const blob = new Blob([await wb.xlsx.writeBuffer()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `EC1-W_${week[0]}_${labels.length===1 ? [...used][0] : labels.length+'คัน'}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    }catch(err){
+      console.error(err);
+      showAlertModal('สร้างไฟล์ Excel ไม่สำเร็จ: ' + err.message);
+    }finally{
+      __ec1wExcelBusy = false;
+    }
+  });
+}
+function ec1wExcelAllVehicles(week){
+  const labels = ec1wVehiclesWithLogs(week);
+  if(!labels.length){ showAlertModal('สัปดาห์นี้ยังไม่มีการบันทึกใช้รถ — ยังไม่มีแบบฟอร์ม EC 1-W ให้ดาวน์โหลด'); return; }
+  ec1wExportExcel(labels, week);
+}
+function ec1wExcelOne(week){
+  const sel = document.getElementById('ec1w-veh-select');
+  const vehicle = sel ? sel.value : (vehicles[0] && vehicles[0].label) || '';
+  if(!vehicle){ showAlertModal('ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ'); return; }
+  ec1wExportExcel([vehicle], week);
 }
 /* กดเลือกในรายการของ dsel.js (อยู่นอกกล่อง) ต้องไม่ปิดกล่อง */
 document.addEventListener('click', e=>{ if(!e.target.closest('#ec1w-print, .dsel-menu')) ec1wTogglePrint(false); });
