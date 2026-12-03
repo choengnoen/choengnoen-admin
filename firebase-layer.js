@@ -207,7 +207,7 @@
     // ทะเบียนผู้บริหารหมวด (หัวหน้าหมวด/ผู้ช่วยหมวด): 1 วาระ = 1 รายการ, role = 'head' | 'assist', startDate/endDate = 'YYYY-MM-DD' (endDate ว่าง = ยังดำรงตำแหน่งอยู่)
     // ระบบอื่น (เช่น ใบลา) อ้างอิงว่า ณ วันที่หนึ่งใครเป็นหัวหน้า/ผู้ช่วยหมวด จากตารางนี้ที่เดียว — ต้องตรงกับ sectionOf ใน firestore.rules
     exec_terms: { section: 's1', label: 'ทะเบียนผู้บริหารหมวด', idField: 'id', idPrefix: 'EXT', columns: ['id', 'role', 'staffId', 'staffName', 'startDate', 'endDate', 'ref', 'lastUpdated'], numericFields: [], trash: false },
-    leave_requests: { section: 's1', label: 'การลา', idField: 'id', idPrefix: 'LV', columns: ['id', 'name', 'type', 'from', 'to', 'days', 'reason', 'cover', 'contact', 'status', 'recordedDate', 'advanceDays', 'lastUpdated', 'approval', 'approvedBy', 'approvedAt', 'approvalNote', 'cancelReason', 'cancelledAt', 'cancelledBy'], numericFields: ['days', 'advanceDays'] },
+    leave_requests: { section: 's1', label: 'การลา', idField: 'id', idPrefix: 'LV', columns: ['id', 'name', 'type', 'from', 'to', 'days', 'reason', 'cover', 'contact', 'status', 'recordedDate', 'advanceDays', 'lastUpdated', 'approval', 'approvedBy', 'approvedAt', 'approvalNote', 'cancelReason', 'cancelledAt', 'cancelledBy', 'cancelApproval', 'cancelRequestedAt', 'cancelRequestedBy', 'cancelDecidedAt', 'cancelDecidedBy', 'cancelDecisionNote'], numericFields: ['days', 'advanceDays'] },
     public_holidays: { section: 's1', label: 'วันหยุดนักขัตฤกษ์', idField: 'date', idPrefix: null, columns: ['date', 'name', 'lastUpdated'], numericFields: [] },
     complaints: { section: 's1', label: 'คำร้องทุกข์', idField: 'id', idPrefix: 'CPL', columns: ['id', 'date', 'receiveNo', 'route', 'km', 'subject', 'remark', 'status', 'lastUpdated', 'updatesJson'], numericFields: [] },
 
@@ -1352,6 +1352,27 @@
     batch.set(logRef(), logEntry('update', 'leave_requests', id, (decision === 'approved' ? 'อนุมัติใบลา' : 'ไม่อนุมัติใบลา') + (note ? ' — ' + String(note).slice(0, 120) : '')));
     lastLocalWrite = Date.now();
     try { await batch.commit(); } catch (e) { throw new Error(thErr(e)); }
+  };
+  // อนุมัติ/ไม่อนุมัติ "คำขอยกเลิกใบลา" (เพิ่ม 3 ธ.ค. 2569) — cancelApproval: '' | 'pending' | 'approved' | 'rejected'
+  // อนุมัติ = status เป็น cancelled ; ไม่อนุมัติ = สถานะใบลาคงเดิม ; ฟิลด์ที่แตะต้องตรงกับ isLeaveCancelDecisionOnly() ใน firestore.rules
+  FBL.decideLeaveCancel = async function (id, decision, note) {
+    if (!FBL.canApproveLeave()) throw new Error('ไม่มีสิทธิ์อนุมัติการยกเลิกใบลา');
+    if (decision !== 'approved' && decision !== 'rejected') throw new Error('ค่าการอนุมัติไม่ถูกต้อง');
+    await FBL.ready;
+    const ref = db.collection('leave_requests').doc(docKey(id));
+    const at = nowIso();
+    lastLocalWrite = Date.now();
+    try {
+      await db.runTransaction(async function (tx) {
+        // อ่านค่าล่าสุดก่อน กันสองเครื่องตัดสินคำขอเดียวกันทับกัน
+        const snap = await tx.get(ref);
+        if (!snap.exists || snap.data().cancelApproval !== 'pending') throw new Error('คำขอยกเลิกนี้ถูกดำเนินการไปแล้ว กรุณารีเฟรชหน้า');
+        const upd = { cancelApproval: decision, cancelDecidedBy: FBL.user.name, cancelDecidedAt: at, cancelDecisionNote: String(note || '').slice(0, 300), lastUpdated: at };
+        if (decision === 'approved') Object.assign(upd, { status: 'cancelled', cancelledAt: at, cancelledBy: FBL.user.name });
+        tx.update(ref, upd);
+        tx.set(logRef(), logEntry('update', 'leave_requests', id, (decision === 'approved' ? 'อนุมัติยกเลิกใบลา' : 'ไม่อนุมัติยกเลิกใบลา') + (note ? ' — ' + String(note).slice(0, 120) : '')));
+      });
+    } catch (e) { throw new Error(e && e.code ? thErr(e) : (e && e.message) || String(e)); }
   };
   // บันทึกการติดตามสัญญาหลังรับพื้นที่คืน (เพิ่ม 26 พ.ย. 2569) — ผู้บริหารหรือเจ้าหน้าที่ที่เห็นงานสัญญา (ระบบ 2 ไม่ใช่ "ไม่เห็น" หรือเข้าหน้าหลักได้)
   // แตะเฉพาะ 4 ฟิลด์นี้ ไม่แก้ข้อมูลสัญญาอื่น — ต้องตรงกับ isContractFollowUpOnly() ใน firestore.rules

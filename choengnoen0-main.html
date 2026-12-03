@@ -1158,14 +1158,16 @@ function leaveToday(){
   // ใบลาที่ "ไม่อนุมัติ" ไม่นับเป็นลา (ข้อมูลยังอยู่ในระบบ 1) — ใบลาเดิมที่ไม่มีค่าอนุมัติและใบที่รออนุมัติยังนับตามเดิม
   return D.leave.filter(r=>r.status!=='cancelled' && r.approval!=='rejected' && r.from && r.to && t>=r.from && t<=r.to);
 }
-/* ---------- อนุมัติใบลา (แท็บภาพรวม) — ใบลาใหม่จากระบบ 1 มี approval='pending'; ใบเดิมไม่มีค่า = ไม่ต้องอนุมัติ ---------- */
+/* ---------- อนุมัติใบลา (แท็บภาพรวม) — ใบลาใหม่จากระบบ 1 มี approval='pending'; ใบเดิมไม่มีค่า = ไม่ต้องอนุมัติ
+   คำขอยกเลิกใบลา (3 ธ.ค. 2569) มี cancelApproval='pending' แสดงในรายการเดียวกันและนับรวมในตัวเลขแจ้งเตือน ---------- */
+const isCancelReq = r => r.cancelApproval==='pending';
 let __pendingLeaves = [], __leaveBusy = false, __leaveShow = 4;
 function renderLeaveApprovals(){
   const sec = document.getElementById('leave-approve-sec');
   if(!sec) return;
   __pendingLeaves = [];
   if(!(FBL.canApproveLeave && FBL.canApproveLeave())){ sec.style.display = 'none'; return; }
-  __pendingLeaves = D.leave.filter(r=>r.approval==='pending' && r.status!=='cancelled').sort((a,b)=>String(a.from).localeCompare(String(b.from)));
+  __pendingLeaves = D.leave.filter(r=>(r.approval==='pending' || isCancelReq(r)) && r.status!=='cancelled').sort((a,b)=>String(a.from).localeCompare(String(b.from)));
   if(!__pendingLeaves.length){ sec.style.display = 'none'; return; }
   sec.style.display = '';
   document.getElementById('leave-approve-count').textContent = __pendingLeaves.length + ' รายการ';
@@ -1174,7 +1176,9 @@ function renderLeaveApprovals(){
     <div class="al-ev lv-ev">
       <div class="al-main">
         <div class="lv-when"><span class="lv-date">${esc(fmtDate(r.from))}${r.to&&r.to!==r.from?' – '+esc(fmtDate(r.to)):''}</span><span class="lv-days">${esc(r.days)} วัน</span>${(()=>{ const n = r.from ? daysUntil(String(r.from).slice(0,10)) : 0; return n>0 ? `<span class="pill pill-in" title="วันเริ่มลายังมาไม่ถึง">ลาล่วงหน้า · อีก ${n} วัน</span>` : ''; })()}</div>
-        <div class="lv-line"><b>${esc(r.name)}</b><span class="pill pill-warn">${esc(/^ลา/.test(r.type||'')?r.type:'ลา'+(r.type||''))}</span>${r.reason?`<span class="lv-sub">${esc(r.reason)}</span>`:''}${r.cover?`<span class="lv-sub">แทน: ${esc(r.cover)}</span>`:''}</div>
+        <div class="lv-line"><b>${esc(r.name)}</b>${isCancelReq(r)
+          ? `<span class="pill pill-neutral" style="color:var(--danger);">ขอยกเลิก${esc(/^ลา/.test(r.type||'')?r.type:'ลา'+(r.type||''))}</span>${r.cancelReason?`<span class="lv-sub">เหตุผล: ${esc(r.cancelReason)}</span>`:''}${r.cancelRequestedBy?`<span class="lv-sub">ผู้ขอ: ${esc(r.cancelRequestedBy)}</span>`:''}`
+          : `<span class="pill pill-warn">${esc(/^ลา/.test(r.type||'')?r.type:'ลา'+(r.type||''))}</span>${r.reason?`<span class="lv-sub">${esc(r.reason)}</span>`:''}${r.cover?`<span class="lv-sub">แทน: ${esc(r.cover)}</span>`:''}`}</div>
       </div>
       <div class="al-act">
         <button type="button" class="btn btn-ok btn-sm" data-ic="check" onclick="decideLeave(${i},'approved')">อนุมัติ</button>
@@ -1187,14 +1191,16 @@ async function decideLeave(i, decision){
   const r = __pendingLeaves[i];
   if(!r || __leaveBusy) return;
   let note = '';
+  const isCancel = isCancelReq(r), what = isCancel ? 'การยกเลิกใบลา' : 'ใบลา';
   if(decision==='rejected'){
-    note = prompt('เหตุผลที่ไม่อนุมัติใบลาของ '+r.name+' (ไม่บังคับ)', '');
+    note = prompt('เหตุผลที่ไม่อนุมัติ'+what+'ของ '+r.name+' (ไม่บังคับ)', '');
     if(note===null) return; // กดยกเลิก
-  }else if(!confirm('อนุมัติใบลา'+r.type+'ของ '+r.name+' ?')) return;
+  }else if(!confirm('อนุมัติ'+what+r.type+'ของ '+r.name+' ?')) return;
   __leaveBusy = true;
   try{
-    await FBL.approveLeave(r.id, decision, note);
-    showToast(decision==='approved' ? 'อนุมัติใบลาแล้ว' : 'บันทึกว่าไม่อนุมัติแล้ว');
+    if(isCancel) await FBL.decideLeaveCancel(r.id, decision, note);
+    else await FBL.approveLeave(r.id, decision, note);
+    showToast(decision==='approved' ? 'อนุมัติ'+what+'แล้ว' : 'บันทึกว่าไม่อนุมัติแล้ว');
     await loadAll();
   }catch(err){
     alert('บันทึกการอนุมัติไม่สำเร็จ: ' + err.message);
