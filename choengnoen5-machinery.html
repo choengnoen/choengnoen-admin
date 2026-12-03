@@ -1280,7 +1280,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   table.ml-tbl .ml-veh{font-weight:600;color:var(--navy-900);line-height:1.35;}
   table.ml-tbl .ml-veh small{display:block;font-weight:400;color:var(--ink-600);font-size:12px;}
   table.ml-tbl .ml-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#d8e6f6;color:#1d4f86;font-size:11px;font-weight:600;vertical-align:middle;}
-  table.ml-tbl input.ml-in{width:150px;max-width:100%;height:44px;font-size:18px;font-weight:600;text-align:right;padding:0 12px;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-900);font-family:inherit;}
+  table.ml-tbl input.ml-in{width:104px;max-width:100%;height:40px;font-size:17px;font-weight:600;text-align:right;padding:0 8px;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-900);font-family:inherit;}
+  /* คอลัมน์เลขไมล์กว้างเท่าเนื้อหา — พื้นที่ที่เหลือยกให้ชื่อรถ/สายทาง */
+  table.ml-tbl th:nth-child(2),table.ml-tbl td:nth-child(2),table.ml-tbl th:nth-child(3),table.ml-tbl td:nth-child(3){width:1%;white-space:nowrap;padding-left:6px;padding-right:6px;}
   table.ml-tbl .ml-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12.5px;color:var(--ink-600);}
   table.ml-tbl .ml-pair span{white-space:nowrap;}
   table.ml-tbl .ml-pair + .ml-pair{margin-top:6px;}
@@ -1306,7 +1308,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   table.ml-tbl .ml-rtsrc{font-size:11.5px;color:var(--ink-600);}
   @media (max-width:760px){
     table.ml-tbl th.hide-s,table.ml-tbl td.hide-s{display:none;}
-    table.ml-tbl input.ml-in{width:128px;}
+    table.ml-tbl tbody td:nth-child(3){width:auto;}
     table.ml-tbl,table.ml-tbl tbody{display:block;}
     table.ml-tbl thead{display:none;}
     table.ml-tbl tbody tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);}
@@ -7281,6 +7283,7 @@ function p204Print(title, body){
    แถวที่ขึ้น: รถดีเซลประจำหมวดที่ยังไม่คืน + คันที่มีเลขไมล์ของวันนั้นแล้ว + เครื่องจักรแขวง/คันอื่นที่กด "เพิ่ม" เอง
    ============================================================ */
 let mlDate = null;
+let mlReady = false;     // โหลดข้อมูลที่ตารางลงเลขไมล์ต้องใช้ครบแล้ว (ก่อนหน้านั้นแสดง "กำลังโหลด" และไม่ให้กรอก)
 const mlAdded = {};      // date -> Set(label) ที่กดเพิ่มเอง
 const mlSaveState = {};  // key `คัน|วัน` -> 'saving' | 'ok' | 'fail'
 function mlCurDate(){ if(!mlDate) mlDate = toLocalISODate(TODAY); return mlDate; }
@@ -7409,10 +7412,20 @@ function mlRowList(key){
   const i = key.lastIndexOf('|'), v = vehicles.find(x=>x.label===key.slice(0,i));
   return v ? mlRoutes(v, key.slice(i+1)).list.slice() : null;
 }
+function mlVehCellHtml(v, date){
+  const code = mlCode(v.label), drv = vdDefaultDriver(v, date);
+  return `<div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${vehIsDistrict(v)?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}${drv?' · '+esc(drv):''}</small></div>`;
+}
+/* ชื่อผู้ขับอ้างอิงรายการน้ำมันซึ่งโหลดเสร็จทีหลังตาราง : เติมเฉพาะช่องชื่อรถ ไม่แตะช่องที่กำลังพิมพ์ */
+function mlRefreshVehCells(){
+  document.querySelectorAll('#ml-wrap tr[data-mlk]').forEach(tr=>{
+    const k = tr.dataset.mlk, i = k.lastIndexOf('|'), v = vehicles.find(x=>x.label===k.slice(0,i)), td = tr.querySelector('[data-ml="veh"]');
+    if(v && td) td.innerHTML = mlVehCellHtml(v, k.slice(i+1));
+  });
+}
 function mlRowHtml(v, date, canEdit){
   const key = v.label+'|'+date, c = mlCalc(v, date);
-  const code = mlCode(v.label), dist = vehIsDistrict(v);
-  const drv = vdDefaultDriver(v, date);
+  const dist = vehIsDistrict(v);
   const inCls = c.flag ? (c.flag[0]==='b' ? ' ml-bad' : ' ml-warn') : '';
   const last = mileagePrevRecorded(v.label, date);
   const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}" placeholder="${esc(mlUnit(v))}"${canEdit?'':' disabled'}`;
@@ -7421,10 +7434,9 @@ function mlRowHtml(v, date, canEdit){
     ? `<label class="ml-pair"><span>ตั้งต้น</span><input class="ml-in ml-start" ${attrs} value="${esc(c.start==null?'':c.start)}"></label><label class="ml-pair"><span>วันนี้</span>${endIn}</label>`
     : endIn;
   return `<tr data-mlk="${esc(key)}"${dist?' class="ml-dist"':''}>
-    <td><div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${dist?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}${drv?' · '+esc(drv):''}</small></div></td>
+    <td data-ml="veh">${mlVehCellHtml(v, date)}</td>
     <td class="n hide-s" data-ml="prev">${last?esc(fmtNum(last.val,0))+'<small style="display:block;color:var(--ink-600);font-size:11.5px;">'+esc(fmtDate(last.date))+'</small>':'—'}</td>
     <td class="n">${meter}</td>
-    <td class="n hide-s" data-ml="dist">${c.dist!=null?esc(fmtNum(c.dist,0))+' '+mlUnit(v):'—'}</td>
     <td class="ml-rtd" data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</td>
     <td data-ml="st">${c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:''}${mlStatusHtml(key, c.filled)}</td>
   </tr>`;
@@ -7438,6 +7450,11 @@ function renderMileageTab(){
   const dt = new Date(date+'T00:00:00'), hol = THAI_HOLIDAYS[date] || '';
   const lab = document.getElementById('ml-day-label');
   if(lab) lab.textContent = 'วัน'+['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dt.getDay()]+' '+fmtDate(date)+(hol?' · '+hol:'');
+  if(!mlReady){
+    wrap.innerHTML = '<div class="ml-empty">กำลังโหลดข้อมูล…</div>';
+    const b = document.getElementById('ml-add-bar'); if(b) b.style.display = 'none';
+    return;
+  }
   const lock = mlLockKind(date), canEdit = mlCanEdit(date);
   const note = document.getElementById('ml-note');
   if(note) note.innerHTML = lock==='month' ? '<div class="ml-note lock">🔒 เดือนนี้ปิดบัญชีแล้ว — ดูอย่างเดียว</div>'
@@ -7445,7 +7462,7 @@ function renderMileageTab(){
     : !isAdmin() ? '<div class="ml-note">ดูอย่างเดียว — บัญชีนี้ไม่มีสิทธิ์แก้ไขงานเครื่องจักร</div>' : '';
   const rows = mlRowsFor(date);
   wrap.innerHTML = rows.length
-    ? `<table class="ml-tbl"><thead><tr><th>รถ / เครื่องจักร</th><th class="n hide-s">เลขไมล์ครั้งก่อน</th><th class="n">เลขไมล์วันนี้</th><th class="n hide-s">ระยะจากครั้งก่อน</th><th class="ml-rth">สายทางที่ปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</tbody></table>`
+    ? `<table class="ml-tbl"><thead><tr><th>รถ / เครื่องจักร</th><th class="n hide-s">เลขไมล์ครั้งก่อน</th><th class="n">เลขไมล์วันนี้</th><th class="ml-rth">สายทางที่ปฏิบัติงาน</th><th>สถานะ</th></tr></thead><tbody>${rows.map(v=>mlRowHtml(v, date, canEdit)).join('')}</tbody></table>`
     : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มรถ/เครื่องจักร" ด้านล่าง</div>';
   // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรแขวงขึ้นก่อน
   const shown = new Set(rows.map(v=>v.label));
@@ -7484,7 +7501,6 @@ function mlRefreshRow(key){
   input.classList.toggle('ml-bad', !!c.flag && c.flag[0]==='b');
   input.classList.toggle('ml-warn', !!c.flag && c.flag[0]==='w');
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
-  set('dist', c.dist!=null ? esc(fmtNum(c.dist,0))+' '+mlUnit(v) : '—');
   set('st', (c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:'') + mlStatusHtml(key, c.filled));
 }
 function mlCommit(el){
@@ -7867,31 +7883,42 @@ document.getElementById('nav-machinery').addEventListener('click', ()=>{
 (async function __initApiData(){
   // Firestore โหลดพร้อมกันได้ทุกตาราง (ไม่มีปัญหา quota แบบ Apps Script เดิม) — เร็วกว่าโหลดทีละตารางมาก
   // leave_requests (ระบบ 1) โหลดเก็บไว้ให้ getSharedLeaveRequests() อ่าน — ใบสั่งการรายวันโหลดเป็นรายเดือนใน ensureDwoMonths()
-  try{ await apiGetMultiple(['leave_requests']); }catch(e){ console.error('โหลดข้อมูลการลาจากระบบอื่นไม่สำเร็จ', e); }
-  // รายชื่อบุคลากรจริงจากฐานข้อมูลบุคลากร (ระบบ 1) แทนรายชื่อตั้งต้นที่เขียนไว้ในหน้านี้ — ใช้กับช่อง "ผู้เบิก" ของ พ.1-02/พ.1-03 และผู้ขอใช้รถ
-  try{
-    const rows = await apiGet('staff');
-    if(rows.length){ staff.length = 0; rows.forEach(r=>staff.push({id:r.id, name:String(r.name||'').trim(), role:r.role||'', ptype:r.ptype||'', status:r.status||'ok', nickname:r.nickname||'',
-      startDate:r.startDate||'', birth:r.birth||'', retiredDate:r.retiredDate||'', resignedDate:r.resignedDate||''})); }
-  }catch(e){ console.error('โหลดรายชื่อบุคลากรจากระบบที่ 1 ไม่สำเร็จ', e); }
-  await Promise.all([
-    loadMaterialsFromApi(),
-    loadMaterialTransactionsFromApi(),
+  // รายชื่อบุคลากรโหลดคู่ขนานกับตารางอื่น (3 ธ.ค. 2569) — เดิมรอให้เสร็จก่อนจึงเริ่มโหลดตารางอื่น ทำให้ทั้งหน้าช้า
+  const staffLoad = (async ()=>{
+    try{ await apiGetMultiple(['leave_requests']); }catch(e){ console.error('โหลดข้อมูลการลาจากระบบอื่นไม่สำเร็จ', e); }
+    // รายชื่อบุคลากรจริงจากฐานข้อมูลบุคลากร (ระบบ 1) แทนรายชื่อตั้งต้นที่เขียนไว้ในหน้านี้ — ใช้กับช่อง "ผู้เบิก" ของ พ.1-02/พ.1-03 และผู้ขอใช้รถ
+    try{
+      const rows = await apiGet('staff');
+      if(rows.length){ staff.length = 0; rows.forEach(r=>staff.push({id:r.id, name:String(r.name||'').trim(), role:r.role||'', ptype:r.ptype||'', status:r.status||'ok', nickname:r.nickname||'',
+        startDate:r.startDate||'', birth:r.birth||'', retiredDate:r.retiredDate||'', resignedDate:r.resignedDate||''})); }
+    }catch(e){ console.error('โหลดรายชื่อบุคลากรจากระบบที่ 1 ไม่สำเร็จ', e); }
+  })();
+  // ตารางที่แท็บ "ลงเลขไมล์" ต้องใช้ : ครบเมื่อไรแสดงรายการให้กรอกได้เลย ไม่รอตารางใหญ่ (น้ำมัน/วัสดุ)
+  const mileageLoads = [
     loadVehiclesFromApi(),
-    loadFuelTransactionsFromApi(),
-    loadFuelSettingsFromApi(),
-    loadLedgerLocksFromApi(),
-    loadFuelDayChecksFromApi(),
-    loadMatDayChecksFromApi(),
-    loadVehDayChecksFromApi(),
-    loadExecTermsS3(),
-    loadLedgerOverridesFromApi(),
     loadVehicleMileageFromApi(),
     loadMachineryLogsFromApi(),
-    loadControlledRoutesCacheFromApi(),
+    loadLedgerLocksFromApi(),
+    loadVehDayChecksFromApi()
+  ];
+  const routesLoad = loadControlledRoutesCacheFromApi();   // เสร็จเมื่อไรเติมช่องสายทางเอง ไม่ต้องให้ตารางรอ
+  const mileageReady = Promise.all(mileageLoads).then(()=>{ mlReady = true; renderMileageTab(); });
+  await Promise.all([
+    staffLoad,
+    mileageReady,
+    loadMaterialsFromApi(),
+    loadMaterialTransactionsFromApi(),
+    loadFuelTransactionsFromApi(),
+    loadFuelSettingsFromApi(),
+    loadFuelDayChecksFromApi(),
+    loadMatDayChecksFromApi(),
+    loadExecTermsS3(),
+    loadLedgerOverridesFromApi(),
+    routesLoad,
     loadEc1wLessorFromState()
   ]);
   renderAll();
+  mlRefreshVehCells();
   __s3DataReady = true;
   __publishStockSnapshot();
 })();
