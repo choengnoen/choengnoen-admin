@@ -1325,6 +1325,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-diff{margin-top:5px;text-align:right;font-size:13px;color:var(--ink-600);}
   .ml-diff b{font-size:15px;color:var(--ink-900);}
   .ml-chk{margin-top:4px;border-radius:7px;padding:3px 8px;text-align:right;font-size:12.5px;font-weight:600;line-height:1.4;}
+  .ml-chk span{display:block;text-wrap:balance;}
   .ml-chk.ok{background:var(--success-bg);color:var(--success);}
   .ml-chk.w{background:#fff4e0;color:#a3660a;}
   .ml-chk.b{background:var(--danger-bg);color:var(--danger);}
@@ -7623,7 +7624,11 @@ function mlCalc(v, date){
 function mlInfoHtml(v, c){
   let h = '';
   if(c.dist!=null) h += `<div class="ml-diff">ระยะต่าง <b>${c.dist<0?'−':'+'}${fmtNum(Math.abs(c.dist), Number.isInteger(c.dist)?0:1)} ${esc(mlUnit(v))}</b></div>`;
-  if(c.flag) h += `<div class="ml-chk ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</div>`;
+  if(c.flag){
+    /* ตัดบรรทัดตรงวลี : "(เกิน … กม.)" หรือ "ตรวจเลขอีกครั้ง" ลงบรรทัดใหม่ทั้งก้อน */
+    const [head, tail] = c.flag[1].split(/ (?=\(|ตรวจเลข)/);
+    h += `<div class="ml-chk ${c.flag[0]}"><span>${c.flag[0]==='b'?'⛔':'⚠'} ${esc(head)}</span>${tail?`<span>${esc(tail)}</span>`:''}</div>`;
+  }
   else if(c.dist!=null && !vdByHour(v)) h += '<div class="ml-chk ok">✔ ระยะปกติ</div>';
   return h;
 }
