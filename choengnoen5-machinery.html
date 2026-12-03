@@ -1281,6 +1281,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   table.ml-tbl .ml-veh small{display:block;font-weight:400;color:var(--ink-600);font-size:12px;}
   table.ml-tbl .ml-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#d8e6f6;color:#1d4f86;font-size:11px;font-weight:600;vertical-align:middle;}
   table.ml-tbl input.ml-in{width:150px;max-width:100%;height:44px;font-size:18px;font-weight:600;text-align:right;padding:0 12px;border:2px solid var(--line);border-radius:9px;background:#fff;color:var(--ink-900);font-family:inherit;}
+  table.ml-tbl .ml-pair{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12.5px;color:var(--ink-600);}
+  table.ml-tbl .ml-pair span{white-space:nowrap;}
+  table.ml-tbl .ml-pair + .ml-pair{margin-top:6px;}
   table.ml-tbl input.ml-in:focus{outline:none;border-color:var(--orange-500);box-shadow:0 0 0 3px rgba(240,122,31,.18);}
   table.ml-tbl input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
   table.ml-tbl input.ml-in.ml-bad{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);}
@@ -1313,13 +1316,13 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #print-mileage .meta{display:flex;justify-content:space-between;align-items:baseline;gap:4mm;margin-bottom:2mm;font-size:10.5pt;}
   #print-mileage table{width:100%;border-collapse:collapse;table-layout:fixed;}
   #print-mileage th,#print-mileage td{border:.25mm solid #66727f;padding:0 1.2mm;text-align:center;overflow:hidden;white-space:nowrap;}
-  #print-mileage thead th{height:7mm;background:#dfe6ee;color:#0a2540;font-weight:700;}
+  #print-mileage thead th{height:5mm;background:#dfe6ee;color:#0a2540;font-weight:700;}
   #print-mileage tbody td{height:6.8mm;}
   #print-mileage td.d{font-weight:700;}
   #print-mileage td.m{font-weight:600;font-size:10pt;}
   #print-mileage td.r{text-align:left;font-size:8pt;white-space:normal;}
   #print-mileage td.r div{max-height:6.4mm;overflow:hidden;line-height:1.1;}
-  #print-mileage tr.off td{background:#e9e9e9;}
+  #print-mileage tr.off td{background:#ffd8a8;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   #print-mileage tr.sum td{border-top:.6mm solid #0a2540;font-weight:700;}
   #print-mileage .sig{display:flex;justify-content:space-around;margin-top:7mm;font-size:10pt;}
   @media print{
@@ -3764,6 +3767,7 @@ async function loadFuelSettingsFromApi(){
 }
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
+let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
    ด้านล่างเฉพาะ key ที่มีข้อมูลจริงแล้วเท่านั้น — key ที่ยังไม่เคยย้ายเข้า backend ยังเห็น seed อยู่ */
@@ -3772,7 +3776,9 @@ async function loadVehicleMileageFromApi(){
     const rows = await apiGet('vehicle_mileage_log');
     rows.forEach(r=>{
       const key = r.vehicleId+'|'+r.date;
-      vehicleMileage[key] = r.mileage;
+      const hasStart = r.startMileage!=null && r.startMileage!=='';
+      if(hasStart) vehicleMileageStart[key] = r.startMileage;
+      if(!(hasStart && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -3794,16 +3800,17 @@ function __saveMileageEntry(vehicle, date){
 async function __saveMileageEntryNow(vehicle, date){
   const key = vehicle+'|'+date;
   const value = vehicleMileage[key];
+  const start = vehicleMileageStart[key];
   const existingId = vehicleMileageIds[key];
   try{
-    if(value===undefined){
+    if(value===undefined && start===undefined){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return true;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
     return true;
@@ -4747,13 +4754,26 @@ function fuelLastIssueBefore(ft, label, date){
   return {date:best, liters:fuelTransactions.filter(t=>t.vehicle===label && t.kind==='issue' && t.fuelType===ft && t.date===best).reduce((s,t)=>s+(t.liters||0),0)};
 }
 function mileageNumeric(val){ const s = String(val==null?'':val).trim(); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
+/* เลขอ้างอิงสำหรับคิดระยะของวันที่ date : ไมล์ตั้งต้นของวันนั้น (ถ้ามี) มาก่อนเลขครั้งก่อน */
 function mileagePrevBefore(label, date){
+  const s = mileageNumeric(vehicleMileageStart[label+'|'+date]);
+  return s!=null ? {date:date, val:s, start:true} : mileagePrevRecorded(label, date);
+}
+function mileagePrevRecorded(label, date){
   const pre = label+'|'; let best = null;
   Object.keys(vehicleMileage).forEach(k=>{
     if(k.indexOf(pre)!==0) return;
     const d = k.slice(pre.length);
     if(d>=date) return;
     const n = mileageNumeric(vehicleMileage[k]);
+    if(n!=null && (!best || d>best.date)) best = {date:d, val:n};
+  });
+  // วันที่ลงไว้แต่ไมล์ตั้งต้น (ยังไม่ลงเลขเลิกงาน) ก็ใช้เป็นเลขครั้งก่อนได้
+  Object.keys(vehicleMileageStart).forEach(k=>{
+    if(k.indexOf(pre)!==0) return;
+    const d = k.slice(pre.length);
+    if(d>=date) return;
+    const n = mileageNumeric(vehicleMileageStart[k]);
     if(n!=null && (!best || d>best.date)) best = {date:d, val:n};
   });
   return best;
@@ -7166,7 +7186,7 @@ function mlLockKind(date){ return isMonthLocked(date) ? 'month' : (vdDayRec(date
 function mlCanEdit(date){ return isAdmin() && !mlLockKind(date); }
 function mlRowsFor(date){
   const added = mlAdded[date] || new Set();
-  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined
+  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined
     || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date)))
     .sort((a,b)=> (vehIsDistrict(a)?1:0) - (vehIsDistrict(b)?1:0));
 }
@@ -7176,15 +7196,16 @@ function mlUnit(v){ return vdByHour(v) ? 'ชม.' : 'กม.'; }
 function mlCalc(v, date){
   const raw = vehicleMileage[v.label+'|'+date];
   const now = mileageNumeric(raw), prev = mileagePrevBefore(v.label, date);
+  const start = vehicleMileageStart[v.label+'|'+date];
   let dist = null, flag = null;
   if(now!=null && prev){
     dist = now - prev.val;
     const maxPerDay = (v.maxKmPerDay!=null && v.maxKmPerDay!=='') ? parseFloat(v.maxKmPerDay) : FUEL_CHECK_MAX_KM_PER_DAY;
     const gap = Math.max(1, Math.round((new Date(date)-new Date(prev.date))/86400000));
-    if(dist<0) flag = ['b','มิเตอร์ลดลง '+fmtNum(-dist,0)+' จากครั้งก่อน'];
+    if(dist<0) flag = ['b','มิเตอร์ลดลง '+fmtNum(-dist,0)+(prev.start?' จากไมล์ตั้งต้น':' จากครั้งก่อน')];
     else if(!vdByHour(v) && !/^44-/.test(vehicleRegNo(v.label)) && dist>maxPerDay*gap) flag = ['w','เพิ่มสูงผิดปกติ ('+fmtNum(dist,0)+' '+mlUnit(v)+')'];
   }
-  return { raw, now, prev, dist, flag };
+  return { raw, now, prev, start, dist, flag, filled: (raw!=null && String(raw).trim()!=='') || start!=null };
 }
 function mlStatusHtml(key, hasVal){
   const s = mlSaveState[key];
@@ -7200,13 +7221,19 @@ function mlRowHtml(v, date, canEdit){
   const inCls = c.flag ? (c.flag[0]==='b' ? ' ml-bad' : ' ml-warn') : '';
   const lc = vdBase(v, date).locations || [];
   const route = Array.from(new Set(lc.map(vdLocText).filter(Boolean))).join(' / ');
+  const last = mileagePrevRecorded(v.label, date);
+  const attrs = `type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}" placeholder="${esc(mlUnit(v))}"${canEdit?'':' disabled'}`;
+  const endIn = `<input class="ml-in${inCls}" ${attrs} value="${esc(c.raw==null?'':c.raw)}">`;
+  const meter = (dist || c.start!=null)   // เครื่องจักรแขวง: มีช่องไมล์ตั้งต้น (ทำงานที่หมวดอื่นมาก่อน)
+    ? `<label class="ml-pair"><span>ตั้งต้น</span><input class="ml-in ml-start" ${attrs} value="${esc(c.start==null?'':c.start)}"></label><label class="ml-pair"><span>วันนี้</span>${endIn}</label>`
+    : endIn;
   return `<tr data-mlk="${esc(key)}"${dist?' class="ml-dist"':''}>
     <td><div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${dist?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}${drv?' · '+esc(drv):''}</small></div></td>
-    <td class="n hide-s" data-ml="prev">${c.prev?esc(fmtNum(c.prev.val,0))+'<small style="display:block;color:var(--ink-600);font-size:11.5px;">'+esc(fmtDate(c.prev.date))+'</small>':'—'}</td>
-    <td class="n"><input class="ml-in${inCls}" type="text" inputmode="decimal" autocomplete="off" data-mlv="${esc(v.label)}" data-mld="${date}" value="${esc(c.raw==null?'':c.raw)}" placeholder="${esc(mlUnit(v))}"${canEdit?'':' disabled'}></td>
+    <td class="n hide-s" data-ml="prev">${last?esc(fmtNum(last.val,0))+'<small style="display:block;color:var(--ink-600);font-size:11.5px;">'+esc(fmtDate(last.date))+'</small>':'—'}</td>
+    <td class="n">${meter}</td>
     <td class="n hide-s" data-ml="dist">${c.dist!=null?esc(fmtNum(c.dist,0))+' '+mlUnit(v):'—'}</td>
     <td class="hide-s" style="font-size:12.5px;color:var(--ink-600);">${esc(route||'—')}</td>
-    <td data-ml="st">${c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:''}${mlStatusHtml(key, c.raw!=null && String(c.raw).trim()!=='')}</td>
+    <td data-ml="st">${c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:''}${mlStatusHtml(key, c.filled)}</td>
   </tr>`;
 }
 function renderMileageTab(){
@@ -7259,22 +7286,25 @@ function mlRefreshRow(key){
   const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
   const v = vehicles.find(x=>x.label===label); if(!v) return;
   const c = mlCalc(v, date);
-  const input = tr.querySelector('input.ml-in');
+  const input = tr.querySelector('input.ml-in:not(.ml-start)');
   input.classList.toggle('ml-bad', !!c.flag && c.flag[0]==='b');
   input.classList.toggle('ml-warn', !!c.flag && c.flag[0]==='w');
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
   set('dist', c.dist!=null ? esc(fmtNum(c.dist,0))+' '+mlUnit(v) : '—');
-  set('st', (c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:'') + mlStatusHtml(key, c.raw!=null && String(c.raw).trim()!==''));
+  set('st', (c.flag?`<span class="ml-flag ${c.flag[0]}">${c.flag[0]==='b'?'⛔':'⚠'} ${esc(c.flag[1])}</span><br>`:'') + mlStatusHtml(key, c.filled));
 }
 function mlCommit(el){
   const label = el.dataset.mlv, date = el.dataset.mld, key = label+'|'+date;
   if(!mlCanEdit(date)){ renderMileageTab(); return; }
   const raw = String(el.value||'').trim().replace(/,/g,'');
-  const had = vehicleMileage[key];
+  const isStart = el.classList.contains('ml-start');
+  const store = isStart ? vehicleMileageStart : vehicleMileage;
+  const had = store[key];
   if(raw === (had==null ? '' : String(had))) return;
   const n = mileageNumeric(raw);
+  if(isStart && raw!=='' && n==null){ showAlertModal('เลขไมล์ตั้งต้นต้องเป็นตัวเลข'); el.value = had==null ? '' : had; return; }
   if(raw!=='' && n!=null && n<0){ showAlertModal('เลขไมล์ต้องไม่ติดลบ'); el.value = had==null ? '' : had; return; }
-  if(raw==='') delete vehicleMileage[key]; else vehicleMileage[key] = raw;
+  if(raw==='') delete store[key]; else store[key] = raw;
   mlSaveState[key] = 'saving'; mlRefreshRow(key);
   __saveMileageEntry(label, date).then(ok=>{
     mlSaveState[key] = ok===false ? 'fail' : 'ok';
@@ -7304,7 +7334,8 @@ function mlTogglePrint(open){
   pop.classList.toggle('hidden', !show);
   document.getElementById('ml-print-btn').setAttribute('aria-expanded', show ? 'true' : 'false');
 }
-document.addEventListener('click', e=>{ if(!e.target.closest('#ml-print')) mlTogglePrint(false); });
+/* รายการเดือน/ปีของ dsel.js ถูกวางนอกกล่อง (ต่อท้าย body) — กดเลือกในรายการต้องไม่นับเป็นกดนอกกล่อง */
+document.addEventListener('click', e=>{ if(!e.target.closest('#ml-print, .dsel-menu')) mlTogglePrint(false); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') mlTogglePrint(false); });
 
 /* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
@@ -7317,26 +7348,28 @@ function mlRouteText(v, date){
 function mlSheetHtml(v, mk, days){
   const [yy, mm] = mk.split('-').map(Number);
   const unit = mlUnit(v), fmt = n => esc(fmtNum(n,0));
-  const carry = mileagePrevBefore(v.label, mk+'-01');
+  const carry = mileagePrevRecorded(v.label, mk+'-01');
   let prev = carry ? carry.val : null, total = 0, any = false;
   const body = days.map(d=>{
     const date = dateStrFor(mk, d.day), off = d.dow==='ส.' || d.dow==='อา.' || d.hol;
     const raw = vehicleMileage[v.label+'|'+date], n = mileageNumeric(raw);
-    let dist = '';
+    let dist = '', before = '';
+    const s = mileageNumeric(vehicleMileageStart[v.label+'|'+date]);
+    if(s!=null){ prev = s; before = fmt(s); }   // ไมล์ตั้งต้นของวันนั้น: ระยะไม่นับช่วงที่ไปทำงานที่อื่น
     if(n!=null){
-      if(prev!=null && n>=prev){ dist = fmt(n-prev); total += n-prev; any = true; }
+      if(prev!=null && n>=prev){ before = fmt(prev); dist = fmt(n-prev); total += n-prev; any = true; }
       prev = n;
     }
-    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${esc(mlRouteText(v, date))}</div></td><td></td></tr>`;
+    return `<tr class="${off?'off':''}"><td class="d">${d.day} ${esc(d.dow)}</td><td class="m">${before}</td><td class="m">${raw==null?'':n!=null?fmt(n):esc(String(raw))}</td><td>${dist}</td><td class="r"><div>${esc(mlRouteText(v, date))}</div></td><td></td></tr>`;
   }).join('');
   const code = mlCode(v.label);
   return `<div class="mlp">
     <h1>แบบฟอร์มจดบันทึกเลขไมล์รถ หมวดทางหลวงเชิงเนิน</h1>
     <div class="sub">เดือน ${monthNamesTh[mm-1]} พ.ศ. ${yy+543}</div>
     <div class="meta"><span><b>${code?'รถ '+esc(code)+' · ':''}</b>${esc(vehicleShortName(v.label))} ${esc(vehicleRegNo(v.label))}${vehIsDistrict(v)?' (เครื่องจักรแขวง)':''}</span><span>ผู้ขับ ........................................</span><span>ยกมา <b>${carry?fmt(carry.val):'..................'}</b> ${unit}</span></div>
-    <table><colgroup><col style="width:19mm"><col style="width:30mm"><col style="width:22mm"><col><col style="width:34mm"></colgroup>
-      <thead><tr><th>วันที่</th><th>${vdByHour(v)?'เลข ชม.':'เลขไมล์'}</th><th>${vdByHour(v)?'ชั่วโมง (ชม.)':'ระยะ (กม.)'}</th><th>สายทาง / งานที่ทำ</th><th>ลายมือชื่อผู้ขับ</th></tr></thead>
-      <tbody>${body}<tr class="sum"><td>รวม</td><td></td><td>${any?fmt(total):''}</td><td></td><td></td></tr></tbody></table>
+    <table><colgroup><col style="width:17mm"><col style="width:24mm"><col style="width:24mm"><col style="width:20mm"><col><col style="width:32mm"></colgroup>
+      <thead><tr><th rowspan="2">วันที่</th><th colspan="2">${vdByHour(v)?'เลข ชม.':'เลขไมล์'}</th><th rowspan="2">${vdByHour(v)?'ชั่วโมง (ชม.)':'ระยะ (กม.)'}</th><th rowspan="2">สายทาง / งานที่ทำ</th><th rowspan="2">ลายมือชื่อผู้ขับ</th></tr><tr><th>ก่อน</th><th>หลัง</th></tr></thead>
+      <tbody>${body}<tr class="sum"><td>รวม</td><td></td><td></td><td>${any?fmt(total):''}</td><td></td><td></td></tr></tbody></table>
     <div class="sig"><div>ผู้จดบันทึก ................................................</div><div>ผู้ตรวจสอบ ................................................</div></div>
   </div>`;
 }
@@ -7346,7 +7379,7 @@ function mlPrintMonth(){
   mlTogglePrint(false);
   const days = daysInMonthArr(mk);
   const first = mk+'-01';
-  const hasIn = v => days.some(d=> vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]!==undefined);
+  const hasIn = v => days.some(d=> vehicleMileage[v.label+'|'+dateStrFor(mk, d.day)]!==undefined || vehicleMileageStart[v.label+'|'+dateStrFor(mk, d.day)]!==undefined);
   const main = vehicles.filter(v=> !vehIsDistrict(v) && (hasIn(v) || (vdHasMile(v) && vehicleActiveOn(v, first))));
   const dist = vehicles.filter(v=> vehIsDistrict(v) && hasIn(v));
   const list = main.concat(dist);

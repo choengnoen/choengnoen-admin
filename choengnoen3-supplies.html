@@ -4284,6 +4284,7 @@ async function loadFuelSettingsFromApi(){
 }
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
+let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
    ด้านล่างเฉพาะ key ที่มีข้อมูลจริงแล้วเท่านั้น — key ที่ยังไม่เคยย้ายเข้า backend ยังเห็น seed อยู่ */
@@ -4292,7 +4293,9 @@ async function loadVehicleMileageFromApi(){
     const rows = await apiGet('vehicle_mileage_log');
     rows.forEach(r=>{
       const key = r.vehicleId+'|'+r.date;
-      vehicleMileage[key] = r.mileage;
+      const hasStart = r.startMileage!=null && r.startMileage!=='';
+      if(hasStart) vehicleMileageStart[key] = r.startMileage;
+      if(!(hasStart && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -4314,16 +4317,17 @@ function __saveMileageEntry(vehicle, date){
 async function __saveMileageEntryNow(vehicle, date){
   const key = vehicle+'|'+date;
   const value = vehicleMileage[key];
+  const start = vehicleMileageStart[key];
   const existingId = vehicleMileageIds[key];
   try{
-    if(value===undefined){
+    if(value===undefined && start===undefined){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
   }catch(err){
@@ -5265,13 +5269,26 @@ function fuelLastIssueBefore(ft, label, date){
   return {date:best, liters:fuelTransactions.filter(t=>t.vehicle===label && t.kind==='issue' && t.fuelType===ft && t.date===best).reduce((s,t)=>s+(t.liters||0),0)};
 }
 function mileageNumeric(val){ const s = String(val==null?'':val).trim(); return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
+/* เลขอ้างอิงสำหรับคิดระยะของวันที่ date : ไมล์ตั้งต้นของวันนั้น (ถ้ามี) มาก่อนเลขครั้งก่อน */
 function mileagePrevBefore(label, date){
+  const s = mileageNumeric(vehicleMileageStart[label+'|'+date]);
+  return s!=null ? {date:date, val:s, start:true} : mileagePrevRecorded(label, date);
+}
+function mileagePrevRecorded(label, date){
   const pre = label+'|'; let best = null;
   Object.keys(vehicleMileage).forEach(k=>{
     if(k.indexOf(pre)!==0) return;
     const d = k.slice(pre.length);
     if(d>=date) return;
     const n = mileageNumeric(vehicleMileage[k]);
+    if(n!=null && (!best || d>best.date)) best = {date:d, val:n};
+  });
+  // วันที่ลงไว้แต่ไมล์ตั้งต้น (ยังไม่ลงเลขเลิกงาน) ก็ใช้เป็นเลขครั้งก่อนได้
+  Object.keys(vehicleMileageStart).forEach(k=>{
+    if(k.indexOf(pre)!==0) return;
+    const d = k.slice(pre.length);
+    if(d>=date) return;
+    const n = mileageNumeric(vehicleMileageStart[k]);
     if(n!=null && (!best || d>best.date)) best = {date:d, val:n};
   });
   return best;
