@@ -917,6 +917,15 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dw-review-edit{float:right;font-size:11.5px;color:var(--orange-600);cursor:pointer;font-weight:600;background:none;border:none;font-family:inherit;}
   .dw-review-warn{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;font-size:12.5px;color:#7a4e0b;}
   .dw-review-warn.hidden{display:none;}
+  .dw-ledger-box{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;}
+  .dw-ledger-box.hidden{display:none;}
+  .dw-lg-h{font-size:13px;font-weight:700;color:#7a4e0b;}
+  .dw-lg-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #ecd39a;}
+  .dw-lg-name{flex:1 1 220px;font-size:13px;font-weight:600;color:var(--ink-900);word-break:break-word;}
+  .dw-lg-name small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-400);}
+  .dw-lg-seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .dw-lg-seg button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-900);}
+  .dw-lg-seg button.on{background:var(--orange-600);border-color:var(--orange-600);color:#fff;font-weight:600;}
   .dw-editcost{margin-left:auto;font-weight:500;color:var(--ink-600);font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
   .dw-cost-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
   .dw-cost-grid input[readonly]{background:var(--paper-100);border-style:dashed;}
@@ -955,8 +964,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mn-strip.hidden{display:none;}
   .mn-strip .g-filter{margin:0;}
   .mn-strip .set-tabs{margin:0;}
-  .mn-strip #dw-week{flex:1;min-width:0;margin:-10px -20px;}
-  .mn-strip .dwk-bar{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent;}
   .maint-nav.hidden ~ .mn-strip{display:none;}
   #mn-strip.force-show{display:flex !important;}
   /* เนื้อหาต่อจากการ์ดหัว: ไม่มีขอบบน ไม่ซ้ำหัวข้อ */
@@ -984,21 +991,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .menu-pop div.on{background:#fdf1de;color:var(--navy-900);font-weight:600;}
   .nav-routine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   /* ===== ใบสั่งการรายวัน: แถบสัปดาห์แท่งเดียว + ไทม์ไลน์ ===== */
-  .dwk-bar{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 2px rgba(10,37,64,.05),0 10px 22px -16px rgba(10,37,64,.16);}
-  .dwk-arr{width:42px;border:0;background:var(--paper-50);cursor:pointer;font-size:16px;color:var(--ink-600);flex:none;}
-  .dwk-arr:hover{background:var(--paper-100);}
-  .dwk-days{display:flex;flex:1;min-width:0;}
-  .dwk-d{flex:1;text-align:center;padding:9px 2px 8px;cursor:pointer;border-left:1px solid var(--paper-100);position:relative;min-width:0;}
-  .dwk-d:first-child{border-left:0;}
-  .dwk-d small{display:block;font-size:11.5px;color:var(--ink-400);}
-  .dwk-d b{font-family:'Kanit',sans-serif;font-size:19px;color:var(--navy-900);line-height:1.25;display:block;}
-  .dwk-d .n{font-size:11px;color:var(--ink-400);height:15px;}
-  .dwk-d:hover{background:#fdf1de;}
-  .dwk-d.off{background:var(--paper-50);}
-  .dwk-d.on,.dwk-d.on.off{background:radial-gradient(260px 100px at 20% -30%,var(--navy-800),var(--navy-950) 80%);}
-  .dwk-d.on small,.dwk-d.on .n{color:#a9bbcc;}
-  .dwk-d.on b{color:#fff;}
-  .dwk-d.today::after{content:'';position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--orange-500);}
   .dwt-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 2px 12px;}
   .dwt-head b{font-family:'Kanit',sans-serif;font-size:18px;color:var(--navy-900);}
   .dwt-count{background:var(--paper-100);color:var(--ink-600);border-radius:99px;padding:1px 11px;font-size:12.5px;font-weight:600;}
@@ -1012,7 +1004,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwt-card.bad{border:2px solid #d92d20;background:#fff8f7;box-shadow:0 0 0 3px rgba(217,45,32,.12);}
   .dwt-item.bad::before{border-color:#d92d20;}
   .dwt-bad-tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#b42318;}
-  /* ตรวจใบสั่งการรายวัน (22 พ.ย. 2569) — ติ๊กตรวจรายใบ + ยืนยันทั้งวัน + ปฏิทินรายเดือน (แบบเดียวกับ พ.1-03) */
+  /* ตรวจใบสั่งการรายวัน (22 พ.ย. 2569) — ยืนยันตรวจรายใบ + ยืนยันทั้งวัน (แบบเดียวกับ พ.1-03) */
   .dwc-cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;color:transparent;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:default;margin-right:2px;}
   .dwc-cb.can{cursor:pointer;}
   .dwc-cb.can:hover{border-color:var(--success);}
@@ -1025,41 +1017,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwc-pb{flex:1;min-width:80px;height:8px;border-radius:99px;background:var(--paper-100);overflow:hidden;}
   .dwc-pb i{display:block;height:100%;background:var(--success);}
   .dwc-bar .btn[disabled]{opacity:.4;cursor:not-allowed;}
-  #dwc-cal-overlay .modal-box,#dwc-ack-overlay .modal-box{border-radius:20px;overflow:hidden;padding:0;background:var(--paper-50);display:flex;flex-direction:column;max-height:calc(100vh - 56px);}
-  #dwc-cal-overlay .modal-box{max-width:860px;}
+  #dwc-ack-overlay .modal-box{border-radius:20px;overflow:hidden;padding:0;background:var(--paper-50);display:flex;flex-direction:column;max-height:calc(100vh - 56px);}
   #dwc-ack-overlay .modal-box{max-width:480px;}
   #dwc-ack-note{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:14px 'Sarabun',sans-serif;resize:vertical;}
-  .fc-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;}
-  .fc-head h4{margin:0;min-width:170px;text-align:center;font-family:'Kanit',sans-serif;font-size:19px;font-weight:600;color:var(--navy-900);}
-  .fc-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
-  .fc-s{display:flex;align-items:center;gap:8px;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:600;line-height:1.3;}
-  .fc-s b{font-family:'Kanit',sans-serif;font-size:21px;font-weight:600;}
-  .fc-s.fc-ok{background:var(--success-bg);color:var(--success);}
-  .fc-s.fc-bad{background:var(--danger-bg);color:var(--danger);}
-  .fc-s.fc-wait{background:#fdf1de;color:#a3660a;}
-  .fc-s.fc-none{background:var(--paper-100);color:var(--ink-600);}
-  .fc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
-  .fc-w{text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-600);padding:2px 0 3px;}
-  .fc-d{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;min-height:84px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:'Sarabun',sans-serif;text-align:left;cursor:pointer;transition:box-shadow .12s;}
-  .fc-d:hover{box-shadow:0 0 0 2px var(--orange-500);}
-  .fc-d.off{background:var(--paper-50);}
-  .fc-d.fc-ok{background:var(--success-bg);border-color:#b9ddc6;}
-  .fc-d.fc-bad{background:var(--danger-bg);border-color:#efb9b5;}
-  .fc-d.fc-wait{background:#fdf1de;border-color:#f0cf6b;}
-  .fc-d.cur{box-shadow:0 0 0 2px var(--navy-900);}
-  .fc-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px;}
-  .fc-top b{font-family:'Kanit',sans-serif;font-size:17px;font-weight:600;color:var(--navy-900);line-height:1.2;}
-  .fc-d.off .fc-top b{color:var(--ink-400);}
-  .fc-d.today .fc-top b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:var(--orange-500);color:#fff;}
-  .fc-st{font-size:12px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .fc-d.fc-ok .fc-st{color:var(--success);}
-  .fc-d.fc-bad .fc-st{color:var(--danger);}
-  .fc-d.fc-wait .fc-st{color:#a3660a;}
-  .fc-sub{font-size:11px;color:var(--ink-600);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .fc-mut{font-size:11px;color:var(--ink-400);line-height:1.3;}
-  .fc-note{margin-top:10px;text-align:center;font-size:12px;color:var(--ink-400);}
-  .fc-ws{display:none;}
-  @media(max-width:700px){.fc-wf{display:none;}.fc-ws{display:inline;}.fc-sum{grid-template-columns:repeat(2,1fr);}.fc-grid{gap:3px;}.fc-d{min-height:64px;padding:4px 5px;}}
   .dwt-card:hover{border-color:var(--orange-500);box-shadow:0 8px 20px -12px rgba(10,37,64,.3);}
   .dwt-h{display:flex;gap:10px;align-items:center;}
   .dwt-code{font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;background:var(--navy-900);color:#fff;border-radius:6px;padding:1px 8px;white-space:nowrap;}
@@ -1068,8 +1028,89 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwt-meta{margin-top:4px;font-size:13.5px;color:var(--ink-600);display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;}
   .dwt-empty{background:#fff;border:2px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--ink-400);}
   .dwt-empty .big{font-size:32px;}
-  /* ===== หน้าต่างรายละเอียดใบสั่งการ ===== */
-  #dw-view-overlay .dwv-box{max-width:1000px;border-radius:20px;overflow:hidden;padding:0;background:var(--paper-50);display:flex;flex-direction:column;max-height:calc(100vh - 56px);}
+  /* ===== ทะเบียนรายวันทั้งเดือน (4 ธ.ค. 2569) ===== */
+  .mn-strip #dw-week{flex:1;min-width:0;}
+  .dwr-filter{display:flex;gap:8px;flex-wrap:wrap;}
+  .dwr-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--ink-600);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+  .dwr-chip .n{font-size:11px;padding:0 7px;border-radius:10px;background:var(--paper-100);color:var(--ink-600);}
+  .dwr-chip.active{background:var(--navy-800);border-color:var(--navy-800);color:#fff;}
+  .dwr-chip.active .n{background:rgba(255,255,255,.2);color:#fff;}
+  #dw-reg-body table th,#dw-reg-body table td{text-align:center;}
+  #dw-reg-body table th.l,#dw-reg-body table td.l{text-align:left;}
+  #dw-reg-body tbody tr{cursor:pointer;}
+  #dw-reg-body tbody td{height:44px;}
+  #dw-reg-body tbody tr:hover td{background:#fdf1de;}
+  #dw-reg-body tbody tr.off td{background:var(--paper-50);color:var(--ink-400);height:30px;padding-top:4px;padding-bottom:4px;}
+  #dw-reg-body tbody tr.today td{background:#fff6ec;}
+  #dw-reg-body tbody tr.today td:first-child{box-shadow:inset 4px 0 0 var(--orange-500);}
+  .dwr-date{white-space:nowrap;}
+  #dw-reg-body td.dwr-note{font-size:12.5px;min-width:160px;white-space:normal;}
+  .dwr-wd{display:inline-block;width:78px;margin-right:12px;text-align:left;}
+  td .dwr-wd{padding:2px 0;border-radius:7px;text-align:center;font-size:12.5px;font-weight:600;background:var(--paper-100);color:var(--ink-600);}
+  tr.off td .dwr-wd{background:transparent;color:var(--ink-400);font-weight:400;}
+  tr.today td .dwr-wd{background:var(--orange-500);color:#fff;}
+  .dwr-wait{padding:36px 20px;text-align:center;color:var(--ink-400);}
+  .dwr-foot{padding:10px 4px 0;font-size:12px;color:var(--ink-400);}
+  /* ===== หน้าต่างรายวัน : หน้าต่างเดียว สลับรายการของวัน ↔ รายละเอียดใบ ===== */
+  #dw-day-overlay{z-index:45;overflow:hidden;}
+  body:has(#daily-form-overlay:not(.hidden)) #dw-day-overlay{visibility:hidden;}
+  html body #dw-day-box{display:flex;flex-direction:column;background:var(--paper-50);padding:0;min-height:min(420px, calc(100vh - 40px));max-height:calc(100vh - 40px);}
+  #dw-day-box .dwv-hd .dwv-r{gap:10px;}
+  .dwd-t{flex:1;min-width:0;text-align:center;}
+  .dwd-t b{display:block;font:600 19px/1.35 'Kanit',sans-serif;}
+  .dwd-t small{display:block;font-size:12.5px;color:#c4d2e0;}
+  #dw-day-box .dwd-nav{min-width:44px;height:44px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-family:'Sarabun',sans-serif;cursor:pointer;}
+  #dw-day-box button.dwd-nav{align-items:center;justify-content:center;line-height:1;}
+  #dw-day-box .dwd-nav.wide{font-size:13px;font-weight:600;padding:0 12px;}
+  #dw-day-box .dwd-nav:disabled{opacity:.3;cursor:default;}
+  html body #dw-day-box .dwd-body{padding:16px 20px;}
+  #dw-day-box .dwd-det{display:none;}
+  #dw-day-box.is-detail .dwd-det{display:inline-flex;}
+  #dw-day-box.is-detail #dw-view-box.dwd-det{display:block;}
+  #dw-day-box.is-detail .dwd-day{display:none;}
+  #dw-day-box .dwv-foot .btn{min-height:42px;}
+  #dw-day-box .dwv-foot .btn.hidden{display:none;}
+  .dwd-lock{font-size:12.5px;color:var(--ink-400);margin-right:auto;}
+  .dwp{display:flex;flex-direction:column;gap:12px;}
+  .dwp-top{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:14px;}
+  .dwp-fig{padding:12px 16px;min-width:0;}
+  .dwp-fig + .dwp-fig{border-left:1px solid var(--paper-100);}
+  .dwp-fig small{display:block;font-size:12px;color:var(--ink-400);}
+  .dwp-fig b{display:block;font:600 18px/1.4 'Kanit',sans-serif;color:var(--navy-900);overflow-wrap:anywhere;}
+  .dwp-fig em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-400);}
+  .dwp-fig.money{background:#fff8ef;border-radius:0 13px 13px 0;text-align:right;}
+  .dwp-fig.money b{font-size:24px;color:var(--orange-600);}
+  .dwp-warn{background:#fdf3df;border:1px solid #e3c07a;border-radius:12px;padding:9px 14px;font-size:13.5px;color:#7a4a08;}
+  .dwp-sheet{background:#fff;border:1px solid var(--line);border-radius:14px;}
+  .dwp-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 16px;}
+  .dwp-row + .dwp-row{border-top:1px solid var(--paper-100);}
+  .dwp-k{font-weight:700;font-size:13.5px;color:var(--navy-900);padding-top:3px;}
+  .dwp-k small{display:block;font-weight:400;font-size:12px;color:var(--ink-400);}
+  .dwp-people{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .dwp-people span{background:var(--paper-100);border-radius:99px;padding:3px 13px;font-size:14px;}
+  .dwp-people .crew{background:var(--navy-900);color:#fff;font-weight:600;}
+  .dwp-row .dwv-tab th{padding-top:3px;}
+  .dwp-cost{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .dwp-cost div{border:1px solid var(--line);border-radius:10px;padding:6px 12px;}
+  .dwp-cost small{display:block;font-size:12px;color:var(--ink-400);}
+  .dwp-cost b{font-size:15.5px;font-variant-numeric:tabular-nums;}
+  .dwp-cost div.zero{border-style:dashed;}
+  .dwp-cost div.zero b{color:var(--ink-400);font-weight:400;}
+  .dwp-note{font-size:14px;padding-top:2px;white-space:pre-line;}
+  .dwp-none{color:var(--ink-400);}
+  .dwp-status{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 4px;font-size:12.5px;color:var(--ink-600);}
+  .dwp-status .ok{color:var(--success);font-weight:600;}
+  .dwp-status .bad{color:var(--danger);font-weight:600;}
+  @media (max-height:900px){ .dwp{gap:8px;} .dwp-fig{padding:7px 16px;} .dwp-row{padding:7px 16px;} }
+  @media (max-width:760px){
+    .dwp-top{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .dwp-fig:nth-child(3){border-left:0;}
+    .dwp-fig:nth-child(n+3){border-top:1px solid var(--paper-100);}
+    .dwp-fig.money{border-radius:0 0 13px 0;}
+    .dwp-row{grid-template-columns:1fr;gap:6px;}
+    .dwp-cost{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:900px){ #dw-reg-body th,#dw-reg-body td{padding-left:8px !important;padding-right:8px !important;} .dwr-wd{width:68px;margin-right:8px;} }
   .dwv-hd{color:#fff;background:var(--modal-head-bg);padding:16px 22px 12px;flex:none;}
   .dwv-r{display:flex;align-items:center;gap:12px;}
   .dwv-ty{flex:1;font:700 26px 'Kanit',sans-serif;line-height:1.25;}
@@ -1217,9 +1258,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <!-- ปุ่มหลักของหน้า (แบบ ค: อยู่แถวบนขวา) — ปุ่มของแต่ละหน้าย้ายมารวมที่นี่ แสดงทีละหน้าด้วย showView() -->
         <div class="nav-routine" id="nav-routine">
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
-          <button type="button" class="icb" id="dwc-cal-btn" onclick="openDwCal()" title="ปฏิทินภาพรวมการตรวจใบสั่งการรายเดือน" aria-label="ปฏิทินภาพรวมการตรวจ" data-ic="calchk"></button>
+          <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
         </div>
-        <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="toggleDailyForm()" data-tip="บันทึกใบสั่งการ"></button>
+        <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="dwAddFromHeader()" data-tip="บันทึกใบสั่งการ"></button>
         <button class="btn btn-primary hidden" id="rollup-commit-btn" style="flex:none;white-space:nowrap;" onclick="commitRollupToActual()">ปิดยอดเดือนนี้</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act-bmm" data-ic="plus" onclick="openBmmForm()">บันทึกแผน/ผลรายเดือน</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act-crews" data-ic="plus" onclick="openCrewModal(null)">เพิ่มชุดทำงาน</button>
@@ -1612,10 +1653,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 
       <!-- แท็บย่อย 1: ใบสั่งการรายวัน -->
       <div class="panel active" id="panel-routine">
-        <!-- หัวข้อ "ใบสั่งการรายวัน" รวมอยู่ในการ์ดแถบเครื่องมือด้านบนแล้ว (แบบ 3) -->
-        <!-- แถบสัปดาห์ (แท่งเดียว) + ไทม์ไลน์ใบสั่งการของวันที่เลือก — สร้างโดย renderDailyLog() -->
-        <!-- แถบสัปดาห์ (#dw-week) ย้ายขึ้นไปอยู่ชั้นกลางของการ์ดด้านบน (#mn-strip) -->
-        <div id="dw-day"></div>
+        <!-- ทะเบียนรายวันทั้งเดือน (ตัวกรองสถานะอยู่ที่ #dw-week ชั้นกลางของการ์ดด้านบน) — สร้างโดย renderDwRegister() -->
+        <div class="section no-print"><div style="padding:14px 20px;">
+          <div class="table-wrap" id="dw-reg-body"></div>
+          <div class="dwr-foot" id="dw-reg-foot"></div>
+        </div></div>
         <!-- ตัวกรองเดิม (ซ่อนไว้ ใช้ร่วมกับตัวกรองรวมของสรุปรายเดือน/แผน-ผลงาน) -->
         <div style="display:none;">
           <select id="dw-log-month" class="edit-input" onchange="renderDailyLog()"></select>
@@ -1723,6 +1765,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <div class="dw-step-title">ขั้นที่ 4 · ตรวจสอบก่อนบันทึก</div>
               <div id="dw-review"></div>
               <div id="dw-review-warn" class="dw-review-warn hidden"></div>
+              <div id="dw-ledger-box" class="dw-ledger-box hidden"></div>
               <div class="dw-card" id="dw-acc-summary-body">
                 <div class="dw-card-title">💰 ค่าใช้จ่าย <span class="dw-hintopt">(ระบบคำนวณให้จากขั้นก่อนหน้า)</span>
                   <label class="dw-editcost"><input type="checkbox" id="dw-cost-edit" onchange="toggleDwCostEdit()"> แก้ตัวเลขเอง</label>
@@ -1747,18 +1790,33 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </div>
           </div>
           </div>
-          <!-- หน้าต่างรายละเอียดใบสั่งการ (กดที่การ์ดในไทม์ไลน์) -->
-          <div class="modal-overlay hidden no-print" id="dw-view-overlay">
-            <div class="modal-box dwv-box" id="dw-view-box"></div>
-          </div>
-          <!-- ปฏิทินภาพรวมการตรวจใบสั่งการรายเดือน (แบบเดียวกับ พ.1-03) -->
-          <div class="modal-overlay hidden no-print" id="dwc-cal-overlay">
-            <div class="modal-box">
-              <div class="dwv-hd"><div class="dwv-r"><div class="dwv-ty">ปฏิทินภาพรวมการตรวจใบสั่งการ</div><button type="button" class="dwv-x" onclick="closeDwCal()" title="ปิด">✕</button></div></div>
-              <div class="dwv-body" id="dwc-cal-body"></div>
+          <!-- หน้าต่างรายวัน : รายการของวัน ↔ รายละเอียดใบ -->
+          <div class="modal-overlay hidden no-print" id="dw-day-overlay">
+            <div class="modal-box modal-l" id="dw-day-box">
+              <div class="dwv-hd"><div class="dwv-r">
+                <button type="button" class="dwd-nav dwd-day" onclick="dwStepDay(-1)" aria-label="วันก่อนหน้า">‹</button>
+                <button type="button" class="dwd-nav wide dwd-det" onclick="closeDwView()">‹ กลับ</button>
+                <div class="dwd-t"><b id="dw-day-title"></b><small id="dw-day-sub"></small></div>
+                <button type="button" class="dwd-nav dwd-day" onclick="dwStepDay(1)" aria-label="วันถัดไป">›</button>
+                <button type="button" class="dwd-nav wide dwd-det" id="dw-btn-oprev" onclick="dwStepOrder(-1)">‹ ใบก่อน</button>
+                <button type="button" class="dwd-nav wide dwd-det" id="dw-btn-onext" onclick="dwStepOrder(1)">ใบถัดไป ›</button>
+                <button type="button" class="dwd-nav" onclick="dwCloseDay()" aria-label="ปิด">✕</button>
+              </div></div>
+              <div class="dwv-body dwd-body" id="dw-day-body">
+                <div class="dwd-day" id="dw-day"></div>
+                <div class="dwd-det" id="dw-view-box"></div>
+              </div>
+              <div class="dwv-foot">
+                <button type="button" class="btn btn-danger dwd-det" id="dw-btn-del" onclick="deleteDailyEntry(__dwViewNo)">ลบ</button>
+                <span class="dwd-lock" id="dw-day-lock"></span>
+                <button type="button" class="btn btn-ghost dwd-day" onclick="dwCloseDay()">ปิด</button>
+                <button type="button" class="btn btn-primary dwd-day" id="dw-btn-add" onclick="toggleDailyForm()">+ เพิ่มใบสั่งการวันนี้</button>
+                <button type="button" class="btn btn-ghost dwd-det" id="dw-btn-check" onclick="dwToggleCheck(__dwViewNo)"></button>
+                <button type="button" class="btn btn-primary dwd-det" id="dw-btn-edit" onclick="editDailyEntry(__dwViewNo)">แก้ไข</button>
+              </div>
             </div>
           </div>
-          <!-- รับทราบข้อสังเกตของใบที่ผิดปกติก่อนติ๊กตรวจ -->
+          <!-- รับทราบข้อสังเกตของใบที่ผิดปกติก่อนยืนยันตรวจ -->
           <div class="modal-overlay hidden no-print" id="dwc-ack-overlay">
             <div class="modal-box">
               <div class="dwv-hd"><div class="dwv-r"><div class="dwv-ty" style="font-size:20px" id="dwc-ack-title">ตรวจใบที่มีข้อสังเกต</div><button type="button" class="dwv-x" onclick="dwCloseAck()" title="ปิด">✕</button></div></div>
@@ -3215,6 +3273,7 @@ function showView(view){
   document.getElementById('g-filter')?.classList.toggle('hidden', !showFilter);
   document.getElementById('g-kind-wrap')?.classList.toggle('hidden', view!=='routine2');
   document.getElementById('dw-week')?.classList.toggle('hidden', view!=='routine');
+  if(view!=='routine') document.getElementById('dw-day-overlay')?.classList.add('hidden');
   const strip = document.getElementById('mn-strip'); if(strip){ strip.classList.toggle('hidden', !(showFilter || inSettings || view==='routine')); strip.classList.toggle('force-show', view==='unitcost'); }
   const gm = document.getElementById('g-month'); if(gm) gm.style.display = (view==='routine2') ? 'none' : '';
   if(view==='unitcost'){ const gfy=+(document.getElementById('g-fy')||{}).value; if(gfy && !__dwFyLoaded[gfy]) loadDailyWorkOrdersForFy([gfy]).then(renderUnitCostReport); else renderUnitCostReport(); }
@@ -4396,7 +4455,7 @@ function bmmLiveActualRows(){
     const key = fy+'|'+month+'|'+d.code;
     if(!groups[key]) groups[key] = { no:null, live:true, code:job.code, unit:job.unit, name:job.name, level:'sub', kind:'actual', fy, month, baseline:false, asOfMonth:null, qty:0, material:0, labor:0, rent:0, fuel:0, service:0, contract:0, odd:[] };
     const g = groups[key];
-    /* ใบที่ปริมาณ/หน่วยดูผิดปกติ — ยังนับรวมตามเดิม แต่จดไว้เตือนในการ์ดหมวดงาน (ข้ามใบที่ผู้ตรวจติ๊กรับทราบแล้ว) */
+    /* ใบที่ปริมาณ/หน่วยดูผิดปกติ — ยังนับรวมตามเดิม แต่จดไว้เตือนในการ์ดหมวดงาน (ข้ามใบที่ผู้ตรวจรับทราบแล้ว) */
     let chk = false; try{ chk = dwIsChecked(d); }catch(e){}
     if(!chk && dwQtyOddity(d)) g.odd.push(d);
     g.qty += d.qty||0; g.material += d.material||0; g.labor += d.labor||0; g.rent += d.rent||0; g.fuel += d.fuel||0;
@@ -5174,6 +5233,163 @@ async function buildSubsys3DeleteOps(orderId, toTrash){
   return found.fuel.map(t=>({ action:'delete', table:'fuel_transactions', id:t.id, options:opts }))
     .concat(found.material.map(t=>({ action:'delete', table:'material_transactions', id:t.id, options:opts })));
 }
+/* ===== กันการบันทึกใบสั่งการทับตัวเลขที่แก้ในบัญชี พ.1-02/พ.1-03 (4 ธ.ค. 2569) =====
+   เทียบ 3 ค่าต่อรายการ: ใบที่บันทึกไว้ (saved) · บัญชีตอนนี้ (ledger) · ใบที่กำลังกรอก (value)
+   - บัญชีตรงกับใบเดิม → ทำตามใบ (ไม่ได้แก้จำนวน = ไม่แตะแถวบัญชีเลย)
+   - บัญชีไม่ตรง → ให้เลือก "คงตามบัญชี / ใช้ตามใบ" ; ค่าตั้งต้น: ไม่ได้แก้รายการนั้นในใบ = คงตามบัญชี, แก้ = ใช้ตามใบ
+   แถวที่คงไว้ไม่ถูกลบ/สร้างใหม่ (เลขที่ใบ ผู้เบิก ราคา อยู่ครบ) ; เปลี่ยนวันที่ใบ = ย้ายแถวไปวันใหม่ */
+const DW_TX_TABLE = { fuel:'fuel_transactions', mat:'material_transactions' };
+function dwQ(n){ return Math.round((+n||0)*1000)/1000; }
+/* saved/next = [{kind:'fuel'|'mat', key, qty, fuelType}] · rows = แถวบัญชีที่ผูกกับใบ [{kind,key,id,date,qty,ref,unitPrice,fuelType}]
+   ฟังก์ชันคำนวณล้วน ไม่อ่าน/เขียนอะไร */
+function dwLedgerPlan(saved, next, rows, picked, oldDate, newDate){
+  const map = new Map();
+  const get = x => {
+    const id = x.kind+'|'+x.key;
+    if(!map.has(id)) map.set(id, { id, kind:x.kind, key:x.key, saved:0, value:0, ledger:0, rows:[], lines:[], fuelType:'' });
+    return map.get(id);
+  };
+  next.forEach(x=>{ if(!(x.qty>0)) return; const it = get(x); it.value = dwQ(it.value+x.qty); it.lines.push(x); it.fuelType = x.fuelType||it.fuelType; });
+  saved.forEach(x=>{ if(!(x.qty>0)) return; const it = get(x); it.saved = dwQ(it.saved+x.qty); it.fuelType = it.fuelType||x.fuelType||''; });
+  rows.forEach(x=>{ const it = get(x); it.ledger = dwQ(it.ledger+x.qty); it.rows.push(x); it.fuelType = it.fuelType||x.fuelType||''; });
+  const out = { items:[], conflicts:[], changes:[] };
+  map.forEach(it=>{
+    const mismatch = it.ledger!==it.saved;
+    if(mismatch && it.value!==it.ledger){
+      it.choice = picked[it.id] || (it.value!==it.saved ? 'order' : 'keep');
+      out.conflicts.push(it);
+    }
+    it.action = !mismatch ? (it.value===it.saved ? 'keep' : 'order') : (it.value===it.ledger ? 'keep' : it.choice);
+    it.final = it.action==='keep' ? it.ledger : it.value;
+    const table = DW_TX_TABLE[it.kind];
+    const add = (ln, ref) => out.changes.push({ type:'add', kind:it.kind, key:it.key, date:newDate, qty:dwQ(ln.qty), fuelType:ln.fuelType||it.fuelType, ref });
+    const move = r => { if(oldDate!==newDate && r.date!==newDate) out.changes.push({ type:'update', kind:it.kind, key:it.key, table, id:r.id, oldDate:r.date, date:newDate, data:{ id:r.id, date:newDate } }); };
+    if(it.action==='keep'){ it.rows.forEach(move); }
+    else if(it.rows.length===1 && it.lines.length===1){
+      const r = it.rows[0], data = { id:r.id };
+      if(oldDate!==newDate && r.date!==newDate) data.date = newDate;
+      if(dwQ(r.qty)!==it.value){ data.qty = it.value; if(r.unitPrice>0) data.totalPrice = Math.round(it.value*r.unitPrice*100)/100; }
+      if(Object.keys(data).length>1) out.changes.push({ type:'update', kind:it.kind, key:it.key, table, id:r.id, oldDate:r.date, date:data.date||r.date, data });
+    } else {
+      const ref = (it.rows.find(r=>r.ref)||{}).ref;
+      it.rows.forEach(r=>out.changes.push({ type:'delete', kind:it.kind, key:it.key, table, id:r.id, date:r.date, trash:it.rows.length>1 }));
+      it.lines.forEach((ln,i)=>add(ln, i===0 ? ref : undefined));
+    }
+    out.items.push(it);
+  });
+  return out;
+}
+function dwConflictSig(plan){ return plan.conflicts.map(c=>[c.id,c.saved,c.ledger,c.value].join(':')).sort().join(';'); }
+function dwSavedItems(rec){
+  if(!rec) return [];
+  return (rec.vehicles||[]).map(v=>({kind:'fuel', key:v.label, qty:+v.liters||0, fuelType:v.fuelType}))
+    .concat((rec.parts||[]).map(p=>({kind:'mat', key:p.code, qty:+p.qty||0})));
+}
+function dwFormItems(){
+  const parts = Array.from(document.getElementById('dw-part-items').children).map(div=>{
+    const idx = div.id.replace('dw-part-','');
+    return { kind:'mat', key:document.getElementById('dw-part-code-'+idx)?.value, qty:+document.getElementById('dw-part-qty-'+idx)?.value || 0 };
+  }).filter(p=>p.key && p.qty>0);
+  return dwVehicleRowsData().map(r=>({kind:'fuel', key:r.vehicle.label, qty:r.liters, fuelType:r.vehicle.fuelType}))
+    .filter(r=>r.qty>0).concat(parts);
+}
+async function dwFetchLedger(orderId){
+  const found = await FBL.findDailyOrderTx(orderId);
+  const num = v => Number(v)||0;
+  return found.fuel.map(t=>({kind:'fuel', key:t.vehicleId, id:t.id, date:t.date, qty:num(t.qty), ref:t.ref||undefined, unitPrice:num(t.unitPrice), fuelType:t.fuelType}))
+    .concat(found.material.map(t=>({kind:'mat', key:t.materialId, id:t.id, date:t.date, qty:num(t.qty), ref:t.refNo||undefined, unitPrice:num(t.unitPrice)})));
+}
+let __dwLedger = null;      /* แถวบัญชีของใบที่กำลังแก้ {no, rows} ; null = ใบใหม่/ยังโหลดไม่เสร็จ */
+let __dwPicked = {};        /* ตัวเลือกที่ผู้ใช้กด: id รายการ → 'keep' | 'order' */
+let __dwSeenSig = '';       /* ข้อที่ไม่ตรงซึ่งผู้ใช้เห็นแล้ว — ถ้าตอนบันทึกต่างจากนี้ จะให้ตรวจใหม่ก่อน */
+let __dwConflictIds = [];
+function dwResetLedger(){
+  __dwLedger = null; __dwPicked = {}; __dwSeenSig = ''; __dwConflictIds = [];
+  const box = document.getElementById('dw-ledger-box');
+  if(box){ box.innerHTML = ''; box.classList.add('hidden'); }
+}
+function dwLedgerPlanNow(){
+  if(!__dwLedger || __dwEditingNo==null || __dwLedger.no!==__dwEditingNo) return null;
+  const rec = dailyWorkOrders.find(d=>d.no===__dwEditingNo); if(!rec) return null;
+  return dwLedgerPlan(dwSavedItems(rec), dwFormItems(), __dwLedger.rows, __dwPicked, rec.date, document.getElementById('dw-date').value || rec.date);
+}
+/* จำนวนที่ใช้คิดค่าน้ำมัน/ค่าวัสดุของใบ = จำนวนที่บัญชีจะเป็นหลังบันทึก
+   ยกเว้นใบที่ไม่มีแถวบัญชีของชนิดนั้นเลยและผู้ใช้ยังไม่ได้เลือก (ใบเก่า/นำเข้าที่ไม่ได้ตัดคลัง) คิดตามใบเหมือนเดิม กันค่าใช้จ่ายกลายเป็น 0 */
+function dwCostItems(kind){
+  const plan = dwLedgerPlanNow(); if(!plan) return null;
+  const hasRows = __dwLedger.rows.some(r=>r.kind===kind);
+  return plan.items.filter(it=>it.kind===kind).map(it=>({ key:it.key, fuelType:it.fuelType,
+    qty: (!hasRows && !__dwPicked[it.id] && it.action==='keep') ? it.value : it.final }));
+}
+function dwRecalcLedgerCost(){
+  if(document.getElementById('dw-cost-edit')?.checked) return;   /* ผู้ใช้แก้ตัวเลขเองอยู่ ไม่เขียนทับ */
+  suggestFuelCost(); suggestMaterialCost();
+}
+async function dwLoadLedger(no){
+  const rec = dailyWorkOrders.find(d=>d.no===no);
+  if(!rec || !rec.__backendId) return;
+  try{
+    const rows = await dwFetchLedger(rec.__backendId);
+    if(__dwEditingNo!==no) return;
+    __dwLedger = {no, rows};
+    dwRecalcLedgerCost();
+    renderDwLedgerBox();
+  }catch(err){
+    console.error('โหลดรายการบัญชีของใบสั่งการไม่สำเร็จ', err);   /* ตอนบันทึกจะอ่านใหม่อีกครั้ง */
+  }
+}
+function renderDwLedgerBox(){
+  const box = document.getElementById('dw-ledger-box'); if(!box) return;
+  const plan = dwLedgerPlanNow();
+  const list = plan ? plan.conflicts : [];
+  __dwSeenSig = plan ? dwConflictSig(plan) : '';
+  __dwConflictIds = list.map(c=>c.id);
+  box.classList.toggle('hidden', !list.length);
+  if(!list.length){ box.innerHTML = ''; return; }
+  const mats = getMaterialsX();
+  const n = v => v.toLocaleString('en-US',{maximumFractionDigits:3});
+  box.innerHTML = '<div class="dw-lg-h">⚠ บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่จะใช้</div>' + list.map((c,i)=>{
+    const m = c.kind==='mat' ? mats.find(x=>x.code===c.key) : null;
+    const name = c.kind==='fuel' ? c.key : (m ? m.code+' — '+m.name : c.key);
+    const unit = esc(c.kind==='fuel' ? 'ลิตร' : (m && m.unit) || '');
+    const btn = (v, text) => `<button type="button" class="${c.choice===v?'on':''}" aria-pressed="${c.choice===v}" onclick="dwPickLedger(${i},'${v}')">${text}</button>`;
+    return `<div class="dw-lg-line"><div class="dw-lg-name">${esc(name)}<small>${c.kind==='fuel'?'พ.1-03':'พ.1-02'} · ใบเดิม ${n(c.saved)} ${unit} · บัญชี ${c.ledger ? n(c.ledger)+' '+unit : 'ไม่พบ'}</small></div>
+      <div class="dw-lg-seg">${btn('keep', c.ledger ? `คงตามบัญชี ${n(c.ledger)} ${unit}` : 'ไม่ลงบัญชี')}${btn('order', c.value ? `ใช้ตามใบ ${n(c.value)} ${unit}` : 'ลบออกตามใบ')}</div></div>`;
+  }).join('');
+}
+function dwPickLedger(i, choice){
+  const id = __dwConflictIds[i]; if(!id) return;
+  __dwPicked[id] = choice;
+  dwRecalcLedgerCost();
+  renderDwLedgerBox();
+  refreshDwAccBadges();
+}
+/* รายการที่เคยลงบัญชีแต่หาแถวที่ผูกกับใบไม่พบ และกำลังจะลงใหม่ → หาแถวเบิกวัน/ของเดียวกันที่ไม่ผูกกับใบใด (เสี่ยงตัดซ้ำ) */
+async function dwFindUnlinkedDup(plan, date){
+  const risky = plan.items.filter(it=>it.action==='order' && !it.rows.length && it.saved>0 && it.value>0);
+  const found = [];
+  for(const kind of ['fuel','mat']){
+    const list = risky.filter(it=>it.kind===kind); if(!list.length) continue;
+    const rows = await FBL.apiQueryRange(DW_TX_TABLE[kind], 'date', date, date);
+    list.forEach(it=>{
+      const qty = rows.filter(t=>!t.relatedDailyWorkOrderId && (kind==='fuel' ? t.kind==='issue' && t.vehicleId===it.key : t.type==='issue' && t.materialId===it.key))
+        .reduce((s,t)=>s+(Number(t.qty)||0), 0);
+      if(qty>0) found.push(`${kind==='fuel'?'พ.1-03':'พ.1-02'} ${it.key} — มีอยู่แล้ว ${dwQ(qty)}`);
+    });
+  }
+  return found;
+}
+/* วันที่ผู้ตรวจยืนยันล็อกใน พ.1-02/พ.1-03 ซึ่งการบันทึกครั้งนี้จะไปเปลี่ยนแถว ; อ่านไม่ได้ = throw (ไม่บันทึก) */
+async function dwLockedLedgerDays(changes){
+  const want = {};
+  changes.forEach(c=>[c.date, c.oldDate].forEach(d=>{ if(d) want[c.kind+'|'+d] = {kind:c.kind, date:d}; }));
+  const locked = [];
+  for(const w of Object.values(want)){
+    const recs = await FBL.apiQueryRange(w.kind==='fuel' ? 'fuel_day_checks' : 'mat_day_checks', 'dayKey', w.date, w.date);
+    if(recs.some(r=>!!r.confirmed)) locked.push(w);
+  }
+  return locked;
+}
 function checkDwLeaveConflict(){
   const msg = document.getElementById('dw-leave-msg');
   if(!msg) return;
@@ -5707,22 +5923,25 @@ function suggestMaterialCost(){
   const hint = document.getElementById('dw-material-hint'); if(!hint) return;
   const mats = getMaterialsX();
   let sum = 0, missing = [];
-  Array.from(document.getElementById('dw-part-items').children).forEach(div=>{
+  const adj = dwCostItems('mat');   /* แก้ใบเดิม: คิดตามจำนวนในบัญชี */
+  const lines = adj ? adj.map(it=>({code:it.key, qty:it.qty})) : Array.from(document.getElementById('dw-part-items').children).map(div=>{
     const idx = div.id.replace('dw-part-','');
-    const code = document.getElementById('dw-part-code-'+idx)?.value;
-    const qty = +document.getElementById('dw-part-qty-'+idx)?.value || 0;
+    return { code:document.getElementById('dw-part-code-'+idx)?.value, qty:+document.getElementById('dw-part-qty-'+idx)?.value || 0 };
+  });
+  lines.forEach(({code, qty})=>{
     if(!code || !qty) return;
     const m = mats.find(x=>x.code===code);
     if(m && m.unitPrice){ sum += qty*m.unitPrice; } else if(m){ missing.push(m.code); }
   });
-  if(sum<=0 && !missing.length){ hint.innerHTML=''; refreshDwAccBadges(); return; }
+  if(sum<=0 && !missing.length){ hint.innerHTML=''; if(adj && adj.length) document.getElementById('dw-material').value = '0.00'; refreshDwAccBadges(); return; }
   hint.innerHTML = sum>0 ? `จากพัสดุที่เบิก: <b>${fmtNum(sum,2)}</b> บาท (ดึงอัตโนมัติแล้ว — แก้ไขเองได้ถ้าไม่ตรง)` : '';
   document.getElementById('dw-material').value = sum.toFixed(2);
   refreshDwAccBadges();
 }
 function suggestFuelCost(){
   const hint = document.getElementById('dw-fuel-hint'); if(!hint) return;
-  const rows = dwVehicleRowsData();
+  const adj = dwCostItems('fuel');   /* แก้ใบเดิม: คิดตามจำนวนในบัญชี */
+  const rows = adj ? adj.map(it=>({liters:it.qty, vehicle:{fuelType:it.fuelType}})) : dwVehicleRowsData();
   let dieselL = 0, gasL = 0;
   rows.forEach(r=>{
     if(r.liters<=0) return;
@@ -5733,7 +5952,7 @@ function suggestFuelCost(){
   let sum = 0, parts = [], missing = [];
   if(dieselL>0){ if(pDiesel){ sum += dieselL*pDiesel; parts.push(`ดีเซล ${fmtNum(dieselL,1)}×${fmtNum(pDiesel,2)}`); } else missing.push(`ดีเซล ${fmtNum(dieselL,1)} ลิตร`); }
   if(gasL>0){ if(pGas){ sum += gasL*pGas; parts.push(`เบนซิน ${fmtNum(gasL,1)}×${fmtNum(pGas,2)}`); } else missing.push(`เบนซิน ${fmtNum(gasL,1)} ลิตร`); }
-  if(!parts.length && !missing.length){ hint.innerHTML=''; refreshDwAccBadges(); return; }
+  if(!parts.length && !missing.length){ hint.innerHTML=''; if(adj && adj.length) document.getElementById('dw-fuel').value = '0.00'; refreshDwAccBadges(); return; }
   /* เดิม: ถ้ามีลิตรแต่หาราคาน้ำมันรับเข้าคลังล่าสุด (ระบบรองที่ 3) ไม่เจอเลย ช่องนี้จะว่างเปล่าแบบไม่มีคำอธิบาย ทำให้ดูเหมือนระบบไม่ทำงาน
      ตอนนี้แจ้งเหตุผลตรงๆ ว่ายังไม่มีราคาให้อ้างอิง พร้อมบอกวิธีแก้ */
   const missingNote = missing.length ? `<div style="color:var(--ink-400);margin-top:2px;">⚠ ${missing.join(', ')} — ยังไม่มีราคาน้ำมันรับเข้าคลังล่าสุดในระบบพัสดุ/เครื่องจักร ให้อ้างอิง (ไปบันทึกรับน้ำมันเข้าคลังพร้อมราคาต่อลิตรที่ระบบรองที่ 3 ก่อน)</div>` : '';
@@ -6422,6 +6641,8 @@ function renderDwReview(){
   const w = document.getElementById('dw-review-warn');
   w.innerHTML = warnParts.length ? '<b>⚠ ข้อควรตรวจสอบ</b><div style="margin-top:4px;">' + warnParts.join('<div style="height:4px;"></div>') + '</div>' : '';
   w.classList.toggle('hidden', !warnParts.length);
+  if(dwLedgerPlanNow()) dwRecalcLedgerCost();
+  renderDwLedgerBox();
   const errs = dwStep1Errors().errs;
   if(errs.length){
     w.innerHTML = '<b>⚠ ยังกรอกไม่ครบ:</b> ' + esc(errs.join(', ')) + ' — <button type="button" class="dw-review-edit" style="float:none;" onclick="goDwStep(1)">กลับไปแก้ที่ขั้นที่ 1</button>' + (warnParts.length ? '<div style="margin-top:6px;">'+warnParts.join('')+'</div>' : '');
@@ -6430,40 +6651,35 @@ function renderDwReview(){
 }
 function dwTotal(d){ return (d.material||0)+(d.labor||0)+(d.rent||0)+(d.fuel||0); }
 /* ============================================================
-   ใบสั่งการรายวัน: แถบสัปดาห์แท่งเดียว + ไทม์ไลน์ + หน้าต่างรายละเอียด
+   ใบสั่งการรายวัน: ทะเบียนรายวันทั้งเดือน + หน้าต่างรายวันหน้าต่างเดียว (รายการของวัน ↔ รายละเอียดใบ) (4 ธ.ค. 2569)
    ============================================================ */
 const TH_WEEKDAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const TH_WEEKDAYS_SHORT = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 const TH_MONTHS_LONG = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MONTHS_ABBR = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function fmtMoney(v){ v = v||0; return fmtNum(v, Math.abs(v%1)<0.005 ? 0 : 2); }
 function fmtQtyShort(v){ v = v||0; return fmtNum(v, Math.abs(v%1)<0.005 ? 0 : 2); }
 function fmtDayHeading(iso){
   const d = new Date(iso+'T00:00:00');
   return 'วัน'+TH_WEEKDAYS[d.getDay()]+'ที่ '+d.getDate()+' '+TH_MONTHS_LONG[d.getMonth()]+' '+(d.getFullYear()+543);
 }
-let dwSel = TODAY.toISOString().slice(0,10);   /* วันที่ที่เลือกอยู่ในแถบสัปดาห์ */
 function isoLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-/* สัปดาห์เริ่มวันจันทร์ — คืนวันที่ 7 วันของสัปดาห์ที่มีวันที่ iso อยู่ */
-function dwWeekDays(iso){
-  const d = new Date(iso+'T00:00:00');
-  const off = (d.getDay()+6)%7;
-  const out = [];
-  for(let i=0;i<7;i++) out.push(isoLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()-off+i)));
-  return out;
+let dwSel = isoLocal(new Date());   /* วันที่ที่เลือกอยู่ — เดือนของวันนี้คือเดือนที่ทะเบียนแสดง */
+let dwFilter = 'all';
+let dwDataReady = false;            /* โหลดข้อมูลครบแล้ว (กันทะเบียนขึ้น "ไม่มีใบสั่งการ" ระหว่างที่ยังโหลดไม่เสร็จ) */
+async function dwEnsureLoaded(iso){ await loadDailyWorkOrdersForFy([fyOfDate(iso)]); }
+async function dwPickDay(iso){ dwSel = iso; await dwEnsureLoaded(iso); renderDailyLog(); }
+async function dwPickMonth(mk){
+  const today = isoLocal(new Date());
+  dwFilter = 'all';
+  await dwPickDay(today.slice(0,7)===mk ? today : mk+'-01');
 }
-/* เลื่อนสัปดาห์ไปถึงวันที่ที่อยู่ในปีงบที่ยังไม่ได้โหลด → โหลดปีงบนั้นก่อนวาด (สัปดาห์คาบเกี่ยวปีงบโหลดทั้งสองปี) */
-async function dwEnsureWeekLoaded(){
-  const days = dwWeekDays(dwSel);
-  await loadDailyWorkOrdersForFy([fyOfDate(days[0]), fyOfDate(days[6])]);
+/* ปุ่ม + มุมขวาบน : ดูเดือนปัจจุบันอยู่ = บันทึกของวันนี้ ; ดูเดือนอื่น = ตั้งวันที่ของเดือนนั้นให้ */
+function dwAddFromHeader(){
+  const today = isoLocal(new Date());
+  if(dwSel.slice(0,7)===today.slice(0,7)) dwSel = today;
+  toggleDailyForm();
 }
-async function dwShiftWeek(n){
-  const d = new Date(dwSel+'T00:00:00');
-  dwSel = isoLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()+7*n));
-  await dwEnsureWeekLoaded();
-  renderDailyLog();
-}
-async function dwPickDay(iso){ dwSel = iso; await dwEnsureWeekLoaded(); renderDailyLog(); }
-function dwClearSearch(){ const el=document.getElementById('dw-search'); if(el) el.value=''; renderDailyLog(); }
 function dwStaffNames(d){
   return (d.staff && d.staff.length ? d.staff : (d.staffLabel ? d.staffLabel.split(',').map(s=>s.replace(/\s*\(.*\)\s*$/,'').trim()) : [])).filter(Boolean);
 }
@@ -6541,8 +6757,8 @@ function dwTimelineHtml(list){
     const rawProbs = dwProblems(d), chk = dwIsChecked(d), probs = chk ? [] : rawProbs, bad = probs.length ? ' bad' : '';
     const dayLk = dwDayLocked(d.date), canCk = canCheckOrders(), ckNote = (dwDayRec(d.date).notes||{})[dwOid(d)];
     const ckBtn = (canCk || chk)
-      ? `<button type="button" class="dwc-cb${chk?' on':''}${canCk&&!dayLk?' can':''}" ${canCk&&!dayLk?`onclick="event.stopPropagation();dwToggleCheck(${d.no})"`:''} title="${canCk ? (dayLk ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อน' : (chk ? 'ตรวจแล้ว — กดเพื่อเอาติ๊กออก' : 'ติ๊กเมื่อตรวจแล้ว')) : 'ผู้ตรวจติ๊กตรวจแล้ว'}">✔</button>` : '';
-    return `<div class="dwt-item ${d.qtyPending?'pend':''}${bad}"><div class="dwt-card${bad}${chk?' chk':''}" ondblclick="if(!event.target.closest('button,a,input,select,textarea'))openDwView(${d.no})">
+      ? `<button type="button" class="dwc-cb${chk?' on':''}${canCk&&!dayLk?' can':''}" ${canCk&&!dayLk?`onclick="event.stopPropagation();dwToggleCheck(${d.no})"`:''} title="${canCk ? (dayLk ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อน' : (chk ? 'ยกเลิกการตรวจ' : 'ยืนยันตรวจใบนี้')) : 'ผู้ตรวจยืนยันตรวจแล้ว'}">✔</button>` : '';
+    return `<div class="dwt-item ${d.qtyPending?'pend':''}${bad}"><div class="dwt-card${bad}${chk?' chk':''}" role="button" tabindex="0" onclick="if(!event.target.closest('button,a,input,select,textarea'))openDwView(${d.no})" onkeydown="if(event.key==='Enter'&&event.target===this)openDwView(${d.no})">
       <div class="dwt-h">${ckBtn}<span class="dwt-code">${esc(d.code)}</span><div class="dwt-name">${esc(job?job.name:'')}</div><div class="dwt-amt">${fmtMoney(dwTotal(d))}</div></div>
       <div class="dwt-meta"><span>📍 ${esc(dwPlaceText(d))}</span><span>${dwQtyHtml(d)}</span><span>👥 ${crews.length ? esc(crews.join(', '))+' · ' : ''}${n} คน</span></div>
       ${probs.length ? `<div class="dwt-bad-tag">⚠ ผิดปกติ — ต้องตรวจสอบ: ${esc(probs.join(' · '))}</div>` : ''}
@@ -6550,50 +6766,154 @@ function dwTimelineHtml(list){
     </div></div>`;
   }).join('')+'</div>';
 }
-function renderDailyLog(){
-  const wk = document.getElementById('dw-week'), day = document.getElementById('dw-day');
-  if(!wk || !day) return;
-  const q = (document.getElementById('dw-search')?.value || '').trim().toLowerCase();
-  if(q){
-    /* โหมดค้นหา: ค้นทุกวัน แสดงผลจัดกลุ่มตามวัน */
-    wk.innerHTML = '';
-    const rows = dailyWorkOrders.filter(d=>{
-      const job = findJob(d.code);
-      return (d.code+' '+d.loc+' '+(job?job.name:'')+' '+(d.staffLabel||'')+' '+(d.note||'')).toLowerCase().includes(q);
-    }).sort((a,b)=> b.date.localeCompare(a.date) || b.no-a.no);
-    const byDate = {}, order = [];
-    rows.forEach(d=>{ if(!byDate[d.date]){ byDate[d.date]=[]; order.push(d.date); } byDate[d.date].push(d); });
-    day.innerHTML = `<div class="dwt-head"><b>ผลการค้นหา</b><span class="dwt-count">${rows.length} ใบ</span><span class="dwt-clear" onclick="dwClearSearch()">ล้างการค้นหา</span></div>`
-      + (rows.length ? order.map(dt=>`<div class="dwt-head" style="margin-top:14px"><b style="font-size:15px">${fmtDayHeading(dt)}</b><span class="dwt-count">${byDate[dt].length} ใบ</span></div>`+dwTimelineHtml(byDate[dt])).join('')
-        : '<div class="dwt-empty"><div class="big">🔍</div>ไม่พบใบสั่งการที่ตรงกับคำค้น</div>');
+
+/* ---------- ทะเบียนรายวันทั้งเดือน ---------- */
+const DW_REG_LABEL = {ok:['pill-ok','ยืนยันแล้ว'], bad:['pill-danger','ผิดปกติ'], wait:['pill-warn','ยังไม่เสร็จ'], none:['pill-neutral','ไม่มีใบสั่งการ']};
+function dwHolidayMap(mk){
+  const out = {};
+  try{
+    const ph = (window.FBL && FBL.rows) ? FBL.rows('public_holidays') : [];
+    if(window.LaborCalc && LaborCalc.holidaysOf) LaborCalc.holidaysOf(mk, ph).forEach(h=>{ out[mk+'-'+String(h.day).padStart(2,'0')] = h.name||'วันหยุดนักขัตฤกษ์'; });
+  }catch(e){}
+  return out;
+}
+/* วันทำการที่ผ่านมาแล้วและไม่มีใบ = "ไม่มีใบสั่งการ" ; วันหยุดและวันล่วงหน้าที่ไม่มีใบ = ไม่ติดสถานะ */
+function dwRegStatus(iso, s){
+  return (s.st==='none' && (dwIsOffDay(iso) || iso>isoLocal(new Date()))) ? 'free' : s.st;
+}
+function dwFillMonthSelect(){
+  const sel = document.getElementById('dw-reg-month');
+  if(!sel) return;
+  const mk = dwSel.slice(0,7), now = new Date(), curFy = fyOfDate(isoLocal(now));
+  const lastMk = isoLocal(new Date(now.getFullYear(), now.getMonth()+2, 1)).slice(0,7);
+  const fys = Array.from(new Set(bmmFyList().map(Number).concat([curFy, curFy-1, fyOfDate(mk+'-01')])));
+  const months = new Set([mk]);
+  fys.forEach(fy=>{ for(let i=0;i<12;i++){ const m = isoLocal(new Date(fy-544, 9+i, 1)).slice(0,7); if(m<=lastMk) months.add(m); } });
+  const opts = Array.from(months).sort().reverse().map(m=>{ const [y,mm] = m.split('-').map(Number); return `<option value="${m}">${TH_MONTHS_ABBR[mm-1]} ${y+543}</option>`; }).join('');
+  if(sel.dataset.opts!==opts){ sel.innerHTML = opts; sel.dataset.opts = opts; }
+  if(sel.value!==mk) sel.value = mk;
+}
+function renderDwRegister(){
+  const body = document.getElementById('dw-reg-body'), chips = document.getElementById('dw-week'), foot = document.getElementById('dw-reg-foot');
+  if(!body || !chips) return;
+  dwFillMonthSelect();
+  const mk = dwSel.slice(0,7), [y,m] = mk.split('-').map(Number), today = isoLocal(new Date());
+  if(!dwDataReady || !__dwFyLoaded[fyOfDate(mk+'-01')]){
+    chips.innerHTML = ''; foot.textContent = '';
+    body.innerHTML = `<div class="dwr-wait">${dwDataReady ? 'โหลดใบสั่งการของเดือนนี้ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า' : 'กำลังโหลดใบสั่งการ…'}</div>`;
     return;
   }
-  const days = dwWeekDays(dwSel), todayIso = TODAY.toISOString().slice(0,10);
-  const cnt = {};
-  dailyWorkOrders.forEach(d=>{ cnt[d.date] = (cnt[d.date]||0)+1; });
-  wk.innerHTML = `<div class="dwk-bar"><button type="button" class="dwk-arr" onclick="dwShiftWeek(-1)" title="สัปดาห์ก่อนหน้า">‹</button><div class="dwk-days">`
-    + days.map(iso=>{
-      const dt = new Date(iso+'T00:00:00'), n = cnt[iso]||0, wd = dt.getDay();
-      const mon = (dt.getDate()===1 || iso===days[0]) ? ' '+THDATE_MONTHS[dt.getMonth()] : '';
-      return `<div class="dwk-d ${iso===dwSel?'on':''} ${iso===todayIso?'today':''} ${(wd===0||wd===6)?'off':''}" onclick="dwPickDay('${iso}')"><small>${TH_WEEKDAYS[wd]}${mon}</small><b>${dt.getDate()}</b><div class="n">${n?n+' ใบ'+dwDayMark(iso):''}</div></div>`;
-    }).join('')
-    + `</div><button type="button" class="dwk-arr" onclick="dwShiftWeek(1)" title="สัปดาห์ถัดไป">›</button></div>`;
-  const list = dailyWorkOrders.filter(d=>d.date===dwSel).sort((a,b)=> a.no-b.no);
-  day.innerHTML = `<div class="dwt-head"><b>${fmtDayHeading(dwSel)}</b><span class="dwt-count">${list.length} ใบ</span></div>`
-    + dwDayBarHtml(dwSel, list)
-    + (list.length ? dwTimelineHtml(list)
-      : `<div class="dwt-empty"><div class="big">🗓️</div><p style="margin:6px 0 0;">ยังไม่มีใบสั่งการในวันนี้</p></div>`);   /* ปุ่มบันทึกใช้ปุ่มเดียวที่มุมขวาบน (22 พ.ย. 2569) */
+  const hol = dwHolidayMap(mk), byDate = {};
+  dailyWorkOrders.forEach(d=>{ if(String(d.date).slice(0,7)===mk) (byDate[d.date] = byDate[d.date]||[]).push(d); });
+  const rows = [];
+  for(let day=1; day<=new Date(y,m,0).getDate(); day++){
+    const iso = mk+'-'+String(day).padStart(2,'0'), s = dwDayStat(iso);
+    rows.push({iso, day, wd:new Date(y,m-1,day).getDay(), s, list:byDate[iso]||[], st:dwRegStatus(iso, s)});
+  }
+  const count = {all:rows.length, bad:0, wait:0, none:0, ok:0};
+  rows.forEach(x=>{ if(x.st in count) count[x.st]++; });
+  if(dwFilter!=='all' && !count[dwFilter]) dwFilter = 'all';   /* ตัวกรองที่เหลือ 0 วันไม่แสดง */
+  chips.innerHTML = '<div class="dwr-filter">' + [['all','ทุกวัน'],['bad','ผิดปกติ'],['wait','ยังไม่เสร็จ'],['none','ไม่มีใบสั่งการ'],['ok','ยืนยันแล้ว']]
+    .filter(([k])=>k==='all' || count[k]>0)
+    .map(([k,t])=>`<button type="button" class="dwr-chip${dwFilter===k?' active':''}" onclick="dwFilter='${k}';renderDwRegister()">${t}<span class="n">${count[k]}</span></button>`).join('') + '</div>';
+  const shown = rows.filter(x=>dwFilter==='all' || x.st===dwFilter);
+  const tr = shown.map(x=>{
+    const off = dwIsOffDay(x.iso);
+    const pill = x.st==='free' ? '—' : `<span class="pill ${DW_REG_LABEL[x.st][0]}">${DW_REG_LABEL[x.st][1]}</span>`;
+    const people = new Set(); x.list.forEach(d=>dwStaffNames(d).forEach(n=>people.add(dwPersonKey(n))));
+    const roads = Array.from(new Set(x.list.map(d=>String(d.loc||'').replace(/กม\..*$/,'').trim()).filter(Boolean)));
+    const cells = x.list.length ? [x.list.length+' ใบ', x.s.ck+'/'+x.s.total, people.size+' คน', roads.join(', ')||'—'] : ['—','—','—','—'];
+    const note = [hol[x.iso]||'', x.s.bad ? 'ใบมีข้อสังเกต '+x.s.bad+' ใบ' : '', x.list.length && x.s.missing.length ? 'คนงานไม่อยู่ในใบ: '+x.s.missing.join(', ') : ''].filter(Boolean).join(' · ');
+    return `<tr class="${off?'off':''}${x.iso===today?' today':''}" tabindex="0" onclick="dwOpenDay('${x.iso}')" onkeydown="if(event.key==='Enter')dwOpenDay('${x.iso}')"><td class="l dwr-date"><span class="dwr-wd">${TH_WEEKDAYS[x.wd]}</span><b>${x.day} ${TH_MONTHS_ABBR[m-1]}</b></td><td>${pill}</td>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}<td class="l dwr-note">${esc(note)}</td></tr>`;
+  }).join('');
+  body.innerHTML = `<table><thead><tr><th class="l dwr-date"><span class="dwr-wd">วัน</span>วันที่</th><th>สถานะ</th><th>ใบสั่งการ</th><th>ตรวจแล้ว</th><th>คนงาน</th><th>สายทาง</th><th class="l">ข้อสังเกต</th></tr></thead><tbody>${tr}</tbody></table>`;
+  foot.textContent = `${TH_MONTHS_LONG[m-1]} ${y+543} · แสดง ${shown.length} วัน`;
 }
 
-/* ---------- หน้าต่างรายละเอียดใบสั่งการ ---------- */
-let __dwViewNo = null, __dwViewTab = 1;
-const __dwTx = {};   /* ผลตรวจรายการตัดคลังของแต่ละใบ (อ่านจากเซิร์ฟเวอร์ตอนเปิดหน้าต่าง) */
-function closeDwView(){ document.getElementById('dw-view-overlay')?.classList.add('hidden'); __dwViewNo = null; }
+/* ---------- หน้าต่างรายวัน ---------- */
+function dwDayOpen(){ const o = document.getElementById('dw-day-overlay'); return !!o && !o.classList.contains('hidden'); }
+function dwDayOrders(){ return dailyWorkOrders.filter(d=>d.date===dwSel).sort((a,b)=>a.no-b.no); }
+async function dwOpenDay(iso){
+  __dwViewNo = null;
+  dwSel = iso;
+  await dwEnsureLoaded(iso);
+  document.getElementById('dw-day-overlay').classList.remove('hidden');
+  renderDailyLog();
+  document.getElementById('dw-day-body').scrollTop = 0;
+}
+function dwCloseDay(){
+  __dwViewNo = null;
+  document.getElementById('dw-day-overlay').classList.add('hidden');
+  renderDwRegister();
+}
+/* เลื่อนไปวันก่อน/ถัดไป ข้ามวันหยุดที่ไม่มีใบสั่งการ */
+let __dwStepping = false;
+async function dwStepDay(n){
+  if(__dwStepping) return;
+  __dwStepping = true;
+  try{
+    const d = new Date(dwSel+'T00:00:00');
+    for(let i=0;i<40;i++){
+      d.setDate(d.getDate()+n);
+      const iso = isoLocal(d);
+      await dwEnsureLoaded(iso);
+      if(!dwIsOffDay(iso) || dailyWorkOrders.some(o=>o.date===iso)){ await dwOpenDay(iso); return; }
+    }
+  } finally { __dwStepping = false; }
+}
+function dwStepOrder(n){
+  const list = dwDayOrders(), next = list[list.findIndex(o=>o.no===__dwViewNo)+n];
+  if(next) openDwView(next.no);
+}
+/* หัวและปุ่มท้ายของหน้าต่าง + สลับเนื้อหา รายการของวัน ↔ รายละเอียดใบ */
+function dwPaintDay(){
+  const $ = id => document.getElementById(id);
+  const list = dwDayOrders(), i = list.findIndex(o=>o.no===__dwViewNo), o = list[i];
+  const detail = !!o, box = $('dw-day-box'), locked = dwDayLocked(dwSel);
+  box.classList.toggle('is-detail', detail);
+  if(!detail){
+    const s = dwDayStat(dwSel), st = dwRegStatus(dwSel, s), hol = dwHolidayMap(dwSel.slice(0,7))[dwSel];
+    $('dw-day-title').textContent = fmtDayHeading(dwSel);
+    $('dw-day-sub').textContent = [hol||'', list.length+' ใบ', st==='free' ? (dwIsOffDay(dwSel)?'วันหยุด':'') : DW_REG_LABEL[st][1]].filter(Boolean).join(' · ');
+    $('dw-btn-add').classList.toggle('hidden', !isAdmin() || locked);
+    $('dw-day-lock').textContent = locked ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อนจึงเพิ่มหรือแก้ได้' : '';
+    return;
+  }
+  const job = findJob(o.code), checked = dwIsChecked(o), monthLock = !!ledgerLocks[String(o.date).slice(0,7)];
+  $('dw-day-title').textContent = o.code+' '+(job?job.name:'');
+  $('dw-day-sub').textContent = `${fmtDayHeading(dwSel)} · ใบที่ ${i+1} จาก ${list.length} · ${checked?'ตรวจแล้ว':'ยังไม่ตรวจ'}`;
+  $('dw-btn-oprev').disabled = i<=0;
+  $('dw-btn-onext').disabled = i>=list.length-1;
+  const noEdit = monthLock || locked || checked;
+  ['dw-btn-del','dw-btn-edit'].forEach(id=>{ $(id).classList.toggle('hidden', !isAdmin()); $(id).disabled = noEdit; });
+  $('dw-btn-check').classList.toggle('hidden', !canCheckOrders());
+  $('dw-btn-check').textContent = checked ? 'ยกเลิกการตรวจ' : '✔ ยืนยันตรวจใบนี้';
+  $('dw-btn-check').disabled = locked;
+  $('dw-day-lock').textContent = locked ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อนจึงแก้ได้' : checked ? 'ใบนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้หรือลบได้' : monthLock ? 'เดือนนี้ล็อกบัญชีแล้ว' : '';
+}
+function renderDailyLog(){
+  renderDwRegister();
+  if(!dwDayOpen()) return;
+  const list = dwDayOrders();
+  if(__dwViewNo!=null && !list.some(d=>d.no===__dwViewNo)) __dwViewNo = null;   /* ใบถูกลบหรือย้ายวัน → กลับไปรายการของวัน */
+  document.getElementById('dw-day').innerHTML = dwDayBarHtml(dwSel, list)
+    + (list.length ? dwTimelineHtml(list)
+      : `<div class="dwt-empty"><div class="big">🗓️</div><p style="margin:6px 0 0;">ยังไม่มีใบสั่งการในวันนี้</p></div>`);
+  if(__dwViewNo!=null) renderDwView();
+  dwPaintDay();
+}
+
+/* ---------- รายละเอียดใบ (อยู่ในหน้าต่างรายวัน) ---------- */
+let __dwViewNo = null;
+const __dwTx = {};   /* ผลตรวจรายการตัดคลังของแต่ละใบ (อ่านจากเซิร์ฟเวอร์ตอนเปิดรายละเอียด) */
+function closeDwView(){ __dwViewNo = null; renderDailyLog(); document.getElementById('dw-day-body').scrollTop = 0; }
 function openDwView(no){
   const d = dailyWorkOrders.find(x=>x.no===no); if(!d) return;
-  __dwViewNo = no; __dwViewTab = 1;
-  renderDwView();
-  document.getElementById('dw-view-overlay').classList.remove('hidden');
+  dwSel = d.date;
+  __dwViewNo = no;
+  document.getElementById('dw-day-overlay').classList.remove('hidden');
+  renderDailyLog();
+  document.getElementById('dw-day-body').scrollTop = 0;
   loadDwTx(d);
 }
 async function loadDwTx(d){
@@ -6605,8 +6925,8 @@ async function loadDwTx(d){
     __dwTx[key] = {state:'ok', fuel:r.fuel.length, material:r.material.length};
   }catch(err){ __dwTx[key] = {state:'error'}; }
   if(__dwViewNo===d.no) renderDwView();
+  if(__dwViewNo===d.no) renderDwView();
 }
-function dwSetViewTab(n){ __dwViewTab = n; renderDwView(); }
 function dwStdUnitCost(code){
   const recs = unitCostRecords.filter(r=>r.code===code && r.qtyPerDay>0).sort((a,b)=>(b.fy||0)-(a.fy||0));
   return recs.length ? ucRecordTotals(recs[0]).unitCost : null;
@@ -6721,63 +7041,43 @@ function dwViewInfo(d){
   const locked = !!ledgerLocks[String(d.date).slice(0,7)];
   return {staff, warns, stock, locked, dayLocked: dwDayLocked(d.date) || dwIsChecked(d)};
 }
-function dwViewTabBody(d, info){
-  const noteRaw = String(d.note||'');
-  const caseM = noteRaw.match(/\[เคส:([a-z]+):([\w-]+)\]/);
-  const noteClean = noteRaw.replace(/\[เคส:[a-z]+:[\w-]+\]\s*/,'').trim();
-  const row = (ic, cl, k, v, s)=>`<div class="dwv-r2"><span class="ic ${cl}">${ic}</span><span class="k">${k}</span><span class="v ${cl}">${v}${s?`<small>${s}</small>`:''}</span></div>`;
-  if(__dwViewTab===1){
-    const per = (!d.qtyPending && d.qty>0) ? dwTotal(d)/d.qty : null;
-    const std = per!=null ? dwStdUnitCost(d.code) : null;
-    const unitRow = per!=null
-      ? row('฿','','ต้นทุน/หน่วย', fmtNum(per,2)+' บาท/'+esc(d.unit||'หน่วย'), std ? 'ค่ามาตรฐาน '+fmtNum(std,2)+' · '+((per-std)/std*100>=0?'+':'')+((per-std)/std*100).toFixed(1)+'%' : '')
-      : '';
-    return `<div class="dwv-note"><small>หมายเหตุ</small>${noteClean ? esc(noteClean) : '<span style="color:var(--ink-400)">ไม่มีหมายเหตุ</span>'}</div>`
-      + (caseM ? `<div class="dwv-case">🔗 อ้างอิงเคสอุบัติเหตุ <b>${esc(caseM[2])}</b></div>` : '') + unitRow;
-  }
-  if(__dwViewTab===2){
-    return (info.warns.length ? `<div class="dwv-warn">${info.warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>` : '')
-      + row(info.stock.ic, info.stock.cl, 'ตัดคลัง', info.stock.v, info.stock.s)
-      + (info.locked ? row('🔒','dwv-bad','สถานะเดือน','เดือนนี้ล็อกบัญชีแล้ว','แก้ไข/ลบใบสั่งการของเดือนนี้ไม่ได้ (ปลดล็อกที่ระบบพัสดุ)')
-                     : row('✓','dwv-ok','สถานะเดือน','ยังแก้ไขได้','บัญชี พ.1-02 / พ.1-03 ยังไม่ล็อก'))
-      + (dwDayLocked(d.date) ? row('🔒','dwv-bad','การตรวจ','วันนี้ผู้ตรวจยืนยันครบแล้ว','เพิ่ม/แก้ไข/ลบใบของวันนี้ไม่ได้ จนกว่าผู้ตรวจปลดล็อก')
-                              : dwIsChecked(d) ? row('✔','dwv-ok','การตรวจ','ตรวจแล้ว','แก้ไข/ลบไม่ได้ จนกว่าผู้ตรวจเอาติ๊กออก')
-                              : row('⏳','','การตรวจ','ยังไม่ได้ตรวจ',''));
-  }
-  /* ประวัติ — ใช้ช่องที่มี: lastUpdated (ระบบบันทึกให้ทุกครั้งอยู่แล้ว) และ createdBy/createdAt/updatedBy ถ้ามีในตาราง */
-  let h = '';
-  if(d.createdBy || d.createdAt) h += row('👤','','บันทึกโดย', esc(d.createdBy||'—'), esc(dwFmtDT(d.createdAt)));
-  if(d.lastUpdated) h += row('✎','', (d.createdBy||d.createdAt) ? 'แก้ไขล่าสุด' : 'บันทึกล่าสุด', esc(dwFmtDT(d.lastUpdated)), d.updatedBy ? 'โดย '+esc(d.updatedBy) : '');
-  return h || '<div style="color:var(--ink-400);font-size:13.5px;padding:6px 0;">ยังไม่มีข้อมูลประวัติของใบนี้</div>';
-}
 function renderDwView(){
   const d = dailyWorkOrders.find(x=>x.no===__dwViewNo), box = document.getElementById('dw-view-box');
   if(!d || !box) return;
-  const job = findJob(d.code), crews = dwCrewNames(d), info = dwViewInfo(d);
-  const veh = dwVehRows(d);
-  const badge = info.warns.length + (info.locked?1:0);
-  const tabs = [['หมายเหตุ',''],['สถานะ',badge||''],['ประวัติ','']];
-  const recLine = (k,v)=>`<div class="dwv-ln"><span>${k}</span><i></i><b>${fmtNum(v,2)}</b></div>`;
-  const canEdit = isAdmin();
-  box.innerHTML = `
-    <div class="dwv-hd"><div class="dwv-r"><div class="dwv-ty">${esc(d.code)} ${esc(job?job.name:'')}</div><button type="button" class="dwv-x" onclick="closeDwView()" title="ปิด">✕</button></div>
-      <div class="dwv-cells"><div class="dwv-cell"><small>วันที่</small><b>${fmtDateShort(d.date)}</b></div>
-        <div class="dwv-cell grow"><small>สถานที่</small><b>${esc(dwPlaceText(d)).replace(/ กม\./,' · กม.')}</b></div>
-        <div class="dwv-cell"><small>ปริมาณงาน</small><b>${d.qtyPending ? 'รอปริมาณ'+(d.unit?' <span>(หน่วย '+esc(d.unit)+')</span>':'') : fmtQtyShort(d.qty)+' '+esc(d.unit||'')}</b></div></div></div>
-    <div class="dwv-body">
-      <div class="dwv-two">
-        <div class="dwv-bx"><h4>👤 ผู้ปฏิบัติงาน<span>${info.staff.length} คน</span></h4>
-          <div class="dwv-crew"><small>ชุดปฏิบัติงาน</small><b>${crews.length ? esc(crews.join(', ')) : 'ไม่ระบุชุด'}</b></div>
-          <ul class="dwv-names">${info.staff.map((n,i)=>`<li><span class="no">${i+1}.</span><span>${esc(n)}</span></li>`).join('') || '<li style="grid-column:1/-1;color:var(--ink-400)">ไม่มีรายชื่อ</li>'}</ul></div>
-        <div class="dwv-bx"><h4>🚜 เครื่องจักร / วัสดุ<span>${veh.length+(d.parts||[]).length} รายการ</span></h4>${dwEquipHtml(d)}</div>
-      </div>
-      <div class="dwv-two">
-        <div class="dwv-bx"><div class="dwv-tabs">${tabs.map((t,i)=>`<button type="button" class="${__dwViewTab===i+1?'on':''}" onclick="dwSetViewTab(${i+1})">${t[0]}${t[1]!==''?`<i>${t[1]}</i>`:''}</button>`).join('')}</div>${dwViewTabBody(d, info)}</div>
-        <div class="dwv-bx"><h4>💰 ค่าใช้จ่าย</h4><div class="dwv-rec">${recLine('ค่าวัสดุ',d.material||0)}${recLine('ค่าแรงงาน',d.labor||0)}${recLine('ค่าเช่าเครื่องจักร',d.rent||0)}${recLine('ค่าน้ำมันเชื้อเพลิง',d.fuel||0)}<div class="dwv-ln" style="padding-top:8px"><span><b>รวมทั้งสิ้น</b></span><i></i><span class="dwv-grand">${fmtNum(dwTotal(d),2)}</span></div></div></div>
-      </div>
+  const info = dwViewInfo(d), crews = dwCrewNames(d);
+  const per = (!d.qtyPending && d.qty>0) ? dwTotal(d)/d.qty : null;
+  const std = per!=null ? dwStdUnitCost(d.code) : null;
+  const noteRaw = String(d.note||'');
+  const caseM = noteRaw.match(/\[เคส:([a-z]+):([\w-]+)\]/);
+  const note = noteRaw.replace(/\[เคส:[a-z]+:[\w-]+\]\s*/,'').trim();
+  const cost = [['วัสดุ',d.material],['แรงงาน',d.labor],['ค่าเช่าเครื่องจักร',d.rent],['น้ำมันเชื้อเพลิง',d.fuel]];
+  const fig = (k,v,sub,cls)=>`<div class="dwp-fig ${cls||''}"><small>${k}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+  const row = (k,sub,v)=>`<div class="dwp-row"><div class="dwp-k">${k}${sub?`<small>${sub}</small>`:''}</div><div>${v}</div></div>`;
+  const perSub = per!=null ? 'บาท/'+esc(d.unit||'หน่วย')+(std ? ' · มาตรฐาน '+fmtNum(std,2)+' ('+(per>=std?'+':'')+((per-std)/std*100).toFixed(1)+'%)' : '') : '';
+  const status = [
+    info.stock.v ? `<span class="${info.stock.cl==='dwv-ok'?'ok':info.stock.cl==='dwv-bad'?'bad':''}">ตัดคลัง: ${esc(info.stock.v)}${info.stock.s?' ('+esc(info.stock.s)+')':''}</span>` : '',
+    info.locked ? '<span class="bad">เดือนนี้ล็อกบัญชีแล้ว (ปลดล็อกที่ระบบพัสดุ)</span>' : '<span>บัญชีเดือนนี้ยังไม่ล็อก</span>',
+    (d.createdBy || d.createdAt) ? `<span>บันทึกโดย ${esc(d.createdBy||'—')} ${esc(dwFmtDT(d.createdAt))}</span>` : '',
+    d.lastUpdated ? `<span>บันทึกล่าสุด ${esc(dwFmtDT(d.lastUpdated))}${d.updatedBy?' โดย '+esc(d.updatedBy):''}</span>` : ''
+  ].join('');
+  box.innerHTML = `<div class="dwp">
+    <div class="dwp-top">
+      ${fig('สถานที่', esc(dwPlaceText(d)))}
+      ${fig('ปริมาณงาน', d.qtyPending ? 'รอปริมาณ' : esc(fmtQtyShort(d.qty)+' '+(d.unit||'')), d.qtyPending && d.unit ? 'หน่วย '+esc(d.unit) : '')}
+      ${fig('ต้นทุน/หน่วย', per!=null ? fmtNum(per,2) : '—', perSub)}
+      ${fig('ค่าใช้จ่ายรวม (บาท)', fmtNum(dwTotal(d),2), '', 'money')}
     </div>
-    ${canEdit ? `<div class="dwv-foot"><button type="button" class="btn btn-danger" ${(info.locked||info.dayLocked)?'disabled':''} onclick="closeDwView();deleteDailyEntry(${d.no})">ลบ</button><button type="button" class="btn btn-ghost" onclick="closeDwView()">ปิด</button><button type="button" class="btn btn-primary" ${(info.locked||info.dayLocked)?'disabled':''} onclick="closeDwView();editDailyEntry(${d.no})">แก้ไข</button></div>` : '<div style="height:8px"></div>'}`;
-}/* ลบใบสั่งการรายวัน — ต้องลบธุรกรรมน้ำมัน/วัสดุที่เชื่อมโยงไว้ในระบบรองที่ 3 (พ.1-02/พ.1-03) ด้วยเสมอ ไม่เช่นนั้นตัวเลขจะยังค้างอยู่ในรายงานแม้ลบใบสั่งการนี้ไปแล้ว */
+    ${info.warns.length ? `<div class="dwp-warn">${info.warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
+    <div class="dwp-sheet">
+      ${row('ผู้ปฏิบัติงาน', info.staff.length+' คน', `<div class="dwp-people">${crews.map(c=>`<span class="crew">${esc(c)}</span>`).join('')}${info.staff.map(n=>`<span>${esc(n)}</span>`).join('') || '<i class="dwp-none">ไม่มีรายชื่อ</i>'}</div>`)}
+      ${row('เครื่องจักร / วัสดุ', '', dwEquipHtml(d))}
+      ${row('ค่าใช้จ่าย', 'บาท', `<div class="dwp-cost">${cost.map(([k,v])=>`<div class="${v?'':'zero'}"><small>${k}</small><b>${fmtNum(v||0,2)}</b></div>`).join('')}</div>`)}
+      ${row('หมายเหตุ', '', `<div class="dwp-note">${note ? esc(note) : '<span class="dwp-none">ไม่มีหมายเหตุ</span>'}</div>${caseM ? `<div class="dwv-case">🔗 อ้างอิงเคสอุบัติเหตุ <b>${esc(caseM[2])}</b></div>` : ''}`)}
+    </div>
+    <div class="dwp-status">${status}</div>
+  </div>`;
+}
+/* ลบใบสั่งการรายวัน — ต้องลบธุรกรรมน้ำมัน/วัสดุที่เชื่อมโยงไว้ในระบบรองที่ 3 (พ.1-02/พ.1-03) ด้วยเสมอ ไม่เช่นนั้นตัวเลขจะยังค้างอยู่ในรายงานแม้ลบใบสั่งการนี้ไปแล้ว */
 /* สถานะล็อกเดือนของบัญชี พ.1-02/พ.1-03 (2569-09-19) — ใบสั่งการตัดสต็อกวัสดุ/น้ำมันเข้าบัญชีเหล่านั้นอัตโนมัติ
    จึงต้องกันไม่ให้บันทึก/แก้/ลบใบสั่งการของเดือนที่ถูกล็อกแล้ว (ล็อก/ปลดล็อกทำที่หน้ารายงาน พ.1-02/03 ของระบบ 3) */
 let ledgerLocks = {};
@@ -6796,9 +7096,9 @@ function blockIfMonthLocked(dateStr){
 }
 /* ===== ตรวจใบสั่งการรายวัน (22 พ.ย. 2569) — แบบเดียวกับ พ.1-03 =====
    ตาราง order_day_checks: 1 วัน = 1 รายการ (dayKey 'YYYY-MM-DD')
-   checkedJson = รหัสใบสั่งการ (__backendId) ที่ติ๊ก "ตรวจแล้ว" · notesJson = {รหัสใบ: เหตุผลที่รับทราบข้อสังเกต}
+   checkedJson = รหัสใบสั่งการ (__backendId) ที่ยืนยันตรวจแล้ว · notesJson = {รหัสใบ: เหตุผลที่รับทราบข้อสังเกต}
    confirmed = ยืนยันตรวจครบทั้งวัน → ล็อกวัน: เพิ่ม/แก้/ลบใบของวันนั้นไม่ได้ จนกว่าผู้ตรวจปลดล็อก
-   ใบที่ติ๊กตรวจแล้วแก้/ลบไม่ได้ จนกว่าผู้ตรวจเอาติ๊กออก · ผู้ตรวจ = เจ้าของระบบ/หมวด/ผู้ช่วยหมวด (FBL.canCheckFuel) */
+   ใบที่ตรวจแล้วแก้/ลบไม่ได้ จนกว่าผู้ตรวจยกเลิกการตรวจ · ผู้ตรวจ = เจ้าของระบบ/หมวด/ผู้ช่วยหมวด (FBL.canCheckFuel) */
 let orderDayChecks = {};
 async function loadOrderDayChecksFromApi(){
   try{
@@ -6826,7 +7126,7 @@ function blockIfDayLocked(date){
 }
 function blockIfOrderChecked(d){
   if(!d || !dwIsChecked(d)) return false;
-  alert('ใบสั่งการนี้ผู้ตรวจติ๊ก "ตรวจแล้ว" ไว้ — แก้ไข/ลบไม่ได้\nให้ผู้ตรวจเอาติ๊กออกก่อน แล้วจึงแก้ไขได้');
+  alert('ใบสั่งการนี้ผู้ตรวจยืนยันตรวจแล้ว — แก้ไข/ลบไม่ได้\nให้ผู้ตรวจกด "ยกเลิกการตรวจ" ก่อน แล้วจึงแก้ไขได้');
   return true;
 }
 /* คนงานตกหล่น (22 พ.ย. 2569): คนงาน (ตำแหน่ง "คนงาน" สถานะปกติ — เกณฑ์เดียวกับรายชื่อให้เลือกในใบสั่งการ) ที่ไม่ได้ลาในวันนั้น
@@ -6869,26 +7169,18 @@ function dwDayStat(iso){
   const missing = rec.confirmed ? [] : dwMissingWorkers(iso);
   return { st: rec.confirmed ? 'ok' : !list.length ? 'none' : (bad || missing.length) ? 'bad' : 'wait', total: list.length, ck: list.filter(d=>ck.has(dwOid(d))).length, bad, missing, rec };
 }
-function dwDayMark(iso){
-  const st = dwDayStat(iso).st;
-  return st==='ok' ? ' 🔒' : st==='bad' ? ' ⚠' : '';
-}
 async function dwSaveDayCheck(date, patch){
   const next = Object.assign({checked:[], notes:{}, checkedBy:'', checkedAt:'', confirmed:false, confirmedBy:'', confirmedAt:''}, orderDayChecks[date]||{}, patch);
   await apiPost('update', 'order_day_checks', {dayKey:date, checkedJson:next.checked, notesJson:next.notes, checkedBy:next.checkedBy, checkedAt:next.checkedAt,
     confirmed:next.confirmed?'1':'', confirmedBy:next.confirmedBy, confirmedAt:next.confirmedAt});
   orderDayChecks[date] = next;
 }
-function dwRefreshCheck(){
-  renderDailyLog();
-  if(!document.getElementById('dwc-cal-overlay')?.classList.contains('hidden')) renderDwCal();
-  if(__dwViewNo!=null) renderDwView();
-}
+function dwRefreshCheck(){ renderDailyLog(); }
 async function dwToggleCheck(no){
   if(!canCheckOrders()) return;
   const d = dailyWorkOrders.find(x=>x.no===no); if(!d) return;
   const rec = dwDayRec(d.date);
-  if(rec.confirmed){ alert('วันนี้ยืนยันตรวจครบแล้ว (🔒) — ปลดล็อกวันก่อนจึงเปลี่ยนการติ๊กได้'); return; }
+  if(rec.confirmed){ alert('วันนี้ยืนยันตรวจครบแล้ว (🔒) — ปลดล็อกวันก่อนจึงเปลี่ยนการตรวจได้'); return; }
   const id = dwOid(d), set = new Set(rec.checked);
   if(set.has(id)){
     set.delete(id);
@@ -6941,7 +7233,7 @@ function dwConfirmDay(date){
   const list = dailyWorkOrders.filter(d=>d.date===date);
   if(!list.length){ alert('วันนี้ยังไม่มีใบสั่งการ'); return; }
   const ck = new Set(dwDayRec(date).checked), notCk = list.filter(d=>!ck.has(dwOid(d)));
-  if(notCk.length){ alert('ยังไม่ได้ติ๊กตรวจ '+notCk.length+' ใบ: '+notCk.map(d=>d.code).join(', ')+'\nติ๊กช่อง "ตรวจแล้ว" ให้ครบก่อน'); return; }
+  if(notCk.length){ alert('ยังไม่ได้ยืนยันตรวจ '+notCk.length+' ใบ: '+notCk.map(d=>d.code).join(', ')+'\nกดยืนยันตรวจให้ครบก่อน'); return; }
   const missing = dwMissingWorkers(date);
   if(missing.length){
     /* มีคนงานไม่อยู่ในใบใดเลย → ต้องกรอกเหตุผลก่อนยืนยันทั้งวัน */
@@ -6951,7 +7243,7 @@ function dwConfirmDay(date){
     document.getElementById('dwc-ack-body').innerHTML =
       `<div style="font-weight:600;margin-bottom:8px">${esc(fmtDayHeading(date))}</div>`
       + `<div class="dwv-warn"><div>⚠ คนงานที่ไม่ได้ลา แต่ไม่มีชื่อในใบสั่งการใดเลย ${missing.length} คน:</div><div>${esc(missing.join(', '))}</div></div>`
-      + `<div style="font-size:12.5px;color:var(--ink-400);margin-bottom:6px">ถ้าลืมเพิ่มชื่อ ให้กดยกเลิกแล้วแก้ใบสั่งการก่อน (ต้องเอาติ๊กใบนั้นออกก่อนจึงแก้ได้)</div>`
+      + `<div style="font-size:12.5px;color:var(--ink-400);margin-bottom:6px">ถ้าลืมเพิ่มชื่อ ให้กดยกเลิกแล้วแก้ใบสั่งการก่อน (ต้องยกเลิกการตรวจใบนั้นก่อนจึงแก้ได้)</div>`
       + `<label style="display:block;font-size:13px;font-weight:600;margin:6px 0">เหตุผล (บังคับกรอก)</label>`
       + `<textarea id="dwc-ack-note" rows="3" placeholder="เช่น ขาดงาน ยังไม่ส่งใบลา / ไปช่วยงานสำนักงาน"></textarea>`;
     document.getElementById('dwc-ack-overlay').classList.remove('hidden');
@@ -6966,7 +7258,7 @@ function dwConfirmDay(date){
 }
 function dwUnlockDay(date){
   if(!canCheckOrders()) return;
-  showConfirmModal('ปลดล็อกวันที่ตรวจแล้ว', `ปลดล็อก ${fmtDateShort(date)}? หลังปลดล็อกจะเพิ่ม/แก้ไขใบสั่งการของวันนี้ได้อีกครั้ง (ใบที่ติ๊กตรวจแล้วยังคงติ๊กอยู่ ต้องเอาติ๊กออกก่อนจึงแก้ใบนั้นได้)`, 'ปลดล็อก', async function(){
+  showConfirmModal('ปลดล็อกวันที่ตรวจแล้ว', `ปลดล็อก ${fmtDateShort(date)}? หลังปลดล็อกจะเพิ่ม/แก้ไขใบสั่งการของวันนี้ได้อีกครั้ง (ใบที่ตรวจแล้วยังคงสถานะเดิม ต้องยกเลิกการตรวจก่อนจึงแก้ใบนั้นได้)`, 'ปลดล็อก', async function(){
     try{ await dwSaveDayCheck(date, {confirmed:false, confirmedBy:'', confirmedAt:''}); }
     catch(err){ alert('ปลดล็อกไม่สำเร็จ: '+err.message); return; }
     dwRefreshCheck();
@@ -7018,62 +7310,6 @@ async function dwCopyPending(date){
   }
   alert(ok ? 'คัดลอกแล้ว นำไปวางในไลน์/ข้อความได้เลย' : 'คัดลอกไม่สำเร็จ');
 }
-/* ปฏิทินภาพรวมการตรวจรายเดือน */
-let dwCalMk = null;
-async function openDwCal(){
-  dwCalMk = dwSel.slice(0,7);
-  await loadDailyWorkOrdersForFy([fyOfDate(dwCalMk+'-01'), fyOfDate(dwCalMk+'-28')]);
-  renderDwCal();
-  document.getElementById('dwc-cal-overlay').classList.remove('hidden');
-}
-function closeDwCal(){ document.getElementById('dwc-cal-overlay')?.classList.add('hidden'); }
-async function dwCalShift(n){
-  const [y,m] = dwCalMk.split('-').map(Number), t = new Date(y, m-1+n, 1);
-  dwCalMk = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
-  await loadDailyWorkOrdersForFy([fyOfDate(dwCalMk+'-01'), fyOfDate(dwCalMk+'-28')]);
-  renderDwCal();
-}
-function dwCalPick(iso){ closeDwCal(); dwPickDay(iso); }
-function renderDwCal(){
-  const box = document.getElementById('dwc-cal-body');
-  if(!box || !dwCalMk) return;
-  const [yy,mm] = dwCalMk.split('-').map(Number), todayIso = isoLocal(new Date()), nDays = new Date(yy, mm, 0).getDate();
-  const count = {ok:0, bad:0, wait:0, none:0};
-  let cells = '<div></div>'.repeat((new Date(yy, mm-1, 1).getDay()+6)%7);
-  for(let day=1; day<=nDays; day++){
-    const iso = dwCalMk+'-'+String(day).padStart(2,'0'), s = dwDayStat(iso), wd = new Date(yy, mm-1, day).getDay();
-    const off = wd===0 || wd===6, future = iso>todayIso;
-    let stHtml = '', tip = '';
-    if(s.st==='ok'){
-      stHtml = `<div class="fc-st">🔒 ยืนยันครบ</div><div class="fc-sub">${s.total} ใบ</div>`;
-      tip = 'ยืนยันตรวจครบแล้ว'+(s.rec.confirmedBy?' — '+s.rec.confirmedBy:'');
-    } else if(s.st==='bad'){
-      stHtml = `<div class="fc-st">⚠ ${s.bad ? 'ผิดปกติ '+s.bad : 'คนงานตกหล่น'}</div><div class="fc-sub">${s.missing.length ? 'ตกหล่น '+s.missing.length+' คน · ' : ''}ตรวจ ${s.ck}/${s.total}</div>`;
-      tip = (s.bad ? 'พบใบที่มีข้อสังเกต '+s.bad+' ใบ · ' : '')+(s.missing.length ? 'คนงานไม่อยู่ในใบ '+s.missing.length+' คน · ' : '')+'ตรวจแล้ว '+s.ck+'/'+s.total;
-    } else if(s.st==='wait'){
-      stHtml = `<div class="fc-st">⏳ ${s.ck>=s.total?'รอกดยืนยัน':'รอตรวจ'}</div><div class="fc-sub">ตรวจ ${s.ck}/${s.total} ใบ</div>`;
-      tip = 'ตรวจแล้ว '+s.ck+'/'+s.total;
-    } else if(!off && !future){
-      stHtml = '<div class="fc-mut">ไม่มีใบสั่งการ</div>';
-      count.none++;
-    }
-    if(s.st!=='none') count[s.st]++;
-    cells += `<button type="button" class="fc-d fc-${s.st}${off?' off':''}${iso===todayIso?' today':''}${iso===dwSel?' cur':''}" onclick="dwCalPick('${iso}')"${tip?` title="${esc(tip)}"`:''}>
-      <span class="fc-top"><b>${day}</b></span>${stHtml}</button>`;
-  }
-  box.innerHTML = `<div class="fc-head">
-      <button type="button" class="btn btn-ghost btn-ic" onclick="dwCalShift(-1)" title="เดือนก่อนหน้า">‹</button>
-      <h4>${TH_MONTHS_LONG[mm-1]} ${yy+543}</h4>
-      <button type="button" class="btn btn-ghost btn-ic" onclick="dwCalShift(1)" title="เดือนถัดไป">›</button></div>
-    <div class="fc-sum">
-      <div class="fc-s fc-ok"><b>${count.ok}</b><span>🔒 ยืนยันตรวจครบแล้ว</span></div>
-      <div class="fc-s fc-bad"><b>${count.bad}</b><span>⚠ มีใบที่ผิดปกติ</span></div>
-      <div class="fc-s fc-wait"><b>${count.wait}</b><span>⏳ ตรวจยังไม่เสร็จ</span></div>
-      <div class="fc-s fc-none"><b>${count.none}</b><span>วันทำการที่ไม่มีใบ</span></div>
-    </div>
-    <div class="fc-grid">${[['จันทร์','จ.'],['อังคาร','อ.'],['พุธ','พ.'],['พฤหัสบดี','พฤ.'],['ศุกร์','ศ.'],['เสาร์','ส.'],['อาทิตย์','อา.']].map(w=>`<div class="fc-w"><span class="fc-wf">${w[0]}</span><span class="fc-ws">${w[1]}</span></div>`).join('')}${cells}</div>
-    <div class="fc-note">กดที่วันเพื่อไปยังรายการใบสั่งการของวันนั้น</div>`;
-}
 function deleteDailyEntry(no){
   if(!isAdmin()) return;
   const d = dailyWorkOrders.find(x=>x.no===no); if(!d) return;
@@ -7112,6 +7348,7 @@ function toggleDailyForm(){
   if(!requireAdmin()) return;
   document.getElementById('daily-form-overlay').classList.toggle('hidden');
   __dwEditingNo = null;
+  dwResetLedger();
   document.getElementById('daily-form-title').textContent = 'บันทึกใบสั่งการรายวัน';
   document.getElementById('daily-form-save-btn').textContent = 'บันทึกใบสั่งการ';
   document.getElementById('dw-date').value = dwSel || TODAY.toISOString().slice(0,10);
@@ -7156,6 +7393,7 @@ function editDailyEntry(no){
   if(blockIfDayLocked(rec.date) || blockIfOrderChecked(rec)) return;
   populateDwCrewVehicle();   /* เติมรายการ "เพิ่มทั้งชุด" — เดิมเติมเฉพาะตอนเปิดฟอร์มใบใหม่ เปิดแก้ไขก่อนจึงว่าง */
   __dwEditingNo = no;
+  dwResetLedger();
   document.getElementById('daily-form-overlay').classList.remove('hidden');
   document.getElementById('daily-form-title').textContent = 'แก้ไขใบสั่งการรายวัน';
   document.getElementById('daily-form-save-btn').textContent = 'บันทึกการแก้ไข';
@@ -7216,6 +7454,7 @@ function editDailyEntry(no){
   updateDwFy();
   resetDwAccState();
   refreshDwAccBadges();
+  dwLoadLedger(no);
 }
 /* ตรวจรายการตัดน้ำมัน/วัสดุของใบสั่งการที่อาจซ้ำหรือค้าง — แสดงรายการให้คนตรวจเอง ไม่แก้ไข/ลบอะไรอัตโนมัติ
    ถ้าต้องลบ ให้ลบที่หน้าระบบพัสดุ/น้ำมัน (ระบบที่ 3) ด้วยตัวเองโดยดูรหัสรายการจากตารางนี้ */
@@ -7344,7 +7583,7 @@ function saveDailyEntry(){
   proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPending, staffList, staffLabel);
 }
 /* แยกออกจาก saveDailyEntry() เพื่อให้เรียกได้ทั้งกรณีไม่มี conflict (เรียกตรง) และกรณีมี job-conflict ที่ผู้ใช้กดยืนยันบันทึกต่อผ่าน modal */
-async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPending, staffList, staffLabel){
+async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPending, staffList, staffLabel, dupOk){
   const vehRows = dwVehicleRowsData();
   const vehicleLabels = vehRows.map(r=>r.vehicle.label);
   const partRows = Array.from(document.getElementById('dw-part-items').children).map(div=>{
@@ -7377,22 +7616,60 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
   const dwSaveBtnOrigText = dwSaveBtn ? dwSaveBtn.textContent : '';
   if(dwSaveBtn){ dwSaveBtn.disabled = true; dwSaveBtn.textContent = 'กำลังบันทึก...'; }
   if(dwCancelBtn) dwCancelBtn.disabled = true;
-  /* บันทึกทั้งหมดใน batch เดียว: ใบสั่งการ + ลบรายการตัดคลังเดิม (ถ้าแก้ไข) + เพิ่มรายการตัดคลังใหม่
+  const releaseButtons = () => {
+    if(dwSaveBtn){ dwSaveBtn.disabled = false; dwSaveBtn.textContent = dwSaveBtnOrigText; }
+    if(dwCancelBtn) dwCancelBtn.disabled = false;
+  };
+  /* บันทึกทั้งหมดใน batch เดียว: ใบสั่งการ + การเปลี่ยนรายการตัดคลังเฉพาะรายการที่ต้องเปลี่ยน (ดู dwLedgerPlan)
      สำเร็จครบทุกอย่าง หรือไม่เปลี่ยนอะไรเลย — ตัวแปรในหน้าอัปเดตหลังสำเร็จเท่านั้น */
   try{
     const orderId = isEdit ? record.__backendId : FBL.newId('daily_work_orders');
     record.__backendId = orderId;
-    /* แก้ใบเดิม = ลบรายการตัดคลังแล้วสร้างใหม่ → เก็บเลขที่ใบ (ref/refNo) ของเดิมไว้ใส่กลับ (วันเดียวกัน เครื่อง/วัสดุเดียวกัน) */
-    const prevRef = { fuel:{}, mat:{} };
-    if(isEdit){
-      const prev = await FBL.findDailyOrderTx(orderId);
-      prev.fuel.forEach(t=>{ if(t.ref) prevRef.fuel[t.vehicleId+'|'+t.date] = t.ref; });
-      prev.material.forEach(t=>{ if(t.refNo) prevRef.mat[t.materialId+'|'+t.date] = t.refNo; });
+    const oldDate = existing ? existing.date : date;
+    const ledgerRows = isEdit ? await dwFetchLedger(orderId) : [];   /* อ่านบัญชีล่าสุดจากเซิร์ฟเวอร์ทุกครั้ง */
+    const plan = dwLedgerPlan(dwSavedItems(existing), dwFormItems(), ledgerRows, isEdit ? __dwPicked : {}, oldDate, date);
+    if(isEdit && dwConflictSig(plan)!==__dwSeenSig){
+      /* บัญชีไม่ตรงกับที่ผู้ใช้เห็นอยู่ → แสดงให้เลือกก่อน ยังไม่บันทึก */
+      __dwLedger = {no:__dwEditingNo, rows:ledgerRows};
+      dwRecalcLedgerCost();
+      renderDwReview();
+      refreshDwAccBadges();
+      releaseButtons();
+      alert('ยังไม่ได้บันทึก — บัญชีคลังไม่ตรงกับใบ กรุณาตรวจตัวเลือกและค่าใช้จ่าย แล้วกดบันทึกอีกครั้ง');
+      return;
     }
-    const fuelTx = vehRows.filter(r=>r.liters>0).map(r=>({date, fuelType:r.vehicle.fuelType, kind:'issue', liters:r.liters, vehicle:r.vehicle.label, crew:staffLabel, note:'เบิกตามใบสั่งการรายวัน', sourceDailyId:orderId, ref:prevRef.fuel[r.vehicle.label+'|'+date]}));
-    const materialTx = partRows.map(p=>({date, itemCode:p.code, kind:'issue', qty:p.qty, vehicle:vehicleLabels.join(', '), crew:staffLabel, note:'เบิกตามใบสั่งการรายวัน', sourceDailyId:orderId, ref:prevRef.mat[p.code+'|'+date]}));
+    const lockedMonth = plan.changes.find(c=>ledgerLocks[String(c.date).slice(0,7)] || (c.oldDate && ledgerLocks[String(c.oldDate).slice(0,7)]));
+    if(lockedMonth){
+      releaseButtons();
+      blockIfMonthLocked(ledgerLocks[String(lockedMonth.date).slice(0,7)] ? lockedMonth.date : lockedMonth.oldDate);
+      return;
+    }
+    const lockedDays = await dwLockedLedgerDays(plan.changes);
+    if(lockedDays.length){
+      releaseButtons();
+      alert('ยังไม่ได้บันทึก — การบันทึกนี้จะเปลี่ยนบัญชีของวันที่ผู้ตรวจยืนยันล็อกไว้แล้ว (🔒):\n'
+        + lockedDays.map(w=>`• ${w.kind==='fuel'?'พ.1-03 น้ำมัน':'พ.1-02 วัสดุ'} วันที่ ${fmtDateShort(w.date)}`).join('\n')
+        + '\n\nให้ผู้ตรวจปลดล็อกวันนั้นก่อน หรือเลือก "คงตามบัญชี" / ไม่เปลี่ยนจำนวนของรายการนั้น');
+      return;
+    }
+    if(isEdit && !dupOk){
+      const dups = await dwFindUnlinkedDup(plan, date);
+      if(dups.length){
+        releaseButtons();
+        showConfirmModal('อาจตัดคลังซ้ำ',
+          `บัญชีมีรายการเบิกวันเดียวกันที่ไม่ได้ผูกกับใบนี้:\n${dups.join('\n')}\n\nถ้าเป็นรายการเดียวกัน ให้ยกเลิกแล้วเลือก "ไม่ลงบัญชี"`,
+          'ลงเพิ่ม', function(){ proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPending, staffList, staffLabel, true); });
+        return;
+      }
+    }
     const ops = [{ action: isEdit ? 'update' : 'add', table:'daily_work_orders', data:dwoToApi(record) }];
-    if(isEdit) (await buildSubsys3DeleteOps(orderId, false)).forEach(o=>ops.push(o));
+    plan.changes.forEach(c=>{
+      if(c.type==='delete') ops.push({ action:'delete', table:c.table, id:c.id, options:c.trash ? undefined : {trash:false} });
+      else if(c.type==='update') ops.push({ action:'update', table:c.table, data:c.data });
+    });
+    const adds = plan.changes.filter(c=>c.type==='add');
+    const fuelTx = adds.filter(c=>c.kind==='fuel').map(c=>({date:c.date, fuelType:c.fuelType, kind:'issue', liters:c.qty, vehicle:c.key, crew:staffLabel, note:'เบิกตามใบสั่งการรายวัน', sourceDailyId:orderId, ref:c.ref}));
+    const materialTx = adds.filter(c=>c.kind==='mat').map(c=>({date:c.date, itemCode:c.key, kind:'issue', qty:c.qty, vehicle:vehicleLabels.join(', '), crew:staffLabel, note:'เบิกตามใบสั่งการรายวัน', sourceDailyId:orderId, ref:c.ref}));
     buildSubsys3AddOps(fuelTx, materialTx).forEach(o=>ops.push(o));
     const results = await apiBatch(ops);
     applySubsys3BatchResult(ops.slice(1), results.slice(1));
@@ -7405,14 +7682,15 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
     return;
   }
   __dwEditingNo = null;
+  dwResetLedger();
   document.getElementById('daily-form-title').textContent = 'บันทึกใบสั่งการรายวัน';
   if(dwSaveBtn){ dwSaveBtn.disabled = false; dwSaveBtn.textContent = 'บันทึกใบสั่งการ'; }
   if(dwCancelBtn) dwCancelBtn.disabled = false;
   document.getElementById('daily-form-overlay').classList.add('hidden');
-  dwSel = date;   /* ให้แถบสัปดาห์ไปอยู่ที่วันของใบที่เพิ่งบันทึก */
+  dwSel = date;   /* ให้ทะเบียนรายวันไปอยู่ที่วันของใบที่เพิ่งบันทึก */
   renderAll();
+  if(dwDayOpen() && __dwViewNo!=null) openDwView(__dwViewNo);
 }
-document.getElementById('dw-search')?.addEventListener('input', ()=>renderDailyLog());
 /* ป้องกันการเลื่อนล้อเมาส์เปลี่ยนค่าช่อง input type=number โดยไม่ตั้งใจ (พฤติกรรมเบราว์เซอร์ default) — ใช้กับทุกช่องตัวเลขในไฟล์ รวมถึงช่องลิตรน้ำมัน ให้กรอกได้จากการพิมพ์เท่านั้น */
 document.addEventListener('wheel', ()=>{
   const el = document.activeElement;
@@ -7961,15 +8239,17 @@ try{
   __routesNextId = numericRouteIds.length ? Math.max(...numericRouteIds)+1 : 1;
   const numericCrewIds = fieldCrews.map(c=>Number(c.id)).filter(n=>!isNaN(n));
   __crewNextId = numericCrewIds.length ? Math.max(...numericCrewIds)+1 : 1;
+  dwDataReady = true;
   renderAll();
 })();
 
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น (ไม่ปิดด้วยคลิกนอกกรอบ) */
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
-  document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(overlay){
-    overlay.classList.add('hidden');
-  });
+  /* หน้าต่างรายวัน: Esc ย้อนทีละชั้น (รายละเอียดใบ → รายการของวัน → ปิด) ; ถ้ามีหน้าต่างอื่นซ้อนอยู่ ปิดหน้าต่างนั้นก่อน */
+  const others = Array.from(document.querySelectorAll('.modal-overlay:not(.hidden)')).filter(o=>o.id!=='dw-day-overlay');
+  if(others.length){ others.forEach(o=>o.classList.add('hidden')); return; }
+  if(dwDayOpen()){ if(__dwViewNo!=null) closeDwView(); else dwCloseDay(); }
 });
 
 
