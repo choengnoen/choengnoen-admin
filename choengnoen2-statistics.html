@@ -880,44 +880,48 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .g-filter select{width:auto;min-width:150px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--ink-900);}
   
 
-  /* ===== ฟอร์มใบสั่งการทีละขั้น ===== */
-  #daily-form-overlay .modal-box{max-width:780px;}
-  .dw-stepbar{display:flex;gap:0;background:var(--paper-50);border-bottom:1px solid var(--line);}
-  .dw-stepchip{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border:none;background:none;cursor:pointer;font-family:'Sarabun',sans-serif;color:var(--ink-400);border-bottom:3px solid transparent;position:relative;min-width:0;}
-  .dw-stepchip .n{width:26px;height:26px;border-radius:50%;background:var(--paper-100);color:var(--ink-600);font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;}
-  .dw-stepchip .t{font-size:12.5px;font-weight:600;color:var(--ink-600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-  .dw-stepchip .b{font-size:11px;color:var(--ink-400);white-space:nowrap;}
-  .dw-stepchip.active{border-bottom-color:var(--orange-500);background:#fff;}
-  .dw-stepchip.active .n{background:var(--orange-500);color:#fff;}
-  .dw-stepchip.active .t{color:var(--navy-900);}
-  .dw-stepchip.done .n{background:var(--success);color:#fff;}
-  @media(max-width:560px){ .dw-stepchip .t{font-size:11px;} .dw-stepchip .b{display:none;} }
-  .dw-step-pane{display:none;}
-  .dw-step-pane.active{display:block;}
-  .dw-step-title{font-family:'Kanit',sans-serif;font-size:16px;font-weight:600;color:var(--navy-900);margin:0 0 14px;}
+  /* ===== หน้าบันทึก/แก้ไขใบสั่งการ : แผ่นเดียว หน้าตาเดียวกับรายละเอียดใบ (4 ธ.ค. 2569) ===== */
+  html body #daily-form-box{display:flex;flex-direction:column;background:var(--paper-50);padding:0;max-height:calc(100vh - 40px);}
+  #daily-form-box .dwv-hd .dwv-r{gap:10px;}
+  #daily-form-box .dwd-nav{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-family:'Sarabun',sans-serif;cursor:pointer;}
+  #daily-form-box .dwd-nav.wide{font-size:13px;font-weight:600;padding:0 12px;}
+  html body #daily-form-box .dwv-body{padding:16px 20px;}
+  #daily-form-box .dwv-foot .btn{min-height:44px;padding-left:24px;padding-right:24px;}
+  #daily-form-cancel-btn{margin-right:auto;}
+  .dwf-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 12px;align-items:start;}
+  .dwf-grid > *{min-width:0;}
+  .dwf-date,.dwf-km,.dwf-qty{grid-column:span 3;}
+  .dwf-job{grid-column:span 9;}
+  .dwf-route,.dwf-pend{grid-column:span 6;}
+  .dwf-full{grid-column:1 / -1;}
+  .dwf-full:empty{display:none;}
+  #daily-form-box .f-row{margin:0;}
+  #daily-form-box .f-row input,#daily-form-box .f-row select,#daily-form-box .thdate-box,#daily-form-box .dwf-in{min-height:42px;}
+  #dw-fy{display:none;}
   .dw-req{color:var(--danger);}
-  .dw-hintopt{font-weight:400;color:var(--ink-400);font-size:12px;}
-  .dw-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px;margin-bottom:14px;background:var(--paper-50);}
-  .dw-card-title{font-size:13px;font-weight:700;color:var(--navy-800);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .dw-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .dw-pending{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:var(--ink-900);margin:-2px 0 10px;}
-  .dw-pending input{margin-top:3px;width:18px;height:18px;flex:none;}
-  .dw-pending small{color:var(--ink-400);font-size:11.5px;}
-  .dw-fy-line{border:none !important;background:none !important;padding:4px 2px 0 !important;font-size:11.5px !important;color:var(--ink-400) !important;box-shadow:none !important;width:100%;}
-  .dw-uc-suggest{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--orange-500);border-radius:12px;background:#fff7ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .dwf-pend{align-self:end;display:flex;align-items:center;gap:8px;min-height:42px;font-size:13.5px;cursor:pointer;}
+  .dwf-pend input{width:20px;height:20px;flex:none;}
+  .dwf-staffbar{display:flex;gap:8px;align-items:flex-start;}
+  .dwf-staffbar .dwf-in{width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:10px;font-family:'Sarabun',sans-serif;font-size:13.5px;background:#fff;}
+  .dwf-staffbar select.dwf-in{flex:none;width:230px;max-width:45%;}
+  #daily-form-box .staff-chip{font-size:13px;padding:5px 8px 5px 12px;}
+  #daily-form-box .staff-chip .x{padding:0 5px;cursor:pointer;}
+  .dwf-th{display:flex;gap:8px;font-size:12px;font-weight:600;color:var(--ink-400);padding:0 4px 6px;border-bottom:1px solid var(--line);margin-bottom:8px;}
+  .dwf-th span:first-child{flex:1;}
+  .dwf-th span:last-child{width:150px;}
+  .dwf-block + .dwf-block{margin-top:16px;}
+  #dw-vehicle-items:empty::after,#dw-part-items:empty::after{content:"ยังไม่มีรายการ";display:block;font-size:13px;color:var(--ink-400);padding:0 4px 8px;}
+  #daily-form-box .dw-veh-card input,#daily-form-box .dw-part-card input{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-family:'Sarabun',sans-serif;font-size:13.5px;}
+  #daily-form-box .dw-veh-card > div:first-child > div:first-of-type,#daily-form-box .dw-part-card > div:first-child{flex:1;}
+  #daily-form-box .qty-unit-group{width:114px;}
+  #daily-form-box .rm-btn{flex:none;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink-400);cursor:pointer;}
+  .dw-uc-suggest{margin:0 0 12px;padding:8px 12px;border:1px dashed var(--orange-500);border-radius:12px;background:#fff7ee;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .dw-uc-suggest.hidden{display:none;}
   .dw-uc-suggest span{font-size:12px;color:var(--ink-600);}
-  .dw-step-err{margin:6px 0 4px;padding:9px 13px;border-radius:10px;background:var(--danger-bg);color:var(--danger);font-size:13px;font-weight:600;white-space:pre-line;}
-  .dw-step-err.hidden{display:none;}
+  .dw-step-err{padding:9px 13px;border-radius:10px;background:var(--danger-bg);color:var(--danger);font-size:13px;font-weight:600;white-space:pre-line;}
+  .dw-step-err.hidden,.dwp-warn.hidden{display:none;}
   .dw-field-err{border-color:var(--danger) !important;box-shadow:0 0 0 3px rgba(193,64,47,.14) !important;}
-  .dw-review-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:13px;margin-bottom:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;}
-  .dw-review-grid .k{color:var(--ink-400);font-size:11.5px;}
-  .dw-review-grid .v{color:var(--ink-900);font-weight:600;word-break:break-word;}
-  .dw-review-grid .full{grid-column:1 / -1;}
-  .dw-review-edit{float:right;font-size:11.5px;color:var(--orange-600);cursor:pointer;font-weight:600;background:none;border:none;font-family:inherit;}
-  .dw-review-warn{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;font-size:12.5px;color:#7a4e0b;}
-  .dw-review-warn.hidden{display:none;}
-  .dw-ledger-box{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;}
+  .dw-ledger-box{margin-bottom:12px;padding:12px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;}
   .dw-ledger-box.hidden{display:none;}
   .dw-lg-h{font-size:13px;font-weight:700;color:#7a4e0b;}
   .dw-lg-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #ecd39a;}
@@ -926,15 +930,24 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dw-lg-seg{display:flex;flex-wrap:wrap;gap:6px;}
   .dw-lg-seg button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-900);}
   .dw-lg-seg button.on{background:var(--orange-600);border-color:var(--orange-600);color:#fff;font-weight:600;}
-  .dw-editcost{margin-left:auto;font-weight:500;color:var(--ink-600);font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
-  .dw-cost-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .dw-editcost{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:400;font-size:12.5px;color:var(--ink-600);cursor:pointer;}
+  .dw-editcost input{width:18px;height:18px;flex:none;}
+  .dw-cost-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .dw-cost-grid > div{min-width:0;}
+  .dw-cost-grid input{font-variant-numeric:tabular-nums;font-weight:600;}
   .dw-cost-grid input[readonly]{background:var(--paper-100);border-style:dashed;}
-  @media(max-width:640px){ .dw-cost-grid,.dw-two,.dw-review-grid{grid-template-columns:1fr 1fr;} }
-  .dw-cost-total{text-align:right;padding:4px 2px 12px;font-size:14px;color:var(--ink-600);}
-  .dw-cost-total b{font-family:'Kanit',sans-serif;font-size:24px;color:var(--navy-900);}
-  .dw-wizard-footer{justify-content:space-between;}
-  .dw-wiz-right{display:flex;gap:8px;align-items:center;}
-  .dw-wizard-footer .btn{padding:11px 22px;font-size:14.5px;}
+  .dwf-note{font-size:12px;color:var(--ink-400);margin-top:4px;line-height:1.45;}
+  .dwf-note button{display:block;min-height:34px;margin-top:4px;padding:4px 10px;border-radius:9px;border:1px solid var(--orange-500);background:#fff;color:var(--orange-600);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
+  .dwf-note .miss{color:#8a5a10;}
+  @media (max-width:900px){ .dwf-date{grid-column:span 4;} .dwf-job{grid-column:span 8;} }
+  @media (max-width:760px){
+    .dwf-date,.dwf-km,.dwf-qty{grid-column:span 6;}
+    .dwf-job,.dwf-route,.dwf-pend{grid-column:1 / -1;}
+    .dw-cost-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .dwf-staffbar{flex-wrap:wrap;}
+    .dwf-staffbar select.dwf-in{width:100%;max-width:100%;}
+    .dw-editcost{margin-top:2px;}
+  }
   .btn.hidden{display:none;}
   /* ===== ตารางสรุป: แถวหลักอ่านง่าย กดแถวเพื่อดูแยกประเภทค่าใช้จ่าย ===== */
   .cost-row{cursor:pointer;}
@@ -1664,129 +1677,107 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <select id="dw-log-fy" class="edit-input" onchange="renderDailyLog()"></select>
         </div>
           <div class="modal-overlay hidden no-print" id="daily-form-overlay">
-          <div class="modal-box">
-            <div class="modal-head">
-              <div class="modal-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 12h6M9 16h6M8 3h8l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg></div>
-              <div><h3 id="daily-form-title">บันทึกใบสั่งการรายวัน</h3><div class="modal-head-subtitle">กรอกทีละขั้น 4 ขั้นตอน — กดหัวข้อด้านล่างเพื่อข้ามไปขั้นใดก็ได้</div></div>
-              <button class="modal-close" onclick="toggleDailyForm()">✕</button>
-            </div>
-            <div class="dw-stepbar" id="dw-stepbar">
-              <button type="button" class="dw-stepchip active" data-step="1" onclick="goDwStep(1)"><span class="n">1</span><span class="t">งาน · ที่ไหน · เท่าไหร่</span></button>
-              <button type="button" class="dw-stepchip" data-step="2" onclick="goDwStep(2)"><span class="n">2</span><span class="t">ใครทำ</span><span class="b" id="dw-acc-labor-badge">0 คน</span></button>
-              <button type="button" class="dw-stepchip" data-step="3" onclick="goDwStep(3)"><span class="n">3</span><span class="t">ใช้อะไร</span><span class="b"><span id="dw-acc-material-badge">0 รายการ</span> · <span id="dw-acc-machine-badge">0 รายการ</span></span></button>
-              <button type="button" class="dw-stepchip" data-step="4" onclick="goDwStep(4)"><span class="n">4</span><span class="t">ตรวจสอบ</span><span class="b" id="dw-acc-summary-badge">0.00 บาท</span></button>
-            </div>
-            <div class="modal-body" id="daily-form">
-            <div class="dw-step-pane active" data-step="1">
-              <div class="dw-step-title">ขั้นที่ 1 · ทำงานอะไร ที่ไหน เท่าไหร่</div>
-              <div class="dw-toprow">
-                <div class="f-row"><label>วันที่ปฏิบัติงาน <span class="dw-req">*</span></label>
-                  <div class="thdate-wrap" onclick="openThaiDatePicker(this)">
-                    <input type="date" id="dw-date" class="thdate-native" onchange="thdateSync(this);checkDwLeaveConflict();checkDwJobConflict();suggestRentCost();updateDwFy();refreshDwAccBadges();refreshAllDwVehOperatorHints();">
-                    <div class="thdate-box"><span class="thdate-text placeholder">เลือกวันที่</span><svg class="thdate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-                  </div>
-                  <input id="dw-fy" readonly class="dw-fy-line" tabindex="-1">
-                </div>
-                <div class="f-row" style="position:relative;">
-                  <label>รหัสงาน <span class="dw-req">*</span></label>
-                  <input id="dw-job-search" placeholder="พิมพ์คำค้น เช่น หญ้า, ปะซ่อม, 215" autocomplete="off"
-                         oninput="renderDwJobSuggest()" onfocus="renderDwJobSuggest()" onblur="setTimeout(hideDwJobSuggest,150)">
-                  <input type="hidden" id="dw-job">
-                  <div id="dw-job-suggest" class="hidden" style="position:absolute;z-index:20;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 7px 7px;max-height:230px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.10);"></div>
-                </div>
-              </div>
-              <div class="dw-card">
-                <div class="dw-card-title">📍 สถานที่</div>
-                <div class="f-row"><label>ทางหลวง (ทล.) <span class="dw-req">*</span></label><select id="dw-route" onchange="validateDwKm()"></select></div>
-                <div class="dw-two">
-                  <div class="f-row"><label>กม. เริ่มต้น <span class="dw-req">*</span></label><input id="dw-loc" placeholder="เช่น 8+100" oninput="validateDwKm()"></div>
-                  <div class="f-row"><label>กม. สิ้นสุด <span class="dw-hintopt">(ถ้ามี)</span></label><input id="dw-loc-end" placeholder="เช่น 8+300" oninput="validateDwKm()"></div>
-                </div>
-                <div id="dw-loc-msg" style="margin:-6px 0 4px;"></div>
-              </div>
-              <div class="dw-card">
-                <div class="dw-card-title">📏 ปริมาณงาน</div>
-                <div class="dw-two dw-qtyrow">
-                  <div class="f-row"><label>ปริมาณงานที่ทำ</label><input type="number" id="dw-qty" value="0" oninput="onDwQtyInput()"></div>
-                  <div class="f-row"><label>หน่วย</label><select id="dw-unit"></select></div>
-                </div>
-                <label class="dw-pending"><input type="checkbox" id="dw-qty-pending" onchange="onDwQtyPendingToggle()"> <span>ยังไม่ทราบปริมาณงาน <small>(รอหัวหน้าหมวด/ช่างระบุทีหลัง — ไม่ต้องประมาณเอง)</small></span></label>
-              </div>
-              <div class="f-row" style="margin-bottom:6px;"><label>หมายเหตุ / อ้างอิงเคส <span class="dw-hintopt">(ไม่บังคับ)</span></label><input id="dw-note" maxlength="300" placeholder="เช่น ซ่อมราวกันอันตรายหลังอุบัติเหตุ" autocomplete="off"></div>
+          <div class="modal-box modal-l" id="daily-form-box">
+            <div class="dwv-hd"><div class="dwv-r">
+              <button type="button" class="dwd-nav wide" onclick="toggleDailyForm()">‹ กลับ</button>
+              <div class="dwd-t"><b id="daily-form-title">บันทึกใบสั่งการรายวัน</b><small id="daily-form-sub"></small></div>
+              <button type="button" class="dwd-nav" onclick="toggleDailyForm()" aria-label="ปิด">✕</button>
+            </div></div>
+            <div class="dwv-body" id="daily-form"><div class="dwp">
+              <div class="dwp-top" id="dwf-top"></div>
+              <div id="dw-review-warn" class="dwp-warn hidden"></div>
               <div id="dw-step1-err" class="dw-step-err hidden"></div>
-            </div>
-
-            <div class="dw-step-pane" data-step="2" id="dw-acc-labor">
-              <div class="dw-step-title">ขั้นที่ 2 · ใครเป็นผู้ปฏิบัติงาน</div>
-              <div id="dw-acc-labor-body">
-                <div id="dw-roster-status" style="margin:0 0 10px;"></div>
-                <div class="f-row" style="position:relative;">
-                  <div style="display:flex;gap:8px;align-items:flex-start;">
-                    <div style="flex:1;position:relative;">
-                      <input id="dw-staff-search" placeholder="พิมพ์ชื่อเจ้าหน้าที่เพื่อเพิ่มทีละคน" autocomplete="off"
-                             oninput="renderDwStaffSuggest()" onfocus="renderDwStaffSuggest()" onblur="setTimeout(hideDwStaffSuggest,150)">
-                      <div id="dw-staff-suggest" class="hidden" style="position:absolute;z-index:20;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 7px 7px;max-height:230px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.10);"></div>
+              <div class="dwp-sheet">
+                <div class="dwp-row">
+                  <div class="dwp-k">ข้อมูลงาน</div>
+                  <div class="dwf-grid">
+                    <div class="f-row dwf-date"><label>วันที่ <span class="dw-req">*</span></label>
+                      <div class="thdate-wrap" onclick="openThaiDatePicker(this)">
+                        <input type="date" id="dw-date" class="thdate-native" onchange="thdateSync(this);checkDwLeaveConflict();checkDwJobConflict();updateDwFy();refreshDwAccBadges();refreshAllDwVehOperatorHints();">
+                        <div class="thdate-box"><span class="thdate-text placeholder">เลือกวันที่</span><svg class="thdate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                      </div>
+                      <input id="dw-fy" readonly tabindex="-1">
                     </div>
-                    <select id="dw-crew-bulk" style="flex:none;max-width:220px;" onchange="bulkAddCrew()">
-                      <option value="">+ เพิ่มทั้งชุด…</option>
-                    </select>
+                    <div class="f-row dwf-job" style="position:relative;">
+                      <label>รหัสงาน <span class="dw-req">*</span></label>
+                      <input id="dw-job-search" placeholder="พิมพ์คำค้น เช่น หญ้า, ปะซ่อม, 215" autocomplete="off"
+                             oninput="renderDwJobSuggest()" onfocus="renderDwJobSuggest()" onblur="setTimeout(hideDwJobSuggest,150)">
+                      <input type="hidden" id="dw-job">
+                      <div id="dw-job-suggest" class="hidden" style="position:absolute;z-index:20;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 7px 7px;max-height:230px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.10);"></div>
+                    </div>
+                    <div class="f-row dwf-route"><label>ทางหลวง (ทล.) <span class="dw-req">*</span></label><select id="dw-route" onchange="validateDwKm()"></select></div>
+                    <div class="f-row dwf-km"><label>กม. เริ่มต้น <span class="dw-req">*</span></label><input id="dw-loc" placeholder="เช่น 8+100" oninput="validateDwKm()"></div>
+                    <div class="f-row dwf-km"><label>กม. สิ้นสุด</label><input id="dw-loc-end" placeholder="เช่น 8+300" oninput="validateDwKm()"></div>
+                    <div id="dw-loc-msg" class="dwf-full"></div>
+                    <div class="f-row dwf-qty"><label>ปริมาณงาน</label><input type="number" id="dw-qty" value="0" oninput="onDwQtyInput()"></div>
+                    <div class="f-row dwf-qty"><label>หน่วย</label><select id="dw-unit"></select></div>
+                    <label class="dwf-pend"><input type="checkbox" id="dw-qty-pending" onchange="onDwQtyPendingToggle()"> ยังไม่ทราบปริมาณงาน</label>
                   </div>
-                  <div id="dw-staff-chips" style="margin-top:8px;"></div>
                 </div>
-                <div id="dw-leave-msg" style="margin:-4px 0 4px;"></div>
-                <div id="dw-jobconflict-msg" style="margin:-4px 0 4px;"></div>
-              </div>
-            </div>
-
-            <div class="dw-step-pane" data-step="3">
-              <div class="dw-step-title">ขั้นที่ 3 · ใช้วัสดุและเครื่องจักรอะไร <span class="dw-hintopt">(ไม่ใช้ก็ข้ามได้)</span></div>
-              <div id="dw-uc-suggest-row" class="dw-uc-suggest hidden">
-                <button type="button" class="btn btn-ghost btn-sm" data-ic="wand" onclick="suggestDwFromUnitCost()">เติมจากสูตรมาตรฐาน</button>
-                <span id="dw-uc-suggest-note"></span>
-              </div>
-              <div class="dw-card" id="dw-acc-material">
-                <div class="dw-card-title">🧱 วัสดุ/พัสดุที่เบิกวันนี้</div>
-                <div id="dw-acc-material-body">
-                  <div id="dw-part-items"></div>
-                  <button type="button" class="btn btn-ghost btn-sm" onclick="addDwPartRow()">+ เพิ่มรายการพัสดุ</button>
+                <div class="dwp-row">
+                  <div class="dwp-k">ผู้ปฏิบัติงาน<small id="dw-acc-labor-badge">0 คน</small></div>
+                  <div>
+                    <div id="dw-roster-status"></div>
+                    <div style="position:relative;">
+                      <div class="dwf-staffbar">
+                        <div style="flex:1;position:relative;min-width:0;">
+                          <input id="dw-staff-search" class="dwf-in" placeholder="พิมพ์ชื่อเพื่อเพิ่มทีละคน" autocomplete="off"
+                                 oninput="renderDwStaffSuggest()" onfocus="renderDwStaffSuggest()" onblur="setTimeout(hideDwStaffSuggest,150)">
+                          <div id="dw-staff-suggest" class="hidden" style="position:absolute;z-index:20;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 7px 7px;max-height:230px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.10);"></div>
+                        </div>
+                        <select id="dw-crew-bulk" class="dwf-in" onchange="bulkAddCrew()">
+                          <option value="">+ เพิ่มทั้งชุด…</option>
+                        </select>
+                      </div>
+                      <div id="dw-staff-chips" style="margin-top:10px;"></div>
+                    </div>
+                    <div id="dw-leave-msg"></div>
+                    <div id="dw-jobconflict-msg"></div>
+                  </div>
+                </div>
+                <div class="dwp-row">
+                  <div class="dwp-k">เครื่องจักร / วัสดุ<small id="dw-acc-machine-badge">รถ 0 คัน</small><small id="dw-acc-material-badge">วัสดุ 0 รายการ</small></div>
+                  <div>
+                    <div id="dw-uc-suggest-row" class="dw-uc-suggest hidden">
+                      <button type="button" class="btn btn-ghost btn-sm" data-ic="wand" onclick="suggestDwFromUnitCost()">เติมจากสูตรมาตรฐาน</button>
+                      <span id="dw-uc-suggest-note"></span>
+                    </div>
+                    <div class="dwf-block">
+                      <div class="dwf-th"><span>เครื่องจักร / รถ</span><span>น้ำมันที่เบิก</span></div>
+                      <div id="dw-veh-count" class="dw-veh-count"></div>
+                      <div id="dw-vehicle-items"></div>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="addDwVehicleRow()">+ เพิ่มเครื่องจักร/รถ</button>
+                    </div>
+                    <div class="dwf-block">
+                      <div class="dwf-th"><span>วัสดุ / พัสดุ</span><span>จำนวนเบิก</span></div>
+                      <div id="dw-part-items"></div>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="addDwPartRow()">+ เพิ่มรายการพัสดุ</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="dwp-row">
+                  <div class="dwp-k">ค่าใช้จ่าย<small>บาท</small>
+                    <label class="dw-editcost"><input type="checkbox" id="dw-cost-edit" onchange="toggleDwCostEdit()"> แก้ตัวเลขเอง</label>
+                  </div>
+                  <div>
+                    <div id="dw-ledger-box" class="dw-ledger-box hidden"></div>
+                    <div class="dw-cost-grid">
+                      <div class="f-row"><label>ค่าวัสดุ</label><input type="number" id="dw-material" value="0" readonly><div class="dwf-note" id="dw-material-hint"></div></div>
+                      <div class="f-row"><label>ค่าแรงงาน</label><input type="number" id="dw-labor" value="0" readonly><div class="dwf-note" id="dw-labor-hint"></div></div>
+                      <div class="f-row"><label>ค่าเช่าเครื่องจักร</label><input type="number" id="dw-rent" value="0" readonly><div class="dwf-note" id="dw-rent-hint"></div></div>
+                      <div class="f-row"><label>ค่าน้ำมันเชื้อเพลิง</label><input type="number" id="dw-fuel" value="0" readonly><div class="dwf-note" id="dw-fuel-hint"></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dwp-row">
+                  <div class="dwp-k">หมายเหตุ</div>
+                  <div class="f-row"><input id="dw-note" maxlength="300" aria-label="หมายเหตุ / อ้างอิงเคส" placeholder="หมายเหตุ / อ้างอิงเคส (ถ้ามี)" autocomplete="off"></div>
                 </div>
               </div>
-              <div class="dw-card" id="dw-acc-machine">
-                <div class="dw-card-title">🚜 เครื่องจักร/รถที่ใช้ + น้ำมันที่เบิก</div>
-                <div id="dw-acc-machine-body">
-                  <div id="dw-veh-count" class="dw-veh-count"></div>
-                  <div id="dw-vehicle-items"></div>
-                  <button type="button" class="btn btn-ghost btn-sm" onclick="addDwVehicleRow()">+ เพิ่มเครื่องจักร/รถ</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="dw-step-pane" data-step="4" id="dw-acc-summary">
-              <div class="dw-step-title">ขั้นที่ 4 · ตรวจสอบก่อนบันทึก</div>
-              <div id="dw-review"></div>
-              <div id="dw-review-warn" class="dw-review-warn hidden"></div>
-              <div id="dw-ledger-box" class="dw-ledger-box hidden"></div>
-              <div class="dw-card" id="dw-acc-summary-body">
-                <div class="dw-card-title">💰 ค่าใช้จ่าย <span class="dw-hintopt">(ระบบคำนวณให้จากขั้นก่อนหน้า)</span>
-                  <label class="dw-editcost"><input type="checkbox" id="dw-cost-edit" onchange="toggleDwCostEdit()"> แก้ตัวเลขเอง</label>
-                </div>
-                <div class="dw-cost-grid">
-                  <div class="f-row"><label>ค่าวัสดุ</label><input type="number" id="dw-material" value="0" oninput="refreshDwAccBadges()" readonly><div class="suggest-hint" id="dw-material-hint"></div></div>
-                  <div class="f-row"><label>ค่าแรงงาน</label><input type="number" id="dw-labor" value="0" oninput="refreshDwAccBadges()" readonly><div class="suggest-hint" id="dw-labor-hint"></div></div>
-                  <div class="f-row"><label>ค่าเช่าเครื่องจักร</label><input type="number" id="dw-rent" value="0" oninput="refreshDwAccBadges()" readonly><div class="suggest-hint" id="dw-rent-hint"></div></div>
-                  <div class="f-row"><label>ค่าน้ำมันเชื้อเพลิง</label><input type="number" id="dw-fuel" value="0" oninput="refreshDwAccBadges()" readonly><div class="suggest-hint" id="dw-fuel-hint"></div></div>
-                </div>
-                <div class="dw-cost-total">รวมทั้งสิ้น <b id="dw-cost-total-val">0</b> บาท</div>
-              </div>
-            </div>
-            </div>
-            <div class="modal-plain-footer dw-wizard-footer">
-              <button class="btn btn-ghost" id="daily-form-cancel-btn" onclick="toggleDailyForm()">ยกเลิก</button>
-              <div class="dw-wiz-right">
-                <button type="button" class="btn btn-ghost btn-ic" id="dw-prev-btn" data-ic="left" data-tip="ย้อนกลับ" onclick="dwStepPrev()"></button>
-                <button type="button" class="btn btn-primary" id="dw-next-btn" onclick="dwStepNext()">ถัดไป ›</button>
-                <button type="button" class="btn btn-primary hidden" id="daily-form-save-btn" onclick="saveDailyEntry()">บันทึกใบสั่งการ</button>
-              </div>
+            </div></div>
+            <div class="dwv-foot">
+              <button type="button" class="btn btn-ghost" id="daily-form-cancel-btn" onclick="toggleDailyForm()">ยกเลิก</button>
+              <button type="button" class="btn btn-primary" id="daily-form-save-btn" onclick="dwFormSubmit()">บันทึกใบสั่งการ</button>
             </div>
           </div>
           </div>
@@ -5306,7 +5297,7 @@ let __dwConflictIds = [];
 function dwResetLedger(){
   __dwLedger = null; __dwPicked = {}; __dwSeenSig = ''; __dwConflictIds = [];
   const box = document.getElementById('dw-ledger-box');
-  if(box){ box.innerHTML = ''; box.classList.add('hidden'); }
+  if(box){ dwSetHtml(box, ''); box.classList.add('hidden'); }
 }
 function dwLedgerPlanNow(){
   if(!__dwLedger || __dwEditingNo==null || __dwLedger.no!==__dwEditingNo) return null;
@@ -5321,10 +5312,7 @@ function dwCostItems(kind){
   return plan.items.filter(it=>it.kind===kind).map(it=>({ key:it.key, fuelType:it.fuelType,
     qty: (!hasRows && !__dwPicked[it.id] && it.action==='keep') ? it.value : it.final }));
 }
-function dwRecalcLedgerCost(){
-  if(document.getElementById('dw-cost-edit')?.checked) return;   /* ผู้ใช้แก้ตัวเลขเองอยู่ ไม่เขียนทับ */
-  suggestFuelCost(); suggestMaterialCost();
-}
+function dwRowsSig(rows){ return rows.map(r=>[r.kind,r.key,r.id,r.date,r.qty].join(':')).sort().join(';'); }
 async function dwLoadLedger(no){
   const rec = dailyWorkOrders.find(d=>d.no===no);
   if(!rec || !rec.__backendId) return;
@@ -5332,8 +5320,7 @@ async function dwLoadLedger(no){
     const rows = await dwFetchLedger(rec.__backendId);
     if(__dwEditingNo!==no) return;
     __dwLedger = {no, rows};
-    dwRecalcLedgerCost();
-    renderDwLedgerBox();
+    refreshDwAccBadges();
   }catch(err){
     console.error('โหลดรายการบัญชีของใบสั่งการไม่สำเร็จ', err);   /* ตอนบันทึกจะอ่านใหม่อีกครั้ง */
   }
@@ -5342,27 +5329,26 @@ function renderDwLedgerBox(){
   const box = document.getElementById('dw-ledger-box'); if(!box) return;
   const plan = dwLedgerPlanNow();
   const list = plan ? plan.conflicts : [];
-  __dwSeenSig = plan ? dwConflictSig(plan) : '';
   __dwConflictIds = list.map(c=>c.id);
   box.classList.toggle('hidden', !list.length);
-  if(!list.length){ box.innerHTML = ''; return; }
+  if(!list.length){ dwSetHtml(box, ''); return; }
   const mats = getMaterialsX();
   const n = v => v.toLocaleString('en-US',{maximumFractionDigits:3});
-  box.innerHTML = '<div class="dw-lg-h">⚠ บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่จะใช้</div>' + list.map((c,i)=>{
+  dwSetHtml(box, '<div class="dw-lg-h">⚠ บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่จะใช้</div>' + list.map((c,i)=>{
     const m = c.kind==='mat' ? mats.find(x=>x.code===c.key) : null;
     const name = c.kind==='fuel' ? c.key : (m ? m.code+' — '+m.name : c.key);
     const unit = esc(c.kind==='fuel' ? 'ลิตร' : (m && m.unit) || '');
     const btn = (v, text) => `<button type="button" class="${c.choice===v?'on':''}" aria-pressed="${c.choice===v}" onclick="dwPickLedger(${i},'${v}')">${text}</button>`;
     return `<div class="dw-lg-line"><div class="dw-lg-name">${esc(name)}<small>${c.kind==='fuel'?'พ.1-03':'พ.1-02'} · ใบเดิม ${n(c.saved)} ${unit} · บัญชี ${c.ledger ? n(c.ledger)+' '+unit : 'ไม่พบ'}</small></div>
       <div class="dw-lg-seg">${btn('keep', c.ledger ? `คงตามบัญชี ${n(c.ledger)} ${unit}` : 'ไม่ลงบัญชี')}${btn('order', c.value ? `ใช้ตามใบ ${n(c.value)} ${unit}` : 'ลบออกตามใบ')}</div></div>`;
-  }).join('');
+  }).join(''));
 }
 function dwPickLedger(i, choice){
   const id = __dwConflictIds[i]; if(!id) return;
   __dwPicked[id] = choice;
-  dwRecalcLedgerCost();
-  renderDwLedgerBox();
   refreshDwAccBadges();
+  const plan = dwLedgerPlanNow();
+  __dwSeenSig = plan ? dwConflictSig(plan) : '';   /* ผู้ใช้เห็นกล่องนี้และเลือกแล้ว */
 }
 /* รายการที่เคยลงบัญชีแต่หาแถวที่ผูกกับใบไม่พบ และกำลังจะลงใหม่ → หาแถวเบิกวัน/ของเดียวกันที่ไม่ผูกกับใบใด (เสี่ยงตัดซ้ำ) */
 async function dwFindUnlinkedDup(plan, date){
@@ -5561,6 +5547,7 @@ function selectDwJob(code, unit){
   checkDwLeaveConflict();
   checkDwJobConflict();
   refreshDwUcSuggestRow(code);
+  refreshDwAccBadges();
 }
 /* แสดง/ซ่อนปุ่ม "เติมวัสดุ/เครื่องจักรจากสูตรมาตรฐาน" ตามว่ารหัสงานที่เลือกมีสูตร unit_cost_records
    อยู่แล้วหรือไม่ (2569-09-18 — ฟีเจอร์ใหม่ แก้ปัญหาที่เสมียนต้องกรอกวัสดุ/เครื่องจักรของทุกใบด้วยมือ
@@ -5918,100 +5905,123 @@ function dwVehicleRowsData(){
     return v ? {vehicle:v, liters} : null;
   }).filter(Boolean);
 }
-/* ---- เสนอตัวเลขค่าใช้จ่าย 4 ช่อง จากข้อมูลต้นทางที่มีอยู่จริง (คลิก "ใช้ค่านี้" เพื่อเติมให้ ไม่บังคับเขียนทับอัตโนมัติ) ---- */
-function suggestMaterialCost(){
-  const hint = document.getElementById('dw-material-hint'); if(!hint) return;
-  const mats = getMaterialsX();
-  let sum = 0, missing = [];
-  const adj = dwCostItems('mat');   /* แก้ใบเดิม: คิดตามจำนวนในบัญชี */
-  const lines = adj ? adj.map(it=>({code:it.key, qty:it.qty})) : Array.from(document.getElementById('dw-part-items').children).map(div=>{
-    const idx = div.id.replace('dw-part-','');
-    return { code:document.getElementById('dw-part-code-'+idx)?.value, qty:+document.getElementById('dw-part-qty-'+idx)?.value || 0 };
-  });
-  lines.forEach(({code, qty})=>{
-    if(!code || !qty) return;
-    const m = mats.find(x=>x.code===code);
-    if(m && m.unitPrice){ sum += qty*m.unitPrice; } else if(m){ missing.push(m.code); }
-  });
-  if(sum<=0 && !missing.length){ hint.innerHTML=''; if(adj && adj.length) document.getElementById('dw-material').value = '0.00'; refreshDwAccBadges(); return; }
-  hint.innerHTML = sum>0 ? `จากพัสดุที่เบิก: <b>${fmtNum(sum,2)}</b> บาท (ดึงอัตโนมัติแล้ว — แก้ไขเองได้ถ้าไม่ตรง)` : '';
-  document.getElementById('dw-material').value = sum.toFixed(2);
-  refreshDwAccBadges();
-}
-function suggestFuelCost(){
-  const hint = document.getElementById('dw-fuel-hint'); if(!hint) return;
-  const adj = dwCostItems('fuel');   /* แก้ใบเดิม: คิดตามจำนวนในบัญชี */
-  const rows = adj ? adj.map(it=>({liters:it.qty, vehicle:{fuelType:it.fuelType}})) : dwVehicleRowsData();
-  let dieselL = 0, gasL = 0;
-  rows.forEach(r=>{
-    if(r.liters<=0) return;
-    if(r.vehicle.fuelType==='ดีเซล') dieselL += r.liters;
-    else if(r.vehicle.fuelType==='เบนซิน') gasL += r.liters;
-  });
-  const pDiesel = latestFuelPriceX('ดีเซล'), pGas = latestFuelPriceX('เบนซิน');
-  let sum = 0, parts = [], missing = [];
-  if(dieselL>0){ if(pDiesel){ sum += dieselL*pDiesel; parts.push(`ดีเซล ${fmtNum(dieselL,1)}×${fmtNum(pDiesel,2)}`); } else missing.push(`ดีเซล ${fmtNum(dieselL,1)} ลิตร`); }
-  if(gasL>0){ if(pGas){ sum += gasL*pGas; parts.push(`เบนซิน ${fmtNum(gasL,1)}×${fmtNum(pGas,2)}`); } else missing.push(`เบนซิน ${fmtNum(gasL,1)} ลิตร`); }
-  if(!parts.length && !missing.length){ hint.innerHTML=''; if(adj && adj.length) document.getElementById('dw-fuel').value = '0.00'; refreshDwAccBadges(); return; }
-  /* เดิม: ถ้ามีลิตรแต่หาราคาน้ำมันรับเข้าคลังล่าสุด (ระบบรองที่ 3) ไม่เจอเลย ช่องนี้จะว่างเปล่าแบบไม่มีคำอธิบาย ทำให้ดูเหมือนระบบไม่ทำงาน
-     ตอนนี้แจ้งเหตุผลตรงๆ ว่ายังไม่มีราคาให้อ้างอิง พร้อมบอกวิธีแก้ */
-  const missingNote = missing.length ? `<div style="color:var(--ink-400);margin-top:2px;">⚠ ${missing.join(', ')} — ยังไม่มีราคาน้ำมันรับเข้าคลังล่าสุดในระบบพัสดุ/เครื่องจักร ให้อ้างอิง (ไปบันทึกรับน้ำมันเข้าคลังพร้อมราคาต่อลิตรที่ระบบรองที่ 3 ก่อน)</div>` : '';
-  hint.innerHTML = (parts.length ? `${parts.join(' + ')} = <b>${fmtNum(sum,2)}</b> บาท (ดึงอัตโนมัติแล้ว — แก้ไขเองได้ถ้าไม่ตรง)` : '') + missingNote;
-  document.getElementById('dw-fuel').value = sum.toFixed(2);
-  refreshDwAccBadges();
-}
+/* ============================================================
+   ค่าใช้จ่าย 4 ช่องของใบสั่งการ
+   ใบใหม่: คิดจากรายการในฟอร์ม
+   แก้ใบเดิม: คงค่าที่บันทึกไว้ และคิดใหม่เฉพาะช่องที่รายการต้นทางเปลี่ยน (ผู้ใช้ตัดสินใจ 3 ธ.ค. 2569)
+   - ค่าวัสดุ/น้ำมัน อิงจำนวนตามบัญชี พ.1-02/พ.1-03 (dwCostItems)
+   - "แก้ตัวเลขเอง" ติ๊กอยู่ = ไม่เขียนทับ
+   ============================================================ */
 /* จำนวนวันในเดือนของวันที่เลือก — ใช้เป็นตัวหารปันส่วนค่าเช่าเครื่องจักรรายวันอัตโนมัติ */
 function daysInMonthOf(dateStr){
   const d = dateStr ? new Date(dateStr+'T00:00:00') : TODAY;
   return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
 }
-function suggestRentCost(){
-  const hint = document.getElementById('dw-rent-hint'); if(!hint) return;
-  const date = document.getElementById('dw-date')?.value;
-  /* ใช้อัตราที่มีผลในวันที่ของใบสั่งการ — เปิดแก้ใบของปีก่อนจึงยังได้อัตราปีนั้น */
-  const rows = dwVehicleRowsData().map(r=>({vehicle:r.vehicle, rent:FBL.rentOnDate(r.vehicle.rentHistory, r.vehicle.monthlyRent, date)})).filter(r=> r.rent!=null);
-  if(!rows.length){ hint.innerHTML=''; refreshDwAccBadges(); return; }
-  const dim = daysInMonthOf(date);
-  let sum = 0;
-  const parts = rows.map(r=>{
-    const daily = r.rent/dim;
-    sum += daily;
-    return `${esc(vehicleBaseName(r.vehicle))} ${fmtNum(daily,2)}`;
-  });
-  const totalLine = `ค่าเช่าเฉลี่ยต่อวัน (อัตราแขวง ÷ ${dim} วันของเดือนนี้) รวม <b>${fmtNum(sum,2)}</b> บาท (${rows.length} รายการ, ดึงอัตโนมัติแล้ว — แก้ไขเองได้ถ้าไม่ตรง)`;
-  /* หลายเครื่อง (เช่น เบิกเครื่องตัดหญ้าพร้อมกันหลายเครื่อง) ทำให้บรรทัดคำนวณยาวมาก — ย่อไว้เป็นค่าเริ่มต้น กดดูรายละเอียดเพื่อขยาย */
-  if(parts.length > 1){
-    hint.innerHTML = `${totalLine}<button type="button" class="dw-rent-toggle" onclick="toggleDwLocDetail(this)">▾ ดูรายละเอียด</button><div class="dw-rent-detail hidden">${parts.join(' + ')} = ${fmtNum(sum,2)} บาท</div>`;
-  } else {
-    hint.innerHTML = totalLine;
-  }
-  document.getElementById('dw-rent').value = sum.toFixed(2);
-  refreshDwAccBadges();
+const DW_COSTS = ['material','labor','rent','fuel'];
+let __dwCostBase = null;   /* แก้ใบเดิม: {no, saved:{ค่าที่บันทึกไว้}, sig:{ลายนิ้วมือรายการต้นทาง}} */
+let __dwCostPick = {};     /* ช่อง → {use:'saved'|'calc', sig} ผู้ใช้กดเลือก มีผลตราบที่รายการต้นทางไม่เปลี่ยน */
+function dwSigQty(list){
+  const m = {};
+  list.forEach(([k,q])=>{ if(k && q>0) m[k] = dwQ((m[k]||0)+q); });
+  return Object.keys(m).sort().map(k=>k+':'+m[k]).join('|');
 }
-/* ค่าแรงแนะนำ — ถ้าคนคนเดียวกันถูกเลือกไว้แล้วในใบสั่งการรายวันอื่นในวันเดียวกัน (คนละใบ) จะไม่นับอัตราของคนนั้นซ้ำอีก
-   เพราะอัตราค่าจ้างเป็นรายวัน ไม่ใช่รายชั่วโมง คนควรได้รับครั้งเดียวต่อวันแม้จะทำ 2 รหัสงานในวันนั้นก็ตาม
-   (ใบที่บันทึกก่อนจะได้อัตราเต็ม ใบที่บันทึกทีหลังสำหรับคนซ้ำจะได้ 0 — ผู้ใช้ปรับเองได้ถ้าจงใจให้นับซ้ำจริงๆ) */
-function suggestLaborCost(){
-  const hint = document.getElementById('dw-labor-hint'); if(!hint) return;
+function dwSigNames(date, names){ return date+'|'+names.map(normName).sort().join('|'); }
+function dwSetCostBase(rec){
+  __dwCostPick = {};
+  __dwCostBase = rec ? { no:rec.no,
+    saved:{ material:rec.material||0, labor:rec.labor||0, rent:rec.rent||0, fuel:rec.fuel||0 },
+    sig:{
+      material: dwSigQty((rec.parts||[]).map(p=>[p.code, +p.qty||0])),
+      fuel: dwSigQty((rec.vehicles||[]).map(v=>[v.label, +v.liters||0])),
+      labor: dwSigNames(rec.date, rec.staff||[]),
+      rent: dwSigNames(rec.date, (rec.vehicles||[]).map(v=>v.label))
+    } } : null;
+}
+/* คำนวณอย่างเดียว ไม่เขียนลงช่อง — คืน {ช่อง:{value, sig, note}} */
+function dwCalcCosts(){
+  const date = document.getElementById('dw-date').value;
+  const vehs = dwVehicleRowsData();
+  /* วัสดุ */
+  const mats = getMaterialsX();
+  const adjM = dwCostItems('mat');   /* แก้ใบเดิม: คิดตามจำนวนในบัญชี */
+  const matLines = adjM ? adjM.map(it=>[it.key, it.qty]) : Array.from(document.getElementById('dw-part-items').children).map(div=>{
+    const idx = div.id.replace('dw-part-','');
+    return [document.getElementById('dw-part-code-'+idx)?.value, +document.getElementById('dw-part-qty-'+idx)?.value || 0];
+  });
+  let matSum = 0; const matMissing = [];
+  matLines.forEach(([code, qty])=>{
+    if(!code || !(qty>0)) return;
+    const m = mats.find(x=>x.code===code);
+    if(m && m.unitPrice) matSum += qty*m.unitPrice; else if(m) matMissing.push(m.code);
+  });
+  /* น้ำมัน */
+  const adjF = dwCostItems('fuel');
+  const fuelLines = adjF ? adjF.map(it=>({label:it.key, fuelType:it.fuelType, liters:it.qty}))
+    : vehs.map(r=>({label:r.vehicle.label, fuelType:r.vehicle.fuelType, liters:r.liters}));
+  let fuelSum = 0; const fuelMissing = [];
+  ['ดีเซล','เบนซิน'].forEach(type=>{
+    const liters = fuelLines.filter(l=>l.fuelType===type && l.liters>0).reduce((s,l)=>s+l.liters,0);
+    if(!(liters>0)) return;
+    const price = latestFuelPriceX(type);
+    if(price) fuelSum += liters*price; else fuelMissing.push(`${type} ${fmtNum(liters,1)} ลิตร`);
+  });
+  /* ค่าเช่า: อัตราที่มีผลในวันที่ของใบ ÷ จำนวนวันของเดือน */
+  const dim = daysInMonthOf(date);
+  const rentSum = vehs.map(r=>FBL.rentOnDate(r.vehicle.rentHistory, r.vehicle.monthlyRent, date))
+    .filter(r=>r!=null).reduce((s,r)=>s+r/dim,0);
+  /* แรงงาน: ค่าจ้างเป็นรายวัน คนที่อยู่ในใบอื่นวันเดียวกันที่บันทึกก่อนแล้ว ไม่นับซ้ำ */
   const staffList = getStaffX();
-  const date = document.getElementById('dw-date')?.value;
-  const others = date ? dailyWorkOrders.filter(d=> d.date===date && d.no!==__dwEditingNo) : [];
-  let sum = 0, missing = [], alreadyCounted = [];
+  const self = __dwEditingNo!=null ? dailyWorkOrders.find(d=>d.no===__dwEditingNo) : null;
+  const others = date ? dailyWorkOrders.filter(d=> d.date===date && d.no!==__dwEditingNo
+    && !(self && self.createdAt && d.createdAt && d.createdAt>self.createdAt)) : [];
+  let laborSum = 0; const counted = [];
   dwSelectedStaff.forEach(name=>{
     const dup = others.find(d=> (d.staff||[]).includes(name));
-    if(dup){ alreadyCounted.push({name, code:dup.code}); return; }
+    if(dup){ counted.push(`${name} (${dup.code})`); return; }
     const s = staffList.find(x=>x.name===name);
-    const rate = s ? LaborCalc.rateOn(s, date || new Date().toISOString().slice(0,10)) : 0; // อัตราที่มีผลในวันที่ของใบสั่งการ (ประวัติปรับอัตราจากระบบที่ 1)
-    if(rate){ sum += rate; } else missing.push(name);
+    laborSum += s ? (LaborCalc.rateOn(s, date || new Date().toISOString().slice(0,10)) || 0) : 0;
   });
-  if(sum<=0 && !missing.length && !alreadyCounted.length){ hint.innerHTML=''; refreshDwAccBadges(); return; }
-  const dupNote = alreadyCounted.length ? `<div style="color:var(--ink-400);margin-top:2px;">⚠ ${alreadyCounted.map(c=>`${esc(c.name)} (นับค่าแรงไปแล้วในรหัสงาน ${esc(c.code)} วันเดียวกัน — ไม่บวกซ้ำให้อัตโนมัติ)`).join(', ')}</div>` : '';
-  hint.innerHTML = (sum>0 ? `รวมอัตราค่าจ้าง/วัน (เฉพาะลูกจ้างชั่วคราวที่มีอัตรา): <b>${fmtNum(sum,2)}</b> บาท (ดึงจากฐานข้อมูลเจ้าหน้าที่อัตโนมัติแล้ว — แก้ไขเองได้ถ้าไม่ตรง)` : '') + dupNote;
-  /* ดึงอัตโนมัติ — เติมค่าให้ทันที ไม่ต้องกดปุ่ม (ต่างจาก 3 ช่องอื่นที่ยังเป็นแค่คำแนะนำให้กดใช้เอง)
-     ผู้ใช้ยังแก้ไขตัวเลขในช่องได้ตามปกติหลังจากนี้ ถ้าค่าที่ดึงมาไม่ตรงกับความเป็นจริง */
-  document.getElementById('dw-labor').value = sum.toFixed(2);
+  const money = v => +v.toFixed(2);
+  return {
+    material:{ value:money(matSum), sig:dwSigQty(matLines), note: matMissing.length ? 'ไม่มีราคา: '+matMissing.join(', ') : '' },
+    fuel:{ value:money(fuelSum), sig:dwSigQty(fuelLines.map(l=>[l.label,l.liters])), note: fuelMissing.length ? 'ยังไม่มีราคาน้ำมันรับเข้าคลัง: '+fuelMissing.join(', ') : '' },
+    rent:{ value:money(rentSum), sig:dwSigNames(date, vehs.map(r=>r.vehicle.label)), note:'' },
+    labor:{ value:money(laborSum), sig:dwSigNames(date, dwSelectedStaff), note: counted.length ? 'ไม่นับซ้ำ: '+counted.join(', ') : '' }
+  };
+}
+function dwSetHtml(el, html){ if(el && el.__html!==html){ el.__html = html; el.innerHTML = html; } }
+function dwPaintCosts(){
+  const manual = document.getElementById('dw-cost-edit').checked;
+  const calc = dwCalcCosts();
+  const base = (__dwEditingNo!=null && __dwCostBase && __dwCostBase.no===__dwEditingNo) ? __dwCostBase : null;
+  DW_COSTS.forEach(k=>{
+    const input = document.getElementById('dw-'+k), c = calc[k];
+    let msg = '';
+    if(!manual){
+      let v = c.value;
+      if(base){
+        let use = c.sig===base.sig[k] ? 'saved' : 'calc';
+        const pick = __dwCostPick[k];
+        if(pick && pick.sig===c.sig) use = pick.use;
+        const saved = base.saved[k], same = Math.abs(saved-c.value)<0.005;
+        v = use==='saved' ? saved : c.value;
+        if(use==='saved') msg = same ? 'ค่าที่บันทึกไว้' : `ค่าที่บันทึกไว้ · คิดใหม่ได้ ${fmtNum(c.value,2)}<button type="button" onclick="dwCostPick('${k}','calc')">ใช้ค่านี้</button>`;
+        else msg = same ? 'ตรงกับค่าเดิม' : `คิดใหม่ตามรายการที่เปลี่ยน<button type="button" onclick="dwCostPick('${k}','saved')">กลับไปค่าเดิม ${fmtNum(saved,2)}</button>`;
+      }
+      if(input.value==='' || +input.value!==v) input.value = v;
+    }
+    dwSetHtml(document.getElementById('dw-'+k+'-hint'), msg + (c.note ? `<div class="miss">⚠ ${esc(c.note)}</div>` : ''));
+  });
+}
+function dwCostPick(k, use){
+  __dwCostPick[k] = { use, sig:dwCalcCosts()[k].sig };
   refreshDwAccBadges();
 }
+/* ชื่อเดิมที่โค้ดส่วนอื่นเรียกเมื่อรายการต้นทางเปลี่ยน */
+function suggestMaterialCost(){ refreshDwAccBadges(); }
+function suggestFuelCost(){ refreshDwAccBadges(); }
+function suggestRentCost(){ refreshDwAccBadges(); }
+function suggestLaborCost(){ refreshDwAccBadges(); }
 function onDwQtyInput(){ /* placeholder — พฤติกรรมเพิ่มเติมถ้าจำเป็นในอนาคต */ }
 function onDwQtyPendingToggle(){
   const pending = document.getElementById('dw-qty-pending').checked;
@@ -6510,70 +6520,64 @@ function dwDayRoster(date){
   const leaves = getLeaveHistoryX();
   return active.filter(s=> !leaves.some(l=> l.name===s.name && l.from<=date && date<=l.to));
 }
-/* ฟอร์มใบสั่งการเปลี่ยนจากหัวข้อพับ (accordion) เป็นทีละขั้น (wizard) แล้ว — เก็บชื่อฟังก์ชันไว้ให้โค้ดเดิมที่เรียกอยู่ไม่พัง */
+/* ===== หน้าบันทึก/แก้ไขใบสั่งการ (แผ่นเดียว) ===== */
 function toggleDwAcc(){}
-function resetDwAccState(){ resetDwWizard(); }
-/* อัปเดตตัวเลขสรุปบนหัวขั้นตอนทั้ง 4 */
-function refreshDwAccBadges(){
-  const laborBadge = document.getElementById('dw-acc-labor-badge');
-  if(laborBadge){
-    laborBadge.textContent = `${dwSelectedStaff.length} คน`;
-  }
-  const matBadge = document.getElementById('dw-acc-material-badge');
-  if(matBadge){
-    const filled = Array.from(document.querySelectorAll('#dw-part-items [id^="dw-part-code-"]')).filter(el=>el.value).length;
-    matBadge.textContent = `${filled} รายการ`;
-  }
-  const vehBadge = document.getElementById('dw-acc-machine-badge');
-  if(vehBadge){
-    const filled = Array.from(document.querySelectorAll('#dw-vehicle-items [id^="dw-veh-id-"]')).filter(el=>el.value).length;
-    vehBadge.textContent = `${filled} รายการ`;
-  }
-  const sumBadge = document.getElementById('dw-acc-summary-badge');
-  if(sumBadge){
-    const total = (+document.getElementById('dw-material')?.value||0)+(+document.getElementById('dw-labor')?.value||0)+(+document.getElementById('dw-rent')?.value||0)+(+document.getElementById('dw-fuel')?.value||0);
-    sumBadge.textContent = fmtMoney(total)+' บาท';
-    const totEl = document.getElementById('dw-cost-total-val');
-    if(totEl) totEl.textContent = fmtNum(total,2);
-  }
-}
-
-/* ===== ฟอร์มใบสั่งการทีละขั้น (4 ขั้น) ===== */
-let __dwStep = 1;
-const DW_STEP_COUNT = 4;
-function toggleDwCostEdit(){
-  const on = document.getElementById('dw-cost-edit').checked;
-  ['dw-material','dw-labor','dw-rent','dw-fuel'].forEach(id=>{ document.getElementById(id).readOnly = !on; });
-}
-function goDwStep(n){
-  n = Math.max(1, Math.min(DW_STEP_COUNT, n));
-  __dwStep = n;
-  document.querySelectorAll('#daily-form .dw-step-pane').forEach(p=>p.classList.toggle('active', +p.dataset.step===n));
-  document.querySelectorAll('#dw-stepbar .dw-stepchip').forEach(c=>{
-    const s = +c.dataset.step;
-    c.classList.toggle('active', s===n);
-    c.classList.toggle('done', s<n);
-  });
-  const last = n===DW_STEP_COUNT;
-  document.getElementById('dw-prev-btn').classList.toggle('hidden', n===1);
-  document.getElementById('dw-next-btn').classList.toggle('hidden', last);
-  document.getElementById('daily-form-save-btn').classList.toggle('hidden', !last);
-  if(last) renderDwReview();
-  refreshDwAccBadges();
-  const body = document.getElementById('daily-form');
-  if(body) body.scrollTop = 0;
-  const ov = document.getElementById('daily-form-overlay');
-  if(ov) ov.scrollTop = 0;
-}
-/* เปิดฟอร์มใหม่/เปิดแก้ไข: เริ่มที่ขั้น 1 เสมอ และให้ช่องตัวเลขล็อกไว้ (ระบบคำนวณให้) */
-function resetDwWizard(){
+function resetDwAccState(){
   const ce = document.getElementById('dw-cost-edit');
-  if(ce){ ce.checked = false; toggleDwCostEdit(); }
+  if(ce) ce.checked = false;
   const err = document.getElementById('dw-step1-err');
   if(err){ err.classList.add('hidden'); err.textContent = ''; }
   document.querySelectorAll('.dw-field-err').forEach(el=>el.classList.remove('dw-field-err'));
-  goDwStep(1);
+  toggleDwCostEdit();
+  const body = document.getElementById('daily-form');
+  if(body) body.scrollTop = 0;
 }
+function toggleDwCostEdit(){
+  const on = document.getElementById('dw-cost-edit').checked;
+  DW_COSTS.forEach(k=>{ document.getElementById('dw-'+k).readOnly = !on; });
+  refreshDwAccBadges();
+}
+/* วาดส่วนที่คำนวณทั้งหมดใหม่: ค่าใช้จ่าย กล่องบัญชี หัวหน้าต่าง แถบตัวเลข และคำเตือน */
+function refreshDwAccBadges(){
+  if(!document.getElementById('daily-form-box')) return;
+  const val = id => document.getElementById(id)?.value || '';
+  dwPaintCosts();
+  renderDwLedgerBox();
+
+  const code = val('dw-job'), job = code ? findJob(code) : null, date = val('dw-date');
+  document.getElementById('daily-form-title').textContent = code ? code+(job ? ' '+job.name : '') : 'บันทึกใบสั่งการรายวัน';
+  document.getElementById('daily-form-sub').textContent = (date ? fmtDayHeading(date)+' · ' : '') + (__dwEditingNo!=null ? 'แก้ไขใบสั่งการ' : 'ใบสั่งการใหม่');
+
+  const filled = sel => Array.from(document.querySelectorAll(sel)).filter(el=>el.value).length;
+  document.getElementById('dw-acc-labor-badge').textContent = dwSelectedStaff.length+' คน';
+  document.getElementById('dw-acc-machine-badge').textContent = 'รถ '+filled('#dw-vehicle-items [id^="dw-veh-id-"]')+' คัน';
+  document.getElementById('dw-acc-material-badge').textContent = 'วัสดุ '+filled('#dw-part-items [id^="dw-part-code-"]')+' รายการ';
+
+  const total = DW_COSTS.reduce((s,k)=>s+(+val('dw-'+k)||0), 0);
+  const kmS = val('dw-loc').trim(), kmE = val('dw-loc-end').trim();
+  const place = (routeLabelPrefix('dw-route') + (kmS ? (kmE ? `กม.${kmS} - ${kmE}` : `กม.${kmS}`) : '')).trim();
+  const pending = document.getElementById('dw-qty-pending').checked, qty = +val('dw-qty') || 0, unit = val('dw-unit');
+  const per = (!pending && qty>0) ? total/qty : null;
+  const std = per!=null && code ? dwStdUnitCost(code) : null;
+  const fig = (k,v,sub,cls)=>`<div class="dwp-fig ${cls||''}"><small>${k}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+  dwSetHtml(document.getElementById('dwf-top'),
+    fig('สถานที่', place ? esc(place) : '—')
+    + fig('ปริมาณงาน', pending ? 'รอปริมาณ' : esc((fmtQtyShort(qty)+' '+unit).trim()))
+    + fig('ต้นทุน/หน่วย', per!=null ? fmtNum(per,2) : '—', per!=null ? 'บาท/'+esc(unit||'หน่วย')+(std ? ' · มาตรฐาน '+fmtNum(std,2) : '') : '')
+    + fig('ค่าใช้จ่ายรวม (บาท)', fmtNum(total,2), '', 'money'));
+
+  const warns = [];
+  const odd = dwQtyOddity(dwFormQtyProbe());
+  if(odd) warns.push(odd);
+  const rec = __dwEditingNo!=null ? dailyWorkOrders.find(d=>d.no===__dwEditingNo) : null;
+  if(rec) (rec.vehicles||[]).filter(v=>!getVehiclesX().some(x=>x.label===v.label))
+    .forEach(v=>warns.push(`${v.label} ไม่อยู่ในทะเบียนเครื่องจักร — ถ้าบันทึก รายการนี้จะถูกเอาออกจากใบ`));
+  if(dwLedgerPlanNow()?.conflicts.length) warns.push('บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่หัวข้อค่าใช้จ่าย');
+  const w = document.getElementById('dw-review-warn');
+  dwSetHtml(w, warns.map(t=>`<div>⚠ ${esc(t)}</div>`).join(''));
+  w.classList.toggle('hidden', !warns.length);
+}
+['input','change','click'].forEach(ev=>document.getElementById('daily-form-overlay')?.addEventListener(ev, ()=>setTimeout(refreshDwAccBadges,0)));
 function dwStep1Errors(){
   const errs = [];
   const bad = [];
@@ -6582,72 +6586,20 @@ function dwStep1Errors(){
   if(!isOffice && !document.getElementById('dw-loc').value.trim()){ errs.push('ระบุ กม. เริ่มต้น (หรือเลือกสถานที่เป็นสำนักงาน)'); bad.push('dw-loc'); }
   return {errs, bad};
 }
-function dwStepNext(){
-  if(__dwStep===1){
-    document.querySelectorAll('.dw-field-err').forEach(el=>el.classList.remove('dw-field-err'));
-    const {errs, bad} = dwStep1Errors();
-    const box = document.getElementById('dw-step1-err');
-    if(errs.length){
-      box.textContent = 'ยังกรอกไม่ครบ:\n• ' + errs.join('\n• ');
-      box.classList.remove('hidden');
-      bad.forEach(id=>document.getElementById(id)?.classList.add('dw-field-err'));
-      document.getElementById(bad[0])?.focus();
-      return;
-    }
-    box.classList.add('hidden');
-  }
-  goDwStep(__dwStep+1);
-}
-function dwStepPrev(){ goDwStep(__dwStep-1); }
-/* ขั้น 4: สรุปข้อมูลที่กรอกให้ตรวจก่อนบันทึก + รวบรวมคำเตือนจากขั้นก่อนหน้า (ลา/ซ้ำงาน/กม.ผิด) มาแสดงในหน้าเดียว */
-function renderDwReview(){
-  const host = document.getElementById('dw-review');
-  if(!host) return;
-  const code = document.getElementById('dw-job').value;
-  const job = code ? findJob(code) : null;
-  const date = document.getElementById('dw-date').value;
-  const kmS = document.getElementById('dw-loc').value.trim(), kmE = document.getElementById('dw-loc-end').value.trim();
-  const routeSel = document.getElementById('dw-route');
-  const routeTxt = routeSel.value && routeSel.selectedOptions && routeSel.selectedOptions[0] ? routeSel.selectedOptions[0].textContent : '';
-  const pending = document.getElementById('dw-qty-pending').checked;
-  const qty = +document.getElementById('dw-qty').value || 0;
-  const unit = document.getElementById('dw-unit').value || '';
-  const note = document.getElementById('dw-note').value.trim();
-  const vehs = dwVehicleRowsData();
-  const parts = Array.from(document.getElementById('dw-part-items').children).filter(div=>{
-    const idx = div.id.replace('dw-part-','');
-    return document.getElementById('dw-part-code-'+idx)?.value && (+document.getElementById('dw-part-qty-'+idx)?.value||0)>0;
-  }).length;
-  const loc = kmS ? (kmE ? `กม.${kmS} - ${kmE}` : `กม.${kmS}`) : '—';
-  const cell = (k, v, full) => `<div class="${full?'full':''}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-  host.innerHTML = `<div class="dw-review-grid">
-    ${cell('งาน', code ? esc(code) + (job ? ' · ' + esc(job.name) : '') : '<span style="color:var(--danger);">ยังไม่ได้เลือกรหัสงาน</span>', true)}
-    ${cell('วันที่', date ? esc(fmtDateShort(date)) : '—')}
-    ${cell('ปริมาณ', pending ? '<span style="color:#a3660a;">รอปริมาณงาน</span>' : (fmtQtyShort(qty) + ' ' + esc(unit)))}
-    ${cell('สถานที่', esc((routeTxt ? routeTxt + ' ' : '') + loc), true)}
-    ${cell('ผู้ปฏิบัติงาน', dwSelectedStaff.length + ' คน')}
-    ${cell('เครื่องจักร/รถ', vehs.length + ' รายการ')}
-    ${cell('วัสดุที่เบิก', parts + ' รายการ')}
-    ${note ? cell('หมายเหตุ', esc(note)) : ''}
-  </div>`;
-  const warnParts = [];
-  ['dw-loc-msg','dw-leave-msg','dw-jobconflict-msg'].forEach(id=>{
-    const t = (document.getElementById(id)?.textContent||'').trim();
-    /* ข้อความ กม. แสดงเฉพาะกรณีเตือน (⚠) ไม่แสดงข้อความ "✓ กม. อยู่ในช่วง" หรือช่วงควบคุมเฉยๆ */
-    if(t && (id!=='dw-loc-msg' || t.indexOf('⚠')>-1)) warnParts.push(document.getElementById(id).innerHTML);
-  });
-  const oddQ = dwQtyOddity(dwFormQtyProbe());
-  if(oddQ) warnParts.push('⚠ ' + esc(oddQ));
-  const w = document.getElementById('dw-review-warn');
-  w.innerHTML = warnParts.length ? '<b>⚠ ข้อควรตรวจสอบ</b><div style="margin-top:4px;">' + warnParts.join('<div style="height:4px;"></div>') + '</div>' : '';
-  w.classList.toggle('hidden', !warnParts.length);
-  if(dwLedgerPlanNow()) dwRecalcLedgerCost();
-  renderDwLedgerBox();
-  const errs = dwStep1Errors().errs;
+function dwFormSubmit(){
+  document.querySelectorAll('.dw-field-err').forEach(el=>el.classList.remove('dw-field-err'));
+  refreshDwAccBadges();
+  const {errs, bad} = dwStep1Errors();
+  const box = document.getElementById('dw-step1-err');
+  box.classList.toggle('hidden', !errs.length);
+  box.textContent = errs.length ? 'ยังกรอกไม่ครบ:\n• ' + errs.join('\n• ') : '';
   if(errs.length){
-    w.innerHTML = '<b>⚠ ยังกรอกไม่ครบ:</b> ' + esc(errs.join(', ')) + ' — <button type="button" class="dw-review-edit" style="float:none;" onclick="goDwStep(1)">กลับไปแก้ที่ขั้นที่ 1</button>' + (warnParts.length ? '<div style="margin-top:6px;">'+warnParts.join('')+'</div>' : '');
-    w.classList.remove('hidden');
+    bad.forEach(id=>document.getElementById(id)?.classList.add('dw-field-err'));
+    box.scrollIntoView({block:'nearest'});
+    document.getElementById(bad[0])?.focus();
+    return;
   }
+  saveDailyEntry();
 }
 function dwTotal(d){ return (d.material||0)+(d.labor||0)+(d.rent||0)+(d.fuel||0); }
 /* ============================================================
@@ -7348,8 +7300,8 @@ function toggleDailyForm(){
   if(!requireAdmin()) return;
   document.getElementById('daily-form-overlay').classList.toggle('hidden');
   __dwEditingNo = null;
+  dwSetCostBase(null);
   dwResetLedger();
-  document.getElementById('daily-form-title').textContent = 'บันทึกใบสั่งการรายวัน';
   document.getElementById('daily-form-save-btn').textContent = 'บันทึกใบสั่งการ';
   document.getElementById('dw-date').value = dwSel || TODAY.toISOString().slice(0,10);
   thdateSync(document.getElementById('dw-date'));
@@ -7374,12 +7326,12 @@ function toggleDailyForm(){
   document.getElementById('dw-labor').value = 0;
   document.getElementById('dw-rent').value = 0;
   document.getElementById('dw-fuel').value = 0;
-  ['dw-material-hint','dw-labor-hint','dw-rent-hint','dw-fuel-hint'].forEach(id=>document.getElementById(id).innerHTML='');
   dwSelectedStaff = [];
   renderDwStaffChips();
   populateDwCrewVehicle();
   document.getElementById('dw-leave-msg').innerHTML = '';
   document.getElementById('dw-jobconflict-msg').innerHTML = '';
+  document.getElementById('dw-loc-msg').innerHTML = '';
   hideDwJobSuggest();
   updateDwFy();
   resetDwAccState();
@@ -7393,9 +7345,9 @@ function editDailyEntry(no){
   if(blockIfDayLocked(rec.date) || blockIfOrderChecked(rec)) return;
   populateDwCrewVehicle();   /* เติมรายการ "เพิ่มทั้งชุด" — เดิมเติมเฉพาะตอนเปิดฟอร์มใบใหม่ เปิดแก้ไขก่อนจึงว่าง */
   __dwEditingNo = no;
+  dwSetCostBase(rec);
   dwResetLedger();
   document.getElementById('daily-form-overlay').classList.remove('hidden');
-  document.getElementById('daily-form-title').textContent = 'แก้ไขใบสั่งการรายวัน';
   document.getElementById('daily-form-save-btn').textContent = 'บันทึกการแก้ไข';
 
   document.getElementById('dw-date').value = rec.date;
@@ -7449,8 +7401,6 @@ function editDailyEntry(no){
   document.getElementById('dw-labor').value = rec.labor||0;
   document.getElementById('dw-rent').value = rec.rent||0;
   document.getElementById('dw-fuel').value = rec.fuel||0;
-  ['dw-material-hint','dw-labor-hint','dw-rent-hint','dw-fuel-hint'].forEach(id=>document.getElementById(id).innerHTML='');
-  suggestMaterialCost(); suggestFuelCost(); suggestRentCost(); suggestLaborCost();
   updateDwFy();
   resetDwAccState();
   refreshDwAccBadges();
@@ -7628,14 +7578,16 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
     const oldDate = existing ? existing.date : date;
     const ledgerRows = isEdit ? await dwFetchLedger(orderId) : [];   /* อ่านบัญชีล่าสุดจากเซิร์ฟเวอร์ทุกครั้ง */
     const plan = dwLedgerPlan(dwSavedItems(existing), dwFormItems(), ledgerRows, isEdit ? __dwPicked : {}, oldDate, date);
-    if(isEdit && dwConflictSig(plan)!==__dwSeenSig){
-      /* บัญชีไม่ตรงกับที่ผู้ใช้เห็นอยู่ → แสดงให้เลือกก่อน ยังไม่บันทึก */
+    const sig = dwConflictSig(plan);
+    const stale = isEdit && __dwLedger && dwRowsSig(ledgerRows)!==dwRowsSig(__dwLedger.rows);
+    if(isEdit && (stale || (sig && sig!==__dwSeenSig))){
+      /* บัญชีเปลี่ยน หรือมีข้อไม่ตรงที่ผู้ใช้ยังไม่เห็น → แสดงให้ตรวจก่อน ยังไม่บันทึก */
       __dwLedger = {no:__dwEditingNo, rows:ledgerRows};
-      dwRecalcLedgerCost();
-      renderDwReview();
       refreshDwAccBadges();
+      __dwSeenSig = sig;
       releaseButtons();
-      alert('ยังไม่ได้บันทึก — บัญชีคลังไม่ตรงกับใบ กรุณาตรวจตัวเลือกและค่าใช้จ่าย แล้วกดบันทึกอีกครั้ง');
+      document.getElementById(sig ? 'dw-ledger-box' : 'dw-material').scrollIntoView({block:'center'});
+      alert('ยังไม่ได้บันทึก — ' + (sig ? 'บัญชีคลังไม่ตรงกับใบ' : 'บัญชีคลังเปลี่ยน') + ' กรุณาตรวจตัวเลือกและค่าใช้จ่าย แล้วกดบันทึกอีกครั้ง');
       return;
     }
     const lockedMonth = plan.changes.find(c=>ledgerLocks[String(c.date).slice(0,7)] || (c.oldDate && ledgerLocks[String(c.oldDate).slice(0,7)]));
@@ -7682,8 +7634,8 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
     return;
   }
   __dwEditingNo = null;
+  dwSetCostBase(null);
   dwResetLedger();
-  document.getElementById('daily-form-title').textContent = 'บันทึกใบสั่งการรายวัน';
   if(dwSaveBtn){ dwSaveBtn.disabled = false; dwSaveBtn.textContent = 'บันทึกใบสั่งการ'; }
   if(dwCancelBtn) dwCancelBtn.disabled = false;
   document.getElementById('daily-form-overlay').classList.add('hidden');

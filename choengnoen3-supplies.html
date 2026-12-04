@@ -4285,6 +4285,7 @@ async function loadFuelSettingsFromApi(){
 let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลขไมล์ (ตัวเลขหรือข้อความ เช่น "ชำรุด")
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
+let vehicleDrivers = {};          // key เดียวกัน -> ผู้ขับที่เปลี่ยนจากแท็บ "ลงเลขไมล์" (หน้างานเครื่องจักร)
 let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
    เบราว์เซอร์เท่านั้น หายทุกครั้งที่รีเฟรชหน้า) ค่าจาก backend จะทับค่า seed ของเดือน ก.ค.
@@ -4298,7 +4299,8 @@ async function loadVehicleMileageFromApi(){
       if(hasStart) vehicleMileageStart[key] = r.startMileage;
       const hasRoutes = Array.isArray(r.routesJson) && r.routesJson.length>0;
       if(hasRoutes) vehicleRoutes[key] = r.routesJson;
-      if(!((hasStart || hasRoutes) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      if(r.driver) vehicleDrivers[key] = r.driver;
+      if(!((hasStart || hasRoutes || r.driver) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
@@ -4324,7 +4326,7 @@ async function __saveMileageEntryNow(vehicle, date){
   const existingId = vehicleMileageIds[key];
   try{
     const routes = vehicleRoutes[key] || [];
-    if(value===undefined && start===undefined && !routes.length){
+    if(value===undefined && start===undefined && !routes.length && !vehicleDrivers[key]){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
@@ -4740,7 +4742,8 @@ async function confirmCommitDraftReport(){
           materialTransactions = materialTransactions.filter(t=>t!==existing);
         }
         if(!isNaN(val) && val>0){
-          const rec = {itemCode:code, kind:'issue', date, qty:val, requester:who||'', note:'บันทึกจากตารางเบิกจ่ายรายวัน', ref: existing ? existing.ref : undefined};   /* คงเลขที่ใบเดิมไว้ (ลบแล้วสร้างใหม่) */
+          const rec = {itemCode:code, kind:'issue', date, qty:val, requester:who||'', note:'บันทึกจากตารางเบิกจ่ายรายวัน', ref: existing ? existing.ref : undefined,   /* คงเลขที่ใบเดิมไว้ (ลบแล้วสร้างใหม่) */
+            sourceDailyId: existing ? existing.sourceDailyId : undefined};   /* คงการเชื่อมกับใบสั่งการ — แก้ใบภายหลังจะได้ไม่ตัดวัสดุซ้ำ (4 ธ.ค. 2569) */
           const saved = await apiPost('add', 'material_transactions', matTxToApi(rec));
           materialTransactions.push(matTxFromApi(saved));
         }
