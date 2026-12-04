@@ -1056,6 +1056,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   tr.off td .dwr-wd{background:transparent;color:var(--ink-400);font-weight:400;}
   tr.today td .dwr-wd{background:var(--orange-500);color:#fff;}
   .dwr-wait{padding:36px 20px;text-align:center;color:var(--ink-400);}
+  #nav-add-btn:disabled,#doh-imp-btn:disabled{opacity:.4;cursor:progress;}
   .dwr-foot{padding:10px 4px 0;font-size:12px;color:var(--ink-400);}
   /* ===== หน้าต่างรายวัน : หน้าต่างเดียว สลับรายการของวัน ↔ รายละเอียดใบ ===== */
   #dw-day-overlay{z-index:45;overflow:hidden;}
@@ -2261,10 +2262,24 @@ async function loadDailyWorkOrdersForFy(fys){
     alert('โหลดข้อมูลใบสั่งการรายวันไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าใหม่');
   }
 }
+/* ตอนเปิดหน้าโหลดเฉพาะปีงบนี้ ; ปีก่อนโหลดตามหลังใน __initApiData
+   ต้นปีงบ (ต.ค.-ธ.ค.) การตรวจ "ปริมาณน่าจะกรอกผิด" เทียบกับ 3 เดือนก่อนหน้า ซึ่งบางส่วนอยู่ปีงบก่อน → ดึงเฉพาะ ก.ค./ส.ค./ก.ย. ที่ต้องใช้มาพร้อมกัน (ไม่นับว่าโหลดปีก่อนครบ) */
+async function loadDwLookbackFromApi(){
+  const now = new Date(), m = now.getMonth()+1;
+  if(m<10) return;
+  try{
+    const rows = await FBL.apiQueryRange('daily_work_orders', 'date', now.getFullYear()+'-'+String(m-3).padStart(2,'0'), now.getFullYear()+'-09');
+    const seen = new Set(dailyWorkOrders.map(d=>d.__backendId));
+    rows.map(dwoFromApi).forEach(r=>{ if(!seen.has(r.__backendId)){ seen.add(r.__backendId); dailyWorkOrders.push(r); } });
+    dailyWorkOrders.forEach((r,i)=>{ r.no = i+1; });
+  }catch(err){
+    console.error('โหลดใบสั่งการย้อนหลัง 3 เดือนล้มเหลว', err);
+  }
+}
 async function loadDailyWorkOrdersFromApi(){
   try{
     const cur = fyOfDate(new Date().toISOString().slice(0,10));
-    await loadDailyWorkOrdersForFy([cur, cur-1]);
+    await Promise.all([loadDailyWorkOrdersForFy([cur]), loadDwLookbackFromApi()]);
   }catch(err){
     console.error('โหลดข้อมูลใบสั่งการรายวันจากฐานข้อมูลกลางล้มเหลว', err);
     alert('โหลดข้อมูลใบสั่งการรายวันจากฐานข้อมูลกลางไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าใหม่');
@@ -4599,20 +4614,23 @@ function subsys3MatTxFromApi(row){
 }
 async function loadSubsys3RefDataFromApi(){
   try{
-    // เรียกทีละตาราง (ไม่ Promise.all พร้อมกัน) — ยิง Apps Script พร้อมกันหลายคำขอเกินไป
-    // เคยทำให้โดน Google จำกัดการเรียกชั่วคราว (ได้ HTML error page แทน JSON)
-    const veh = await apiGet('machinery');
-    const mat = await apiGet('materials');
-    /* รับ-จ่ายน้ำมัน: ใช้หน้านี้เพียงหา "ราคาน้ำมันล่าสุดที่รับเข้า" (latestFuelPriceX) → โหลดย้อนหลัง 18 เดือนพอ ไม่ฟังทั้งตาราง
-       รับ-จ่ายวัสดุ: หน้านี้ไม่เคยอ่านค่าจากตารางนี้ (มีแต่เพิ่ม/ลบหลังบันทึก) → ไม่โหลดแล้ว ส่วนการหาใบเบิกที่ผูกกับใบสั่งการใช้ FBL.findDailyOrderTx ถามเซิร์ฟเวอร์ตรง */
-    const since = new Date(); since.setMonth(since.getMonth()-18);
-    const fuel = await FBL.apiQueryRange('fuel_transactions', 'date', since.toISOString().slice(0,10), '9999-12-31');
+    const [veh, mat] = await Promise.all([apiGet('machinery'), apiGet('materials')]);
     __subsys3Vehicles = veh.map(subsys3VehicleFromApi);
     __subsys3Materials = mat.map(subsys3MaterialFromApi);
-    __subsys3FuelTx = fuel.map(subsys3FuelTxFromApi);
     __subsys3MaterialTx = [];
   }catch(err){
-    console.error('โหลดข้อมูลอ้างอิงเครื่องจักร/พัสดุ/น้ำมันจากระบบรองที่ 3 ล้มเหลว', err);
+    console.error('โหลดข้อมูลอ้างอิงเครื่องจักร/พัสดุจากระบบรองที่ 3 ล้มเหลว', err);
+  }
+}
+/* รับ-จ่ายน้ำมัน: ใช้หน้านี้เพียงหา "ราคาน้ำมันล่าสุดที่รับเข้า" (latestFuelPriceX) → โหลดย้อนหลัง 18 เดือนพอ ไม่ฟังทั้งตาราง และโหลดตามหลัง (ทะเบียนใบสั่งการไม่ต้องรอ)
+   รับ-จ่ายวัสดุ: หน้านี้ไม่เคยอ่านค่าจากตารางนี้ (มีแต่เพิ่ม/ลบหลังบันทึก) → ไม่โหลดแล้ว ส่วนการหาใบเบิกที่ผูกกับใบสั่งการใช้ FBL.findDailyOrderTx ถามเซิร์ฟเวอร์ตรง */
+async function loadSubsys3FuelTxFromApi(){
+  try{
+    const since = new Date(); since.setMonth(since.getMonth()-18);
+    const fuel = await FBL.apiQueryRange('fuel_transactions', 'date', since.toISOString().slice(0,10), '9999-12-31');
+    __subsys3FuelTx = fuel.map(subsys3FuelTxFromApi);
+  }catch(err){
+    console.error('โหลดข้อมูลรับ-จ่ายน้ำมันจากระบบรองที่ 3 ล้มเหลว', err);
   }
 }
 function getVehiclesX(){ return __subsys3Vehicles; }
@@ -5494,7 +5512,7 @@ function avgWorkerRate(){
   return rates.reduce((a,b)=>a+b,0)/rates.length;
 }
 function openUcForm(no, presetCode){
-  if(!requireAdmin()) return;
+  if(!requireAdmin() || dwWaitAll()) return;
   __ucEditingNo = no || null;
   const rec = no ? unitCostRecords.find(r=>r.no===no) : null;
   document.getElementById('uc-form-overlay').classList.remove('hidden');
@@ -6068,7 +6086,13 @@ function fmtDayHeading(iso){
 function isoLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 let dwSel = isoLocal(new Date());   /* วันที่ที่เลือกอยู่ — เดือนของวันนี้คือเดือนที่ทะเบียนแสดง */
 let dwFilter = 'all';
-let dwDataReady = false;            /* โหลดข้อมูลครบแล้ว (กันทะเบียนขึ้น "ไม่มีใบสั่งการ" ระหว่างที่ยังโหลดไม่เสร็จ) */
+let dwDataReady = false;            /* ข้อมูลที่ทะเบียนใช้มาครบแล้ว (กันทะเบียนขึ้น "ไม่มีใบสั่งการ" ระหว่างที่ยังโหลดไม่เสร็จ) */
+let dwAllReady = false;             /* ชุดหลัง (ใบปีงบก่อน, ราคาน้ำมัน) มาครบแล้ว */
+function dwWaitAll(){
+  if(dwAllReady) return false;
+  alert('กำลังโหลดข้อมูลส่วนที่เหลือ รอสักครู่แล้วกดใหม่');
+  return true;
+}
 async function dwEnsureLoaded(iso){ await loadDailyWorkOrdersForFy([fyOfDate(iso)]); }
 async function dwPickDay(iso){ dwSel = iso; await dwEnsureLoaded(iso); renderDailyLog(); }
 async function dwPickMonth(mk){
@@ -6747,7 +6771,7 @@ function toggleDwLocDetail(btn){
 }
 let __dwEditingNo = null;
 function toggleDailyForm(){
-  if(!requireAdmin()) return;
+  if(!requireAdmin() || dwWaitAll()) return;
   document.getElementById('daily-form-overlay').classList.toggle('hidden');
   __dwEditingNo = null;
   dwSetCostBase(null);
@@ -6789,7 +6813,7 @@ function toggleDailyForm(){
 }
 /* เปิดฟอร์มในโหมด "แก้ไข" — โหลดข้อมูลของใบสั่งการเดิมมาเติมในทุกช่อง (ไม่รีเซ็ตเหมือน toggleDailyForm) */
 function editDailyEntry(no){
-  if(!requireAdmin()) return;
+  if(!requireAdmin() || dwWaitAll()) return;
   const rec = dailyWorkOrders.find(d=>d.no===no);
   if(!rec) return;
   if(blockIfDayLocked(rec.date) || blockIfOrderChecked(rec)) return;
@@ -7438,7 +7462,7 @@ function unitCostDetailHtml(r, unitLabel, ref){
 }
 /* ปิดยอดเดือน: แสดงรายการตรวจก่อน แล้วค่อยบันทึกจริง (doCommitRollupToActual) */
 function commitRollupToActual(){
-  if(!isAdmin()) return;
+  if(!isAdmin() || dwWaitAll()) return;
   const rows = rollupRows();
   if(!rows.length){ alert('ไม่มีข้อมูลใบสั่งการรายวันของเดือนที่เลือกให้ปิดยอด'); return; }
   const fy = +document.getElementById('rollup-fy').value || 2569;
@@ -7614,15 +7638,18 @@ try{
   const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${last}"]`);
   if(t && t.style.display!=='none' && !t.classList.contains('fbl-tab-off')) showView(last);
 }catch(e){}
+/* ปุ่มนำเข้า/บันทึกใบสั่งการใช้ได้เมื่อข้อมูลชุดหลัง (ใบปีงบก่อน, ราคาน้ำมัน) มาครบ — กันคิดค่าน้ำมัน/นำเข้าซ้ำผิด */
+['nav-add-btn','doh-imp-btn'].forEach(id=>{ const b = document.getElementById(id); if(b) b.disabled = true; });
 (async function __initApiData(){
   // Firestore โหลดพร้อมกันได้ทุกตาราง (ไม่มีปัญหา quota แบบ Apps Script เดิม) — เร็วกว่าโหลดทีละตารางมาก
   // staff/leave_requests ของระบบที่ 1 โหลดเก็บไว้ให้ getStaffX()/getLeaveHistoryX() อ่าน
-  try{ await apiGetMultiple(['staff','leave_requests']); }catch(e){ console.error('โหลดรายชื่อบุคลากร/การลาจากระบบที่ 1 ไม่สำเร็จ', e); }
-  /* วันหยุดนักขัตฤกษ์ — ใช้ข้ามการเตือนคนงานตกหล่น ; โหลดแยก ถ้าไม่สำเร็จยังใช้วันเสาร์-อาทิตย์และรายการใน labor-calc.js ได้ */
-  try{ await apiGetMultiple(['public_holidays']); }catch(e){ console.error('โหลดวันหยุดนักขัตฤกษ์ไม่สำเร็จ', e); }
+  const staffReady = apiGetMultiple(['staff','leave_requests']).catch(e=>{ console.error('โหลดรายชื่อบุคลากร/การลาจากระบบที่ 1 ไม่สำเร็จ', e); });
   await Promise.all([
+    staffReady,
+    /* วันหยุดนักขัตฤกษ์ — ใช้ข้ามการเตือนคนงานตกหล่น ; ถ้าไม่สำเร็จยังใช้วันเสาร์-อาทิตย์และรายการใน labor-calc.js ได้ */
+    apiGetMultiple(['public_holidays']).catch(e=>{ console.error('โหลดวันหยุดนักขัตฤกษ์ไม่สำเร็จ', e); }),
     loadControlledRoutesFromApi(),
-    loadFieldCrewsFromApi(),
+    staffReady.then(loadFieldCrewsFromApi),
     loadJobCodeReferenceFromApi(),
     loadDailyWorkOrdersFromApi(),
     loadBmmEntriesFromApi(),
@@ -7636,6 +7663,13 @@ try{
   ]);
   dwDataReady = true;
   renderAll();
+  /* ชุดหลัง: ทะเบียนใบสั่งการแสดงแล้วค่อยโหลด */
+  const cur = fyOfDate(new Date().toISOString().slice(0,10));
+  await Promise.all([loadDailyWorkOrdersForFy([cur-1]), loadSubsys3FuelTxFromApi()]);
+  dwAllReady = true;
+  ['nav-add-btn','doh-imp-btn'].forEach(id=>{ const b = document.getElementById(id); if(b) b.disabled = false; });
+  renderRoutine();
+  if(document.querySelector('.sec-tab.active[data-sec="unitcost"]')) renderUnitCostReport();
 })();
 
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น (ไม่ปิดด้วยคลิกนอกกรอบ) */
