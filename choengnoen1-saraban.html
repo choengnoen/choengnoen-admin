@@ -461,6 +461,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 .modal-body::-webkit-scrollbar-track,.modal-overlay::-webkit-scrollbar-track,.mat-scroll-wrap::-webkit-scrollbar-track,.table-wrap-scroll::-webkit-scrollbar-track,.refdata-list::-webkit-scrollbar-track,#mat-table-wrap::-webkit-scrollbar-track,#veh-table-wrap::-webkit-scrollbar-track,#labor-table-wrap::-webkit-scrollbar-track{background:transparent}
 .modal-body::-webkit-scrollbar-thumb,.modal-overlay::-webkit-scrollbar-thumb,.mat-scroll-wrap::-webkit-scrollbar-thumb,.table-wrap-scroll::-webkit-scrollbar-thumb,.refdata-list::-webkit-scrollbar-thumb,#mat-table-wrap::-webkit-scrollbar-thumb,#veh-table-wrap::-webkit-scrollbar-thumb,#labor-table-wrap::-webkit-scrollbar-thumb{background:#c3cad3;border-radius:8px}
 .modal-body::-webkit-scrollbar-thumb:hover,.modal-overlay::-webkit-scrollbar-thumb:hover,.mat-scroll-wrap::-webkit-scrollbar-thumb:hover,.table-wrap-scroll::-webkit-scrollbar-thumb:hover,.refdata-list::-webkit-scrollbar-thumb:hover,#mat-table-wrap::-webkit-scrollbar-thumb:hover,#veh-table-wrap::-webkit-scrollbar-thumb:hover,#labor-table-wrap::-webkit-scrollbar-thumb:hover{background:#9aa6b2}
+  /* ===== ชุดปฏิบัติงาน ===== */
+  #btn-crews{display:inline-flex;align-items:center;justify-content:center;}
+  #btn-crews.hidden,#crew-add.hidden,#crew-save.hidden{display:none;}
+  #crew-table{width:100%;border-collapse:collapse;}
+  html body #crew-overlay thead,html body #crew-overlay thead th{position:static !important;box-shadow:none !important;}
+  #crew-table th{background:var(--paper-100);border-bottom:2px solid var(--line);font-size:12.5px;color:var(--ink-600);text-align:left;padding:8px 10px;}
+  #crew-table td{border-bottom:1px solid var(--paper-100);padding:8px;font-size:13.5px;vertical-align:top;}
+  html body #crew-overlay input,html body #crew-overlay select{min-height:40px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:13.5px 'Sarabun',sans-serif;background:#fff;}
+  #crew-table select.crew-lead{margin-top:8px;}
+  .crew-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:30px;align-items:center;}
+  .crew-chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper-100);border-radius:20px;padding:4px 6px 4px 12px;font-size:13px;}
+  .crew-chip:last-child{margin-right:0;}
+  .crew-chip button{border:0;background:none;color:var(--ink-400);cursor:pointer;min-width:26px;min-height:26px;}
+  .crew-none{color:var(--ink-400);font-size:13px;}
+  .crew-free{margin:8px 0 12px;font-size:12.5px;color:var(--ink-400);line-height:1.6;}
+  .crew-rm{width:38px;height:38px;border:0;border-radius:9px;background:var(--danger-bg);color:var(--danger);cursor:pointer;}
+  #crew-err{margin:0 0 10px;padding:9px 13px;border-radius:10px;background:var(--danger-bg);color:var(--danger);font-size:13px;}
+  #crew-err:empty{display:none;}
+  #crew-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--ink-900);color:#fff;border-radius:10px;padding:10px 18px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;}
+  #crew-toast.on{opacity:1;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -609,6 +629,27 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         </div>
       </div>
 
+      <!-- ชุดปฏิบัติงาน (เปิดจากปุ่มไอคอนในฐานข้อมูลบุคลากร) -->
+      <div class="modal-overlay hidden no-print" id="crew-overlay">
+        <div class="modal-box modal-m">
+          <div class="modal-head">
+            <div class="modal-head-icon" data-ic="user"></div>
+            <h3>ชุดปฏิบัติงาน</h3>
+            <button type="button" class="modal-close" data-crew="close">✕</button>
+          </div>
+          <div class="modal-body">
+            <div id="crew-err" role="alert"></div>
+            <table id="crew-table"><thead><tr><th style="width:40%;">ชื่อชุด / หัวหน้าชุด</th><th>สมาชิก</th><th style="width:52px;"></th></tr></thead><tbody id="crew-rows"></tbody></table>
+            <div id="crew-free" class="crew-free"></div>
+            <button type="button" class="btn btn-ghost hidden" id="crew-add" data-crew="add">+ เพิ่มชุด</button>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" id="crew-cancel" data-crew="close">ยกเลิก</button>
+            <button type="button" class="btn btn-primary hidden" id="crew-save" data-crew="save">บันทึก</button>
+          </div>
+        </div>
+      </div>
+      <div id="crew-toast" role="status"></div>
       <!-- ============ STAFF ============ -->
       <div class="panel" id="panel-staff">
         <div class="section">
@@ -619,6 +660,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="toolbar">
               <div class="search-box">🔍 <input id="staff-search" placeholder="ค้นหาชื่อ / ชื่อเล่น"></div>
               <span class="tb-sep"></span>
+              <button type="button" class="btn btn-ghost btn-ic hidden" id="btn-crews" data-tip="ชุดปฏิบัติงาน" aria-label="ชุดปฏิบัติงาน" onclick="openCrews()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.1a4 4 0 0 1 0 7.8"/></svg></button>
               <button class="btn btn-ghost btn-ic" id="btn-staff-xlsx" data-ic="down" data-tip="ดาวน์โหลดข้อมูลบุคลากร (Excel)" aria-label="ดาวน์โหลดข้อมูลบุคลากร (Excel)" onclick="openStaffExport()"></button>
               <button class="btn btn-primary btn-ic" data-ic="plus" onclick="openAddStaff()" data-tip="เพิ่มเจ้าหน้าที่"></button>
             </div>
@@ -1900,6 +1942,7 @@ function staffSortTier(s){
   return idx===-1 ? PTYPE_ORDER.length-1 : idx;
 }
 function renderStaff(){
+  if(typeof crewBtnSync==='function') crewBtnSync();
   renderStaffTabCounts();
   const filter = document.querySelector('[data-stafftab].active')?.dataset.stafftab || 'exec';
   const q = (document.getElementById('staff-search').value||'').toLowerCase();
@@ -3975,6 +4018,133 @@ function renderAll(){
 populateLogin();
 populateRouteSelects();
 populateLeaveSelects();
+/* ============================================================
+   ชุดปฏิบัติงาน — ตาราง field_crews (สิทธิ์ของระบบรองที่ 2 แท็บใบสั่งการรายวัน)
+   ใบสั่งการรายวันใช้ชุดเหล่านี้ใน "+ เพิ่มทั้งชุด" ; 1 รายชื่ออยู่ได้ชุดเดียว
+   หมายเหตุ: ชุดชื่อ "ชุดตัดหญ้า" ถูกอ้างตรงตัวในใบสั่งการ (ดึงเครื่องตัดหญ้าอัตโนมัติ)
+   ============================================================ */
+let __crewSaved = [];   /* ชุดตามฐานข้อมูลตอนเปิดหน้าต่าง ใช้เทียบว่าอะไรเปลี่ยน */
+let __crewEdit = null;  /* สำเนาที่กำลังแก้ ; null = ยังโหลดไม่สำเร็จ */
+function crewAccess(){
+  const u = window.FBL && FBL.user;
+  if(!u) return 'none';
+  return u.role==='owner' ? 'edit' : FBL.tabAccess(u.perm, 's2', 'routine');
+}
+function crewBtnSync(){ document.getElementById('btn-crews')?.classList.toggle('hidden', crewAccess()==='none'); }
+/* ผู้ที่เกษียณ/ลาออกและพ้นวันสุดท้ายแล้ว — ไม่แสดงในชุด (ตรรกะเดียวกับระบบรองที่ 2) */
+function crewPersonGone(s){
+  if(!s || (s.status||'ok')==='ok') return false;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  let last = null;
+  if(s.status==='retired') last = s.retiredDate || null;
+  else if(s.status==='resigned' && s.resignedDate){ const d = new Date(s.resignedDate+'T00:00:00'); d.setDate(d.getDate()-1); last = iso(d); }
+  return !last || last < iso(new Date());
+}
+const crewNames = c => [c.leader, ...c.members].filter(Boolean);
+function crewTakeOut(c, name){ if(c.leader===name) c.leader = ''; c.members = c.members.filter(n=>n!==name); }
+function crewError(msg){
+  const el = document.getElementById('crew-err');
+  el.textContent = msg || '';
+  if(msg) el.scrollIntoView({block:'nearest'});
+}
+async function openCrews(){
+  if(crewAccess()==='none') return;
+  __crewEdit = null;
+  crewError('');
+  paintCrews();
+  document.getElementById('crew-overlay').classList.remove('hidden');
+  let rows;
+  try{ rows = await FBL.apiGet('field_crews'); }
+  catch(err){ crewError('โหลดชุดปฏิบัติงานไม่สำเร็จ: ' + err.message); document.getElementById('crew-rows').innerHTML = ''; return; }
+  __crewSaved = rows.map(r=>({id:r.id, name:r.name||'', leader:r.leader||'', members:Array.isArray(r.membersJson) ? r.membersJson.slice() : []}));
+  const gone = new Set(staff.filter(crewPersonGone).map(s=>s.name));
+  __crewEdit = __crewSaved.map(c=>({id:c.id, name:c.name, leader:gone.has(c.leader) ? '' : c.leader, members:c.members.filter(n=>!gone.has(n))}));
+  paintCrews();
+}
+function paintCrews(){
+  const edit = crewAccess()==='edit', ready = !!__crewEdit, canDel = !!(window.FBL && FBL.can && FBL.can('delete'));
+  const body = document.getElementById('crew-rows'), free = document.getElementById('crew-free');
+  document.getElementById('crew-add').classList.toggle('hidden', !(edit && ready));
+  document.getElementById('crew-save').classList.toggle('hidden', !(edit && ready));
+  document.getElementById('crew-cancel').textContent = edit ? 'ยกเลิก' : 'ปิด';
+  if(!ready){ body.innerHTML = '<tr><td colspan="3" class="crew-none">กำลังโหลด…</td></tr>'; free.textContent = ''; return; }
+  const people = staff.filter(s=>!crewPersonGone(s)).map(s=>s.name).filter(Boolean);
+  const off = edit ? '' : ' disabled';
+  body.innerHTML = __crewEdit.map((c,i)=>{
+    const mine = crewNames(c);
+    const others = people.filter(n=>!mine.includes(n)).map(n=>{
+      const o = __crewEdit.find(k=>k!==c && crewNames(k).includes(n));
+      return `<option value="${esc(n)}">${esc(n)}${o ? ' (ย้ายจาก '+esc(o.name||'ชุดใหม่')+')' : ''}</option>`;
+    }).join('');
+    return `<tr>
+      <td><input data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="ชื่อชุด" aria-label="ชื่อชุด" maxlength="60"${off}>
+        <select class="crew-lead" data-i="${i}" data-f="leader" aria-label="หัวหน้าชุด"${off}><option value="">— เลือกหัวหน้าชุด —</option>${mine.map(n=>`<option value="${esc(n)}"${n===c.leader ? ' selected' : ''}>หน. ${esc(n)}</option>`).join('')}</select></td>
+      <td><div class="crew-chips">${mine.map(n=>`<span class="crew-chip">${esc(n)}${edit ? `<button type="button" data-i="${i}" data-out="${esc(n)}" aria-label="เอา ${esc(n)} ออก">✕</button>` : ''}</span>`).join('') || '<span class="crew-none">ยังไม่มีสมาชิก</span>'}</div>
+        ${edit ? `<select data-i="${i}" data-f="add" aria-label="เพิ่มสมาชิก"><option value="">+ เพิ่มสมาชิก…</option>${others}</select>` : ''}</td>
+      <td>${edit && (canDel || c.id==null) ? `<button type="button" class="crew-rm" data-del="${i}" aria-label="ลบชุด">✕</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="3" class="crew-none" style="text-align:center;">ยังไม่มีชุด</td></tr>';
+  const left = people.filter(n=>!__crewEdit.some(c=>crewNames(c).includes(n)));
+  free.textContent = left.length ? 'ไม่สังกัดชุด '+left.length+' คน : '+left.join(', ') : '';
+}
+function closeCrews(){ document.getElementById('crew-overlay').classList.add('hidden'); __crewEdit = null; }
+async function saveCrews(){
+  if(!__crewEdit || crewAccess()!=='edit') return;
+  __crewEdit.forEach(c=>{ c.name = c.name.trim(); });
+  if(__crewEdit.some(c=>!c.name)) return crewError('กรุณากรอกชื่อชุดให้ครบ');
+  if(new Set(__crewEdit.map(c=>c.name)).size < __crewEdit.length) return crewError('ชื่อชุดซ้ำกัน');
+  crewError('');
+  const data = c => ({name:c.name, leader:c.leader, membersJson:c.members});
+  const same = (a,b) => a.name===b.name && a.leader===b.leader && JSON.stringify(a.members)===JSON.stringify(b.members);
+  const ops = [];
+  __crewEdit.forEach(c=>{
+    if(c.id==null) return ops.push({action:'add', table:'field_crews', data:data(c)});
+    const old = __crewSaved.find(k=>k.id===c.id);
+    if(!old || !same(old, c)) ops.push({action:'update', table:'field_crews', data:Object.assign({id:c.id}, data(c))});
+  });
+  const removed = __crewSaved.filter(o=>!__crewEdit.some(c=>c.id===o.id));
+  removed.forEach(o=>ops.push({action:'delete', table:'field_crews', id:o.id}));
+  if(removed.length && !confirm('ลบชุด ' + removed.map(c=>c.name).join(', ') + ' ?')) return;
+  if(!ops.length) return closeCrews();
+  const btn = document.getElementById('crew-save');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try{ await FBL.apiBatch(ops); }
+  catch(err){ crewError('บันทึกไม่สำเร็จ: ' + err.message); return; }
+  finally{ btn.disabled = false; btn.textContent = 'บันทึก'; }
+  closeCrews();
+  const toast = document.getElementById('crew-toast');
+  toast.textContent = 'บันทึกชุดปฏิบัติงานแล้ว';
+  toast.classList.add('on');
+  setTimeout(()=>toast.classList.remove('on'), 2600);
+}
+(function(){
+  const ov = document.getElementById('crew-overlay');
+  ov.addEventListener('input', ev=>{
+    const el = ev.target;
+    if(el.dataset.f==='name' && __crewEdit) __crewEdit[+el.dataset.i].name = el.value;
+  });
+  ov.addEventListener('change', ev=>{
+    const el = ev.target, c = __crewEdit && __crewEdit[+el.dataset.i];
+    if(!c) return;
+    if(el.dataset.f==='leader'){ const all = crewNames(c); c.leader = el.value; c.members = all.filter(n=>n!==el.value); }
+    else if(el.dataset.f==='add' && el.value){ __crewEdit.forEach(k=>crewTakeOut(k, el.value)); c.members.push(el.value); }
+    else return;
+    paintCrews();
+  });
+  ov.addEventListener('click', ev=>{
+    const out = ev.target.closest('[data-out]');
+    if(out){ crewTakeOut(__crewEdit[+out.dataset.i], out.dataset.out); paintCrews(); return; }
+    const del = ev.target.closest('[data-del]');
+    if(del){ __crewEdit.splice(+del.dataset.del, 1); paintCrews(); return; }
+    const act = ev.target.closest('[data-crew]')?.dataset.crew;
+    if(act==='close') closeCrews();
+    else if(act==='save') saveCrews();
+    else if(act==='add' && __crewEdit){
+      __crewEdit.push({id:null, name:'', leader:'', members:[]});
+      paintCrews();
+      ov.querySelector(`input[data-i="${__crewEdit.length-1}"]`)?.focus();
+    }
+  });
+})();
 populateRegistryFy();
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น
    (เดิมจับเฉพาะ doc-modal ตัวเดียว ทำให้กด Esc ตอนเปิด modal อื่น เช่น เพิ่ม/แก้เจ้าหน้าที่ ไม่ปิดให้) */

@@ -871,10 +871,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   @media(max-width:640px){ .dw-toprow{grid-template-columns:1fr;} }
 
   /* ===== แท็บย่อยงานบำรุงปกติ + ตัวกรองรวม ===== */
-  .set-tabs.hidden,.g-filter.hidden{display:none;}
-  .set-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
-  .set-tab{padding:7px 15px;border-radius:20px;font-size:13px;font-weight:600;color:var(--ink-600);background:#fff;border:1px solid var(--line);cursor:pointer;}
-  .set-tab.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
+  .g-filter.hidden{display:none;}
   .g-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;}
   .g-filter-label{font-size:13px;color:var(--ink-600);font-weight:600;}
   .g-filter select{width:auto;min-width:150px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--ink-900);}
@@ -976,12 +973,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mn-strip{background:var(--paper-50);border:1px solid var(--line);border-top:0;padding:10px 20px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;}
   .mn-strip.hidden{display:none;}
   .mn-strip .g-filter{margin:0;}
-  .mn-strip .set-tabs{margin:0;}
   .maint-nav.hidden ~ .mn-strip{display:none;}
   #mn-strip.force-show{display:flex !important;}
   /* เนื้อหาต่อจากการ์ดหัว: ไม่มีขอบบน ไม่ซ้ำหัวข้อ */
-  #maint-nav ~ #panel-routine2 .section,#maint-nav ~ #panel-crews .section,#maint-nav ~ #panel-refdata .section,#maint-nav ~ #panel-routes .section{border-top:0;border-radius:0 0 16px 16px;}
-  #panel-routine2 .section-head,#panel-crews .section-head{display:none;}
+  #maint-nav ~ #panel-routine2 .section{border-top:0;border-radius:0 0 16px 16px;}
+  #panel-routine2 .section-head{display:none;}
   #panel-routine #dw-day{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:18px 20px 12px;}
   #panel-routine #dw-day .dwt-head{margin-top:0;}
   #panel-routine #dw-day .dwt-empty{border-radius:14px;}
@@ -992,7 +988,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .maint-nav .g-filter{margin:0;}
   .maint-nav .sp1{flex:1;}
   .mn-title{display:flex;align-items:center;gap:10px;font-family:'Kanit',sans-serif;font-size:17px;font-weight:600;color:var(--navy-900);}
-  .mn-title .hidden{display:none;}
   .plan-seg{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff;}
   .plan-seg .sp1{flex:1;}
   .plan-seg .g-filter{margin:0;}
@@ -1255,10 +1250,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <div class="sec-tab" data-sec="emergency">เหตุฉุกเฉิน</div>
         <div class="sec-tab" data-sec="contracts">สัญญา</div>
       </div>
-      <!-- หัวการ์ดของแท็บใบสั่งการรายวัน / แผนงาน-ผลงาน (และหน้าตั้งค่า) -->
+      <!-- หัวการ์ดของแท็บใบสั่งการรายวัน / แผนงาน-ผลงาน -->
       <div class="maint-nav no-print" id="maint-nav">
         <div class="mn-title">
-          <button type="button" class="btn btn-ghost btn-sm hidden" id="nav-back-btn" onclick="showView('routine')">‹ กลับ</button>
           <span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M9 12h6M9 16h6M8 3h8l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg></span>
           <span id="nav-menu-label">ใบสั่งการรายวัน</span>
         </div>
@@ -1267,12 +1261,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <div class="nav-routine" id="nav-routine">
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
           <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
-          <button type="button" class="btn btn-ghost" id="nav-set-btn" onclick="showView('settings')">ตั้งค่า</button>
         </div>
         <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="dwAddFromHeader()" data-tip="บันทึกใบสั่งการ"></button>
         <button class="btn btn-primary hidden" id="rollup-commit-btn" style="flex:none;white-space:nowrap;" onclick="commitRollupToActual()">ปิดยอดเดือนนี้</button>
         <button type="button" class="btn btn-primary hidden" id="nav-act-bmm" data-ic="plus" onclick="openBmmForm()">บันทึกแผน/ผลรายเดือน</button>
-        <button type="button" class="btn btn-primary hidden" id="nav-act-crews" data-ic="plus" onclick="openCrewModal(null)">เพิ่มชุดทำงาน</button>
       </div>
       <!-- ชั้นกลาง (เทาอ่อน): ตัวกรอง/แท็บของหน้านั้น — ใบสั่งการรายวันใช้แถบสัปดาห์ -->
       <div class="mn-strip no-print" id="mn-strip">
@@ -1282,84 +1274,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <select id="g-fy" data-fy class="edit-input" onchange="applyGlobalFilter()"></select>
           <select id="g-month" class="edit-input" onchange="applyGlobalFilter()"></select>
         </div>
-        <div class="set-tabs no-print hidden" id="set-tabs">
-          <div class="set-tab active" data-view="crews">ชุดปฏิบัติงาน</div>
-          <div class="set-tab" data-view="routes">ทางหลวงควบคุม</div>
-        </div>
         <div id="dw-week" class="no-print"></div>
       </div>
-      <!-- ============ ทางหลวงควบคุม (CONTROLLED ROUTES) ============ -->
-      <div class="panel" id="panel-routes">
-        <div class="stats" id="routes-stats" style="grid-template-columns:repeat(4,1fr);"></div>
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h8.5L20 7.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 12h8M8 16h5"/></svg></span>
-              สายทางที่หมวดทางหลวงเชิงเนินควบคุมดูแล
-              <span class="head-desc" id="routes-asof"></span>
-            </h2>
-            <div class="toolbar">
-            </div>
-          </div>
-
-          <div id="route-form-overlay" class="modal-overlay hidden no-print">
-            <div class="modal-box route-modal-box">
-              <div class="modal-head route-modal-head">
-                <div class="route-modal-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h8.5L20 7.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 12h8M8 16h5"/></svg></div>
-                <div>
-                  <h3 id="route-form-title">เพิ่มสายทางควบคุม</h3>
-                  <div class="route-modal-subtitle" id="route-form-subtitle">กรอกข้อมูลสายทางที่หมวดทางหลวงเชิงเนินควบคุมดูแล</div>
-                </div>
-                <button class="modal-close" onclick="closeRouteForm()">✕</button>
-              </div>
-              <div class="modal-body">
-                <input type="hidden" id="rf-id">
-                <div class="dw-group">
-                  <div class="dw-group-title"><span class="dot"></span>ข้อมูลสายทาง</div>
-                  <div class="detail-grid" style="grid-template-columns:repeat(3,1fr);">
-                    <div class="f-row"><label>ทางหลวงหมายเลข</label><input id="rf-routeno" placeholder="เช่น 3143"></div>
-                    <div class="f-row"><label>หมายเลขควบคุม</label><input id="rf-controlno" placeholder="เช่น 0100"></div>
-                    <div class="f-row"><label>ชื่อตอน</label><input id="rf-section" placeholder="เช่น บ้านค่าย - หนองละลอก"></div>
-                  </div>
-                </div>
-                <div class="dw-group">
-                  <div class="dw-group-title"><span class="dot"></span>ระยะทาง</div>
-                  <div class="f-row"><label>กม. ควบคุม</label><input id="rf-ranges" placeholder="เช่น 0+000-14+041 หรือ 0+000-1+308, 2+346-3+292"></div>
-                  <div class="detail-grid" style="grid-template-columns:repeat(2,1fr);">
-                    <div class="f-row"><label>ระยะทางจริง (กม.)</label><input type="number" step="0.001" id="rf-distactual" value="0"></div>
-                    <div class="f-row"><label>ระยะทางต่อ 2 ช่องจราจร (กม.)</label><input type="number" step="0.001" id="rf-dist2lane" value="0"></div>
-                  </div>
-                </div>
-                <div class="dw-group">
-                  <div class="dw-group-title"><span class="dot"></span>ทางบำรุงและปริมาณงาน</div>
-                  <div class="detail-grid" style="grid-template-columns:repeat(3,1fr);">
-                    <div class="f-row"><label>ปริมาณงาน (หน่วย)</label><input type="number" step="0.001" id="rf-workqty" value="0"></div>
-                    <div class="f-row"><label>ทางบำรุง - แอสฟัลท์ (กม.)</label><input type="number" step="0.001" id="rf-asphalt" value="0"></div>
-                    <div class="f-row"><label>ทางบำรุง - คอนกรีต (กม.)</label><input type="number" step="0.001" id="rf-concrete" value="0"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="route-modal-footer">
-                <button class="btn btn-ghost hidden" id="route-form-delete-btn" onclick="deleteRouteFromForm()">ลบสายทางนี้</button>
-                <div style="display:flex;gap:8px;margin-left:auto;">
-                  <button class="btn btn-ghost" id="route-form-cancel-btn" onclick="closeRouteForm()">ยกเลิก</button>
-                  <button class="btn btn-primary" id="route-form-save-btn" onclick="saveRoute()">บันทึกสายทาง</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="table-wrap"><table>
-            <thead><tr><th>ทางหลวงหมายเลข</th><th>หมายเลขควบคุม</th><th>ตอน</th><th>กม. - กม. (ช่วงควบคุม)</th><th>ระยะทางจริง</th><th>ต่อ 2 ช่อง</th><th>แอสฟัลท์</th><th>คอนกรีต</th><th>ปริมาณงาน</th><th class="no-print"></th></tr></thead>
-            <tbody id="routes-body"></tbody>
-            <tfoot id="routes-foot"></tfoot>
-          </table></div>
-          <div class="legend-block" id="routes-foot-block">
-            <button type="button" class="legend-dot-btn no-print" id="routes-foot-toggle" onclick="__toggleNote('routes-foot-note',this)" aria-expanded="false" title="แสดง/ซ่อนหมายเหตุ">⋮</button>
-            <div class="foot-note" id="routes-foot-note" style="display:none;background:transparent;border-top:none;"><b>ฐานข้อมูลกลาง</b> ของสายทางที่หมวดทางหลวงเชิงเนินรับผิดชอบดูแล<br>หากในอนาคตหมวดมีการเปลี่ยนแปลงสายทางที่ควบคุม (เพิ่ม/ลด/ปรับช่วง กม.) ผู้มีสิทธิ์แก้ไขสามารถแก้ไขรายการได้ที่ตารางนี้โดยตรง ระบบตรวจสอบทุกจุดจะปรับปรุงตามทันทีโดยไม่ต้องแก้ไขโค้ดของระบบ</div>
-          </div>
-        </div>
-      </div>
-
       <!-- ============ ENCROACHMENT ============ -->
       <div class="panel" id="panel-encroach">
         <div class="section">
@@ -1588,70 +1504,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         </div>
       </div>
       <!-- ============ ROUTINE MAINTENANCE (งานบำรุงปกติ) ============ -->
-      <!-- แท็บย่อย "ตั้งค่า > ชุดปฏิบัติงาน" (ย้ายมาจากส่วนบนสุดของหน้างานบำรุงปกติ) -->
-      <div class="panel" id="panel-crews">
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-              ชุดปฏิบัติงานภาคสนาม
-            </h2>
-          </div>
-          <div id="crew-list"></div>
-        </div>
-
-        <!-- Modal: เพิ่ม/แก้ไขชุดทำงาน (รวมเป็นหน้าต่างเดียว — ตั้งชื่อ กำหนดหัวหน้าชุด และเพิ่ม/ลบสมาชิกได้ในที่เดียว) -->
-        <div class="modal-overlay hidden no-print" id="crew-modal-overlay">
-          <div class="modal-box crew-modal-box">
-            <div class="modal-head crew-modal-head">
-              <div class="crew-modal-head-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div style="min-width:0;">
-                <h3 id="crew-modal-title">+ เพิ่มชุดทำงานใหม่</h3>
-                <div class="crew-modal-subtitle" id="crew-modal-subtitle">กรอกชื่อชุด หัวหน้าชุด และสมาชิก</div>
-              </div>
-              <button class="modal-close" onclick="closeCrewModal()">✕</button>
-            </div>
-            <div class="modal-body">
-              <div class="crew-modal-section">
-                <div class="crew-modal-section-title"><span class="dot"></span>ข้อมูลชุดทำงาน</div>
-                <div class="crew-form-row">
-                  <label>ชื่อชุดทำงาน <span class="req">*</span></label>
-                  <input type="text" id="crew-modal-name" placeholder="เช่น ชุดซ่อมบำรุงไหล่ทาง">
-                </div>
-                <div class="crew-form-row" style="position:relative;margin-bottom:0;">
-                  <label>หัวหน้าชุด</label>
-                  <input type="text" id="crew-modal-leader" placeholder="พิมพ์ชื่อเพื่อค้นหา" autocomplete="off"
-                         oninput="renderCrewLeaderSuggest()" onfocus="renderCrewLeaderSuggest()" onblur="setTimeout(hideCrewLeaderSuggest,150)">
-                  <div id="crew-modal-leader-suggest" class="hidden crew-suggest-box"></div>
-                </div>
-              </div>
-              <div class="crew-modal-section" style="margin-bottom:0;">
-                <div class="crew-modal-section-title"><span class="dot"></span>สมาชิกในชุด <span id="crew-modal-member-count" class="crew-modal-count-pill"></span></div>
-                <div style="display:flex;gap:8px;margin-bottom:11px;align-items:flex-start;">
-                  <div style="flex:1;position:relative;">
-                    <input type="text" id="crew-modal-add-member" placeholder="พิมพ์ชื่อเพื่อค้นหา" autocomplete="off" style="width:100%;"
-                           oninput="renderCrewMemberSuggest()" onfocus="renderCrewMemberSuggest()" onblur="setTimeout(hideCrewMemberSuggest,150)"
-                           onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftMember();}">
-                    <div id="crew-modal-member-suggest" class="hidden crew-suggest-box"></div>
-                  </div>
-                  <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="addDraftMember()" type="button">+ เพิ่ม</button>
-                </div>
-                <div id="crew-modal-members" class="crew-member-list"></div>
-              </div>
-              <div id="crew-modal-error" class="crew-modal-error hidden"></div>
-            </div>
-            <div class="crew-modal-footer">
-              <button class="btn btn-ghost hidden crew-delete-btn" id="crew-modal-delete-btn" onclick="deleteCrewFromModal()">ลบชุดนี้</button>
-              <div style="display:flex;gap:8px;margin-left:auto;">
-                <button class="btn btn-ghost" id="crew-modal-cancel-btn" onclick="closeCrewModal()">ยกเลิก</button>
-                <button class="btn btn-primary" id="crew-modal-save-btn" onclick="saveCrewModal()">บันทึก</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- แท็บย่อย 1: ใบสั่งการรายวัน -->
       <div class="panel active" id="panel-routine">
         <!-- ทะเบียนรายวันทั้งเดือน (ตัวกรองสถานะอยู่ที่ #dw-week ชั้นกลางของการ์ดด้านบน) — สร้างโดย renderDwRegister() -->
@@ -2829,7 +2681,7 @@ async function loadControlledRoutesFromApi(){
     alert('โหลดข้อมูลสายทางควบคุมจากฐานข้อมูลกลางไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าใหม่');
   }
 }
-let __routesNextId = 8;
+
 let routesAsOf = '29 ต.ค. 2567';
 /* ตัวเลือกพิเศษใน "ทล. ปฏิบัติงาน" ที่ไม่ใช่สายทางควบคุม แต่เป็นสถานที่ปฏิบัติงาน (สำนักงาน) — วางไว้เหนือ "อื่นๆ / นอกฐานข้อมูลควบคุม"
    ไม่ผูกกับช่วง กม. ที่ต้องตรวจสอบ (ปฏิบัติเหมือน __other__ ในแง่การ validate กม. แต่มี label เฉพาะของตัวเอง) */
@@ -2902,7 +2754,7 @@ function validateRouteKmMulti(routeSelId, kmInputIds, msgId){
   }
   const route = findRoute(routeNo);
   if(!route){
-    msg.innerHTML = `<span class="hazard" style="font-size:12px;">⚠ ลงข้อมูลผิดพลาด: ไม่พบหมายเลขสายทาง "${esc(routeNo)}" ในฐานข้อมูลสายทางที่หมวดควบคุม (ดูรายการที่แท็บ "ทางหลวงควบคุม")</span>`;
+    msg.innerHTML = `<span class="hazard" style="font-size:12px;">⚠ ลงข้อมูลผิดพลาด: ไม่พบหมายเลขสายทาง "${esc(routeNo)}" ในฐานข้อมูลสายทางที่หมวดควบคุม (ตรวจรายการสายทางที่ฐานข้อมูลกลาง)</span>`;
     return;
   }
   const combinedText = kmInputIds.map(id=>document.getElementById(id)?.value||'').join(' ');
@@ -2950,180 +2802,6 @@ function routeLabelPrefix(routeSelId){
   const route = findRoute(routeNo);
   return route ? `ทล.${esc(route.routeNo)} (${esc(route.section)}) ` : '';
 }
-function renderRoutes(){
-  populateRouteSelects();
-  const asOfEl = document.getElementById('routes-asof');
-  if(asOfEl) asOfEl.textContent = `ข้อมูล ณ วันที่ ${routesAsOf}`;
-  const totalActual = routeSum('distActual'), total2Lane = routeSum('dist2Lane'), totalWork = routeSum('workQty');
-  const totalAsphalt = routeSum('asphalt'), totalConcrete = routeSum('concrete');
-  const pct = districtTotals.distActual ? (totalActual/districtTotals.distActual*100).toFixed(1) : '—';
-  const statsEl = document.getElementById('routes-stats');
-  if(statsEl) statsEl.innerHTML = `
-    <div class="stat-card"><div class="bar"></div><div class="label">จำนวนสายทางที่ควบคุม</div><div class="val">${controlledRoutes.length}</div><div class="sub">สายทาง</div></div>
-    <div class="stat-card"><div class="bar"></div><div class="label">ระยะทางรวม (จริง)</div><div class="val">${fmtNum(totalActual,3)}</div><div class="sub">กม. — คิดเป็น ${pct}% ของ${districtTotals.name}</div></div>
-    <div class="stat-card"><div class="bar"></div><div class="label">ระยะทางต่อ 2 ช่องจราจร</div><div class="val">${fmtNum(total2Lane,3)}</div><div class="sub">กม.</div></div>
-    <div class="stat-card"><div class="bar"></div><div class="label">ปริมาณงานรวม</div><div class="val">${fmtNum(totalWork,3)}</div><div class="sub">หน่วย</div></div>
-  `;
-  const bodyEl = document.getElementById('routes-body');
-  if(!bodyEl) return;
-  bodyEl.innerHTML = controlledRoutes.map(r=>`
-    <tr>
-      <td>${esc(r.routeNo)}</td>
-      <td>${esc(r.controlNo || '—')}</td>
-      <td>${esc(r.section)}</td>
-      <td>${routeRangeLabel(r).split(' , ').join('<br>')}</td>
-      <td class="num">${fmtNum(r.distActual,3)}</td>
-      <td class="num">${fmtNum(r.dist2Lane,3)}</td>
-      <td class="num">${fmtNum(r.asphalt,3)}</td>
-      <td class="num">${fmtNum(r.concrete,3)}</td>
-      <td class="num">${fmtNum(r.workQty,3)}</td>
-      <td class="no-print"></td>
-    </tr>
-  `).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--ink-400);">ไม่มีข้อมูลสายทาง</td></tr>';
-  document.getElementById('routes-foot').innerHTML = `
-    <tr style="font-weight:600;background:#f5f6f4;">
-      <td colspan="4">รวมหมวดทางหลวงเชิงเนิน</td>
-      <td class="num">${fmtNum(totalActual,3)}</td>
-      <td class="num">${fmtNum(total2Lane,3)}</td>
-      <td class="num">${fmtNum(totalAsphalt,3)}</td>
-      <td class="num">${fmtNum(totalConcrete,3)}</td>
-      <td class="num">${fmtNum(totalWork,3)}</td>
-      <td class="no-print"></td>
-    </tr>
-    <tr style="color:var(--ink-400);">
-      <td colspan="4">${districtTotals.name} (อ้างอิง)</td>
-      <td class="num">${fmtNum(districtTotals.distActual,3)}</td>
-      <td class="num">${fmtNum(districtTotals.dist2Lane,3)}</td>
-      <td class="num">${fmtNum(districtTotals.asphalt,3)}</td>
-      <td class="num">${fmtNum(districtTotals.concrete,3)}</td>
-      <td class="num">${fmtNum(districtTotals.workQty,3)}</td>
-      <td class="no-print"></td>
-    </tr>
-  `;
-}
-function openRouteForm(id){ alert('สายทางควบคุมเป็นข้อมูลจากฐานข้อมูลกลาง — ดูได้อย่างเดียว'); return;
-  if(!requireAdmin()) return;
-  const r = id ? controlledRoutes.find(x=>x.id===id) : null;
-  document.getElementById('rf-id').value = r ? r.id : '';
-  if(r){
-    document.getElementById('rf-routeno').value = r.routeNo;
-    document.getElementById('rf-controlno').value = r.controlNo;
-    document.getElementById('rf-section').value = r.section;
-    document.getElementById('rf-ranges').value = r.ranges.map(([s,e])=>`${kmFmt(s)}-${kmFmt(e)}`).join(', ');
-    document.getElementById('rf-distactual').value = r.distActual;
-    document.getElementById('rf-dist2lane').value = r.dist2Lane;
-    document.getElementById('rf-workqty').value = r.workQty;
-    document.getElementById('rf-asphalt').value = r.asphalt;
-    document.getElementById('rf-concrete').value = r.concrete;
-  } else {
-    ['rf-routeno','rf-controlno','rf-section','rf-ranges'].forEach(fid=>document.getElementById(fid).value='');
-    ['rf-distactual','rf-dist2lane','rf-workqty','rf-asphalt','rf-concrete'].forEach(fid=>document.getElementById(fid).value='0');
-  }
-  document.getElementById('route-form-title').textContent = r ? 'แก้ไขสายทางควบคุม' : 'เพิ่มสายทางควบคุม';
-  document.getElementById('route-form-subtitle').textContent = r ? 'แก้ไขข้อมูลสายทางที่หมวดทางหลวงเชิงเนินควบคุมดูแล' : 'กรอกข้อมูลสายทางที่หมวดทางหลวงเชิงเนินควบคุมดูแล';
-  document.getElementById('route-form-delete-btn').classList.toggle('hidden', !r);
-  document.getElementById('route-form-overlay').classList.remove('hidden');
-}
-function closeRouteForm(){
-  document.getElementById('route-form-overlay').classList.add('hidden');
-}
-function deleteRouteFromForm(){
-  const id = Number(document.getElementById('rf-id').value);
-  if(!id) return;
-  deleteRoute(id);
-  closeRouteForm();
-}
-/* แปลงข้อความช่วง กม. ("0+000-14+041" หรือหลายช่วงคั่นด้วยจุลภาค) เป็น array ของ [เริ่ม, สิ้นสุด] แบบทศนิยม */
-function parseRangesInput(str){
-  const parts = String(str||'').split(',').map(s=>s.trim()).filter(Boolean);
-  const ranges = [];
-  const toDec = s=>{
-    const mm = s.match(/(\d+)\+(\d{1,3})/);
-    if(mm) return parseInt(mm[1],10)+parseInt(mm[2].padEnd(3,'0').slice(0,3),10)/1000;
-    const f = parseFloat(s);
-    return isNaN(f) ? null : f;
-  };
-  parts.forEach(p=>{
-    const m = p.match(/^(.+?)\s*-\s*(.+)$/);
-    if(m){
-      const s = toDec(m[1].trim()), e = toDec(m[2].trim());
-      if(s!==null && e!==null) ranges.push([s,e]);
-    }
-  });
-  return ranges;
-}
-async function saveRoute(){
-  if(!isAdmin()) return;
-  const routeNo = document.getElementById('rf-routeno').value.trim();
-  const section = document.getElementById('rf-section').value.trim();
-  if(!routeNo || !section){ alert('กรุณาระบุทางหลวงหมายเลขและชื่อตอน'); return; }
-  const ranges = parseRangesInput(document.getElementById('rf-ranges').value);
-  if(!ranges.length){ alert('กรุณาระบุช่วง กม. ที่ควบคุมให้ถูกต้อง เช่น 0+000-14+041'); return; }
-  const id = document.getElementById('rf-id').value;
-  const dupe = controlledRoutes.find(r=>r.routeNo===routeNo && String(r.id)!==id);
-  if(dupe && !confirm(`ทางหลวงหมายเลข ${routeNo} มีอยู่ในฐานข้อมูลแล้ว (${dupe.section}) ต้องการบันทึกซ้ำหรือไม่?`)) return;
-  const data = {
-    routeNo,
-    controlNo: document.getElementById('rf-controlno').value.trim(),
-    section, ranges,
-    distActual: parseFloat(document.getElementById('rf-distactual').value)||0,
-    dist2Lane: parseFloat(document.getElementById('rf-dist2lane').value)||0,
-    asphalt: parseFloat(document.getElementById('rf-asphalt').value)||0,
-    concrete: parseFloat(document.getElementById('rf-concrete').value)||0,
-    workQty: parseFloat(document.getElementById('rf-workqty').value)||0,
-  };
-  const routeSaveBtn = document.getElementById('route-form-save-btn');
-  const routeCancelBtn = document.getElementById('route-form-cancel-btn');
-  const routeSaveBtnOrigText = routeSaveBtn ? routeSaveBtn.textContent : '';
-  if(routeSaveBtn){ routeSaveBtn.disabled = true; routeSaveBtn.textContent = 'กำลังบันทึก...'; }
-  if(routeCancelBtn) routeCancelBtn.disabled = true;
-  try{
-    if(id){
-      const r = controlledRoutes.find(x=>x.id===Number(id));
-      if(r){
-        Object.assign(r, data);
-        await apiPost('update', 'controlled_routes', routeToApi(r));
-      }
-    } else {
-      const r = {id: __routesNextId++, ...data};
-      const saved = await apiPost('add', 'controlled_routes', routeToApi(r));
-      controlledRoutes.push(routeFromApi(saved));
-    }
-  }catch(err){
-    alert('บันทึกสายทางควบคุมไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-    if(routeSaveBtn){ routeSaveBtn.disabled = false; routeSaveBtn.textContent = routeSaveBtnOrigText; }
-    if(routeCancelBtn) routeCancelBtn.disabled = false;
-    return;
-  }
-  if(routeSaveBtn){ routeSaveBtn.disabled = false; routeSaveBtn.textContent = routeSaveBtnOrigText; }
-  if(routeCancelBtn) routeCancelBtn.disabled = false;
-  closeRouteForm();
-  renderAll();
-}
-async function deleteRoute(id){
-  if(!isAdmin()) return;
-  const r = controlledRoutes.find(x=>x.id===id); if(!r) return;
-  if(!confirm(`ยืนยันลบสายทาง ทล.${r.routeNo} (${r.section}) ออกจากฐานข้อมูลควบคุม?\nข้อมูลที่เคยบันทึกไว้ในโมดูลอื่นจะไม่ถูกลบ แต่จะไม่สามารถเลือกสายทางนี้ในฟอร์มใหม่ได้อีก`)) return;
-  const routeDeleteBtn = document.getElementById('route-form-delete-btn');
-  const routeSaveBtn2 = document.getElementById('route-form-save-btn');
-  const routeDeleteBtnOrigText = routeDeleteBtn ? routeDeleteBtn.textContent : '';
-  if(routeDeleteBtn){ routeDeleteBtn.disabled = true; routeDeleteBtn.textContent = 'กำลังบันทึก...'; }
-  if(routeSaveBtn2) routeSaveBtn2.disabled = true;
-  try{
-    await apiPost('delete', 'controlled_routes', null, id);
-  }catch(err){
-    alert('ลบสายทางควบคุมในฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-    if(routeDeleteBtn){ routeDeleteBtn.disabled = false; routeDeleteBtn.textContent = routeDeleteBtnOrigText; }
-    if(routeSaveBtn2) routeSaveBtn2.disabled = false;
-    return;
-  }
-  if(routeDeleteBtn){ routeDeleteBtn.disabled = false; routeDeleteBtn.textContent = routeDeleteBtnOrigText; }
-  if(routeSaveBtn2) routeSaveBtn2.disabled = false;
-  const idx = controlledRoutes.findIndex(x=>x.id===id);
-  if(idx>=0) controlledRoutes.splice(idx,1);
-  renderAll();
-}
-
 /* ============================================================
    LOGIN (สอดคล้องกับระบบรองที่ 1)
    ============================================================ */
@@ -3228,36 +2906,29 @@ function requireAdmin(){
    SECTION SWITCHING
    ============================================================ */
 /* แท็บใหญ่ (data-sec) = view = id ของ panel (panel-<view>) : routine, routine2, unitcost, encroach, emergency, contracts
-   หน้าตั้งค่า (crews, refdata, routes) อยู่ใต้แท็บใบสั่งการรายวัน เปิดจากปุ่ม "ตั้งค่า"
+   ชุดปฏิบัติงานจัดที่งานสารบรรณ > บุคลากร ; ทางหลวงควบคุมอ่านจากฐานข้อมูลกลาง (ไม่มีหน้าตั้งค่าที่นี่แล้ว)
    แผนงาน-ผลงาน มี 2 มุมมอง: ทั้งปี / รายเดือน (เดิมคือหน้า "สรุปรายเดือน" = view 'rollup') */
-const MAINT_VIEWS = ['routine','routine2','crews','refdata','routes'];
-const SETTINGS_VIEWS = ['crews','refdata','routes'];
-let __lastSettingsView = 'crews';
+const MAINT_VIEWS = ['routine','routine2'];
 let __planMode = 'year';
 try{ if(sessionStorage.getItem('cn_plan_mode')==='month') __planMode = 'month'; }catch(e){}
 function showView(view){
-  if(view==='settings') view = __lastSettingsView;
+
   if(view==='rollup'){ __planMode = 'month'; view = 'routine2'; }
   const isMaint = MAINT_VIEWS.includes(view);
-  const inSettings = SETTINGS_VIEWS.includes(view);
-  if(inSettings) __lastSettingsView = view;
+
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   document.getElementById('panel-'+view)?.classList.add('active');
-  document.querySelectorAll('.sec-tab').forEach(x=>x.classList.toggle('active', x.dataset.sec===(inSettings?'routine':view)));
+  document.querySelectorAll('.sec-tab').forEach(x=>x.classList.toggle('active', x.dataset.sec===view));
   document.getElementById('maint-nav')?.classList.toggle('hidden', !isMaint);
   const NAV_LABEL = {routine:'ใบสั่งการรายวัน', routine2:'แผนงาน-ผลงาน'};
-  const lbl = document.getElementById('nav-menu-label'); if(lbl) lbl.textContent = inSettings ? 'ตั้งค่า' : (NAV_LABEL[view] || '');
-  document.getElementById('nav-back-btn')?.classList.toggle('hidden', !inSettings);
-  document.getElementById('set-tabs')?.classList.toggle('hidden', !inSettings);
-  document.querySelectorAll('#set-tabs .set-tab').forEach(x=>x.classList.toggle('active', x.dataset.view===view));
+  const lbl = document.getElementById('nav-menu-label'); if(lbl) lbl.textContent = NAV_LABEL[view] || '';
   document.getElementById('nav-routine')?.classList.toggle('hidden', view!=='routine');
   document.getElementById('nav-add-btn')?.classList.toggle('hidden', view!=='routine');
-  document.getElementById('nav-act-crews')?.classList.toggle('hidden', view!=='crews');
   const showFilter = (view==='routine2' || view==='unitcost');
   document.getElementById('g-filter')?.classList.toggle('hidden', !showFilter);
   document.getElementById('dw-week')?.classList.toggle('hidden', view!=='routine');
   if(view!=='routine') document.getElementById('dw-day-overlay')?.classList.add('hidden');
-  const strip = document.getElementById('mn-strip'); if(strip){ strip.classList.toggle('hidden', !(showFilter || inSettings || view==='routine')); strip.classList.toggle('force-show', view==='unitcost'); }
+  const strip = document.getElementById('mn-strip'); if(strip){ strip.classList.toggle('hidden', !(showFilter || view==='routine')); strip.classList.toggle('force-show', view==='unitcost'); }
   paintPlanMode(view);
   if(view==='unitcost'){ const gfy=+(document.getElementById('g-fy')||{}).value; if(gfy && !__dwFyLoaded[gfy]) loadDailyWorkOrdersForFy([gfy]).then(renderUnitCostReport); else renderUnitCostReport(); }
   try{ sessionStorage.setItem('cn_statistics_view', view); }catch(e){}
@@ -3285,9 +2956,6 @@ function setPlanMode(mode){
 }
 document.querySelectorAll('.sec-tab').forEach(t=>{
   t.addEventListener('click', ()=> showView(t.dataset.sec));
-});
-document.querySelectorAll('#set-tabs .set-tab').forEach(t=>{
-  t.addEventListener('click', ()=> showView(t.dataset.view));
 });
 /* ตัวกรองปี/เดือนชุดเดียว — คุมตัวกรองเดิมที่ซ่อนอยู่ (dw-log-fy/month, rollup-fy/month, bmm-fy) เพื่อไม่ต้องแก้ตรรกะเดิม */
 function syncGlobalFilterToHidden(){
@@ -4432,7 +4100,6 @@ function bmmAggregateToMain(subRows){
 }
 function renderRoutine(){
   renderRoutineKpiBand();
-  renderCrewList();
   populateFySelects();
   renderBmmTable();
   renderDailyLog();
@@ -4813,8 +4480,6 @@ async function loadFieldCrewsFromApi(){
     alert('โหลดข้อมูลชุดปฏิบัติงานจากฐานข้อมูลกลางไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าใหม่');
   }
 }
-let __crewNextId = 3;
-let __crewDraft = null; /* {id: number|null, name, leader, members:[]} — working copy edited inside the modal */
 function crewAllMembers(crew){ return crew ? [crew.leader, ...crew.members] : []; }
 
 /* ผู้ที่เกษียณ/ลาออกแล้ว (สถานะในระบบที่ 1 ไม่ใช่ 'ok' และพ้นวันสุดท้ายที่ปฏิบัติงานแล้ว) — ไม่แสดงในชุดทำงาน
@@ -4842,14 +4507,8 @@ function pruneGoneFromCrews(){
   });
 }
 
-/* หา "ชุด" ที่ชื่อนี้สังกัดอยู่แล้ว (หัวหน้าหรือสมาชิก) โดยไม่นับ excludeCrewId — บังคับกติกา "1 รายชื่อ อยู่ได้เพียง 1 ชุด" */
-function findPersonCrew(name, excludeCrewId){
-  if(!name) return null;
-  return fieldCrews.find(c => c.id!==excludeCrewId && (c.leader===name || c.members.includes(name))) || null;
-}
-
 /* งานบำรุงปกติ (A): แถบ KPI "วันนี้" — คำนวณจากข้อมูลที่โหลดอยู่แล้วในหน่วยความจำเท่านั้น ไม่ query เพิ่ม
-   __todaysCrewStatus ถูกเก็บไว้เป็น cache ให้ renderCrewList() อ่านต่อ ไม่ต้องคำนวณ "ใครทำงานวันนี้" ซ้ำสองที่ */
+   (แถบนี้ไม่มีในหน้าปัจจุบัน ฟังก์ชันจะจบทันที) */
 let __todaysCrewStatus = {};
 function renderRoutineKpiBand(){
   const el = document.getElementById('routine-kpi-band');
@@ -4903,227 +4562,6 @@ function renderRoutineKpiBand(){
       <div class="kpi-sub">${pct==null?'ยังไม่มีแผนงบประมาณของปีนี้':fmtNum(ytdActual,0)+' จาก '+fmtNum(planTotal,0)+' บาท'}</div>
     </div>`;
 }
-function renderCrewList(){
-  const el = document.getElementById('crew-list');
-  if(!el) return;
-  if(!fieldCrews.length){
-    el.innerHTML = '<div class="crew-empty">ยังไม่มีชุดทำงาน — กดปุ่ม "+ เพิ่มชุดทำงาน" เพื่อเริ่มต้น</div>';
-    return;
-  }
-  const cards = fieldCrews.map(c=>{
-    const total = c.members.length + (c.leader ? 1 : 0);
-    const status = __todaysCrewStatus[c.id] || {working:false, jobLine:''};
-    const initials = crewAllMembers(c).filter(Boolean).map(n=>n.trim().charAt(0));
-    return `
-    <button type="button" class="crew-card" onclick="openCrewModal(${c.id})">
-      <span class="crew-status-pill ${status.working?'working':'idle'}">${status.working?'● กำลังปฏิบัติงาน':'○ ว่างวันนี้'}</span>
-      <div class="crew-card-name" style="margin-top:9px;">${esc(c.name)}</div>
-      <div class="crew-card-footer">
-        <span class="crew-leader-compact"><span class="crew-leader-tag">หน.</span>${esc(c.leader||'—')}</span>
-        <span class="crew-count-badge">${total} คน</span>
-      </div>
-      <div class="crew-avatar-stack">${initials.map(i=>`<div class="crew-avatar">${esc(i)}</div>`).join('')}</div>
-      <div class="crew-job-line ${status.working?'':'idle'}">${status.working ? status.jobLine : 'ไม่ได้ลงพื้นที่วันนี้'}</div>
-    </button>`;
-  }).join('');
-  el.innerHTML = `<div class="crew-list-grid">${cards}</div>`;
-}
-/* พิมพ์ค้นหาหัวหน้าชุด — เลือกจากรายชื่อ (ระบบรองที่ 1) พร้อมบอกว่าใครสังกัดชุดอื่นอยู่แล้ว */
-function renderCrewLeaderSuggest(){
-  if(!__crewDraft) return;
-  __updateCrewModalCount();
-  const box = document.getElementById('crew-modal-leader-suggest');
-  const q = (document.getElementById('crew-modal-leader').value||'').trim().toLowerCase();
-  const names = activeStaffNamesX();
-  const matches = names.filter(n=> !q || n.toLowerCase().includes(q)).slice(0,30);
-  if(!matches.length){
-    box.innerHTML = `<div style="padding:9px 12px;color:var(--ink-400);font-size:13px;">ไม่พบชื่อที่ตรงกับคำค้น</div>`;
-  } else {
-    box.innerHTML = matches.map(n=>{
-      const other = findPersonCrew(n, __crewDraft.id);
-      const tag = other ? ` <span style="color:var(--ink-400);font-size:11px;">(อยู่ชุด ${esc(other.name)} แล้ว)</span>` : '';
-      return `<div style="padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--paper-100);" onmousedown="selectCrewLeader('${jsArg(n)}')">${esc(n)}${tag}</div>`;
-    }).join('');
-  }
-  box.classList.remove('hidden');
-}
-function hideCrewLeaderSuggest(){ document.getElementById('crew-modal-leader-suggest').classList.add('hidden'); }
-function __updateCrewModalCount(){
-  if(!__crewDraft) return;
-  const countEl = document.getElementById('crew-modal-member-count');
-  if(!countEl) return;
-  const leaderVal = (document.getElementById('crew-modal-leader').value||'').trim();
-  countEl.textContent = `${__crewDraft.members.length + (leaderVal ? 1 : 0)} คน`;
-}
-function selectCrewLeader(name){
-  document.getElementById('crew-modal-leader').value = name;
-  hideCrewLeaderSuggest();
-}
-/* พิมพ์ค้นหาสมาชิกที่จะเพิ่ม — คลิกชื่อในรายการเพื่อเพิ่มเข้าชุดทันที */
-function renderCrewMemberSuggest(){
-  if(!__crewDraft) return;
-  const box = document.getElementById('crew-modal-member-suggest');
-  const q = (document.getElementById('crew-modal-add-member').value||'').trim().toLowerCase();
-  const names = activeStaffNamesX();
-  const matches = names.filter(n=> !__crewDraft.members.includes(n) && n!==__crewDraft.leader && (!q || n.toLowerCase().includes(q))).slice(0,30);
-  if(!matches.length){
-    box.innerHTML = `<div style="padding:9px 12px;color:var(--ink-400);font-size:13px;">ไม่พบชื่อที่ตรงกับคำค้น หรือเพิ่มไว้แล้วทุกคน</div>`;
-  } else {
-    box.innerHTML = matches.map(n=>{
-      const other = findPersonCrew(n, __crewDraft.id);
-      const tag = other ? ` <span style="color:var(--ink-400);font-size:11px;">(อยู่ชุด ${esc(other.name)} แล้ว)</span>` : '';
-      return `<div style="padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--paper-100);" onmousedown="selectDraftMember('${jsArg(n)}')">${esc(n)}${tag}</div>`;
-    }).join('');
-  }
-  box.classList.remove('hidden');
-}
-function hideCrewMemberSuggest(){ document.getElementById('crew-modal-member-suggest').classList.add('hidden'); }
-function selectDraftMember(name){
-  document.getElementById('crew-modal-add-member').value = name;
-  addDraftMember();
-  hideCrewMemberSuggest();
-}
-function __hideCrewModalError(){
-  const el = document.getElementById('crew-modal-error');
-  el.classList.add('hidden'); el.textContent = '';
-}
-function __showCrewModalError(msg){
-  const el = document.getElementById('crew-modal-error');
-  el.textContent = msg; el.classList.remove('hidden');
-}
-function renderCrewModalMembers(){
-  const el = document.getElementById('crew-modal-members');
-  if(!el || !__crewDraft) return;
-  const editable = isAdmin();
-  el.innerHTML = __crewDraft.members.map((m,i)=>`<span class="crew-member-chip">${esc(m)}${editable?` <button type="button" onclick="removeDraftMember(${i})">✕</button>`:''}</span>`).join('')
-    || '<span style="color:var(--ink-400);font-size:12px;">ยังไม่มีสมาชิก</span>';
-  const countEl = document.getElementById('crew-modal-member-count');
-  if(countEl){
-    const leaderVal = (document.getElementById('crew-modal-leader').value||'').trim();
-    countEl.textContent = `${__crewDraft.members.length + (leaderVal ? 1 : 0)} คน`;
-  }
-}
-function openCrewModal(id){
-  pruneGoneFromCrews();
-  const editable = isAdmin();
-  if(id==null){
-    __crewDraft = {id:null, name:'', leader:'', members:[]};
-    document.getElementById('crew-modal-title').textContent = '+ เพิ่มชุดทำงานใหม่';
-    document.getElementById('crew-modal-subtitle').textContent = 'กรอกชื่อชุด หัวหน้าชุด และสมาชิก';
-    document.getElementById('crew-modal-delete-btn').classList.add('hidden');
-  } else {
-    const c = fieldCrews.find(x=>x.id===id); if(!c) return;
-    __crewDraft = {id:c.id, name:c.name, leader:c.leader, members:[...c.members]};
-    document.getElementById('crew-modal-title').textContent = `แก้ไขชุดทำงาน: ${c.name}`;
-    document.getElementById('crew-modal-subtitle').textContent = 'แก้ไขชื่อ หัวหน้าชุด และสมาชิกของชุดนี้';
-    document.getElementById('crew-modal-delete-btn').classList.toggle('hidden', !editable);
-  }
-  document.getElementById('crew-modal-name').value = __crewDraft.name;
-  document.getElementById('crew-modal-leader').value = __crewDraft.leader;
-  document.getElementById('crew-modal-add-member').value = '';
-  ['crew-modal-name','crew-modal-leader','crew-modal-add-member'].forEach(fid=>{ document.getElementById(fid).disabled = !editable; });
-  document.querySelector('#crew-modal-overlay button[onclick="addDraftMember()"]').style.display = editable ? '' : 'none';
-  document.querySelector('#crew-modal-overlay button[onclick="saveCrewModal()"]').style.display = editable ? '' : 'none';
-  __hideCrewModalError();
-  hideCrewLeaderSuggest();
-  hideCrewMemberSuggest();
-  renderCrewModalMembers();
-  document.getElementById('crew-modal-overlay').classList.remove('hidden');
-}
-function closeCrewModal(){
-  document.getElementById('crew-modal-overlay').classList.add('hidden');
-  __crewDraft = null;
-}
-function addDraftMember(){
-  if(!__crewDraft || !isAdmin()) return;
-  const input = document.getElementById('crew-modal-add-member');
-  const name = input.value.trim();
-  if(!name) return;
-  if(name===__crewDraft.leader || __crewDraft.members.includes(name)){
-    __showCrewModalError(`"${name}" อยู่ในชุดนี้แล้ว`); return;
-  }
-  const other = findPersonCrew(name, __crewDraft.id);
-  if(other){
-    __showCrewModalError(`"${name}" สังกัดอยู่ในชุด "${other.name}" อยู่แล้ว — 1 รายชื่อ อยู่ได้เพียง 1 ชุด`);
-    return;
-  }
-  __hideCrewModalError();
-  __crewDraft.members.push(name);
-  input.value = '';
-  renderCrewModalMembers();
-}
-function removeDraftMember(idx){
-  if(!__crewDraft || !isAdmin()) return;
-  __crewDraft.members.splice(idx,1);
-  renderCrewModalMembers();
-}
-async function saveCrewModal(){
-  if(!__crewDraft || !isAdmin()) return;
-  const name = document.getElementById('crew-modal-name').value.trim();
-  if(!name){ __showCrewModalError('กรุณากรอกชื่อชุดทำงาน'); return; }
-  const leader = document.getElementById('crew-modal-leader').value.trim();
-  if(leader){
-    if(__crewDraft.members.includes(leader)){
-      __showCrewModalError(`"${leader}" อยู่ในรายชื่อสมาชิกของชุดนี้แล้ว ไม่สามารถเป็นหัวหน้าชุดซ้ำได้`); return;
-    }
-    const other = findPersonCrew(leader, __crewDraft.id);
-    if(other){
-      __showCrewModalError(`"${leader}" สังกัดอยู่ในชุด "${other.name}" อยู่แล้ว — 1 รายชื่อ อยู่ได้เพียง 1 ชุด`);
-      return;
-    }
-  }
-  __hideCrewModalError();
-  const crewSaveBtn = document.getElementById('crew-modal-save-btn');
-  const crewCancelBtn = document.getElementById('crew-modal-cancel-btn');
-  const crewSaveBtnOrigText = crewSaveBtn ? crewSaveBtn.textContent : '';
-  if(crewSaveBtn){ crewSaveBtn.disabled = true; crewSaveBtn.textContent = 'กำลังบันทึก...'; }
-  if(crewCancelBtn) crewCancelBtn.disabled = true;
-  try{
-    if(__crewDraft.id==null){
-      const saved = await apiPost('add', 'field_crews', crewToApi({name, leader, members:[...__crewDraft.members]}));
-      fieldCrews.push(crewFromApi(saved));
-    } else {
-      const c = fieldCrews.find(x=>x.id===__crewDraft.id);
-      if(c){
-        c.name = name; c.leader = leader; c.members = [...__crewDraft.members];
-        await apiPost('update', 'field_crews', crewToApi(c));
-      }
-    }
-  }catch(err){
-    alert('บันทึกชุดปฏิบัติงานไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-    if(crewSaveBtn){ crewSaveBtn.disabled = false; crewSaveBtn.textContent = crewSaveBtnOrigText; }
-    if(crewCancelBtn) crewCancelBtn.disabled = false;
-    return;
-  }
-  if(crewSaveBtn){ crewSaveBtn.disabled = false; crewSaveBtn.textContent = crewSaveBtnOrigText; }
-  if(crewCancelBtn) crewCancelBtn.disabled = false;
-  closeCrewModal();
-  renderAll();
-}
-async function deleteCrewFromModal(){
-  if(!__crewDraft || __crewDraft.id==null || !isAdmin()) return;
-  if(!confirm('ต้องการลบชุดทำงานนี้หรือไม่?')) return;
-  const crewDeleteBtn = document.getElementById('crew-modal-delete-btn');
-  const crewSaveBtn2 = document.getElementById('crew-modal-save-btn');
-  const crewDeleteBtnOrigText = crewDeleteBtn ? crewDeleteBtn.textContent : '';
-  if(crewDeleteBtn){ crewDeleteBtn.disabled = true; crewDeleteBtn.textContent = 'กำลังบันทึก...'; }
-  if(crewSaveBtn2) crewSaveBtn2.disabled = true;
-  try{
-    await apiPost('delete', 'field_crews', null, __crewDraft.id);
-  }catch(err){
-    alert('ลบชุดปฏิบัติงานในฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-    if(crewDeleteBtn){ crewDeleteBtn.disabled = false; crewDeleteBtn.textContent = crewDeleteBtnOrigText; }
-    if(crewSaveBtn2) crewSaveBtn2.disabled = false;
-    return;
-  }
-  if(crewDeleteBtn){ crewDeleteBtn.disabled = false; crewDeleteBtn.textContent = crewDeleteBtnOrigText; }
-  if(crewSaveBtn2) crewSaveBtn2.disabled = false;
-  const i = fieldCrews.findIndex(x=>x.id===__crewDraft.id);
-  if(i>-1) fieldCrews.splice(i,1);
-  closeCrewModal();
-  renderAll();
-}
-
 /* ============================================================
    อ่านข้อมูลข้ามระบบ — เครื่องจักร/รถ + ทะเบียนพัสดุ (ระบบรองที่ 3)
    และข้อมูลการลา (ระบบรองที่ 1) — เพื่อใช้ในใบสั่งการรายวันเท่านั้น จุดแก้ไขข้อมูลจริงยังอยู่ที่ระบบต้นทาง
@@ -5506,6 +4944,7 @@ function renderDwStaffChips(){
 /* เพิ่มแรงงานทั้งชุด: กันชื่อซ้ำด้วย dwStaffIncludes (ตัดช่องว่างส่วนเกิน) และดึงเครื่องจักรที่มีชื่อคนนั้นเป็น "ผู้รับผิดชอบ" ขึ้นมาในรายการเครื่องจักรให้อัตโนมัติ
    (ผู้ใช้ยังต้องตรวจสอบว่าวันนั้นเบิกจริงหรือไม่ — ไม่เบิกจริงให้กดลบแถวทิ้ง เบิกจริงให้กรอกลิตรน้ำมันที่เบิก) */
 function bulkAddCrew(){
+  pruneGoneFromCrews();
   const sel = document.getElementById('dw-crew-bulk');
   /* เทียบรหัสชุดแบบข้อความ — รหัสจากฐานข้อมูลอาจเป็นตัวอักษร (เดิมแปลงเป็นตัวเลขด้วย + ทำให้หาไม่เจอแล้วไม่เพิ่มใครเลยแบบเงียบ ๆ) */
   const crew = sel.value ? fieldCrews.find(c=>String(c.id)===String(sel.value)) : null;
@@ -5695,6 +5134,7 @@ function selectDwPart(idx, code){
 }
 function populateDwCrewVehicle(){
   const bulkSel = document.getElementById('dw-crew-bulk');
+  pruneGoneFromCrews();
   if(bulkSel) bulkSel.innerHTML = '<option value="">+ เพิ่มทั้งชุด…</option>' + fieldCrews.map(c=>`<option value="${c.id}">${esc(c.name)} (หัวหน้าชุด ${esc(c.leader)})</option>`).join('');
 }
 /* ============================================================
@@ -8143,7 +7583,7 @@ document.getElementById('em-search').addEventListener('input', ()=>renderEm());
    ============================================================ */
 function renderAll(){
   populateLogin();
-  renderRoutes();
+  populateRouteSelects();
   renderEnc(); renderRoutine(); renderEm();
   renderContracts();
   renderJobCodeRef();
@@ -8171,7 +7611,7 @@ renderAll();
 try{
   let last = sessionStorage.getItem('cn_statistics_view');
   if(last==='rollup'){ __planMode = 'month'; last = 'routine2'; }   /* ค่าที่จำไว้จากหน้าเดิม */
-  const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${SETTINGS_VIEWS.includes(last)?'routine':last}"]`);
+  const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${last}"]`);
   if(t && t.style.display!=='none' && !t.classList.contains('fbl-tab-off')) showView(last);
 }catch(e){}
 (async function __initApiData(){
@@ -8194,14 +7634,6 @@ try{
     loadLedgerLocksFromApi(),
     loadOrderDayChecksFromApi()
   ]);
-  // เลข id ที่ backend สร้างให้ controlled_routes/field_crews เป็น timestamp (เช่น RTE-...) ไม่ใช่ตัวเลขล้วน
-  // แต่โค้ดเดิมยังมีบางจุด (rf-id ในฟอร์ม, การเทียบ id) ที่คาดว่า __routesNextId/__crewNextId เป็นตัวเลขถัดไปสำหรับ
-  // "รายการที่ยังไม่เคยส่ง backend" เท่านั้น (กรณี id เป็น undefined ตอนสร้างใหม่) — ตั้งค่าเริ่มต้นให้สูงกว่า id ตัวเลข
-  // ที่มีอยู่จริงเสมอ กันชนกัน
-  const numericRouteIds = controlledRoutes.map(r=>Number(r.id)).filter(n=>!isNaN(n));
-  __routesNextId = numericRouteIds.length ? Math.max(...numericRouteIds)+1 : 1;
-  const numericCrewIds = fieldCrews.map(c=>Number(c.id)).filter(n=>!isNaN(n));
-  __crewNextId = numericCrewIds.length ? Math.max(...numericCrewIds)+1 : 1;
   dwDataReady = true;
   renderAll();
 })();

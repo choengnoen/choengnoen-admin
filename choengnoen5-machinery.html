@@ -8492,7 +8492,7 @@ function validateRouteKm(routeSelId, kmInputId, msgId){
   }
   const route = findRoute(routeNo);
   if(!route){
-    msg.innerHTML = `<span class="hazard-soft" style="font-size:12px;">⚠ ลงข้อมูลผิดพลาด: ไม่พบหมายเลขสายทาง "${esc(routeNo)}" ในฐานข้อมูลสายทางที่หมวดควบคุม (ดูรายการที่ระบบรองที่ 2 หัวข้อ "ทางหลวงควบคุม")</span>`;
+    msg.innerHTML = `<span class="hazard-soft" style="font-size:12px;">⚠ ลงข้อมูลผิดพลาด: ไม่พบหมายเลขสายทาง "${esc(routeNo)}" ในฐานข้อมูลสายทางที่หมวดควบคุม (ตรวจรายการสายทางที่ฐานข้อมูลกลาง)</span>`;
     return;
   }
   const kms = extractAllKm(kmInput.value);
