@@ -90,7 +90,7 @@
   const PAGE_TABS = {
     main: [['overview', 'ภาพรวม'], ['alerts', 'แจ้งเตือน'], ['inspect', 'ตรวจงานประจำสัปดาห์'], ['trash', 'ถังขยะ'], ['backup', 'สำรองข้อมูล'], ['users', 'ตั้งค่า']],
     s1: [['complaints', 'คำร้องทุกข์'], ['staff', 'บุคลากร'], ['leave-request', 'การลา'], ['leave-registry', 'ทะเบียนคุมลา']],
-    s2: [['routine', 'งานบำรุงปกติ'], ['encroach', 'งานรุกล้ำ'], ['emergency', 'เหตุฉุกเฉิน'], ['contracts', 'สัญญา']],
+    s2: [['routine', 'ใบสั่งการรายวัน'], ['routine2', 'แผนงาน-ผลงาน'], ['encroach', 'งานรุกล้ำ'], ['emergency', 'เหตุฉุกเฉิน'], ['contracts', 'สัญญา']],
     s3: [['master', 'ทะเบียนพัสดุ'], ['inbound', 'ใบเบิกรับเข้า'], ['report', 'พ.1-02 วัสดุ'], ['reportfuel', 'พ.1-03 น้ำมัน']],
     s4: [['labor', 'บัญชีแรงงาน'], ['ot', 'งานนอกเวลาราชการ'], ['utility', 'ทะเบียนคุมสาธารณูปโภค']],
     s5: [['vehicles', 'ทะเบียนเครื่องจักร'], ['vehday', 'ใช้รถรายวัน'], ['mileage', 'ลงเลขไมล์'], ['machinery', 'EC 1-W']]
@@ -141,7 +141,7 @@
   // สิทธิ์ตั้งต้นของแต่ละบทบาท (เจ้าของระบบปรับรายคนได้ภายหลังในหน้า "ผู้ใช้งานและสิทธิ์")
   function presetPerm(role, sections) {
     const own = Array.isArray(sections) ? sections : [];
-    const p = { main: false, s1: 'view', s2: 'view', s3: 'view', s4: 'view', s5: 'view', delete: false, restore: false, purge: false, viewLog: false, unlockLedger: false, export: false, hideTabs: [], tabView: [] };
+    const p = { main: false, s1: 'view', s2: 'view', s3: 'view', s4: 'view', s5: 'view', delete: false, restore: false, purge: false, viewLog: false, unlockLedger: false, export: false, hideTabs: [], tabView: [], s2plan: true };
     if (role === 'owner') {
       Object.assign(p, { main: true, s1: 'edit', s2: 'edit', s3: 'edit', s4: 'edit', s5: 'edit', delete: true, restore: true, purge: true, viewLog: true, unlockLedger: true, export: true });
     } else if (role === 'chief' || role === 'assistant') { // หมวด = สิทธิ์เท่าผู้ช่วยหมวด
@@ -172,6 +172,13 @@
       const mv = function (list) { return (Array.isArray(list) ? list : []).map(function (t) { return /^s3:(machinery|vehreq|vehicles)$/.test(t) ? 's5:' + String(t).slice(3) : t; }); };
       p.hideTabs = mv(p.hideTabs); p.tabView = mv(p.tabView);
     }
+    // แท็บ "แผนงาน-ผลงาน" (s2:routine2) แยกจากใบสั่งการรายวัน 4 ธ.ค. 2569: สิทธิ์ที่บันทึกไว้ก่อนหน้า (ไม่มี s2plan)
+    // ซ่อน/ดูอย่างเดียวตามแท็บเดิม (s2:routine) — บันทึกครั้งถัดไปจะมี s2plan แล้วตั้งสองแท็บแยกกันได้
+    if (perm && !perm.s2plan) {
+      const also = function (list) { const a = Array.isArray(list) ? list : []; return a.indexOf('s2:routine') === -1 ? a : a.concat('s2:routine2'); };
+      p.hideTabs = also(p.hideTabs); p.tabView = also(p.tabView);
+    }
+    p.s2plan = true;
     SUB_KEYS.forEach(function (k) { if (['edit', 'view', 'none'].indexOf(p[k]) === -1) p[k] = base[k]; });
     p.main = !!p.main;
     FLAGS.forEach(function (f) { p[f.key] = !!p[f.key]; });

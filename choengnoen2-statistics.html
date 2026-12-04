@@ -966,8 +966,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .bmm-code{font-family:'Kanit',sans-serif;font-size:11.5px;font-weight:600;background:var(--navy-900);color:#fff;border-radius:6px;padding:1px 7px;}
   .bmm-sub{font-size:11px;color:var(--ink-400);margin-top:2px;}
   .bmm-inner-table thead th{text-align:center;}
-  #panel-rollup thead th:nth-child(2),#panel-rollup thead th:nth-child(3){text-align:right;}
-  /* ===== แถบเมนูงานบำรุงปกติ (ปุ่มเลือกหัวข้อปุ่มเดียว) ===== */
+  #plan-month thead th:nth-child(2),#plan-month thead th:nth-child(3){text-align:right;}
+  /* ===== หัวการ์ดของใบสั่งการรายวัน / แผนงาน-ผลงาน ===== */
   /* แถบเครื่องมือเป็นการ์ดเดียว (แบบ 3): ไอคอน+ชื่อหน้า(กดเปลี่ยนหน้าได้) | ค้นหา | ปุ่มไอคอน | ปุ่มบันทึก */
   /* แบบ ค: การ์ดใบเดียว 3 ชั้น = หัว(ชื่อ+คำอธิบาย+ปุ่มหลัก) / ชั้นกลางเทา(ตัวกรอง-แท็บ-แถบสัปดาห์) / เนื้อหา (.section หรือ #dw-day ต่อเนื่องกัน) */
   .maint-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 20px;min-height:72px;box-sizing:border-box;}
@@ -980,28 +980,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .maint-nav.hidden ~ .mn-strip{display:none;}
   #mn-strip.force-show{display:flex !important;}
   /* เนื้อหาต่อจากการ์ดหัว: ไม่มีขอบบน ไม่ซ้ำหัวข้อ */
-  #maint-nav ~ #panel-rollup .section,#maint-nav ~ #panel-routine2 .section,#maint-nav ~ #panel-crews .section,#maint-nav ~ #panel-refdata .section,#maint-nav ~ #panel-routes .section{border-top:0;border-radius:0 0 16px 16px;}
-  #panel-rollup .section-head,#panel-routine2 .section-head,#panel-crews .section-head{display:none;}
+  #maint-nav ~ #panel-routine2 .section,#maint-nav ~ #panel-crews .section,#maint-nav ~ #panel-refdata .section,#maint-nav ~ #panel-routes .section{border-top:0;border-radius:0 0 16px 16px;}
+  #panel-routine2 .section-head,#panel-crews .section-head{display:none;}
   #panel-routine #dw-day{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:18px 20px 12px;}
   #panel-routine #dw-day .dwt-head{margin-top:0;}
   #panel-routine #dw-day .dwt-empty{border-radius:14px;}
-  .maint-nav .menu-btn{border:none;background:none;padding:0;font-size:17px;gap:10px;}
-  .maint-nav .menu-btn:hover{color:var(--orange-600);}
-  .maint-nav .menu-pop{top:calc(100% + 10px);}
   .icb{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;padding:0;}
   .icb:hover{border-color:var(--orange-500);background:var(--paper-50);}
   .nav-routine .search-box{min-width:260px;}
   .maint-nav.hidden{display:none;}
   .maint-nav .g-filter{margin:0;}
   .maint-nav .sp1{flex:1;}
-  .nav-menu{position:relative;}
-  .menu-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-family:'Kanit',sans-serif;font-size:15px;font-weight:600;color:var(--navy-900);cursor:pointer;}
-  .menu-btn:hover{border-color:var(--orange-500);}
-  .menu-pop{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px -14px rgba(7,27,48,.35);padding:6px;min-width:210px;z-index:30;display:none;}
-  .menu-pop.show{display:block;}
-  .menu-pop div{padding:10px 14px;border-radius:8px;font-size:14px;color:var(--ink-600);font-weight:500;cursor:pointer;}
-  .menu-pop div:hover{background:var(--paper-50);}
-  .menu-pop div.on{background:#fdf1de;color:var(--navy-900);font-weight:600;}
+  .mn-title{display:flex;align-items:center;gap:10px;font-family:'Kanit',sans-serif;font-size:17px;font-weight:600;color:var(--navy-900);}
+  .mn-title .hidden{display:none;}
+  .plan-seg{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff;}
+  .plan-seg .sp1{flex:1;}
+  .plan-seg .g-filter{margin:0;}
+  .plan-seg .g-filter.hidden{display:none;}
+  .plan-mh{padding:12px 20px 0;font-weight:600;color:var(--navy-900);}
+  .plan-mh span{font-size:12.5px;font-weight:400;color:var(--ink-400);}
+  #plan-year.hidden,#plan-month.hidden{display:none;}
   .nav-routine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   /* ===== ใบสั่งการรายวัน: แถบสัปดาห์แท่งเดียว + ไทม์ไลน์ ===== */
   .dwt-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 2px 12px;}
@@ -1250,28 +1248,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <div class="content">
       <!-- แท็บใหญ่ 4 กลุ่ม (data-sec = view เริ่มต้นของกลุ่ม) -->
       <div class="sec-tabs no-print" id="sec-tabs">
-        <div class="sec-tab active" data-sec="routine">งานบำรุงปกติ</div>
+        <div class="sec-tab active" data-sec="routine">ใบสั่งการรายวัน</div>
+        <div class="sec-tab" data-sec="routine2">แผนงาน-ผลงาน</div>
         <div class="sec-tab" data-sec="unitcost">ค่างานต่อหน่วยเฉลี่ย</div>
         <div class="sec-tab" data-sec="encroach">งานรุกล้ำ</div>
         <div class="sec-tab" data-sec="emergency">เหตุฉุกเฉิน</div>
         <div class="sec-tab" data-sec="contracts">สัญญา</div>
       </div>
-      <!-- แถบเมนูของกลุ่มงานบำรุงปกติ: ปุ่มเลือกหัวข้อปุ่มเดียว (แทนแท็บย่อยที่ซ้อนอีกชั้น) -->
+      <!-- หัวการ์ดของแท็บใบสั่งการรายวัน / แผนงาน-ผลงาน (และหน้าตั้งค่า) -->
       <div class="maint-nav no-print" id="maint-nav">
-        <div class="nav-menu">
-          <button type="button" class="menu-btn" onclick="toggleNavMenu(event)" title="เปลี่ยนหน้า"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M9 12h6M9 16h6M8 3h8l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg></span><span id="nav-menu-label">ใบสั่งการรายวัน</span> ▾</button>
-          <div class="menu-pop" id="nav-menu-pop">
-            <div data-view="routine" class="on">1 · ใบสั่งการรายวัน</div>
-            <div data-view="rollup">2 · สรุปรายเดือน</div>
-            <div data-view="routine2">3 · แผน - ผลงาน</div>
-            <div data-view="settings">4 · ตั้งค่า</div>
-          </div>
+        <div class="mn-title">
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="nav-back-btn" onclick="showView('routine')">‹ กลับ</button>
+          <span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M9 12h6M9 16h6M8 3h8l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg></span>
+          <span id="nav-menu-label">ใบสั่งการรายวัน</span>
         </div>
         <span class="sp1"></span>
         <!-- ปุ่มหลักของหน้า (แบบ ค: อยู่แถวบนขวา) — ปุ่มของแต่ละหน้าย้ายมารวมที่นี่ แสดงทีละหน้าด้วย showView() -->
         <div class="nav-routine" id="nav-routine">
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
           <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
+          <button type="button" class="btn btn-ghost" id="nav-set-btn" onclick="showView('settings')">ตั้งค่า</button>
         </div>
         <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="dwAddFromHeader()" data-tip="บันทึกใบสั่งการ"></button>
         <button class="btn btn-primary hidden" id="rollup-commit-btn" style="flex:none;white-space:nowrap;" onclick="commitRollupToActual()">ปิดยอดเดือนนี้</button>
@@ -1280,19 +1276,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       </div>
       <!-- ชั้นกลาง (เทาอ่อน): ตัวกรอง/แท็บของหน้านั้น — ใบสั่งการรายวันใช้แถบสัปดาห์ -->
       <div class="mn-strip no-print" id="mn-strip">
-        <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมสรุปรายเดือน/แผน-ผลงาน (ใบสั่งการใช้แถบสัปดาห์แทน) -->
+        <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมแผนงาน-ผลงาน/ค่างานต่อหน่วย (ใบสั่งการใช้แถบกรองสถานะแทน) -->
         <div class="g-filter no-print hidden" id="g-filter">
           <span class="g-filter-label">แสดงข้อมูลของ</span>
           <select id="g-fy" data-fy class="edit-input" onchange="applyGlobalFilter()"></select>
           <select id="g-month" class="edit-input" onchange="applyGlobalFilter()"></select>
-        </div>
-        <div class="g-filter no-print hidden" id="g-kind-wrap">
-          <span class="g-filter-label">มุมมอง</span>
-          <select id="bmm-kind" class="edit-input" onchange="renderBmmTable()">
-            <option value="all">แผน + ผล</option>
-            <option value="plan">เฉพาะแผน</option>
-            <option value="actual">เฉพาะผล</option>
-          </select>
         </div>
         <div class="set-tabs no-print hidden" id="set-tabs">
           <div class="set-tab active" data-view="crews">ชุดปฏิบัติงาน</div>
@@ -1817,37 +1805,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           </div>
       </div>
 
-      <!-- แท็บย่อย 2: สรุปรายเดือน -->
-      <div class="panel" id="panel-rollup">
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
-              สรุปผลงานประจำเดือน
-              <span class="head-desc" id="rollup-ctx"></span>
-            </h2>
-            <div class="toolbar" id="rollup-toolbar" style="flex-wrap:nowrap;overflow-x:auto;">
-              <select id="rollup-fy" class="edit-input" style="display:none;" onchange="renderRollup()"></select>
-              <select id="rollup-month" class="edit-input" style="display:none;" onchange="renderRollup()">
-                <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
-                <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
-                <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
-                <option value="7" selected>ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
-              </select>
-            </div>
-          </div>
-          <div id="rollup-status" class="rollup-status"></div>
-          <div class="table-wrap"><table>
-            <thead><tr><th style="text-align:left;">งาน</th><th>ปริมาณรวม</th><th>รวมงบประมาณ (บาท)</th><th>% ของแผนทั้งปี (สะสม)</th><th style="width:60px;"></th></tr></thead>
-            <tbody id="rollup-body" class="rollup-tbody"></tbody>
-          </table></div>
-          <div class="legend-block" id="rollup-foot-block">
-            <button type="button" class="legend-dot-btn no-print" id="rollup-foot-toggle" onclick="__toggleNote('rollup-foot',this)" aria-expanded="false" title="แสดง/ซ่อนหมายเหตุ">⋮</button>
-            <div class="foot-note" id="rollup-foot" style="display:none;background:transparent;border-top:none;">ตัวเลขในตารางนี้และในแท็บ "3 แผน - ผลงาน" คำนวณสดจากใบสั่งการรายวันอยู่แล้ว ไม่ต้องกดอะไรเพื่อให้เห็นผล เมื่อสิ้นเดือนและตรวจครบแล้วให้กด "ปิดยอดเดือนนี้" เพื่อบันทึกยอดเป็นข้อมูลทางการของเดือนนั้น (ถ้าภายหลังมีการแก้ใบสั่งการ ระบบจะเตือนให้ปิดยอดใหม่)</div>
-          </div>
-        </div>
-
-      </div>
-
       <!-- ============ ค่างานต่อหน่วยเฉลี่ย (คำนวณจากใบสั่งการรายวันจริง ต่างจากสูตรมาตรฐานในแท็บ "ข้อมูลอ้างอิงงาน") ============ -->
       <div class="panel" id="panel-unitcost">
         <div class="section">
@@ -1888,6 +1845,19 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </div>
           </div>
           <div id="bmm-summary" style="font-size:12.5px;color:var(--ink-600);border-bottom:1px solid var(--paper-100);"></div>
+          <div class="plan-seg no-print" id="plan-seg">
+            <button type="button" class="dwr-chip active" data-mode="year" onclick="setPlanMode('year')">ทั้งปี · ตามหมวดงาน</button>
+            <button type="button" class="dwr-chip" data-mode="month" onclick="setPlanMode('month')">รายเดือน</button>
+            <span class="sp1"></span>
+            <div class="g-filter" id="g-kind-wrap">
+              <span class="g-filter-label">มุมมอง</span>
+              <select id="bmm-kind" class="edit-input" onchange="renderBmmTable()">
+                <option value="all">แผน + ผล</option>
+                <option value="plan">เฉพาะแผน</option>
+                <option value="actual">เฉพาะผล</option>
+              </select>
+            </div>
+          </div>
 
           <div id="bmm-form-overlay" class="modal-overlay hidden no-print">
             <div class="modal-box bmm-modal-box">
@@ -1974,10 +1944,32 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </div>
           </div>
 
+          <div id="plan-year">
           <div class="table-wrap table-wrap-sticky" id="bmm-body-wrap" style="background:#fff;"></div>
           <div class="legend-block" id="bmm-foot-block">
             <button type="button" class="legend-dot-btn no-print" id="bmm-foot-toggle" onclick="__toggleNote('bmm-foot',this)" aria-expanded="false" title="แสดง/ซ่อนหมายเหตุ">⋮</button>
             <div class="foot-note" id="bmm-foot" style="display:none;background:transparent;border-top:none;">ผลงาน = ค่าใช้จ่ายจริง (วัสดุ+แรงงาน+เช่า+น้ำมัน+ใช้สอย/จ้างเหมา) ; ราคา/หน่วย = ค่าใช้จ่าย ÷ ปริมาณ<br>แถบสีคือผลงานเทียบงบตามแผนทั้งปี เส้นตั้งสีเข้มคือจุดที่ควรถึงตามเวลาที่ผ่านไปของปีงบ — ผลงานต่ำกว่าเส้นเกิน 10% = ช้ากว่าเวลา, สูงกว่าเกิน 10% = เร็วกว่าเวลา, เกิน 100% = เกินแผน<br>ผลงานรวมยอดเดือนที่ปิดแล้ว และยอดคำนวณสดจากใบสั่งการรายวันของเดือนที่ยังไม่ปิด — กดหมวดเพื่อดูรหัสงานย่อย ตัวเลือก "มุมมอง" มีผลกับตารางรหัสงานย่อยเท่านั้น</div>
+          </div>
+          </div>
+          <!-- มุมมองรายเดือน (เดิมคือหน้า "สรุปรายเดือน") -->
+          <div id="plan-month" class="hidden">
+            <select id="rollup-fy" class="edit-input" style="display:none;" onchange="renderRollup()"></select>
+            <select id="rollup-month" class="edit-input" style="display:none;" onchange="renderRollup()">
+              <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
+              <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
+              <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
+              <option value="7" selected>ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
+            </select>
+            <div class="plan-mh">สรุปผลงานประจำเดือน <span id="rollup-ctx"></span></div>
+            <div id="rollup-status" class="rollup-status"></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th style="text-align:left;">งาน</th><th>ปริมาณรวม</th><th>รวมงบประมาณ (บาท)</th><th>% ของแผนทั้งปี (สะสม)</th><th style="width:60px;"></th></tr></thead>
+              <tbody id="rollup-body" class="rollup-tbody"></tbody>
+            </table></div>
+            <div class="legend-block" id="rollup-foot-block">
+              <button type="button" class="legend-dot-btn no-print" id="rollup-foot-toggle" onclick="__toggleNote('rollup-foot',this)" aria-expanded="false" title="แสดง/ซ่อนหมายเหตุ">⋮</button>
+              <div class="foot-note" id="rollup-foot" style="display:none;background:transparent;border-top:none;">ตัวเลขในตารางนี้และในมุมมอง "ทั้งปี" คำนวณสดจากใบสั่งการรายวันอยู่แล้ว ไม่ต้องกดอะไรเพื่อให้เห็นผล เมื่อสิ้นเดือนและตรวจครบแล้วให้กด "ปิดยอดเดือนนี้" เพื่อบันทึกยอดเป็นข้อมูลทางการของเดือนนั้น (ถ้าภายหลังมีการแก้ใบสั่งการ ระบบจะเตือนให้ปิดยอดใหม่)</div>
+            </div>
           </div>
         </div>
       </div>
@@ -3235,50 +3227,68 @@ function requireAdmin(){
 /* ============================================================
    SECTION SWITCHING
    ============================================================ */
-/* แท็บใหญ่ 4 กลุ่ม (งานบำรุงปกติ/งานรุกล้ำ/เหตุฉุกเฉิน/สัญญา) + แท็บย่อยของงานบำรุงปกติ
-   view = id ของ panel (panel-<view>) : routine, rollup, routine2, crews, refdata, routes, encroach, emergency, contracts */
-const MAINT_VIEWS = ['routine','rollup','routine2','crews','refdata','routes'];
+/* แท็บใหญ่ (data-sec) = view = id ของ panel (panel-<view>) : routine, routine2, unitcost, encroach, emergency, contracts
+   หน้าตั้งค่า (crews, refdata, routes) อยู่ใต้แท็บใบสั่งการรายวัน เปิดจากปุ่ม "ตั้งค่า"
+   แผนงาน-ผลงาน มี 2 มุมมอง: ทั้งปี / รายเดือน (เดิมคือหน้า "สรุปรายเดือน" = view 'rollup') */
+const MAINT_VIEWS = ['routine','routine2','crews','refdata','routes'];
 const SETTINGS_VIEWS = ['crews','refdata','routes'];
-let __lastMaintView = 'routine';
 let __lastSettingsView = 'crews';
+let __planMode = 'year';
+try{ if(sessionStorage.getItem('cn_plan_mode')==='month') __planMode = 'month'; }catch(e){}
 function showView(view){
   if(view==='settings') view = __lastSettingsView;
+  if(view==='rollup'){ __planMode = 'month'; view = 'routine2'; }
   const isMaint = MAINT_VIEWS.includes(view);
-  if(isMaint){ __lastMaintView = view; if(SETTINGS_VIEWS.includes(view)) __lastSettingsView = view; }
+  const inSettings = SETTINGS_VIEWS.includes(view);
+  if(inSettings) __lastSettingsView = view;
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   document.getElementById('panel-'+view)?.classList.add('active');
-  document.querySelectorAll('.sec-tab').forEach(x=>x.classList.toggle('active', x.dataset.sec===(isMaint?'routine':view)));
+  document.querySelectorAll('.sec-tab').forEach(x=>x.classList.toggle('active', x.dataset.sec===(inSettings?'routine':view)));
   document.getElementById('maint-nav')?.classList.toggle('hidden', !isMaint);
-  const inSettings = SETTINGS_VIEWS.includes(view);
-  const menuView = inSettings ? 'settings' : view;
-  const NAV_LABEL = {routine:'ใบสั่งการรายวัน', rollup:'สรุปรายเดือน', routine2:'แผน - ผลงาน', settings:'ตั้งค่า'};
-  const lbl = document.getElementById('nav-menu-label'); if(lbl) lbl.textContent = NAV_LABEL[menuView] || '';
-  document.querySelectorAll('#nav-menu-pop [data-view]').forEach(x=>x.classList.toggle('on', x.dataset.view===menuView));
+  const NAV_LABEL = {routine:'ใบสั่งการรายวัน', routine2:'แผนงาน-ผลงาน'};
+  const lbl = document.getElementById('nav-menu-label'); if(lbl) lbl.textContent = inSettings ? 'ตั้งค่า' : (NAV_LABEL[view] || '');
+  document.getElementById('nav-back-btn')?.classList.toggle('hidden', !inSettings);
   document.getElementById('set-tabs')?.classList.toggle('hidden', !inSettings);
   document.querySelectorAll('#set-tabs .set-tab').forEach(x=>x.classList.toggle('active', x.dataset.view===view));
   document.getElementById('nav-routine')?.classList.toggle('hidden', view!=='routine');
   document.getElementById('nav-add-btn')?.classList.toggle('hidden', view!=='routine');
-  /* ปุ่มหลักของแต่ละหน้า (แถวบนขวาของการ์ด) + คำอธิบายใต้ชื่อหน้า */
-  [['rollup-commit-btn','rollup'],['nav-act-bmm','routine2'],['nav-act-crews','crews']].forEach(([id,v])=> document.getElementById(id)?.classList.toggle('hidden', view!==v));
-  const showFilter = (view==='rollup' || view==='routine2' || view==='unitcost');
+  document.getElementById('nav-act-crews')?.classList.toggle('hidden', view!=='crews');
+  const showFilter = (view==='routine2' || view==='unitcost');
   document.getElementById('g-filter')?.classList.toggle('hidden', !showFilter);
-  document.getElementById('g-kind-wrap')?.classList.toggle('hidden', view!=='routine2');
   document.getElementById('dw-week')?.classList.toggle('hidden', view!=='routine');
   if(view!=='routine') document.getElementById('dw-day-overlay')?.classList.add('hidden');
   const strip = document.getElementById('mn-strip'); if(strip){ strip.classList.toggle('hidden', !(showFilter || inSettings || view==='routine')); strip.classList.toggle('force-show', view==='unitcost'); }
-  const gm = document.getElementById('g-month'); if(gm) gm.style.display = (view==='routine2') ? 'none' : '';
+  paintPlanMode(view);
   if(view==='unitcost'){ const gfy=+(document.getElementById('g-fy')||{}).value; if(gfy && !__dwFyLoaded[gfy]) loadDailyWorkOrdersForFy([gfy]).then(renderUnitCostReport); else renderUnitCostReport(); }
-  document.getElementById('nav-menu-pop')?.classList.remove('show');
   try{ sessionStorage.setItem('cn_statistics_view', view); }catch(e){}
+}
+/* ปุ่มและตัวกรองที่เปลี่ยนตามมุมมองของแผนงาน-ผลงาน */
+function paintPlanMode(view){
+  const onPlan = view==='routine2', month = __planMode==='month';
+  document.querySelectorAll('#plan-seg [data-mode]').forEach(b=>b.classList.toggle('active', b.dataset.mode===__planMode));
+  document.getElementById('plan-year')?.classList.toggle('hidden', month);
+  document.getElementById('plan-month')?.classList.toggle('hidden', !month);
+  document.getElementById('g-kind-wrap')?.classList.toggle('hidden', month);
+  document.getElementById('nav-act-bmm')?.classList.toggle('hidden', !(onPlan && !month));
+  document.getElementById('rollup-commit-btn')?.classList.toggle('hidden', !(onPlan && month));
+  const gm = document.getElementById('g-month');
+  if(!gm) return;
+  gm.style.display = (onPlan && !month) ? 'none' : '';
+  /* มุมมองรายเดือนต้องเป็นเดือนจริง — ถ้าตัวกรองค้างที่ "ทั้งปี" ให้ใช้เดือนปัจจุบัน */
+  if(onPlan && month && gm.value==='all'){ gm.value = String(TODAY.getMonth()+1); syncGlobalFilterToHidden(); }
+}
+function setPlanMode(mode){
+  __planMode = mode;
+  try{ sessionStorage.setItem('cn_plan_mode', mode); }catch(e){}
+  paintPlanMode('routine2');
+  applyGlobalFilter();
 }
 document.querySelectorAll('.sec-tab').forEach(t=>{
   t.addEventListener('click', ()=> showView(t.dataset.sec));
 });
-document.querySelectorAll('#set-tabs .set-tab, #nav-menu-pop [data-view]').forEach(t=>{
+document.querySelectorAll('#set-tabs .set-tab').forEach(t=>{
   t.addEventListener('click', ()=> showView(t.dataset.view));
 });
-function toggleNavMenu(e){ if(e) e.stopPropagation(); document.getElementById('nav-menu-pop')?.classList.toggle('show'); }
-document.addEventListener('click', ()=>document.getElementById('nav-menu-pop')?.classList.remove('show'));
 /* ตัวกรองปี/เดือนชุดเดียว — คุมตัวกรองเดิมที่ซ่อนอยู่ (dw-log-fy/month, rollup-fy/month, bmm-fy) เพื่อไม่ต้องแก้ตรรกะเดิม */
 function syncGlobalFilterToHidden(){
   const fyEl = document.getElementById('g-fy'), mEl = document.getElementById('g-month');
@@ -6974,7 +6984,7 @@ function dwEquipHtml(d){
 function dwViewInfo(d){
   const staff = dwStaffNames(d);
   const warns = [];
-  if(d.qtyPending) warns.push('รอปริมาณงาน — ยังไม่นับในสรุปรายเดือน');
+  if(d.qtyPending) warns.push('รอปริมาณงาน — ยังไม่นับในแผนงาน-ผลงาน');
   const dup = dwDupStaff(d, staff);
   if(dup.length) warns.push('มีผู้ปฏิบัติงานซ้ำในใบอื่นวันเดียวกัน '+dup.length+' คน ('+dup.join(', ')+')');
   const onLeave = dwLeaveBlockers(d.code, staff, d.date);
@@ -7745,7 +7755,7 @@ function renderRollupStatus(fy, month, rows){
     if(st.orphan.length) parts.push('ไม่มีใบสั่งการแล้ว: ' + st.orphan.join(', '));
     html = `<b>⚠ ปิดยอด${label}ไว้แล้ว แต่ใบสั่งการมีการเปลี่ยนแปลงหลังปิดยอด</b><ul>${parts.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>กด "ปิดยอดเดือนนี้" อีกครั้งเพื่ออัปเดตยอดทางการ${pend}${lockedNote}`;
   } else {
-    cls = 'warn'; html = `<b>ยังไม่ได้ปิดยอด${label}</b> — ตัวเลขด้านล่างและในแท็บ "แผน - ผลงาน" คำนวณสดจากใบสั่งการ เมื่อตรวจครบแล้วกด "ปิดยอดเดือนนี้"${pend}${lockedNote}`;
+    cls = 'warn'; html = `<b>ยังไม่ได้ปิดยอด${label}</b> — ตัวเลขด้านล่างและในมุมมอง "ทั้งปี" คำนวณสดจากใบสั่งการ เมื่อตรวจครบแล้วกด "ปิดยอดเดือนนี้"${pend}${lockedNote}`;
   }
   el.className = 'rollup-status ' + cls;
   el.innerHTML = html;
@@ -7854,7 +7864,7 @@ function renderUcRefTable(){
   });
   const rows = Object.values(plans).sort((a,b)=>a.code.localeCompare(b.code,'th'));
   if(!rows.length){
-    body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-400);">ยังไม่มีแผนงานของปีงบประมาณ ${fy} — บันทึกแผนที่หน้า "แผน-ผลงาน" ก่อน ราคาจะแสดงที่นี่อัตโนมัติ</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-400);">ยังไม่มีแผนงานของปีงบประมาณ ${fy} — บันทึกแผนที่แท็บ "แผนงาน-ผลงาน" ก่อน ราคาจะแสดงที่นี่อัตโนมัติ</td></tr>`;
     return;
   }
   /* ค่างานจริงเฉลี่ยทั้งปีงบ ต่อรหัส+หน่วย (สูตรเดียวกับแท็บจากงานจริง) */
@@ -8159,8 +8169,9 @@ function __toggleNote(id, btn){
 renderAll();
 // เปิดหน้าเดิมที่ดูค้างไว้ (เช่น หลังรีเฟรชหน้า) รวมถึงหน้าย่อยของงานบำรุงปกติ
 try{
-  const last = sessionStorage.getItem('cn_statistics_view');
-  const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${MAINT_VIEWS.includes(last)?'routine':last}"]`);
+  let last = sessionStorage.getItem('cn_statistics_view');
+  if(last==='rollup'){ __planMode = 'month'; last = 'routine2'; }   /* ค่าที่จำไว้จากหน้าเดิม */
+  const t = last && document.getElementById('panel-'+last) && document.querySelector(`.sec-tab[data-sec="${SETTINGS_VIEWS.includes(last)?'routine':last}"]`);
   if(t && t.style.display!=='none' && !t.classList.contains('fbl-tab-off')) showView(last);
 }catch(e){}
 (async function __initApiData(){
