@@ -3220,7 +3220,7 @@ const VEH_STATUS_ORDER = {dmg:0, svc:1, ok:2, ret:3};
 function vehBoardSort(a,b){
   return VEH_STATUS_ORDER[vehStatusKey(a)]-VEH_STATUS_ORDER[vehStatusKey(b)] || vehRowSort(a,b);
 }
-let vehStatusSel = '';   // ตัวเลือกด้านบนทะเบียน ('' = ทั้งหมด รวมเครื่องที่คืนแขวงแล้ว)
+let vehStatusSel = 'ok';   // ตัวเลือกด้านบนทะเบียน เข้าหน้ามาเริ่มที่ใช้งานปกติเสมอ ('' = ทั้งหมด รวมเครื่องที่คืนแขวงแล้ว)
 function setVehStatus(k){ vehStatusSel = k; renderVehicles(); }
 function vehicleBoardHtml(list, searching, counts, statusSel){
   // ซ่อมกับชำรุดเป็นตัวเลือกเพิ่มเฉพาะเมื่อมีรายการ (หรือกำลังเลือกค้างอยู่)
