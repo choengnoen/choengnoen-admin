@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="table-standard.css?v=20261202">
+<link rel="stylesheet" href="table-standard.css?v=20261205">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -711,9 +711,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span>
               คำนวนค่าน้ำประปา
             </h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button class="btn btn-primary btn-ic no-print" data-ic="plus" onclick="toggleWaterForm(true)" data-tip="บันทึกข้อมูลประจำเดือน"></button>
+            <div class="toolbar no-print">
               <button class="btn btn-ghost btn-ic no-print" data-ic="print" data-tip="พิมพ์รายงานค่าน้ำประปา" onclick="printWaterReport()"></button>
+              <button class="btn btn-primary btn-ic no-print" data-ic="plus" onclick="toggleWaterForm(true)" data-tip="บันทึกข้อมูลประจำเดือน"></button>
             </div>
           </div>
           <div id="water-filter-tabs" class="tabs"></div>

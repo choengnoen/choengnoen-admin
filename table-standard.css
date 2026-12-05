@@ -25,3 +25,18 @@ table.tbl-sm td{padding:7px 10px;font-size:13px;}
 @media (max-width:760px){
   .official-form thead th,.ec1w-table thead th,#print-mileage thead th{font-size:10.5px;}
 }
+
+/* ---------- แถบตัวเลือกเหนือตาราง (แบบเดียวกันทั้งระบบ) ----------
+   พื้นเทาอ่อน เต็มความกว้างการ์ด ตัวที่เลือก = อักษรเข้ม + เส้นส้มใต้
+   ใช้ html body นำหน้า เพื่อชนะ <style> ของแต่ละหน้าที่โหลดทีหลัง */
+html body .tabs,html body .lr-filter,html body .plan-seg,html body .mn-strip,html body .vb-fuelbar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:4px;padding:0 20px;background:var(--paper-50,#f5f6f4);border-bottom:1px solid var(--line,#dfe2dd);}
+html body .mn-strip{border-bottom:1px solid var(--line,#dfe2dd);}
+html body .tabs.hidden,html body .lr-filter.hidden,html body .plan-seg.hidden,html body .mn-strip.hidden,html body .vb-fuelbar.hidden,html body .lr-filter:empty{display:none;}
+html body .vb-fuelbar{grid-column:1/-1;margin:-16px -20px 0;}
+html body .dwr-filter,html body .vb-fuelbar .vb-seg{display:flex;flex-wrap:wrap;gap:4px;background:transparent;padding:0;border-radius:0;overflow:visible;}
+
+html body .tabs>.tab,html body .tabs>.uc-tab,html body .lr-filter>.lr-filter-btn,html body .plan-seg>.dwr-chip,html body .dwr-filter>.dwr-chip,html body .vb-fuelbar .vb-seg>button{display:inline-flex;align-items:center;gap:6px;min-height:0;margin:0;padding:10px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;font-family:'Sarabun',sans-serif;font-size:13.5px;font-weight:500;line-height:1.5;color:var(--ink-600,#4d5a66);cursor:pointer;white-space:nowrap;}
+html body .tabs>.tab.active,html body .tabs>.uc-tab.active,html body .lr-filter>.lr-filter-btn.active,html body .plan-seg>.dwr-chip.active,html body .dwr-filter>.dwr-chip.active,html body .vb-fuelbar .vb-seg>button.on{background:transparent;color:var(--navy-900,#0a2540);border-bottom-color:var(--orange-600,#e0620f);font-weight:600;}
+html body .lr-filter-btn .n,html body .dwr-chip .n{font-size:11px;padding:0 7px;border-radius:10px;background:#e7e9e4;color:var(--ink-600,#4d5a66);}
+html body .lr-filter-btn.active .n,html body .dwr-chip.active .n{background:#e7e9e4;color:var(--navy-900,#0a2540);}
+@media print{html body .lr-filter,html body .plan-seg,html body .mn-strip{display:none;}}

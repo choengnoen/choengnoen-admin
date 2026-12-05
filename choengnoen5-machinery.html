@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="table-standard.css?v=20261202">
+<link rel="stylesheet" href="table-standard.css?v=20261205">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -1585,7 +1585,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:nowrap;">
               <select id="vd-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="vdOnMonthPick()"></select>
-              <select id="vd-month" class="edit-input" style="width:80px;flex:none;" onchange="vdOnMonthPick()">
+              <select id="vd-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="vdOnMonthPick()">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="table-standard.css?v=20261202">
+<link rel="stylesheet" href="table-standard.css?v=20261205">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -872,7 +872,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 
   /* ===== แท็บย่อยงานบำรุงปกติ + ตัวกรองรวม ===== */
   .g-filter.hidden{display:none;}
-  .g-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;}
+  .g-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;}
   .g-filter-label{font-size:13px;color:var(--ink-600);font-weight:600;}
   .g-filter select{width:auto;min-width:150px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--ink-900);}
   
@@ -1260,22 +1260,29 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <span class="sp1"></span>
         <!-- ปุ่มหลักของหน้า (แบบ ค: อยู่แถวบนขวา) — ปุ่มของแต่ละหน้าย้ายมารวมที่นี่ แสดงทีละหน้าด้วย showView() -->
         <div class="nav-routine" id="nav-routine">
-          <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
           <select id="dw-reg-fy" data-fy aria-label="เลือกปีงบประมาณ" onchange="dwPickFy(this.value)"></select>
           <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
+          <span class="tb-sep"></span>
+          <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
+        </div>
+        <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมแผนงาน-ผลงาน/ค่างานต่อหน่วย (showView ย้ายไปหัวการ์ดของแท็บที่เปิด) -->
+        <div class="g-filter no-print hidden" id="g-filter">
+          <select id="g-fy" data-fy onchange="applyGlobalFilter()"></select>
+          <select id="g-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="applyGlobalFilter()"></select>
+        </div>
+        <div class="g-filter hidden" id="g-kind-wrap">
+          <select id="bmm-kind" data-fy data-fy-label="มุมมอง" aria-label="เลือกมุมมอง" onchange="renderBmmTable()">
+            <option value="all">แผน + ผล</option>
+            <option value="plan">เฉพาะแผน</option>
+            <option value="actual">เฉพาะผล</option>
+          </select>
         </div>
         <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="dwAddFromHeader()" data-tip="บันทึกใบสั่งการ"></button>
         <button class="btn btn-primary hidden" id="rollup-commit-btn" style="flex:none;white-space:nowrap;" onclick="commitRollupToActual()">ปิดยอดเดือนนี้</button>
-        <button type="button" class="btn btn-primary hidden" id="nav-act-bmm" data-ic="plus" onclick="openBmmForm()">บันทึกแผน/ผลรายเดือน</button>
+        <button type="button" class="btn btn-primary btn-ic hidden" id="nav-act-bmm" data-ic="plus" onclick="openBmmForm()" data-tip="บันทึกแผน/ผลรายเดือน"></button>
       </div>
       <!-- ชั้นกลาง (เทาอ่อน): ตัวกรอง/แท็บของหน้านั้น — ใบสั่งการรายวันใช้แถบสัปดาห์ -->
       <div class="mn-strip no-print" id="mn-strip">
-        <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมแผนงาน-ผลงาน/ค่างานต่อหน่วย (ใบสั่งการใช้แถบกรองสถานะแทน) -->
-        <div class="g-filter no-print hidden" id="g-filter">
-          <span class="g-filter-label">แสดงข้อมูลของ</span>
-          <select id="g-fy" data-fy class="edit-input" onchange="applyGlobalFilter()"></select>
-          <select id="g-month" class="edit-input" onchange="applyGlobalFilter()"></select>
-        </div>
         <div id="dw-week" class="no-print"></div>
       </div>
       <!-- ============ ENCROACHMENT ============ -->
@@ -1509,7 +1516,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       <!-- แท็บย่อย 1: ใบสั่งการรายวัน -->
       <div class="panel active" id="panel-routine">
         <!-- ทะเบียนรายวันทั้งเดือน (ตัวกรองสถานะอยู่ที่ #dw-week ชั้นกลางของการ์ดด้านบน) — สร้างโดย renderDwRegister() -->
-        <div class="section no-print"><div style="padding:14px 20px;">
+        <div class="section no-print"><div>
           <div class="table-wrap" id="dw-reg-body"></div>
           <div class="dwr-foot" id="dw-reg-foot"></div>
         </div></div>
@@ -1667,10 +1674,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <span id="unitcost-title">ค่างานต่อหน่วยเฉลี่ย (จากงานจริง)</span>
               <span class="head-desc" id="unitcost-ctx"></span>
             </h2>
-            <div class="uc-tabs no-print" role="tablist">
+            <div class="toolbar no-print" id="uc-filter-host"></div>
+          </div>
+          <div class="tabs no-print" role="tablist">
               <button type="button" class="uc-tab active" data-uctab="real" onclick="setUcTab('real')">จากงานจริง</button>
               <button type="button" class="uc-tab" data-uctab="ref" onclick="setUcTab('ref')">ราคาแขวง (อ้างอิง)</button>
-            </div>
           </div>
           <div class="table-wrap hidden" id="ucref-wrap"><table>
             <thead><tr><th style="text-align:left;">งาน</th><th>ราคาแขวง/หน่วย</th><th>ปริมาณตามแผน</th><th>งบตามแผน (บาท)</th><th>ค่างานจริงเฉลี่ย/หน่วย</th><th>เทียบราคาแขวง</th></tr></thead>
@@ -1698,20 +1706,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <select id="bmm-fy" class="edit-input" style="display:none;" onchange="renderBmmTable()"></select>
             </div>
           </div>
-          <div id="bmm-summary" style="font-size:12.5px;color:var(--ink-600);border-bottom:1px solid var(--paper-100);"></div>
           <div class="plan-seg no-print" id="plan-seg">
             <button type="button" class="dwr-chip active" data-mode="year" onclick="setPlanMode('year')">ทั้งปี · ตามหมวดงาน</button>
             <button type="button" class="dwr-chip" data-mode="month" onclick="setPlanMode('month')">รายเดือน</button>
-            <span class="sp1"></span>
-            <div class="g-filter" id="g-kind-wrap">
-              <span class="g-filter-label">มุมมอง</span>
-              <select id="bmm-kind" class="edit-input" onchange="renderBmmTable()">
-                <option value="all">แผน + ผล</option>
-                <option value="plan">เฉพาะแผน</option>
-                <option value="actual">เฉพาะผล</option>
-              </select>
-            </div>
           </div>
+          <div id="bmm-summary" style="font-size:12.5px;color:var(--ink-600);border-bottom:1px solid var(--paper-100);"></div>
 
           <div id="bmm-form-overlay" class="modal-overlay hidden no-print">
             <div class="modal-box bmm-modal-box">
@@ -2944,7 +2943,10 @@ function showView(view){
   document.getElementById('g-filter')?.classList.toggle('hidden', !showFilter);
   document.getElementById('dw-week')?.classList.toggle('hidden', view!=='routine');
   if(view!=='routine') document.getElementById('dw-day-overlay')?.classList.add('hidden');
-  const strip = document.getElementById('mn-strip'); if(strip){ strip.classList.toggle('hidden', !(showFilter || view==='routine')); strip.classList.toggle('force-show', view==='unitcost'); }
+  const strip = document.getElementById('mn-strip'); if(strip) strip.classList.toggle('hidden', view!=='routine');
+  const gf = document.getElementById('g-filter');   /* ตัวกรองอยู่ในหัวการ์ดของแท็บที่เปิด */
+  if(gf){ if(view==='unitcost') document.getElementById('uc-filter-host').appendChild(gf); else if(view==='routine2') document.getElementById('g-kind-wrap').before(gf); }
+  document.getElementById('g-kind-wrap')?.classList.toggle('hidden', !(view==='routine2' && __planMode!=='month'));
   paintPlanMode(view);
   if(view==='unitcost'){ const gfy=+(document.getElementById('g-fy')||{}).value; if(gfy && !__dwFyLoaded[gfy]) loadDailyWorkOrdersForFy([gfy]).then(renderUnitCostReport); else renderUnitCostReport(); }
   try{ sessionStorage.setItem('cn_statistics_view', view); }catch(e){}
@@ -2955,12 +2957,12 @@ function paintPlanMode(view){
   document.querySelectorAll('#plan-seg [data-mode]').forEach(b=>b.classList.toggle('active', b.dataset.mode===__planMode));
   document.getElementById('plan-year')?.classList.toggle('hidden', month);
   document.getElementById('plan-month')?.classList.toggle('hidden', !month);
-  document.getElementById('g-kind-wrap')?.classList.toggle('hidden', month);
+  document.getElementById('g-kind-wrap')?.classList.toggle('hidden', month || !onPlan);
   document.getElementById('nav-act-bmm')?.classList.toggle('hidden', !(onPlan && !month));
   document.getElementById('rollup-commit-btn')?.classList.toggle('hidden', !(onPlan && month));
   const gm = document.getElementById('g-month');
   if(!gm) return;
-  gm.style.display = (onPlan && !month) ? 'none' : '';
+  (gm.__fyp ? gm.__fyp.wrap : gm).style.display = (onPlan && !month) ? 'none' : '';
   /* มุมมองรายเดือนต้องเป็นเดือนจริง — ถ้าตัวกรองค้างที่ "ทั้งปี" ให้ใช้เดือนปัจจุบัน */
   if(onPlan && month && gm.value==='all'){ gm.value = String(TODAY.getMonth()+1); syncGlobalFilterToHidden(); }
 }

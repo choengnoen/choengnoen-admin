@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="table-standard.css?v=20261202">
+<link rel="stylesheet" href="table-standard.css?v=20261205">
 <style>
   :root{
     --modal-head-bg:radial-gradient(1100px 420px at 15% -30%,#1c4b73 0%,#0a2540 70%,#071b30 100%); /* หัวโมดัล = โทนเดียวกับหน้าล็อกอิน/หัวเว็บ (กรมท่า) — แก้สีที่นี่ที่เดียว */ --navy-950:#071b30; --navy-900:#0a2540; --navy-800:#123a5e; --navy-700:#1c4b73;
@@ -669,7 +669,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mc-month select{font-family:'Kanit',sans-serif;font-size:24px;font-weight:600;color:var(--navy-900);border:0;background:none;padding:0 18px 0 0;appearance:none;-webkit-appearance:none;cursor:pointer;outline:0;}
   .mc-month select:disabled{cursor:default;opacity:.7;}
   .mc-car{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-400);pointer-events:none;}
-  .mc-upd{margin-top:6px;font-size:13px;color:var(--ink-600);}
+  .mc-upd{font-size:12.5px;color:var(--ink-600);}
   .mc-upd.old{color:#a3350f;font-weight:600;}
   .mc-tabrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px 0;border-bottom:1px solid var(--line);}
   .mc-tabrow .tab{padding:11px 16px;font-size:14px;}
@@ -1331,23 +1331,19 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
               ทะเบียนพัสดุ / น้ำมันเชื้อเพลิง
             </h2>
-          </div>
-          <div class="mc-top">
-            <div>
-              <div class="mc-month"><select id="mc-month" onchange="onMasterMonthChange(this.value)" aria-label="เลือกเดือน"></select><span class="mc-car">▾</span></div>
-              <div class="mc-upd" id="mc-upd"></div>
+            <div class="toolbar no-print">
+              <span class="mc-upd" id="mc-upd"></span>
+              <select id="mc-month" data-fy="nolabel" onchange="onMasterMonthChange(this.value)" aria-label="เลือกเดือน"></select>
+              <span class="tb-sep"></span>
+              <div class="search-box" id="mat-search-box">🔍 <input id="mat-search" oninput="renderMaterials()" placeholder="ค้นหาชื่อวัสดุ"></div>
+              <button type="button" class="btn btn-ghost btn-ic hidden" id="mat-print-btn" data-ic="print" onclick="printP204()" data-tip="พิมพ์รายงานสรุปวัสดุ พ.2-04 (เลือกเดือนได้)"></button>
+              <button type="button" class="btn btn-ghost btn-ic fuel-hist-btn-top hidden" id="fuel-hist-btn" data-ic="hist" onclick="openFuelHistoryModal()" data-tip="สรุปยอดน้ำมันรายเดือน (ดีเซล / เบนซิน)"></button>
             </div>
           </div>
-          <div class="mc-tabrow">
-            <div class="tabs" id="master-tabs" style="padding:0;border:none;background:transparent;flex:none;">
-              <div class="tab active" data-mastertab="fuel" onclick="setMasterTab(this)">น้ำมันเชื้อเพลิง</div>
-              <div class="tab" data-mastertab="nai" onclick="setMasterTab(this)">พัสดุในบัญชี</div>
-              <div class="tab" data-mastertab="nok" onclick="setMasterTab(this)">พัสดุนอกบัญชี</div>
-            </div>
-            <span class="mc-sp"></span>
-            <div class="search-box mc-search" id="mat-search-box">🔍 <input id="mat-search" oninput="renderMaterials()" placeholder="ค้นหาชื่อวัสดุ"></div>
-            <button type="button" class="btn btn-ghost btn-ic hidden" id="mat-print-btn" data-ic="print" onclick="printP204()" data-tip="พิมพ์รายงานสรุปวัสดุ พ.2-04 (เลือกเดือนได้)"></button>
-            <button type="button" class="btn btn-ghost btn-ic fuel-hist-btn-top hidden" id="fuel-hist-btn" data-ic="hist" onclick="openFuelHistoryModal()" data-tip="สรุปยอดน้ำมันรายเดือน (ดีเซล / เบนซิน)"></button>
+          <div class="tabs" id="master-tabs">
+            <div class="tab active" data-mastertab="fuel" onclick="setMasterTab(this)">น้ำมันเชื้อเพลิง</div>
+            <div class="tab" data-mastertab="nai" onclick="setMasterTab(this)">พัสดุในบัญชี</div>
+            <div class="tab" data-mastertab="nok" onclick="setMasterTab(this)">พัสดุนอกบัญชี</div>
           </div>
           <div class="mc-usagebar hidden" id="mat-usage-bar"></div>
           <div class="mc-cols" id="mat-cols"></div>
@@ -1364,24 +1360,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></svg></span>
               ใบเบิกรับเข้า (จากแขวง)
             </h2>
-          </div>
-          <div class="mc-top">
-            <div>
+            <div class="toolbar no-print">
+              <span class="mc-upd" id="ib-sub"></span>
               <select id="ib-month" data-fy onchange="onIbMonthChange(this.value)" aria-label="เลือกปีงบประมาณ"></select>
-              <div class="mc-upd" id="ib-sub"></div>
-            </div>
-            <div class="mc-actions">
-              <span class="btn-split" id="ib-split"><button type="button" class="btn btn-primary" id="ib-add-btn" data-ic="down" aria-haspopup="true" onclick="BtnStd.toggleMenu(this)">รับของเข้า<span class="icb" data-ic="caret"></span></button><div class="bs-menu"><button type="button" onclick="BtnStd.closeMenus();openIbCreate()"><span class="icb" data-ic="doc"></span><span>ในบัญชี<small>ตามใบเบิกแขวง</small></span></button><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.500 7.500 6c.7 1 4.5 1 4.5 1zm0 0c2-4 6-3.500 4.500-1-.7 1-4.500 1-4.500 1z"/></svg></span><span>นอกบัญชี<small>อนุเคราะห์ / จัดหาเอง</small></span></button></div></span>
+              <span class="tb-sep"></span>
+              <div class="search-box">🔍 <input id="ib-search" oninput="renderInbound()" placeholder="ค้นหาเลขที่/รายการ (ทุกปี)"></div>
+              <span class="btn-split" id="ib-split"><button type="button" class="btn btn-primary btn-ic" id="ib-add-btn" data-ic="plus" data-tip="รับของเข้า" aria-label="รับของเข้า" aria-haspopup="true" onclick="BtnStd.toggleMenu(this)"></button><div class="bs-menu"><button type="button" onclick="BtnStd.closeMenus();openIbCreate()"><span class="icb" data-ic="doc"></span><span>ในบัญชี<small>ตามใบเบิกแขวง</small></span></button><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.500 7.500 6c.7 1 4.5 1 4.5 1zm0 0c2-4 6-3.500 4.500-1-.7 1-4.500 1-4.500 1z"/></svg></span><span>นอกบัญชี<small>อนุเคราะห์ / จัดหาเอง</small></span></button></div></span>
             </div>
           </div>
-          <div class="mc-tabrow">
-            <div class="tabs" id="ib-tabs" style="padding:0;border:none;background:transparent;flex:none;">
-              <div class="tab active" data-ibkind="all" onclick="setIbKind(this)">ทั้งหมด</div>
-              <div class="tab" data-ibkind="mat" onclick="setIbKind(this)">พัสดุ</div>
-              <div class="tab" data-ibkind="fuel" onclick="setIbKind(this)">น้ำมันเชื้อเพลิง</div>
-            </div>
-            <span class="mc-sp"></span>
-            <div class="search-box mc-search">🔍 <input id="ib-search" oninput="renderInbound()" placeholder="ค้นหาเลขที่/รายการ (ทุกปี)"></div>
+          <div class="tabs" id="ib-tabs">
+            <div class="tab active" data-ibkind="all" onclick="setIbKind(this)">ทั้งหมด</div>
+            <div class="tab" data-ibkind="mat" onclick="setIbKind(this)">พัสดุ</div>
+            <div class="tab" data-ibkind="fuel" onclick="setIbKind(this)">น้ำมันเชื้อเพลิง</div>
           </div>
           <div class="ib-list" id="ib-list"></div>
         </div>
@@ -1396,7 +1386,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:wrap;">
               <select id="rep-ledger-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')"></select>
-              <select id="rep-ledger-month" class="edit-input" style="width:80px;flex:none;" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')">
+              <select id="rep-ledger-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
@@ -1433,7 +1423,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:nowrap;overflow-x:auto;">
               <select id="rep-fuel-ledger-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')"></select>
-              <select id="rep-fuel-ledger-month" class="edit-input" style="width:80px;flex:none;" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')">
+              <select id="rep-fuel-ledger-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
