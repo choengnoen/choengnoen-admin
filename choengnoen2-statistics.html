@@ -1261,6 +1261,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <!-- ปุ่มหลักของหน้า (แบบ ค: อยู่แถวบนขวา) — ปุ่มของแต่ละหน้าย้ายมารวมที่นี่ แสดงทีละหน้าด้วย showView() -->
         <div class="nav-routine" id="nav-routine">
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
+          <select id="dw-reg-fy" data-fy aria-label="เลือกปีงบประมาณ" onchange="dwPickFy(this.value)"></select>
           <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
         </div>
         <button type="button" class="btn btn-primary btn-ic" id="nav-add-btn" data-ic="plus" onclick="dwAddFromHeader()" data-tip="บันทึกใบสั่งการ"></button>
@@ -6100,6 +6101,16 @@ async function dwPickMonth(mk){
   dwFilter = 'all';
   await dwPickDay(today.slice(0,7)===mk ? today : mk+'-01');
 }
+/* เปลี่ยนปีงบ: ปีงบปัจจุบันไปเดือนนี้ ; ปีอื่นคงเดือนเดิมไว้ (ไม่เกินเดือนล่าสุดที่เลือกได้) */
+async function dwPickFy(v){
+  const fy = Number(v), mm = Number(dwSel.slice(5,7));
+  let mk = isoLocal(new Date()).slice(0,7);
+  if(fy!==fyOfDate(mk+'-01')){
+    mk = (mm>=10 ? fy-544 : fy-543)+'-'+String(mm).padStart(2,'0');
+    if(mk>dwLastMonth()) mk = dwLastMonth();
+  }
+  await dwPickMonth(mk);
+}
 /* ปุ่ม + มุมขวาบน : ดูเดือนปัจจุบันอยู่ = บันทึกของวันนี้ ; ดูเดือนอื่น = ตั้งวันที่ของเดือนนั้นให้ */
 function dwAddFromHeader(){
   const today = isoLocal(new Date());
@@ -6207,17 +6218,26 @@ function dwHolidayMap(mk){
 function dwRegStatus(iso, s){
   return (s.st==='none' && (dwIsOffDay(iso) || iso>isoLocal(new Date()))) ? 'free' : s.st;
 }
+/* เดือนล่าสุดที่เลือกได้ในทะเบียน = เดือนปัจจุบัน + 2 */
+function dwLastMonth(){
+  const now = new Date();
+  return isoLocal(new Date(now.getFullYear(), now.getMonth()+2, 1)).slice(0,7);
+}
+/* ตัวเลือกปีงบประมาณ + เดือนของปีงบนั้น (ใหม่สุดอยู่บน) */
 function dwFillMonthSelect(){
-  const sel = document.getElementById('dw-reg-month');
-  if(!sel) return;
-  const mk = dwSel.slice(0,7), now = new Date(), curFy = fyOfDate(isoLocal(now));
-  const lastMk = isoLocal(new Date(now.getFullYear(), now.getMonth()+2, 1)).slice(0,7);
-  const fys = Array.from(new Set(bmmFyList().map(Number).concat([curFy, curFy-1, fyOfDate(mk+'-01')])));
+  const sel = document.getElementById('dw-reg-month'), fySel = document.getElementById('dw-reg-fy');
+  if(!sel || !fySel) return;
+  const mk = dwSel.slice(0,7), selFy = fyOfDate(mk+'-01'), curFy = fyOfDate(isoLocal(new Date())), lastMk = dwLastMonth();
+  const fill = (el, opts, value)=>{
+    if(el.dataset.opts!==opts){ el.innerHTML = opts; el.dataset.opts = opts; }
+    if(el.value!==value) el.value = value;
+  };
+  const fys = Array.from(new Set(bmmFyList().map(Number).concat([curFy, curFy-1, selFy])))
+    .filter(fy=>fy===selFy || (fy-544)+'-10'<=lastMk).sort((a,b)=>b-a);
+  fill(fySel, fys.map(fy=>`<option value="${fy}">ปีงบประมาณ ${fy}</option>`).join(''), String(selFy));
   const months = new Set([mk]);
-  fys.forEach(fy=>{ for(let i=0;i<12;i++){ const m = isoLocal(new Date(fy-544, 9+i, 1)).slice(0,7); if(m<=lastMk) months.add(m); } });
-  const opts = Array.from(months).sort().reverse().map(m=>{ const [y,mm] = m.split('-').map(Number); return `<option value="${m}">${TH_MONTHS_ABBR[mm-1]} ${y+543}</option>`; }).join('');
-  if(sel.dataset.opts!==opts){ sel.innerHTML = opts; sel.dataset.opts = opts; }
-  if(sel.value!==mk) sel.value = mk;
+  for(let i=0;i<12;i++){ const m = isoLocal(new Date(selFy-544, 9+i, 1)).slice(0,7); if(m<=lastMk) months.add(m); }
+  fill(sel, Array.from(months).sort().reverse().map(m=>{ const [y,mm] = m.split('-').map(Number); return `<option value="${m}">${TH_MONTHS_ABBR[mm-1]}${String(y+543).slice(-2)}</option>`; }).join(''), mk);
 }
 function renderDwRegister(){
   const body = document.getElementById('dw-reg-body'), chips = document.getElementById('dw-week'), foot = document.getElementById('dw-reg-foot');
