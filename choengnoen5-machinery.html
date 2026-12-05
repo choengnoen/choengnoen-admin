@@ -401,31 +401,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ec1w-sheet .ec1w-lessor-btn svg{width:100%;height:100%;}
   .ec1w-sheet .f-note{margin-top:20pt;line-height:16.5pt;}
   /* หน้าจอ: คลิกแถวของวันเพื่อกรอก/แก้ไข (ช่องกรอกกางใต้แถว) — ไม่ติดไปตอนพิมพ์ */
-  .ec1w-sheet tr.r.can{cursor:pointer;}
-  .ec1w-sheet tr.r.can:hover td{background:#fff6dc;}
-  .ec1w-sheet tr.r.open td{background:#ffefbd;}
-  .ec1w-sheet .miss-hint{color:var(--orange-600);font-size:.9em;font-weight:600;}
-  .ec1w-sheet tr.ed td{padding:0 !important;height:auto !important;border-bottom:1pt dotted #000;background:#fffaf0;}
-  .ec1w-ed{padding:12px 14px 14px;display:grid;grid-template-columns:1.7fr 2fr 1.5fr;gap:12px 18px;text-align:left;border-left:4px solid var(--orange-500);
-    font-family:'Sarabun',sans-serif;font-size:13px;line-height:1.4;white-space:normal;}
-  .ec1w-ed h4{font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;color:var(--navy-800);margin:0 0 6px;}
-  .ec1w-ed label{font-size:12px;color:var(--ink-600);display:block;margin-bottom:3px;}
-  .ec1w-ed .loc{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-bottom:2px;}
-  .ec1w-ed .hrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
-  .ec1w-ed .hrow.three{grid-template-columns:repeat(3,1fr);}
-  .ec1w-ed .hrow label{text-align:center;}
-  .ec1w-ed .hrow input{text-align:center;}
-  .ec1w-ed .edit-input{width:100%;}
-  .ec1w-ed .wide{grid-column:1/-1;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
-  .ec1w-ed .wide>.grow{flex:1 1 220px;}
-  .ec1w-ed .auto{font-size:12px;color:var(--ink-600);background:var(--paper-100);border-radius:8px;padding:8px 10px;}
-  @media (max-width:900px){.ec1w-ed{grid-template-columns:1fr;}}
+  #ec1w-view-overlay .modal-box{width:min(1180px,100%) !important;max-width:1180px !important;}
+  #ec1w-view-overlay .ec1w-desk{margin:12px 0 0;}
   @media print{
     /* พิมพ์ EC1-W: ซ่อนส่วนอื่นทั้งหมด ให้หน้าแรกเป็นหน้า A4 แนวนอนของฟอร์มทันที (ไม่มีหน้าว่างนำหน้า) */
     body:has(#print-ec1w.show-print) .app{display:none !important;}
     #print-ec1w.show-print{page:ec1wpage;}
     .ec1w-sheet{box-shadow:none;margin:0;height:595pt;overflow:hidden;}
-    .ec1w-sheet tr.ed,.ec1w-sheet .miss-hint,.ec1w-sheet .ec1w-lessor-btn{display:none !important;}
+    .ec1w-sheet .ec1w-lessor-btn{display:none !important;}
     .ec1w-sheet tr.r td{background:#fff !important;}
   }
   /* ===== ใช้รถรายวัน (EC 1-W) — ใช้ชุด fd- และ dwk- ของหน้า พ.1-03 + ส่วนเพิ่มด้านล่าง ===== */
@@ -462,11 +445,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .vd-subrow2{display:grid;grid-template-columns:120px 1fr 32px 120px 1fr 32px;gap:8px;margin-top:10px;align-items:end;}
   .vd-locdel{width:32px;height:34px;border-radius:8px;border:1px solid #f6d0d0;background:#fdeeee;color:#d33a3a;cursor:pointer;font-size:13px;}
   .vd-locdel:hover{background:#d33a3a;color:#fff;}
-  .vd-subrow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;align-items:end;}
-  .fd-print{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
-  .fd-print .btn{justify-content:center;font-size:13px;height:auto;min-height:42px;padding:5px 8px;flex-direction:column;gap:0;line-height:1.3;}
-  .fd-print .btn small{font-weight:400;color:var(--ink-400);font-size:11px;}
-  .fd-print .btn.wide{grid-column:1/-1;flex-direction:row;min-height:36px;}
+  .vd-subrow3{display:grid;grid-template-columns:1fr 1fr 90px;gap:8px;margin-top:10px;align-items:end;}
+  .vd-subrow3 input[type=checkbox]{display:block;width:22px;height:22px;margin:6px 0;}
   .dwk-d .n.vd-ok{color:var(--success);font-weight:700;}
   .dwk-d .n.vd-part{color:#a3660a;font-weight:700;}
   .dwk-d.on .n.vd-ok,.dwk-d.on .n.vd-part{color:#a9bbcc;}
@@ -1441,9 +1421,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <div class="content">
       <div class="sec-tabs no-print" id="sec-tabs">
         <div class="sec-tab active" data-sec="vehicles">ทะเบียนเครื่องจักร</div>
-        <div class="sec-tab" data-sec="vehday">ใช้รถรายวัน</div>
+        <div class="sec-tab" data-sec="vehday">EC1-W</div>
         <div class="sec-tab" data-sec="mileage">ลงเลขไมล์</div>
-        <div class="sec-tab" data-sec="machinery">EC 1-W</div>
       </div>
 
       <!-- ============ MATERIAL MASTER ============ -->
@@ -1581,7 +1560,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <div class="section">
           <div class="section-head">
             <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M5 17h-.5A2.5 2.5 0 0 1 2 14.5V13l3-5h9l3 4h2a2 2 0 0 1 2 2v3h-2"/></svg></span>
-              บันทึกการใช้รถรายวัน
+              บันทึกการใช้รถรายวัน (EC1-W)
             </h2>
             <div class="toolbar" style="flex-wrap:nowrap;">
               <select id="vd-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="vdOnMonthPick()"></select>
@@ -1592,7 +1571,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <option value="7">ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
               </select>
               <span class="tb-sep"></span>
-              <button type="button" class="btn btn-ghost btn-ic" data-ic="print" data-tip="พิมพ์ EC 1-W สัปดาห์ของวันที่เปิดล่าสุด" aria-label="พิมพ์ EC 1-W" onclick="vdPrintEc1w()"></button>
+              <button type="button" class="btn btn-ghost btn-ic" data-ic="eye" data-tip="ดูแบบฟอร์ม EC1-W รายคัน" aria-label="ดูแบบฟอร์ม EC1-W รายคัน" onclick="openEc1wView()"></button>
+              <div class="ml-print no-print" id="ec1w-print">
+                <button type="button" class="btn btn-primary btn-ic" id="ec1w-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์ม EC1-W" aria-label="พิมพ์แบบฟอร์ม EC1-W" aria-haspopup="true" aria-expanded="false" onclick="ec1wTogglePrint()"></button>
+                <div class="ml-pop hidden" id="ec1w-print-pop">
+                  <b>พิมพ์แบบฟอร์ม EC1-W</b>
+                  <div class="ml-pop-row">
+                    <select id="ec1w-print-week" aria-label="สัปดาห์" onchange="ec1wPrintWeekChanged()"></select>
+                  </div>
+                  <div class="ml-pop-row">
+                    <select id="ec1w-print-veh" aria-label="เครื่องจักร/ยานพาหนะ" onchange="ec1wPrintWeekChanged()"></select>
+                  </div>
+                  <div class="ec1w-fmt" role="group" aria-label="ชนิดไฟล์">
+                    <button type="button" data-fmt="pdf" aria-pressed="true" onclick="ec1wSetFormat('pdf')">PDF</button>
+                    <button type="button" data-fmt="xlsx" aria-pressed="false" onclick="ec1wSetFormat('xlsx')">Excel</button>
+                  </div>
+                  <div class="ec1w-pop-foot">
+                    <button type="button" class="btn btn-primary" id="ec1w-print-all" data-ic="print" onclick="ec1wPrintPicked()"><span id="ec1w-print-n">พิมพ์</span></button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
@@ -1647,51 +1645,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
           <div class="table-wrap ldr-reg no-print"></div>
           <div class="ldr-foot no-print">กำลังโหลดข้อมูล…</div>        </div>
-      </div>
-
-      <!-- ============ MACHINERY LOG EC1-W ============ -->
-      <div class="panel" id="panel-machinery">
-        <div class="section">
-          <div class="section-head">
-            <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f2a930" stroke-width="2"><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M5 17h-.5A2.5 2.5 0 0 1 2 14.5V13l3-5h9l3 4h2a2 2 0 0 1 2 2v3h-2"/></svg></span>
-              รายงานการปฏิบัติงานของเครื่องจักร (EC1-W)
-            </h2>
-            <div class="ml-print no-print" id="ec1w-print">
-              <button type="button" class="btn btn-primary btn-ic" id="ec1w-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์ม EC1-W" aria-label="พิมพ์แบบฟอร์ม EC1-W" aria-haspopup="true" aria-expanded="false" onclick="ec1wTogglePrint()"></button>
-              <div class="ml-pop hidden" id="ec1w-print-pop">
-                <b>พิมพ์แบบฟอร์ม EC1-W</b>
-                <div class="ml-pop-row">
-                  <select id="ec1w-print-week" aria-label="สัปดาห์" onchange="ec1wPrintWeekChanged()"></select>
-                </div>
-                <div class="ec1w-fmt" role="group" aria-label="ชนิดไฟล์">
-                  <button type="button" data-fmt="pdf" aria-pressed="true" onclick="ec1wSetFormat('pdf')">PDF</button>
-                  <button type="button" data-fmt="xlsx" aria-pressed="false" onclick="ec1wSetFormat('xlsx')">Excel</button>
-                </div>
-                <div class="ec1w-pop-foot">
-                  <button type="button" class="btn btn-primary" id="ec1w-print-all" data-ic="print" onclick="ec1wPrintPickedAll()"><span id="ec1w-print-n">พิมพ์ทุกคัน</span></button>
-                  <button type="button" class="btn btn-ghost" onclick="ec1wPrintPickedOne()">เฉพาะคันที่เปิดอยู่</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="toolbar" style="padding:14px 20px 0;flex-wrap:wrap;">
-            <div style="display:flex;flex-direction:column;gap:3px;">
-              <label style="font-size:11.5px;color:var(--ink-600);">เครื่องจักร/ยานพาหนะ</label>
-              <div class="combo" id="ec1w-veh-combo" style="min-width:260px;">
-                <input type="text" id="ec1w-veh-search" class="edit-input" style="width:100%;" placeholder="พิมพ์ทะเบียนหรือชื่อเพื่อค้นหา" autocomplete="off"
-                  oninput="onEc1wVehInput()" onfocus="this.select(); onEc1wVehInput();" onkeydown="onEc1wVehKeydown(event)"
-                  onblur="setTimeout(function(){const l=document.getElementById('ec1w-veh-list'); if(l) l.classList.add('hidden');},150)">
-                <div class="combo-list hidden" id="ec1w-veh-list"></div>
-              </div>
-              <select id="ec1w-veh-select" style="display:none;" onchange="renderMachinery()"></select>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:3px;">
-              <label style="font-size:11.5px;color:var(--ink-600);">วันที่ในสัปดาห์ที่ต้องการดู</label>
-              <input type="date" id="ec1w-week-date" class="edit-input" style="width:150px;" onchange="renderMachinery()">
-            </div>
-          </div>
-          <div id="ec1w-table-wrap"></div>
-        </div>
       </div>
 
       <!-- ============ ทะเบียนเครื่องจักร/ยานพาหนะ ============ -->
@@ -1798,7 +1751,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   <div class="modal-box modal-l">
     <div class="modal-head">
       <div class="modal-head-icon" data-ic="calchk" style="color:#fff;"></div>
-      <h3>ปฏิทินภาพรวมการใช้รถรายวัน</h3>
+      <h3>ปฏิทินภาพรวม EC1-W</h3>
       <button type="button" class="modal-close" onclick="closeVdCal()">✕</button>
     </div>
     <div class="modal-body" id="vd-cal-body"></div>
@@ -1902,6 +1855,36 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     </div>
     <div class="modal-body" id="veh-modal-body"></div>
     <div class="modal-foot" id="veh-modal-foot"></div>
+  </div>
+</div>
+
+<!-- ============ ดูแบบฟอร์ม EC1-W รายคัน (ย้ายจากแท็บ EC 1-W เดิม 5 ธ.ค. 2569) — ดูอย่างเดียว กรอก/แก้ในหน้ารายวัน ============ -->
+<div class="modal-overlay hidden no-print" id="ec1w-view-overlay">
+  <div class="modal-box modal-l">
+    <div class="modal-head">
+      <div class="modal-head-icon" data-ic="doc" style="color:#fff;"></div>
+      <h3>แบบฟอร์ม EC1-W</h3>
+      <button type="button" class="modal-close" onclick="closeEc1wView()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="toolbar" style="flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <label style="font-size:11.5px;color:var(--ink-600);">เครื่องจักร/ยานพาหนะ</label>
+          <div class="combo" id="ec1w-veh-combo" style="min-width:260px;">
+            <input type="text" id="ec1w-veh-search" class="edit-input" style="width:100%;" placeholder="พิมพ์ทะเบียนหรือชื่อเพื่อค้นหา" autocomplete="off"
+              oninput="onEc1wVehInput()" onfocus="this.select(); onEc1wVehInput();" onkeydown="onEc1wVehKeydown(event)"
+              onblur="setTimeout(function(){const l=document.getElementById('ec1w-veh-list'); if(l) l.classList.add('hidden');},150)">
+            <div class="combo-list hidden" id="ec1w-veh-list"></div>
+          </div>
+          <select id="ec1w-veh-select" style="display:none;" onchange="renderMachinery()"></select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <label style="font-size:11.5px;color:var(--ink-600);">วันที่ในสัปดาห์ที่ต้องการดู</label>
+          <input type="date" id="ec1w-week-date" class="edit-input" style="width:150px;" onchange="renderMachinery()">
+        </div>
+      </div>
+      <div id="ec1w-table-wrap"></div>
+    </div>
   </div>
 </div>
 
@@ -6317,7 +6300,6 @@ async function saveEc1wLessor(){
   renderMachinery();
   showSuccessModal('บันทึกชื่อผู้ให้เช่าเรียบร้อยแล้ว');
 }
-let __ec1wOpen = null;   // วันที่กำลังกางช่องกรอกอยู่ {vehicle,date}
 let __ec1wHasTh = null;
 /* เช็กว่าเครื่องมีฟอนต์ TH Sarabun ไหม (เทียบความกว้างข้อความกับฟอนต์สำรอง) — ไม่มีให้ใช้ Sarabun ขนาดเล็กลงแทน */
 function ec1wHasThaiFont(){
@@ -6357,16 +6339,14 @@ function ec1wSheetHtml(vehicle, dates, interactive){
     const diesel = fuelForVehicleDate(vehicle, date, 'ดีเซล');
     const meter = meterForVehicleDate(vehicle, date);
     const locs = ec1wLocLines(l, vehicle, date);
-    const open = can && __ec1wOpen && __ec1wOpen.vehicle===vehicle && __ec1wOpen.date===date;
-    const cls = 'r' + (can?' can':'') + (open?' open':'') + (i===dates.length-1?' last':'');
-    const click = can ? ` onclick="toggleEc1wDay('${jsArg(vehicle)}','${date}')"` : '';
+    const cls = 'r' + (i===dates.length-1?' last':'');
     const dt = `<td class="dt"><span class="w">${dow}</span>${fmtDate(date)}</td><td>${dayOff?'/':''}</td>`;
     let tr;
     if(!l && !benzine && !diesel && meter==null && !locs.length){
       /* ยังไม่มีข้อมูลของวันนี้เลย = แถวว่างแบบฟอร์มกระดาษ */
-      tr = `<tr class="${cls}"${click}>${dt}<td></td><td>${(can && !dayOff) ? '<span class="miss-hint">✎ ยังไม่กรอก — คลิกเพื่อกรอก</span>' : ''}</td>${'<td></td>'.repeat(15)}</tr>`;
+      tr = `<tr class="${cls}">${dt}${'<td></td>'.repeat(17)}</tr>`;
     } else {
-      tr = `<tr class="${cls}"${click}>${dt}
+      tr = `<tr class="${cls}">${dt}
         <td class="two">${locs.map(x=>`<div>${esc(x.route)}</div>`).join('')}</td>
         <td class="two">${locs.map(x=>`<div>${esc(x.km)}</div>`).join('')}</td>
         <td>${ec1wNum(l&&l.hrW)}</td><td>${ec1wNum(l&&l.hrM)}</td><td>${ec1wNum(l&&l.hrC)}</td><td>${ec1wNum(l&&l.hrV)}</td><td>${ec1wNum(l&&l.hrO)}</td>
@@ -6377,7 +6357,7 @@ function ec1wSheetHtml(vehicle, dates, interactive){
         <td>${esc(meter!=null?meter:'-')}</td>
         <td style="font-size:.85em;white-space:normal;line-height:1.05">${esc(l&&l.note||'')}</td></tr>`;
     }
-    return tr + (open ? `<tr class="ed"><td colspan="19">${ec1wEditorHtml(vehicle, date)}</td></tr>` : '');
+    return tr;
   }).join('');
   const cols = [99,22.5,46,141.5,27,27,27,27,27,54,27,27,27,53.5,27,27.5,27,38.5,39].map(w=>`<col style="width:${w}pt">`).join('');
   const sup = sectionSupervisorAt(toLocalISODate(TODAY));   // ผู้ควบคุมงาน ณ วันที่ลงนาม (วันที่พิมพ์) — หัวหน้าหมวดลา = รก.
@@ -6409,47 +6389,8 @@ function ec1wSheetHtml(vehicle, dates, interactive){
       อธิบายความหมายเพิ่มเติม รหัส F คือการไม่ได้ปฏิบัติงานเนื่องจากความผิดของผู้ให้เช่า เช่น กรณีเครื่องจักรที่ปฏิบัติงานร่วมกันมีคันใดคันหนึ่งชำรุดทำให้เครื่องจักรอื่นปฏิบัติงานไม่ได้</div>
   </div>`;
 }
-/* ช่องกรอกที่กางใต้แถวของวัน — ใช้ id ชุดเดิม (em-*) ของหน้าต่างบันทึก EC1-W ทำให้ saveMachineryLogModal/removeMachineryLog ทำงานเหมือนเดิม */
-function ec1wEditorHtml(vehicle, date){
-  const l = ec1wFindLog(vehicle, date);
-  const v = vehicles.find(x=>x.label===vehicle);
-  const linkedLocs = (!l || !l.locations || !l.locations.length) ? linkedLocationsForVehicleDate(vehicle, date) : [];
-  const loc1 = (l && l.locations && l.locations[0]) || linkedLocs[0] || {route:'',km:''};
-  const loc2 = (l && l.locations && l.locations[1]) || linkedLocs[1] || {route:'',km:''};
-  const dayOffChecked = l && l.dayOff!=null ? l.dayOff : ec1wAutoDayOff(date);
-  const hin = (k, id) => `<div><label>${k}</label><input type="number" step="0.5" min="0" class="edit-input" id="${id}" value="${esc(l&&l['hr'+k]?l['hr'+k]:'')}"></div>`;
-  const meter = meterForVehicleDate(vehicle, date);
-  return `<div class="ec1w-ed" onclick="event.stopPropagation()">
-    <input type="hidden" id="em-vehicle" value="${esc(vehicle)}"><input type="hidden" id="em-date" value="${date}">
-    <div><h4>${l?'แก้ไข':'บันทึก'}ข้อมูลวัน${EC1W_DOW_FULL[new Date(date+'T00:00:00').getDay()]}ที่ ${fmtDate(date)}</h4>
-      <label>พนักงานขับ/ควบคุม (ตามที่รายงาน) <span class="req">*</span></label>
-      <input class="edit-input" id="em-driver" value="${esc(l?l.driver:(vehicleDrivers[v.label+'|'+date]||vehicleOperatorOn(v, date)))}" placeholder="ชื่อพนักงานขับรถ" style="margin-bottom:8px;">
-      <label>สถานที่ปฏิบัติงาน (สายทาง / กม.) — ได้ 2 แห่ง</label>
-      ${linkedLocs.length?'<div class="auto" style="margin-bottom:6px;">'+((vehicleRoutes[vehicle+'|'+date]||[]).length?'🔗 ดึงจากแท็บลงเลขไมล์':'🔗 ดึงจากใบสั่งการรายวันของระบบงานสถิติฯ อัตโนมัติ')+' — แก้ไขได้ตามจริง</div>':''}
-      <div class="loc"><select class="edit-input" id="em-route1" onchange="validateRouteKm('em-route1','em-km1','em-msg1')">${routeOptionsHtml(loc1.route)}</select>
-        <input class="edit-input" id="em-km1" value="${esc(loc1.km)}" placeholder="กม. เช่น 247+902" oninput="validateRouteKm('em-route1','em-km1','em-msg1')"></div>
-      <div id="em-msg1" style="margin-bottom:6px;"></div>
-      <div class="loc"><select class="edit-input" id="em-route2" onchange="validateRouteKm('em-route2','em-km2','em-msg2')">${routeOptionsHtml(loc2.route)}</select>
-        <input class="edit-input" id="em-km2" value="${esc(loc2.km)}" placeholder="สายทางที่ 2 (ถ้ามี)" oninput="validateRouteKm('em-route2','em-km2','em-msg2')"></div>
-      <div id="em-msg2"></div></div>
-    <div><h4>ชั่วโมงปฏิบัติงาน</h4><div class="hrow">${hin('W','em-hw')}${hin('M','em-hm')}${hin('C','em-hc')}${hin('V','em-hv')}${hin('O','em-ho')}</div>
-      <label style="margin-top:8px;">รหัสหน่วยงานที่ปฏิบัติงานอื่นๆ (สำหรับชั่วโมง O)</label>
-      <input class="edit-input" id="em-ounit" value="${l&&l.otherUnitCode?esc(l.otherUnitCode):''}" placeholder="เช่น รหัสหน่วยงานที่ขอยืมเครื่องจักร">
-      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;"><input type="checkbox" id="em-dayoff" ${dayOffChecked?'checked':''}> วันหยุด (/)</label></div>
-    <div><h4>ชั่วโมงที่ไม่ปฏิบัติงาน</h4><div class="hrow three">${hin('F','em-hf')}${hin('R','em-hr')}${hin('S','em-hs')}</div>
-      <label style="margin-top:8px;">สาเหตุอื่นๆ ที่ไม่ปฏิบัติงาน</label>
-      <input class="edit-input" id="em-reason" value="${l&&l.otherReason?esc(l.otherReason):''}" placeholder="เช่น รอซ่อม, ฝนตก">
-      ${(v && v.fuelType==='เบนซิน') ? '' : `<label style="margin-top:8px;">มิเตอร์เลิกงาน (ค่าเดียวกับแถว 📏 เลขไมล์ใน พ.1-03)</label>
-      <input class="edit-input" id="em-mileage" value="${esc(meter!=null?String(meter):'')}" placeholder="ตัวเลข หรือ เช่น ชำรุด">`}</div>
-    <div class="wide"><div class="grow"><label>หมายเหตุ</label><input class="edit-input" id="em-note" value="${esc(l&&l.note?l.note:'')}" placeholder="หมายเหตุเพิ่มเติม"></div>
-      <div class="auto">🔗 น้ำมันเชื้อเพลิงที่เติมดึงจาก พ.1-03 อัตโนมัติ (แก้ไขที่นั่น) — ดีเซล ${fmtNum(fuelForVehicleDate(vehicle,date,'ดีเซล'),1)} ล. · เบนซิน ${fmtNum(fuelForVehicleDate(vehicle,date,'เบนซิน'),1)} ล.</div>
-      ${l?`<button type="button" class="btn btn-danger" onclick="removeMachineryLog(${l.id})">ลบรายการนี้</button>`:''}
-      <button type="button" class="btn btn-ghost" onclick="closeMachineryLogModal()">ยกเลิก</button>
-      <button type="button" class="btn btn-primary" id="em-save-btn" onclick="saveMachineryLogModal()">บันทึก</button></div>
-  </div>`;
-}
 /* ย่อแบบฟอร์มบนจอให้เห็นครบทั้งใบพอดีความกว้างพื้นที่ (ไม่ขยายเกินขนาดจริง) — วัดใหม่ทุกครั้งที่ขนาดพื้นที่เปลี่ยน
-   รวมถึงตอนสลับมาเปิดแท็บ EC 1-W (ตอนแท็บซ่อนอยู่กว้าง 0 จึงข้ามไปก่อน) */
+   รวมถึงตอนเปิดหน้าต่างดูแบบฟอร์ม (ตอนซ่อนอยู่กว้าง 0 จึงข้ามไปก่อน) */
 let __ec1wFitObs = null;
 function fitEc1wSheet(){
   const wrap = document.getElementById('ec1w-table-wrap');
@@ -6464,115 +6405,33 @@ function fitEc1wSheet(){
   const cur = parseFloat(sh.style.zoom) || 1;
   if(Math.abs(cur - z) > 0.001) sh.style.zoom = z < 1 ? String(z) : '';
 }
-function toggleEc1wDay(vehicle, date){
-  if(__ec1wOpen && __ec1wOpen.vehicle===vehicle && __ec1wOpen.date===date) closeMachineryLogModal();
-  else openMachineryLogModal(vehicle, date);
-}
 function renderMachinery(){
+  const ov = document.getElementById('ec1w-view-overlay');
+  if(!ov || ov.classList.contains('hidden')) return;
   populateEc1wVehicleSelect();
   const sel = document.getElementById('ec1w-veh-select');
   const vehicle = sel ? sel.value : (vehicles[0] && vehicles[0].label) || '';
-  const dates = ec1wSelectedWeekDates();
-  /* เปลี่ยนรถ/สัปดาห์ = ปิดช่องกรอกที่ค้างไว้ ; ถ้ายังเป็นวันเดิม (เช่น ข้อมูลโหลดเสร็จแล้ววาดใหม่) เก็บค่าที่พิมพ์ไว้ไม่ให้หาย */
-  if(__ec1wOpen && (__ec1wOpen.vehicle!==vehicle || !dates.includes(__ec1wOpen.date))) __ec1wOpen = null;
-  const keep = {};
-  if(__ec1wOpen) document.querySelectorAll('.ec1w-ed [id]').forEach(e=>{ if('value' in e) keep[e.id] = e.type==='checkbox' ? e.checked : e.value; });
   const wrap = document.getElementById('ec1w-table-wrap');
-  wrap.innerHTML = vehicle ? `<div class="ec1w-desk">${ec1wSheetHtml(vehicle, dates, true)}</div>`
-    : '<div style="margin:14px 20px 0;color:var(--ink-400);font-size:13px;">ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ</div>';
+  wrap.innerHTML = vehicle ? `<div class="ec1w-desk">${ec1wSheetHtml(vehicle, ec1wSelectedWeekDates(), true)}</div>`
+    : '<div style="margin:14px 0 0;color:var(--ink-400);font-size:13px;">ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ</div>';
   fitEc1wSheet();
-  Object.keys(keep).forEach(id=>{ const e = document.getElementById(id); if(e){ if(e.type==='checkbox') e.checked = keep[id]; else e.value = keep[id]; } });
-  if(__ec1wOpen && document.getElementById('em-route1')){
-    validateRouteKm('em-route1','em-km1','em-msg1');
-    validateRouteKm('em-route2','em-km2','em-msg2');
-  }
 }
-function openMachineryLogModal(vehicle, date){
-  if(!isAdmin()) return;
-  if(!vehicle){ const sel=document.getElementById('ec1w-veh-select'); vehicle = sel ? sel.value : (vehicles[0]&&vehicles[0].label); }
-  if(!date) date = ec1wSelectedWeekDates()[0];
-  if(!vehicle){ showAlertModal('ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ'); return; }
-  /* กางช่องกรอกใต้แถวของวันนั้นในแบบฟอร์ม (แทนหน้าต่างเด้ง) — ดู ec1wEditorHtml() */
-  __ec1wOpen = { vehicle, date };
-  renderMachinery();
-  const ed = document.querySelector('.ec1w-ed');
-  if(ed){ ed.scrollIntoView({block:'nearest', behavior:'smooth'}); const f = document.getElementById('em-driver'); if(f) f.focus({preventScroll:true}); }
+/* เปิดที่สัปดาห์ของวันที่เปิดล่าสุด ; ถ้าคันที่ค้างอยู่ไม่มีบันทึกสัปดาห์นั้น เลือกคันแรกที่มี */
+function openEc1wView(){
+  const w = document.getElementById('ec1w-week-date'); if(w) w.value = vdCurDate();
+  const week = ec1wSelectedWeekDates(), withLogs = ec1wVehiclesWithLogs(week);
+  ensureDwoMonths(week);
+  populateEc1wVehicleSelect();
+  const sel = document.getElementById('ec1w-veh-select');
+  document.getElementById('ec1w-view-overlay').classList.remove('hidden');
+  if(sel && withLogs.length && !withLogs.includes(sel.value)) pickEc1wVeh(withLogs[0]);
+  else renderMachinery();
 }
-function closeMachineryLogModal(){
-  document.getElementById('ec1w-modal-overlay').classList.add('hidden');
-  if(__ec1wOpen){ __ec1wOpen = null; renderMachinery(); }
-}
-async function saveMachineryLogModal(){
-  if(!isAdmin()) return;
-  const vehicle = document.getElementById('em-vehicle').value;
-  const date = document.getElementById('em-date').value;
-  const driver = (document.getElementById('em-driver').value||'').trim();
-  if(!driver){ showAlertModal('กรุณากรอกชื่อพนักงานขับ/ควบคุม'); return; }
-  const locations = [];
-  const r1 = document.getElementById('em-route1').value, k1 = (document.getElementById('em-km1').value||'').trim();
-  const r2 = document.getElementById('em-route2').value, k2 = (document.getElementById('em-km2').value||'').trim();
-  if(k1 || (r1 && r1!=='__other__')) locations.push({route:(r1&&r1!=='__other__')?r1:'', km:k1});
-  if(k2 || (r2 && r2!=='__other__')) locations.push({route:(r2&&r2!=='__other__')?r2:'', km:k2});
-  /* ช่องกรอกนี้มี 2 แห่ง : สายทางที่ 3 ขึ้นไป (เพิ่มจากแท็บลงเลขไมล์/ใช้รถรายวัน) คงไว้ ไม่ให้หาย */
-  const prevLog = ec1wFindLog(vehicle, date);
-  const prevLocs = (prevLog && prevLog.locations && prevLog.locations.length) ? prevLog.locations : linkedLocationsForVehicleDate(vehicle, date);
-  prevLocs.slice(2).forEach(x=>locations.push(Object.assign({}, x)));
-  const num = id => parseFloat(document.getElementById(id).value)||0;
-  const entry = {
-    vehicle, date, driver, locations,
-    hrW:num('em-hw'), hrM:num('em-hm'), hrC:num('em-hc'), hrV:num('em-hv'), hrO:num('em-ho'),
-    otherUnitCode:(document.getElementById('em-ounit').value||'').trim(),
-    hrF:num('em-hf'), hrR:num('em-hr'), hrS:num('em-hs'),
-    otherReason:(document.getElementById('em-reason').value||'').trim(),
-    dayOff: document.getElementById('em-dayoff').checked,
-    note:(document.getElementById('em-note').value||'').trim()
-  };
-  const existing = ec1wFindLog(vehicle, date);
-  const emSaveBtn = document.getElementById('em-save-btn');
-  const emSaveLabel = emSaveBtn ? emSaveBtn.textContent : '';
-  if(emSaveBtn){ emSaveBtn.disabled = true; emSaveBtn.textContent = 'กำลังบันทึก...'; }
-  try{
-    if(existing){
-      Object.assign(existing, entry, {id:existing.id});
-      await apiPost('update', 'machinery_logs', machineryLogToApi(existing));
-    } else {
-      const saved = await apiPost('add', 'machinery_logs', machineryLogToApi(entry));
-      machineryLogs.push(machineryLogFromApi(saved));
-    }
-  }catch(err){
-    showAlertModal('บันทึก EC1-W ไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบในตาราง EC1-W ก่อนว่าบันทึกไปแล้วหรือยัง ก่อนลองบันทึกซ้ำ');
-    if(emSaveBtn){ emSaveBtn.disabled = false; emSaveBtn.textContent = emSaveLabel; }
-    return;
-  }
-  const miEl = document.getElementById('em-mileage');
-  if(miEl){
-    const miRaw = miEl.value.trim();
-    const miKey = vehicle+'|'+date;
-    if(miRaw !== String(vehicleMileage[miKey]!=null ? vehicleMileage[miKey] : '')){
-      if(blockIfMonthLocked(date)){ closeMachineryLogModal(); renderAll(); return; }
-      if(miRaw==='') delete vehicleMileage[miKey]; else vehicleMileage[miKey] = miRaw;
-      await __saveMileageEntry(vehicle, date);
-    }
-  }
-  closeMachineryLogModal();
-  renderAll();
-}
-function removeMachineryLog(id){
-  if(!isAdmin()) return;
-  showConfirmModal('ยืนยันลบรายการ', 'ต้องการลบรายการนี้หรือไม่?', 'ลบรายการ', async function(){
-    try{
-      await apiPost('delete', 'machinery_logs', null, id);
-    }catch(err){
-      showAlertModal('ลบรายการ EC1-W ในฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-      return;
-    }
-    const i = machineryLogs.findIndex(l=>l.id===id);
-    if(i>-1) machineryLogs.splice(i,1);
-    closeMachineryLogModal();
-    renderAll();
-    showSuccessModal('ลบรายการ EC1-W เรียบร้อยแล้ว');
-  });
-}
+function closeEc1wView(){ document.getElementById('ec1w-view-overlay').classList.add('hidden'); }
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape' || e.defaultPrevented) return;
+  if(!document.querySelector('.modal-overlay:not(.hidden):not(#ec1w-view-overlay)')) closeEc1wView();
+});
 /* พิมพ์จากฟังก์ชันเดียวกับที่แสดงบนจอ = ได้แบบฟอร์ม EC 1-W ของกรมตรงทุกจุด (A4 แนวนอน ไม่มีช่องกรอก/คำแนะนำติดไป)
    รอใบสั่งการรายวันของเดือนในสัปดาห์นั้นโหลดเสร็จก่อน (สัปดาห์เก่ายังไม่ถูกโหลด สายทางจะว่าง) — รอไม่เกิน 8 วินาที */
 function ec1wWhenDwoReady(week, fn){
@@ -6595,18 +6454,22 @@ function ec1wPrintAllVehicles(week){
     printForm('print-ec1w');
   });
 }
-/* ปุ่มพิมพ์ในหัวแท็บ EC1-W : เลือกสัปดาห์ แล้วพิมพ์ทุกคันที่มีบันทึก หรือเฉพาะคันที่เปิดดูอยู่ */
+/* ปุ่มพิมพ์ในหัวแท็บ EC1-W : เลือกสัปดาห์ + ทุกคันที่มีบันทึกหรือคันเดียว + PDF/Excel */
 function ec1wPrintWeek(){
   const mon = document.getElementById('ec1w-print-week').value;
-  return ec1wWeekDatesFrom(mon || ec1wSelectedWeekDates()[0]);
+  return ec1wWeekDatesFrom(mon || ec1wMonday(vdCurDate()));
 }
 function ec1wPrintWeekChanged(){
   const week = ec1wPrintWeek();
   ensureDwoMonths(week);
-  const n = ec1wVehiclesWithLogs(week).length;
-  document.getElementById('ec1w-print-all').disabled = !n;
-  const xl = __ec1wFmt==='xlsx';
-  document.getElementById('ec1w-print-n').textContent = n ? (xl?'ดาวน์โหลดทุกคัน (':'พิมพ์ทุกคัน (')+n+' แผ่น)' : 'สัปดาห์นี้ยังไม่มีข้อมูล';
+  const withLogs = ec1wVehiclesWithLogs(week), n = withLogs.length;
+  const sel = document.getElementById('ec1w-print-veh'), pick = sel.value;
+  sel.innerHTML = `<option value="">ทุกคันที่มีบันทึก (${n} คัน)</option>` + vehicles.map(v=>
+    `<option value="${esc(v.label)}">${esc(vehicleShortName(v.label)+' '+vehicleRegNo(v.label))}${withLogs.includes(v.label)?'':' — ยังไม่มีบันทึก'}</option>`).join('');
+  sel.value = vehicles.some(v=>v.label===pick) ? pick : '';
+  const one = !!sel.value, xl = __ec1wFmt==='xlsx';
+  document.getElementById('ec1w-print-all').disabled = !one && !n;
+  document.getElementById('ec1w-print-n').textContent = (!one && !n) ? 'สัปดาห์นี้ยังไม่มีข้อมูล' : (xl?'ดาวน์โหลด':'พิมพ์') + ' (' + (one?1:n) + ' แผ่น)';
   const ic = document.querySelector('#ec1w-print-all>svg.bs-i');
   if(ic && window.BtnStd) ic.outerHTML = BtnStd.icon(xl?'down':'print');
 }
@@ -6622,7 +6485,8 @@ function ec1wTogglePrint(open){
   const show = open===undefined ? pop.classList.contains('hidden') : !!open;
   if(show){
     /* รายการ = สัปดาห์ที่มีบันทึก (ใหม่ไปเก่า) + สัปดาห์ที่เปิดดูอยู่ ซึ่งเป็นค่าเริ่มต้น */
-    const cur = ec1wSelectedWeekDates()[0];
+    const cur = ec1wMonday(vdCurDate());
+    document.getElementById('ec1w-print-veh').value = '';
     const mondays = new Set(machineryLogs.filter(l=>l.date).map(l=>ec1wMonday(l.date)));
     mondays.add(cur);
     document.getElementById('ec1w-print-week').innerHTML = Array.from(mondays).sort().reverse().map(m=>{
@@ -6634,17 +6498,12 @@ function ec1wTogglePrint(open){
   pop.classList.toggle('hidden', !show);
   document.getElementById('ec1w-print-btn').setAttribute('aria-expanded', show ? 'true' : 'false');
 }
-function ec1wPrintPickedAll(){
-  const week = ec1wPrintWeek();
+function ec1wPrintPicked(){
+  const week = ec1wPrintWeek(), vehicle = document.getElementById('ec1w-print-veh').value;
   ec1wTogglePrint(false);
-  if(__ec1wFmt==='xlsx') ec1wExcelAllVehicles(week);
+  if(__ec1wFmt==='xlsx'){ if(vehicle) ec1wExportExcel([vehicle], week); else ec1wExcelAllVehicles(week); }
+  else if(vehicle) printMachinery(vehicle, week);
   else ec1wPrintAllVehicles(week);
-}
-function ec1wPrintPickedOne(){
-  const week = ec1wPrintWeek();
-  ec1wTogglePrint(false);
-  if(__ec1wFmt==='xlsx') ec1wExcelOne(week);
-  else printMachinery(week);
 }
 /* ---------- ส่งออก EC 1-W เป็น Excel (คันละ 1 ชีต, A4 แนวนอน พอดี 1 หน้า) ----------
    ค่าในแถวรายวันอ่านจาก ec1wSheetHtml() ตัวเดียวกับที่ใช้พิมพ์ PDF — ตัวเลข/สายทางจึงตรงกันเสมอ ไม่คำนวณซ้ำอีกชุด
@@ -6793,22 +6652,12 @@ function ec1wExcelAllVehicles(week){
   if(!labels.length){ showAlertModal('สัปดาห์นี้ยังไม่มีการบันทึกใช้รถ — ยังไม่มีแบบฟอร์ม EC 1-W ให้ดาวน์โหลด'); return; }
   ec1wExportExcel(labels, week);
 }
-function ec1wExcelOne(week){
-  const sel = document.getElementById('ec1w-veh-select');
-  const vehicle = sel ? sel.value : (vehicles[0] && vehicles[0].label) || '';
-  if(!vehicle){ showAlertModal('ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ'); return; }
-  ec1wExportExcel([vehicle], week);
-}
 /* กดเลือกในรายการของ dsel.js (อยู่นอกกล่อง) ต้องไม่ปิดกล่อง */
 document.addEventListener('click', e=>{ if(!e.target.closest('#ec1w-print, .dsel-menu')) ec1wTogglePrint(false); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') ec1wTogglePrint(false); });
-function printMachinery(week){
-  const sel = document.getElementById('ec1w-veh-select');
-  const vehicle = sel ? sel.value : (vehicles[0] && vehicles[0].label) || '';
-  if(!vehicle){ showAlertModal('ยังไม่มีเครื่องจักร/ยานพาหนะในระบบ'); return; }
-  const dates = week || ec1wSelectedWeekDates();
-  ec1wWhenDwoReady(dates, ()=>{
-    document.getElementById('print-ec1w').innerHTML = ec1wSheetHtml(vehicle, dates, false);
+function printMachinery(vehicle, week){
+  ec1wWhenDwoReady(week, ()=>{
+    document.getElementById('print-ec1w').innerHTML = ec1wSheetHtml(vehicle, week, false);
     printForm('print-ec1w');
   });
 }
@@ -6997,6 +6846,7 @@ function vdBase(v, date){
   /* ผู้ขับ: ชื่อที่บันทึกไว้ใน EC 1-W ก่อน — ถ้าว่าง ใช้ vdDefaultDriver (ผู้เบิกใน พ.1-03 → ผู้รับผิดชอบตามทะเบียน) */
   return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0 && !(vehicleRoutes[v.label+'|'+date]||[]).length,
     otherUnitCode: l ? l.otherUnitCode : '', otherReason: l ? l.otherReason : '', note: l ? l.note : '',
+    dayOff: l && l.dayOff!=null ? !!l.dayOff : ec1wAutoDayOff(date),
     end: m!=null ? String(m) : '' };
 }
 /* ชื่อผู้ขับตั้งต้น — ไม่ต้องกรอกซ้ำกับ พ.1-03: ผู้เบิกน้ำมันของคัน/วันนั้น (กรอกไว้เมื่อคนเบิกไม่ใช่ผู้รับผิดชอบ เช่น เบิกแทนคนลา)
@@ -7103,8 +6953,6 @@ function renderVehDay(){
     ? `<div class="fd-alert"><b>⚠ ต้องดูเป็นพิเศษ ${warn.length+notYet.length} รายการ</b>${warn.map(x=>`<div class="fd-li" data-vdgo="${esc(x.v.label)}"><b>${esc(vehicleShortName(x.v.label))} ${esc(vehicleRegNo(x.v.label))}</b> — ${vdFlags(x.v, x.d, date).map(f=>esc(f[1])).join(' · ')}</div>`).join('')}${notYet.length?`<div class="fd-li">ยังไม่บันทึก ${notYet.length} คัน: ${notYet.map(x=>esc(vehicleShortName(x.v.label)+' '+vehicleRegNo(x.v.label).split('-')[0])).join(', ')}</div>`:''}</div>`
     : `<div class="fd-alert fd-alert-ok"><b>${rows.length?'✔ บันทึกครบ ไม่พบความผิดปกติ':'วันนี้ไม่มีรถในรายการ'}</b>${rows.length?'<div>มิเตอร์ สายทาง และการเบิกน้ำมันสอดคล้องกัน</div>':''}</div>`;
 
-  const weekMon = ec1wMonday(date), weekDates = ec1wWeekDatesFrom(weekMon);
-  const nEc = vehicles.filter(v=>weekDates.some(dd=>ec1wFindLog(v.label, dd))).length;
   const nRec = rows.filter(v=>ec1wFindLog(v.label, date)).length;
   const nCk = rows.filter(v=>ckSet.has(v.label) && ec1wFindLog(v.label, date)).length;
   let lockHtml;
@@ -7116,10 +6964,7 @@ function renderVehDay(){
   } else lockHtml = `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ติ๊ก/ยืนยันได้</div>`;
   const progHtml = `<div class="fd-prog"><b>ความคืบหน้าการตรวจ</b><div class="fd-pb"><i style="width:${rows.length?nCk/rows.length*100:0}%"></i></div><span>บันทึกแล้ว <b>${nRec}</b> / ${rows.length} คัน · ตรวจแล้ว <b>${nCk}</b> / ${rows.length}</span>
     ${lockHtml}
-    <div class="fd-print">
-      <button type="button" class="btn btn-ghost" onclick="vdPrintEc1w()">🖨️ EC 1-W<small>สัปดาห์นี้ ${nEc} คัน</small></button>
-      <button type="button" class="btn btn-ghost" onclick="vdOpenOldTab('machinery')">📄 EC 1-W<small>ดูแบบฟอร์มรายคัน</small></button>
-    </div></div>`;
+    </div>`;
 
   let addHtml = '';
   if(!ro){
@@ -7185,6 +7030,7 @@ function renderVehDay(){
         <div class="vd-subrow3">
           <div><label>สาเหตุอื่นๆ ที่ไม่ปฏิบัติงาน</label><input class="fd-in t" value="${esc(d.otherReason)}" placeholder="เช่น รอซ่อม, ฝนตก" data-vdf="reason" data-vdl="${la}"${dis}></div>
           <div><label>หมายเหตุ (EC 1-W)</label><input class="fd-in t" value="${esc(d.note)}" placeholder="ถ้ามี" data-vdf="note" data-vdl="${la}"${dis}></div>
+          <div><label>วันหยุด (/)</label><input type="checkbox" data-vdf="dayoff" data-vdl="${la}"${d.dayOff||d.st==='OFF'?' checked':''}${ro||d.st==='OFF'?' disabled':''}></div>
         </div></td></tr>`;
     }
   });
@@ -7223,6 +7069,8 @@ function vdApplyInput(el){
     if(val==='MIX') return;
     const keep = vdMainHr(d) || 8;
     VD_HR.forEach(k=>{ d.hrs[k] = 0; });
+    if(val==='OFF') d.dayOff = true;
+    else if(d.st==='OFF') d.dayOff = ec1wAutoDayOff(vdCurDate());
     d.st = val;
     if(VD_HR.includes(val)) d.hrs[val] = keep;
     const use = VD_USE.includes(val);
@@ -7232,7 +7080,8 @@ function vdApplyInput(el){
     d.hrs[f.slice(1)] = parseFloat(val)||0;
     const nz = VD_HR.filter(k=>d.hrs[k]>0);
     d.st = nz.length>1 ? 'MIX' : nz.length===1 ? nz[0] : (d.st && !VD_HR.includes(d.st) && d.st!=='MIX' ? d.st : 'X');
-  } else if(f==='end') d.end = String(val).trim();
+  } else if(f==='dayoff'){ d.dayOff = !!val; if(val && !d.st) d.st = 'OFF'; }
+  else if(f==='end') d.end = String(val).trim();
   else if(f==='driver') d.driver = val;
   else if(f==='ounit') d.otherUnitCode = val;
   else if(f==='reason') d.otherReason = val;
@@ -7269,12 +7118,6 @@ function vdAddRow(){
   const sel = Array.from(document.querySelectorAll('#vd-wrap select[data-vdf="st"]')).find(s=>s.dataset.vdl===v.label);
   if(sel){ sel.closest('tr').scrollIntoView({block:'nearest', behavior:'smooth'}); sel.focus(); }
 }
-function vdOpenOldTab(sec){
-  const t = document.querySelector(`.sec-tab[data-sec="${sec}"]`);
-  if(!t) return;
-  if(sec==='machinery'){ const w = document.getElementById('ec1w-week-date'); if(w) w.value = vdCurDate(); }
-  t.click();
-}
 /* บันทึกร่างทุกคัน — ทีละคัน คันไหนพลาดแจ้งรวมท้ายสุด (คันที่สำเร็จไม่ต้องบันทึกซ้ำ) */
 async function vdSave(){
   if(!isAdmin()) return;
@@ -7310,7 +7153,7 @@ async function vdSaveOne(label, date, d){
       hrW:d.hrs.W||0, hrM:d.hrs.M||0, hrC:d.hrs.C||0, hrV:d.hrs.V||0, hrO:d.hrs.O||0,
       otherUnitCode:String(d.otherUnitCode||'').trim(), hrF:d.hrs.F||0, hrR:d.hrs.R||0, hrS:d.hrs.S||0,
       otherReason:String(d.otherReason||'').trim(),
-      dayOff: d.st==='OFF' ? true : (existing ? !!existing.dayOff : ec1wAutoDayOff(date)),
+      dayOff: d.st==='OFF' ? true : !!d.dayOff,
       note:String(d.note||'').trim() };
     if(existing){
       const upd = Object.assign({}, existing, entry, {id:existing.id});
@@ -7328,8 +7171,21 @@ async function vdSaveOne(label, date, d){
     await __saveMileageEntry(label, date);
   }
 }
-function vdPrintEc1w(){
-  ec1wPrintAllVehicles(ec1wWeekDatesFrom(ec1wMonday(vdCurDate())));
+/* ลบบันทึก EC1-W ของคัน/วัน (ปุ่ม "ลบ" ในหน้ารายละเอียด) — มิเตอร์เลิกงานเป็นคนละตาราง คงไว้ */
+function vdRemove(date, label){
+  if(!isAdmin() || blockIfMonthLocked(date) || vdDayRec(date).confirmed) return;
+  const l = ec1wFindLog(label, date);
+  if(!l) return;
+  const name = vehicleShortName(label)+' '+vehicleRegNo(label);
+  showConfirmModal('ยืนยันลบรายการ', `ต้องการลบบันทึกการใช้รถของ ${name} วันที่ ${fmtDate(date)} หรือไม่?\nมิเตอร์เลิกงานยังคงอยู่`, 'ลบรายการ', async function(){
+    try{ await apiPost('delete', 'machinery_logs', null, l.id); }
+    catch(err){ showAlertModal('ลบรายการ EC1-W ในฐานข้อมูลกลางไม่สำเร็จ: ' + err.message); return; }
+    const i = machineryLogs.findIndex(x=>x.id===l.id);
+    if(i>-1) machineryLogs.splice(i,1);
+    if(vdDraftDate===date){ delete vdDraft[label]; if(!Object.keys(vdDraft).length) vdDraftDate = null; }
+    renderAll();
+    showSuccessModal('ลบรายการ EC1-W เรียบร้อยแล้ว');
+  });
 }
 /* เหตุการณ์ของหน้า (ผูกครั้งเดียว) */
 (function(){
@@ -7950,7 +7806,7 @@ function renderMileageTab(){
   const lock = mlLockKind(date), canEdit = mlCanEdit(date);
   const note = document.getElementById('ml-note');
   if(note) note.innerHTML = lock==='month' ? '<div class="ml-note lock">🔒 เดือนนี้ปิดบัญชีแล้ว — ดูอย่างเดียว</div>'
-    : lock==='day' ? '<div class="ml-note lock">🔒 วันนี้ยืนยันตรวจครบแล้ว (แท็บ "ใช้รถรายวัน") — ดูอย่างเดียว จนกว่าจะปลดล็อกวัน</div>'
+    : lock==='day' ? '<div class="ml-note lock">🔒 วันนี้ยืนยันตรวจครบแล้ว (แท็บ "EC1-W") — ดูอย่างเดียว จนกว่าจะปลดล็อกวัน</div>'
     : !isAdmin() ? '<div class="ml-note">ดูอย่างเดียว — บัญชีนี้ไม่มีสิทธิ์แก้ไขงานเครื่องจักร</div>' : '';
   const rows = mlRowsFor(date);
   wrap.innerHTML = rows.length
@@ -8888,6 +8744,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261205b"></script>
+<script src="day-register.js?v=20261205c"></script>
 </body>
 </html>

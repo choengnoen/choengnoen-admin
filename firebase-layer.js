@@ -93,7 +93,7 @@
     s2: [['routine', 'ใบสั่งการรายวัน'], ['routine2', 'แผนงาน-ผลงาน'], ['encroach', 'งานรุกล้ำ'], ['emergency', 'เหตุฉุกเฉิน'], ['contracts', 'สัญญา']],
     s3: [['master', 'ทะเบียนพัสดุ'], ['inbound', 'ใบเบิกรับเข้า'], ['report', 'พ.1-02 วัสดุ'], ['reportfuel', 'พ.1-03 น้ำมัน']],
     s4: [['labor', 'บัญชีแรงงาน'], ['ot', 'งานนอกเวลาราชการ'], ['utility', 'ทะเบียนคุมสาธารณูปโภค']],
-    s5: [['vehicles', 'ทะเบียนเครื่องจักร'], ['vehday', 'ใช้รถรายวัน'], ['mileage', 'ลงเลขไมล์'], ['machinery', 'EC 1-W']]
+    s5: [['vehicles', 'ทะเบียนเครื่องจักร'], ['vehday', 'EC1-W'], ['mileage', 'ลงเลขไมล์']]
   };
   FBL.PAGE_TABS = PAGE_TABS;
   function cleanHideTabs(list) {

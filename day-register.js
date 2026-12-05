@@ -1,7 +1,7 @@
 /* ============================================================
    day-register.js — หน้ารายวันแบบเดียวกับใบสั่งการรายวัน (5 ธ.ค. 2569)
    ทะเบียนรายวันทั้งเดือน → หน้าต่างเดียว (รายการของวัน ↔ รายละเอียด ↔ แก้ไข)
-   ใช้กับ พ.1-02 / พ.1-03 (choengnoen3-supplies.html) และ ใช้รถรายวัน / ลงเลขไมล์ (choengnoen5-machinery.html)
+   ใช้กับ พ.1-02 / พ.1-03 (choengnoen3-supplies.html) และ EC1-W / ลงเลขไมล์ (choengnoen5-machinery.html)
    หน้าไหนมีกล่อง #ldr-list-<ชื่อแท็บ> ก็ทำงานเฉพาะแท็บนั้น
    ข้อมูล การคำนวณ ฉบับร่าง และการตรวจ/ล็อกวัน ใช้ของหน้าเดิมทั้งหมด (ตารางของวันยังวาดด้วยฟังก์ชันเดิม)
    ============================================================ */
@@ -47,7 +47,8 @@
 
     /* ---- ใช้รถรายวัน ---- */
     vd: {
-      panel:'panel-vehday', short:'ใช้รถรายวัน', wrap:'vd-wrap', rowAttr:'vdrow', delSel:null,
+      panel:'panel-vehday', short:'EC1-W', wrap:'vd-wrap', rowAttr:'vdrow', delSel:null,
+      canDel:(iso, id)=>!!ec1wFindLog(id, iso), del:(iso, id)=>vdRemove(iso, id),
       cols:['บันทึกแล้ว','ตรวจแล้ว','ระยะทาง (กม.)','น้ำมัน (ล.)'],
       labels:{ok:'ยืนยันแล้ว', bad:'ผิดปกติ', wait:'ยังไม่เสร็จ', none:'ยังไม่บันทึก'},
       mk:()=>ledgerMonthKey('vd-fy','vd-month'),
@@ -187,6 +188,7 @@
     ${M} .fd-tablewrap{overflow-x:auto;background:#fff;}
     ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel],${M} .fd-table tbody tr[data-vdrow]{cursor:pointer;}
     .ldr-v select{min-height:42px;width:100%;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:13.5px 'Sarabun',sans-serif;background:#fff;}
+    .ldr-v input[type=checkbox]{display:block;width:24px;height:24px;min-height:0;padding:0;margin:8px 0;}
     .ldr-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
     .ldr-subs label{display:block;font-size:12px;color:var(--ink-600);}
     .ldr-subs .ldr-locdel{align-self:end;justify-self:start;min-height:42px;}
@@ -367,11 +369,12 @@
     const m = live.cloneNode(true), f = live.dataset.vdf;
     m.removeAttribute('data-vdf'); m.removeAttribute('data-vdl'); m.removeAttribute('id'); m.className = '';
     m.dataset.fk = f; m.value = live.value;
+    const isBox = live.type==='checkbox'; if(isBox) m.checked = live.checked;
     const send = type => {
       const tr = findRow(); if(!tr) return;
       const sub = tr.nextElementSibling;
       const l = tr.querySelector(`[data-vdf="${f}"]`) || (sub && sub.classList.contains('vd-sub') ? sub.querySelector(`[data-vdf="${f}"]`) : null);
-      if(l){ l.value = m.value; l.dispatchEvent(new Event(type, {bubbles:true})); }
+      if(l){ if(isBox) l.checked = m.checked; else l.value = m.value; l.dispatchEvent(new Event(type, {bubbles:true})); }
     };
     if(live.tagName!=='SELECT') m.addEventListener('input', ()=>send('input'));
     m.addEventListener('change', ()=>send('change'));
@@ -441,9 +444,13 @@
     if(focused) det.querySelector(`[data-fk="${focused}"]`)?.focus();
 
     const del = T.delSel ? tr.querySelector(T.delSel) : null;
-    $('ldr-del').classList.toggle('ldr-off', !isAdmin() || !T.delSel);
-    $('ldr-del').disabled = !del || !mayEdit;
-    $('ldr-del').onclick = () => del && del.dispatchEvent(new MouseEvent('mousedown', {bubbles:true, cancelable:true}));
+    /* พ.1-02/03 ลบด้วยปุ่มในตาราง (delSel) ; EC1-W ลบด้วยฟังก์ชันของหน้า (del) */
+    $('ldr-del').classList.toggle('ldr-off', !isAdmin() || (!T.delSel && !T.del));
+    $('ldr-del').disabled = !(T.del ? T.canDel(date, id) : del) || !mayEdit;
+    $('ldr-del').onclick = () => {
+      if(T.del){ commitFocus(); T.del(date, id); }
+      else if(del) del.dispatchEvent(new MouseEvent('mousedown', {bubbles:true, cancelable:true}));
+    };
     const chk = $('ldr-check');
     chk.classList.toggle('ldr-off', editing || !canCheckFuel());
     chk.textContent = checked ? 'ยกเลิกการตรวจ' : '✔ ยืนยันตรวจรายการนี้';
@@ -459,7 +466,7 @@
       refresh();
     };
     $('ldr-note').textContent = monthLocked ? 'เดือนนี้ปิดบัญชีแล้ว' : locked ? 'ปลดล็อกวันก่อนจึงแก้ได้'
-      : checked ? (T.delSel ? 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้หรือลบได้' : 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้ได้')
+      : checked ? (T.delSel || T.del ? 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้หรือลบได้' : 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้ได้')
       : T.draftCount()>0 ? 'มีการแก้ไขที่ยังไม่ได้บันทึก' : '';
   }
   function back(){ commitFocus(); stopEdit(); item = null; refresh(); $('ldr-bd').scrollTop = 0; }
