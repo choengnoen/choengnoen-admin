@@ -1392,25 +1392,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
                 <option value="7" selected>ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
               </select>
-              <span class="tb-sep"></span>
-              <button type="button" class="btn btn-ghost btn-ic" data-ic="calchk" data-tip="ปฏิทินภาพรวมการตรวจรายเดือน" onclick="openMatCal()"></button>
             </div>
           </div>
-          <div class="toolbar day-mode" id="rep-mat-toolbar" style="padding:14px 20px 0;">
+          <div class="toolbar day-mode" id="rep-mat-toolbar" style="display:none;">
             <label class="rep-toggle" style="margin-left:auto;"><input type="checkbox" id="rep-mat-onlymoved" checked onchange="renderReportMaterial(ledgerMonthKey('rep-ledger-fy','rep-ledger-month'))"> แสดงเฉพาะรายการที่มีปริมาณพัสดุ</label>
             <div class="toolbar" id="rep-mat-edit-grp" style="padding:0;flex:none;gap:8px;">
               <button class="btn btn-ghost btn-ic" id="rep-mat-edit-btn" data-ic="pen" onclick="toggleMatOpeningEdit()" data-tip="แก้ยอดยกมา/รับเข้า — การรับของจากแขวงให้บันทึกที่แท็บ ใบเบิกรับเข้า"></button>
               <button class="btn btn-ghost btn-sm hidden" id="rep-mat-cancel-btn" onclick="toggleMatOpeningEdit()">ยกเลิก</button><button class="btn btn-primary btn-sm hidden" id="rep-mat-save-btn" onclick="saveMatOpeningEdits()">บันทึก</button>
             </div>
           </div>
-          <div id="rep-mat-grid-wrap" class="grid-wrap md-day"></div>
-          <div class="draft-chip hidden" id="draft-mat-chip" style="margin:12px 20px;">
-            <span class="dc-dot"></span>
-            <span id="draft-mat-count-text"></span>
-            <span style="flex:1;"></span>
-            <button class="dc-btn dc-clear" onclick="discardDraftReport('mat')">ล้างการแก้ไข</button>
-            <button class="dc-btn dc-save" onclick="reviewDraftReport('mat')">บันทึก</button>
-          </div>
+          <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
+          <div class="table-wrap ldr-reg no-print"></div>
+          <div class="ldr-foot no-print">กำลังโหลดข้อมูล…</div>
         </div>
       </div>
 
@@ -1429,18 +1422,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
                 <option value="7" selected>ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
               </select>
-              <span class="tb-sep"></span>
-              <button type="button" class="btn btn-ghost btn-ic" data-ic="calchk" data-tip="ปฏิทินภาพรวมการตรวจรายเดือน" onclick="openFuelCal()"></button>
             </div>
           </div>
-          <div id="rep-fuel-grid-wrap" class="grid-wrap"></div>
-          <div class="draft-chip hidden" id="draft-fuel-chip" style="margin:12px 20px;">
-            <span class="dc-dot"></span>
-            <span id="draft-fuel-count-text"></span>
-            <span style="flex:1;"></span>
-            <button class="dc-btn dc-clear" onclick="discardDraftReport('fuel')">ล้างการแก้ไข</button>
-            <button class="dc-btn dc-save" onclick="reviewDraftReport('fuel')">บันทึก</button>
-          </div>
+          <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
+          <div class="table-wrap ldr-reg no-print"></div>
+          <div class="ldr-foot no-print">กำลังโหลดข้อมูล…</div>
         </div>
       </div>
 
@@ -1535,6 +1521,54 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="vb-board" id="veh-board"></div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ พ.1-02 / พ.1-03 : หน้าต่างรายวันหน้าต่างเดียว (day-register.js) ============ -->
+<div class="modal-overlay hidden no-print" id="ldr-overlay">
+  <div class="ldr-box">
+    <div class="ldr-hd">
+      <button type="button" class="ldr-nav ldr-m-day" id="ldr-prev" aria-label="วันก่อนหน้า">‹</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-back">‹ กลับ</button>
+      <div class="t"><b id="ldr-title"></b><small id="ldr-sub"></small></div>
+      <button type="button" class="ldr-nav ldr-m-day" id="ldr-next" aria-label="วันถัดไป">›</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-iprev">‹ ก่อนหน้า</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-inext">ถัดไป ›</button>
+      <button type="button" class="ldr-nav" id="ldr-x" aria-label="ปิด">✕</button>
+    </div>
+    <div class="ldr-bd" id="ldr-bd">
+      <div id="ldr-lists">
+        <div id="ldr-list-mat">
+          <div id="rep-mat-grid-wrap" class="grid-wrap md-day"></div>
+          <div class="draft-chip hidden" id="draft-mat-chip" style="margin:12px 20px;">
+            <span class="dc-dot"></span>
+            <span id="draft-mat-count-text"></span>
+            <span style="flex:1;"></span>
+            <button class="dc-btn dc-clear" onclick="discardDraftReport('mat')">ล้างการแก้ไข</button>
+            <button class="dc-btn dc-save" onclick="reviewDraftReport('mat')">บันทึก</button>
+          </div>
+        </div>
+        <div id="ldr-list-fuel">
+          <div id="rep-fuel-grid-wrap" class="grid-wrap"></div>
+          <div class="draft-chip hidden" id="draft-fuel-chip" style="margin:12px 20px;">
+            <span class="dc-dot"></span>
+            <span id="draft-fuel-count-text"></span>
+            <span style="flex:1;"></span>
+            <button class="dc-btn dc-clear" onclick="discardDraftReport('fuel')">ล้างการแก้ไข</button>
+            <button class="dc-btn dc-save" onclick="reviewDraftReport('fuel')">บันทึก</button>
+          </div>
+        </div>
+      </div>
+      <div id="ldr-det"></div>
+    </div>
+    <div class="ldr-ft">
+      <button type="button" class="btn btn-ghost ldr-m-day" id="ldr-close">ปิด</button>
+      <button type="button" class="btn btn-danger ldr-m-det" id="ldr-del">ลบ</button>
+      <span class="ldr-lock" id="ldr-note"></span><span class="sp"></span>
+      <button type="button" class="btn btn-primary ldr-m-day" id="ldr-confirm"></button>
+      <button type="button" class="btn btn-ghost ldr-m-det" id="ldr-check"></button>
+      <button type="button" class="btn btn-primary ldr-m-det" id="ldr-edit"></button>
     </div>
   </div>
 </div>
@@ -5229,7 +5263,7 @@ function fuelDraftLeaveItems(){
 async function toggleFuelRowCheck(date, label){
   if(!canCheckFuel() || fuelDayRec(date).confirmed) return;
   const set = new Set(fuelDayRec(date).checked);
-  if(!set.has(label) && fuelBlockIfLeave(fuelDayLeaveItems(date).filter(x=>x.label===label), 'ติ๊กตรวจไม่ได้')) return;
+  if(!set.has(label) && fuelBlockIfLeave(fuelDayLeaveItems(date).filter(x=>x.label===label), 'ยืนยันตรวจไม่ได้')) return;
   if(set.has(label)) set.delete(label); else set.add(label);
   try{ await saveFuelDayCheck(date, {checked:Array.from(set), checkedBy:apiCurrentUsername(), checkedAt:new Date().toISOString()}); }
   catch(err){ showAlertModal('บันทึกสถานะ "ตรวจแล้ว" ไม่สำเร็จ: '+err.message); return; }
@@ -5526,9 +5560,9 @@ function renderReportFuel(mk){
     progHtml += `<div class="fd-noneed">ไม่มีรายการเบิก — ไม่ต้องยืนยัน</div>`;
   } else if(canCk){
     const ready = real.length>0 && ckCount===real.length;
-    progHtml += `<button class="btn btn-primary" style="width:100%;margin-top:8px;"${ready?' data-fconfirm="1"':' disabled title="ติ๊กตรวจให้ครบทุกรายการก่อน"'}>✔ ยืนยันตรวจครบทั้งวัน</button>`;
+    progHtml += `<button class="btn btn-primary" style="width:100%;margin-top:8px;"${ready?' data-fconfirm="1"':' disabled title="ยืนยันตรวจให้ครบทุกรายการก่อน"'}>✔ ยืนยันตรวจครบทั้งวัน</button>`;
   } else {
-    progHtml += `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ติ๊ก/ยืนยันได้</div>`;
+    progHtml += `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ยืนยันตรวจได้</div>`;
   }
   progHtml += `</div>`;
 
@@ -5572,7 +5606,7 @@ function renderReportFuel(mk){
       : `<div class="fd-whobox ro">${esc(who||'—')}${whoSub}</div>`;
     const distTxt = r.dist!=null ? `<b${r.dist<0?' class="fd-neg"':''}>${r.dist>=0?'+':''}${fmtNum(r.dist,0)} กม.</b>${r.kmpl?`<div class="fd-mut" title="${r.isIssue?'ระยะทางตั้งแต่เบิกครั้งก่อน ÷ ลิตรที่เบิกครั้งก่อน':''}">${fmtNum(r.kmpl,1)} กม./ล.</div>`:''}${r.lph?`<div class="fd-mut" title="ลิตร ÷ ชั่วโมงทำงานใน EC 1-W">${fmtNum(r.lph,2)} ล./ชม.</div>`:''}` : (r.lph?`<div class="fd-mut" title="ลิตร ÷ ชั่วโมงทำงานใน EC 1-W">${fmtNum(r.lph,2)} ล./ชม.</div>`:'—');
     body += `<tr class="${cls}" data-flabel="${esc(label)}">
-      <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&r.lit>0?' can':''}"${r.lit>0?` data-fck="${esc(label)}"`:''} title="${r.lit>0?(canCk?'ติ๊กเมื่อตรวจแล้ว':'เฉพาะผู้มีสิทธิ์ตรวจ'):''}">✔</div></td>
+      <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&r.lit>0?' can':''}"${r.lit>0?` data-fck="${esc(label)}"`:''} title="${r.lit>0?(canCk?'ยืนยันตรวจรายการนี้':'เฉพาะผู้มีสิทธิ์ตรวจ'):''}">✔</div></td>
       <td class="fd-who-td">${whoCell}</td>
       <td class="fd-veh-td" title="${esc(vehicleShortName(label))} ${esc(vehicleRegNo(label))} (น้ำมัน${r.ft})"><b class="fd-vname">${esc(vehicleShortName(label))}</b><div class="fd-vsub"><span class="fd-mut">${esc(vehicleRegNo(label))}</span><span class="fd-tag ${r.ft==='ดีเซล'?'fd-d':'fd-g'}">${r.ft}</span></div></td>
       <td class="fd-r">${r.last?`<b>${fmtNum(r.last.liters,1)} ล.</b><div class="fd-mut">${fuelShortDate(r.last.date)}</div>`:'<span class="fd-mut">ไม่มีประวัติ</span>'}</td>
@@ -6181,9 +6215,9 @@ function renderReportMaterialDay(mk){
     sumHtml += `<div class="fd-noneed">ไม่มีรายการเบิก — ไม่ต้องยืนยัน</div>`;
   } else if(canCk){
     const ready = real.length>0 && ckCount===real.length;
-    sumHtml += `<button class="btn btn-primary" style="width:100%;margin-top:8px;"${ready?' data-mconfirm="1"':' disabled title="ติ๊กตรวจให้ครบทุกรายการก่อน"'}>✔ ยืนยันตรวจครบทั้งวัน</button>`;
+    sumHtml += `<button class="btn btn-primary" style="width:100%;margin-top:8px;"${ready?' data-mconfirm="1"':' disabled title="ยืนยันตรวจให้ครบทุกรายการก่อน"'}>✔ ยืนยันตรวจครบทั้งวัน</button>`;
   } else {
-    sumHtml += `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ติ๊ก/ยืนยันได้</div>`;
+    sumHtml += `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ยืนยันตรวจได้</div>`;
   }
   if(locked) sumHtml += `<div class="fd-lock" style="background:var(--paper-100);color:var(--ink-600);">🔒 เดือนนี้ล็อกบัญชีแล้ว — แก้ตัวเลขไม่ได้</div>`;
   sumHtml += `</div>`;
@@ -6225,7 +6259,7 @@ function renderReportMaterialDay(mk){
       ? `<div class="fd-whobox${whoDirty?' cell-dirty':''}${who?'':' empty'}" tabindex="0" data-whoedit="mat" data-val="${esc(who)}" data-f="who" data-code="${esc(m.code)}" data-n="${n}" data-date="${date}" title="คลิกเพื่อแก้ชื่อผู้เบิก">${who?esc(who):'+ ระบุชื่อ'}</div>`
       : (who ? `<div class="fd-whobox ro">${esc(who)}</div>` : '<span class="fd-mut">ไม่ระบุ</span>');
     body += `<tr class="${cls}" data-mlabel="${esc(r.id)}">
-      <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&r.qty>0?' can':''}"${r.qty>0?` data-mck="${esc(r.id)}"`:''} title="${r.qty>0?(canCk?'ติ๊กเมื่อตรวจแล้ว':'เฉพาะผู้มีสิทธิ์ตรวจ'):''}">✔</div></td>
+      <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&r.qty>0?' can':''}"${r.qty>0?` data-mck="${esc(r.id)}"`:''} title="${r.qty>0?(canCk?'ยืนยันตรวจรายการนี้':'เฉพาะผู้มีสิทธิ์ตรวจ'):''}">✔</div></td>
       <td class="fd-who-td">${whoCell}</td>
       <td class="md-name" title="${esc(m.name)}"><b>${esc(m.name)}</b></td>
       <td class="fd-c">${esc(m.unit||'')}</td>
@@ -7223,7 +7257,7 @@ function renderVehDay(){
   else if(canCk){
     const ready = nRec===rows.length && nCk===nRec;
     lockHtml = `<button class="btn btn-primary" style="width:100%;margin-top:8px;"${ready?' data-vdconfirm="1"':` disabled title="${nRec<rows.length?'บันทึกให้ครบทุกคันก่อน':'ติ๊กตรวจให้ครบทุกคันก่อน'}"`}>✔ ยืนยันตรวจครบทั้งวัน</button>`;
-  } else lockHtml = `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ติ๊ก/ยืนยันได้</div>`;
+  } else lockHtml = `<div class="fd-mut" style="margin-top:6px;">เฉพาะผู้มีสิทธิ์ตรวจเท่านั้นที่ยืนยันตรวจได้</div>`;
   const progHtml = `<div class="fd-prog"><b>ความคืบหน้าการตรวจ</b><div class="fd-pb"><i style="width:${rows.length?nCk/rows.length*100:0}%"></i></div><span>บันทึกแล้ว <b>${nRec}</b> / ${rows.length} คัน · ตรวจแล้ว <b>${nCk}</b> / ${rows.length}</span>
     ${lockHtml}
     <div class="fd-print">
@@ -8058,7 +8092,7 @@ setInterval(__publishStockSnapshot, 5000);
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น (ไม่ปิดด้วยคลิกนอกกรอบ) */
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
-  document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(overlay){
+  document.querySelectorAll('.modal-overlay:not(.hidden):not(#ldr-overlay)').forEach(function(overlay){   /* หน้าต่างรายวันย้อนทีละชั้นเองใน day-register.js */
     overlay.classList.add('hidden');
   });
 });
@@ -8208,5 +8242,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<script src="day-register.js?v=20261205"></script>
 </body>
 </html>
