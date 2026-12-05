@@ -188,13 +188,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .vb-grp:not(:first-child){margin-top:8px;}
   .vb-brk{grid-column:1/-1;height:0;}
   .vb-fuelbar{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
-  .vb-sum{display:flex;flex-wrap:wrap;gap:4px;}
-  /* ปุ่มสถานะ: กดแล้วแสดงเฉพาะสถานะนั้น กดซ้ำเพื่อยกเลิก */
-  .vb-sum .vr-st{border:1px solid transparent;background:none;padding:4px 11px;border-radius:99px;font:500 12.5px 'Sarabun',sans-serif;color:var(--ink-600);cursor:pointer;}
-  .vb-sum .vr-st b{color:var(--ink-900);}
-  .vb-sum .vr-st:hover{background:var(--paper-100);}
-  .vb-sum .vr-st:focus-visible{outline:2px solid var(--orange-500);outline-offset:1px;}
-  .vb-sum .vr-st.on{background:#fff;border-color:var(--c);color:var(--navy-900);font-weight:700;}
   .vb-seg{display:inline-flex;background:var(--paper-100);border-radius:10px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;}
   .vb-seg button{border:0;background:none;padding:6px 14px;border-radius:8px;font:600 13px 'Sarabun',sans-serif;color:var(--ink-600);cursor:pointer;white-space:nowrap;}
   .vb-seg button.on{background:#fff;color:var(--navy-900);box-shadow:0 1px 3px rgba(0,0,0,.15);}
@@ -3222,39 +3215,33 @@ function vehicleRowHtml(v){
 function vehRowSort(a,b){
   return vehicleShortName(a.label).localeCompare(vehicleShortName(b.label),'th') || vehicleRegNo(a.label).localeCompare(vehicleRegNo(b.label),'th');
 }
-let vehFuelTab = 'all';
-function setVehFuel(f){ vehFuelTab = f; renderVehicles(); }
 /* เครื่องที่มีปัญหาขึ้นก่อนในแต่ละกลุ่มน้ำมัน: ชำรุด → ซ่อม → ปกติ → คืนแขวงแล้ว แล้วจึงเรียงตามชื่อและรหัส */
 const VEH_STATUS_ORDER = {dmg:0, svc:1, ok:2, ret:3};
 function vehBoardSort(a,b){
   return VEH_STATUS_ORDER[vehStatusKey(a)]-VEH_STATUS_ORDER[vehStatusKey(b)] || vehRowSort(a,b);
 }
-let vehStatusSel = '';   // สถานะที่กดเลือกไว้ ('' = ทุกเครื่องที่ยังใช้อยู่ · เครื่องที่คืนแขวงแล้วดูได้โดยกดสถานะนั้นหรือค้นหา)
-function setVehStatus(k){ vehStatusSel = vehStatusSel===k ? '' : k; renderVehicles(); }
+let vehStatusSel = '';   // ตัวเลือกด้านบนทะเบียน ('' = ทั้งหมด รวมเครื่องที่คืนแขวงแล้ว)
+function setVehStatus(k){ vehStatusSel = k; renderVehicles(); }
 function vehicleBoardHtml(list, searching, counts, statusSel){
-  const fuelSel = searching ? 'all' : vehFuelTab;   // ระหว่างค้นหาแสดงทุกชนิดน้ำมัน ไม่ให้ตัวกรองที่เลือกค้างไว้ซ่อนผลค้นหา
-  const nD = list.filter(v=>v.fuelType==='ดีเซล').length, nG = list.filter(v=>v.fuelType==='เบนซิน').length;
-  const fuelTabs = [['all','ทั้งหมด',list.length],['ดีเซล','น้ำมันดีเซล',nD],['เบนซิน','น้ำมันเบนซิน',nG]];
-  const seg = searching ? '' : `<div class="vb-seg">${fuelTabs.map(t=>`<button type="button" class="${vehFuelTab===t[0]?'on':''}" onclick="setVehFuel('${t[0]}')">${t[1]} (${t[2]})</button>`).join('')}</div>`;
-  // ซ่อมกับชำรุดแสดงเฉพาะเมื่อมีรายการ — ยกเว้นปุ่มที่เลือกค้างอยู่ จะได้กดยกเลิกได้เมื่อรายการสุดท้ายถูกเปลี่ยนสถานะไป
-  const sum = `<div class="vb-sum">${['ok','svc','dmg','ret'].filter(k=>k==='ok'||k==='ret'||counts[k]>0||statusSel===k).map(k=>`<button type="button" class="vr-st s-${k}${statusSel===k?' on':''}" aria-pressed="${statusSel===k}" onclick="setVehStatus('${k}')">${VEH_STATUS[k].label} <b>${counts[k]}</b></button>`).join('')}</div>`;
-  const bar = `<div class="vb-fuelbar">${seg}${sum}</div>`;
-  if(!list.length) return bar + `<div class="vb-empty" style="grid-column:1/-1;">${searching ? 'ไม่พบเครื่องจักร/รถที่ตรงกับคำค้นหา' : statusSel ? `ไม่มีรายการในสถานะ "${VEH_STATUS[statusSel].label}"` : 'ไม่มีเครื่องจักร/รถที่ใช้งานอยู่'}</div>`;
+  // ซ่อมกับชำรุดเป็นตัวเลือกเพิ่มเฉพาะเมื่อมีรายการ (หรือกำลังเลือกค้างอยู่)
+  const total = counts.ok + counts.svc + counts.dmg + counts.ret;
+  const tabs = [['','ทั้งหมด',total], ...[['ok',VEH_STATUS.ok.label],['svc',VEH_STATUS.svc.label],['dmg',VEH_STATUS.dmg.label],['ret','ส่งคืนแขวง']]
+    .filter(([k])=>k==='ok'||k==='ret'||counts[k]>0||statusSel===k).map(([k,label])=>[k,label,counts[k]])];
+  const bar = `<div class="vb-fuelbar"><div class="vb-seg">${tabs.map(([k,label,n])=>`<button type="button" class="${statusSel===k?'on':''}" aria-pressed="${statusSel===k}" onclick="setVehStatus('${k}')">${label} (${n})</button>`).join('')}</div></div>`;
+  if(!list.length) return bar + `<div class="vb-empty" style="grid-column:1/-1;">${searching ? 'ไม่พบเครื่องจักร/รถที่ตรงกับคำค้นหา' : statusSel ? `ไม่มีรายการในสถานะ "${VEH_STATUS[statusSel].label}"` : 'ยังไม่มีเครื่องจักร/รถในทะเบียน'}</div>`;
   const own = list.filter(v=>!vehIsDistrict(v));
   const groups = [
     ['⛽ น้ำมันดีเซล', own.filter(v=>v.fuelType==='ดีเซล'), 'ดีเซล'],
     ['⛽ น้ำมันเบนซิน', own.filter(v=>v.fuelType==='เบนซิน'), 'เบนซิน'],
     ['อื่น ๆ / ไม่ใช้เชื้อเพลิง', own.filter(v=>v.fuelType!=='ดีเซล' && v.fuelType!=='เบนซิน'), 'all']
-  ].filter(g=>g[1].length && (fuelSel==='all' || fuelSel===g[2]));
-  // เครื่องจักรแขวงที่ทำบันทึกขอมาใช้ แยกเป็นตารางเดียวไว้ล่างสุด ไม่แบ่งตามน้ำมัน (ตัวกรองน้ำมันด้านบนยังมีผล)
-  const district = list.filter(v=>vehIsDistrict(v) && (fuelSel==='all' || v.fuelType===fuelSel));
+  ].filter(g=>g[1].length);
+  // เครื่องจักรแขวงที่ทำบันทึกขอมาใช้ แยกเป็นตารางเดียวไว้ล่างสุด ไม่แบ่งตามน้ำมัน
+  const district = list.filter(v=>vehIsDistrict(v));
   if(district.length) groups.push(['🏗️ เครื่องจักรแขวง', district, 'แขวง']);
   // กลุ่มตามชนิดน้ำมัน แบบกล่องสีของหน้าพัสดุ (ดีเซล = ครีม, เบนซิน = เขียว, เครื่องจักรแขวง = ฟ้า) ภายในเป็นแถวตาราง
   const fgCls = {'ดีเซล':'d','เบนซิน':'g','แขวง':'b'};
   const head = `<div class="vr-row vr-head"><span>รายการ</span><span>รหัส</span><span>ผู้รับผิดชอบ</span><span>ทะเบียนรถ</span><span>สถานะ</span><span class="r">ค่าเช่า</span><span></span></div>`;
-  const body = groups.length
-    ? groups.map(g=>`<div class="vb-fg ${fgCls[g[2]]||'o'}"><h3>${g[0]}<span class="n">${g[1].length}</span></h3>${head}${[...g[1]].sort(vehBoardSort).map(vehicleRowHtml).join('')}</div>`).join('')
-    :`<div class="vb-empty" style="grid-column:1/-1;">ไม่มีรายการน้ำมัน${fuelSel}</div>`;
+  const body = groups.map(g=>`<div class="vb-fg ${fgCls[g[2]]||'o'}"><h3>${g[0]}<span class="n">${g[1].length}</span></h3>${head}${[...g[1]].sort(vehBoardSort).map(vehicleRowHtml).join('')}</div>`).join('');
   return bar + body;
 }
 /* เส้นเวลาผู้รับผิดชอบ ใหม่สุดอยู่บน */
@@ -3333,11 +3320,11 @@ function renderVehicles(){
   if(!body) return;
   const q = vehSearchKey(document.getElementById('veh-search')?.value);
   const filtered = vehicles.filter(v=>!q || [vehicleShortName(v.label), vehicleRegNo(v.label), v.note, v.plate].some(f=>vehSearchKey(f).includes(q)));
-  /* ปุ่มสถานะนับตามคำค้น — ระหว่างค้นหา ถ้าสถานะที่เลือกค้างไว้ไม่พบ ให้แสดงผลทุกสถานะแทน (ลบคำค้นแล้วกลับสถานะเดิม) · ไม่ได้เลือกสถานะและไม่ได้ค้นหา = ซ่อนเครื่องที่คืนแขวงแล้ว */
+  /* ตัวเลือกสถานะนับตามคำค้น — ระหว่างค้นหา ถ้าสถานะที่เลือกค้างไว้ไม่พบ ให้แสดงผลทุกสถานะแทน (ลบคำค้นแล้วกลับสถานะเดิม) */
   const counts = {ok:0, svc:0, dmg:0, ret:0};
   filtered.forEach(v=>{ counts[vehStatusKey(v)]++; });
   const statusSel = q && !counts[vehStatusSel] ? '' : vehStatusSel;
-  const list = statusSel ? filtered.filter(v=>vehStatusKey(v)===statusSel) : (q ? filtered : filtered.filter(v=>vehStatusKey(v)!=='ret'));
+  const list = statusSel ? filtered.filter(v=>vehStatusKey(v)===statusSel) : filtered;
   body.innerHTML = vehicleBoardHtml(list, !!q, counts, statusSel);
   fitVehPair();
 }
