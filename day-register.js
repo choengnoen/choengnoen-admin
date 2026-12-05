@@ -1,8 +1,9 @@
 /* ============================================================
-   day-register.js — พ.1-02 / พ.1-03 แบบเดียวกับใบสั่งการรายวัน (5 ธ.ค. 2569)
+   day-register.js — หน้ารายวันแบบเดียวกับใบสั่งการรายวัน (5 ธ.ค. 2569)
    ทะเบียนรายวันทั้งเดือน → หน้าต่างเดียว (รายการของวัน ↔ รายละเอียด ↔ แก้ไข)
-   ใช้ข้อมูล การคำนวณ ฉบับร่าง และการตรวจ/ล็อกวัน ของ choengnoen3-supplies.html ทั้งหมด
-   (ตารางของวันยังวาดโดย renderReportMaterial / renderReportFuel เดิม)
+   ใช้กับ พ.1-02 / พ.1-03 (choengnoen3-supplies.html) และ ใช้รถรายวัน / ลงเลขไมล์ (choengnoen5-machinery.html)
+   หน้าไหนมีกล่อง #ldr-list-<ชื่อแท็บ> ก็ทำงานเฉพาะแท็บนั้น
+   ข้อมูล การคำนวณ ฉบับร่าง และการตรวจ/ล็อกวัน ใช้ของหน้าเดิมทั้งหมด (ตารางของวันยังวาดด้วยฟังก์ชันเดิม)
    ============================================================ */
 (function(){
   const $ = id => document.getElementById(id);
@@ -25,7 +26,8 @@
       toggle:(iso, id)=>toggleMatRowCheck(iso, id), confirm:iso=>confirmMatDay(iso), unlock:iso=>unlockMatDay(iso),
       rerender:()=>renderReportMaterial(currentMatMk()),
       figs:[[2,'พัสดุ'],[6,'เบิกวันนี้'],[5,'เบิกครั้งล่าสุด'],[7,'คงเหลือหลังเบิก']],
-      list:[[1,'ผู้เบิก'],[3,'หน่วย'],[4,'ประเภทบัญชี'],[6,'จำนวนเบิก'],[8,'ผลตรวจ']]
+      list:[[1,'ผู้เบิก'],[3,'หน่วย'],[4,'ประเภทบัญชี'],[6,'จำนวนเบิก'],[8,'ผลตรวจ']],
+      render:['renderReportMaterial']
     },
     fuel: {
       panel:'panel-reportfuel', short:'พ.1-03', wrap:'rep-fuel-grid-wrap', chip:'draft-fuel-chip', rowAttr:'flabel', delSel:'[data-fdel]',
@@ -39,9 +41,78 @@
       toggle:(iso, id)=>toggleFuelRowCheck(iso, id), confirm:iso=>confirmFuelDay(iso), unlock:iso=>unlockFuelDay(iso),
       rerender:()=>renderReportFuel(currentFuelMk()),
       figs:[[2,'รถ / เครื่องจักร'],[4,'เบิกครั้งนี้ (ลิตร)'],[7,'ระยะทาง'],[3,'เบิกครั้งล่าสุด']],
-      list:[[1,'ผู้เบิก'],[4,'จำนวน (ลิตร)'],[5,'เลขไมล์ครั้งก่อน'],[6,'เลขไมล์ครั้งนี้'],[8,'ผลตรวจ']]
+      list:[[1,'ผู้เบิก'],[4,'จำนวน (ลิตร)'],[5,'เลขไมล์ครั้งก่อน'],[6,'เลขไมล์ครั้งนี้'],[8,'ผลตรวจ']],
+      render:['renderReportFuel']
+    },
+
+    /* ---- ใช้รถรายวัน ---- */
+    vd: {
+      panel:'panel-vehday', short:'ใช้รถรายวัน', wrap:'vd-wrap', rowAttr:'vdrow', delSel:null,
+      cols:['บันทึกแล้ว','ตรวจแล้ว','ระยะทาง (กม.)','น้ำมัน (ล.)'],
+      labels:{ok:'ยืนยันแล้ว', bad:'ผิดปกติ', wait:'ยังไม่เสร็จ', none:'ยังไม่บันทึก'},
+      mk:()=>ledgerMonthKey('vd-fy','vd-month'),
+      selected:()=>vdCurDate(),
+      go:iso=>{ vdGoDate(iso); if(vdCurDate()===iso) renderVehDay(); },
+      rec:iso=>vdDayRec(iso), status:iso=>vdCalStatus(iso),
+      has:s=>s.done>0, note:s=>s.warn ? '⚠ '+s.warn+' คัน' : '',
+      cells:(iso, s)=>{
+        const fuel = vdRowsFor(iso).reduce((a,v)=>a+vdFuel(v.label, iso), 0);
+        return [s.done+'/'+s.total+' คัน', s.ck+'/'+s.total, fmtNum(s.km,0), fuel ? fmtNum(fuel,1) : '—'];
+      },
+      toggle:(iso, id)=>vdToggleCheck(iso, id), confirm:iso=>vdConfirmDay(iso), unlock:iso=>vdUnlockDay(iso),
+      drafts:()=>vdDraftDate && Object.keys(vdDraft).length ? [vdDraftDate] : [],
+      draftCount:()=>Object.keys(vdDraft).length,
+      draftAlert:()=>showAlertModal('มีการแก้ไขของวันที่ '+fmtDate(vdDraftDate)+' ที่ยังไม่ได้บันทึก — เปิดวันนั้นแล้วกด "บันทึก" หรือ "ล้างการแก้ไข" ก่อน'),
+      foot:(iso, s, rec, canCk)=>({
+        note: rec.confirmed ? `🔒 ยืนยันตรวจครบแล้ว — ${rec.confirmedBy||''} · ${fuelStamp(rec.confirmedAt)}`
+          : !s.total ? 'ไม่มีรถในรายการ — ไม่ต้องยืนยัน'
+          : `บันทึกแล้ว ${s.done} / ${s.total} คัน · ตรวจแล้ว ${s.ck} / ${s.total}` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้'),
+        canConfirm: !!s.total && s.done===s.total && s.ck===s.total,
+        hasRows: !!s.total
+      }),
+      monthLocked:iso=>isMonthLocked(iso),
+      onEdit:id=>{ if(vdOpenRow!==id){ vdOpenRow = id; renderVehDay(); } },
+      name:cells=>[cells[2].querySelector('b'), cells[2].querySelector('.fd-vsub')].map(n=>n ? n.textContent.trim() : '').filter(Boolean).join(' · '),
+      figs:[[2,'รถ / เครื่องจักร'],[8,'ระยะทาง'],[5,'ชั่วโมง'],[9,'น้ำมัน พ.1-03']],
+      list:[[1,'ผู้ขับ / ควบคุม'],[3,'สถานะงาน'],[4,'สายทาง · กม.'],[5,'ชั่วโมง'],[6,'มิเตอร์ครั้งก่อน'],[7,'มิเตอร์เลิกงาน'],[10,'ผลตรวจ']],
+      render:['renderVehDay']
+    },
+
+    /* ---- ลงเลขไมล์ : บันทึกอัตโนมัติ ไม่มีหน้ารายละเอียด/การยืนยัน ---- */
+    ml: {
+      panel:'panel-mileage', short:'ลงเลขไมล์', wrap:'ml-wrap', noDetail:true,
+      cols:['ลงแล้ว','ระยะทาง (กม.)'],
+      labels:{ok:'ลงครบ', bad:'ผิดปกติ', wait:'ลงไม่ครบ', none:'ยังไม่ลง'},
+      mk:()=>ledgerMonthKey('ml-fy','ml-month'),
+      ready:()=>mlReady,
+      selected:()=>mlCurDate(),
+      go:iso=>mlGo(iso),
+      rec:iso=>vdDayRec(iso), status:iso=>mlCalStatus(iso, isOff(iso)),
+      has:s=>s.done>0, free:s=>!s.total, note:s=>s.warn ? '⚠ เลขไมล์ผิดปกติ '+s.warn+' คัน' : '',
+      cells:(iso, s)=>{ const km = mlDayKm(iso); return [s.done+'/'+s.total+' คัน', km ? fmtNum(km,0) : '—']; },
+      drafts:()=>[],
+      render:['renderMileageTab','mlRefreshRow']
     }
   };
+  const KEYS = Object.keys(TABS).filter(k=>$('ldr-list-'+k) && $(TABS[k].panel));
+  function mlDayKm(iso){
+    return mlRowsFor(iso).reduce((a,v)=>{ const c = mlCalc(v, iso), d = c.dist!=null ? c.dist : c.diff; return a + (d>0 ? d : 0); }, 0);
+  }
+  /* ค่าที่ พ.1-02/พ.1-03 ใช้เหมือนกัน */
+  ['mat','fuel'].forEach(k=>Object.assign(TABS[k], {
+    selected:()=>selectedLedger(k),
+    drafts:()=>draftDatesFor(k), draftCount:()=>draftCountFor(k), draftAlert:()=>alertUnsavedDraft(k),
+    has:s=>s.total>0, note:s=>s.warn ? '⚠ '+s.warn+' รายการ' : '',
+    foot:(iso, s, rec, canCk)=>({
+      note: rec.confirmed ? `🔒 ยืนยันตรวจครบแล้ว — ${rec.confirmedBy||''} · ${fuelStamp(rec.confirmedAt)}`
+        : !s.total ? 'ไม่มีรายการเบิก — ไม่ต้องยืนยัน'
+        : `ตรวจแล้ว ${s.ck} / ${s.total} รายการ` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้'),
+      canConfirm: s.ck===s.total,
+      hasRows: !!s.total
+    })
+  }));
+  const selectedLedger = k => TABS[k].day()==null ? '' : isoOf(TABS[k].mk(), TABS[k].day());
+
 
   /* ---------- สไตล์ ---------- */
   const M = '#ldr-overlay';
@@ -114,7 +185,20 @@
     ${M} .fd-left > *{margin:0 !important;border-radius:12px;}
     ${M} .md-add,${M} .fd-tablewrap{margin:0 !important;border-radius:14px;}
     ${M} .fd-tablewrap{overflow-x:auto;background:#fff;}
-    ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel]{cursor:pointer;}
+    ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel],${M} .fd-table tbody tr[data-vdrow]{cursor:pointer;}
+    .ldr-v select{min-height:42px;width:100%;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:13.5px 'Sarabun',sans-serif;background:#fff;}
+    .ldr-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+    .ldr-subs label{display:block;font-size:12px;color:var(--ink-600);}
+    .ldr-subs .ldr-locdel{align-self:end;justify-self:start;min-height:42px;}
+    /* ลงเลขไมล์ : แผ่นเดียว หัวข้อซ้าย = รถ */
+    ${M} #ml-wrap{display:block;}
+    ${M} #ml-wrap .ml-cols{display:none;}
+    ${M} #ml-wrap .ml-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:visible;}
+    ${M} #ml-wrap .ml-row{border:0;border-radius:0;margin:0;}
+    ${M} #ml-wrap .ml-row + .ml-row{border-top:1px solid var(--paper-100);}
+    ${M} .ml-block{border:0;padding:12px 0 0;}
+    ${M} .ml-step i{display:none;}
+    #ldr-mlfigs b{font-size:18px;}
     ${M} .draft-chip{margin:12px 0 0 !important;position:sticky;bottom:0;z-index:4;}
 
     @media (max-width:900px){
@@ -126,7 +210,7 @@
       html body ${M} .fd-tablewrap table.fd-table{width:100% !important;min-width:0 !important;table-layout:fixed;font-size:12px;}
       html body ${M} .fd-table th,html body ${M} .fd-table td{padding:5px 2px !important;min-width:0 !important;overflow-wrap:anywhere;white-space:normal;}
       html body ${M} .fd-table th{font-size:11px;}
-      html body ${M} .fd-table .fd-in{width:100% !important;min-width:0 !important;padding-left:3px !important;padding-right:3px !important;font-size:12px !important;}
+      html body ${M} .fd-table .fd-in,html body ${M} .fd-table select,html body ${M} .fd-table .vd-in-t{width:100% !important;min-width:0 !important;padding-left:3px !important;padding-right:3px !important;font-size:12px !important;}
       html body ${M} .fd-table .fd-vsub{flex-wrap:wrap;justify-content:center;}
       html body ${M} .fd-table .fd-fl{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;padding:2px 4px;font-size:11px;line-height:1.35;}
       html body ${M} .fd-table .fd-flagrow{flex-direction:column;gap:4px;}
@@ -140,29 +224,30 @@
   </style>`));
 
   /* ---------- ทะเบียนรายวันทั้งเดือน ---------- */
-  const filter = {mat:'all', fuel:'all'};
+  const filter = {mat:'all', fuel:'all', vd:'all', ml:'all'};
   function drawRegister(k){
-    const T = TABS[k], panel = $(T.panel), mk = T.mk();
+    const T = TABS[k], panel = $(T.panel), mk = T.mk(), L = T.labels || LABEL;
     if(!panel || !mk) return;
+    if(T.ready && !T.ready()){ panel.querySelector('.ldr-foot').textContent = 'กำลังโหลดข้อมูล…'; return; }
     const [y,m] = mk.split('-').map(Number), todayIso = toLocalISODate(TODAY), rows = [];
-    const drafts = new Set(draftDatesFor(k));
+    const drafts = new Set(T.drafts());
     for(let d=1; d<=new Date(y,m,0).getDate(); d++){
       const iso = isoOf(mk, d), s = T.status(iso);
       let st = s.st;
-      if(st==='none' && (isOff(iso) || iso>todayIso)) st = 'free';
+      if(st==='none' && (isOff(iso) || iso>todayIso || (T.free && T.free(s)))) st = 'free';
       rows.push({iso, d, wd:new Date(y,m-1,d).getDay(), st, s});
     }
     const count = {all:rows.length, bad:0, wait:0, none:0, ok:0};
     rows.forEach(r=>{ if(r.st in count) count[r.st]++; });
     if(filter[k]!=='all' && !count[filter[k]]) filter[k] = 'all';
-    panel.querySelector('.dwr-filter').innerHTML = [['all','ทุกวัน'],['bad',LABEL.bad],['wait',LABEL.wait],['none',LABEL.none],['ok',LABEL.ok]]
+    panel.querySelector('.dwr-filter').innerHTML = [['all','ทุกวัน'],['bad',L.bad],['wait',L.wait],['none',L.none],['ok',L.ok]]
       .filter(([f])=>f==='all' || count[f]>0)
       .map(([f,t])=>`<button type="button" class="dwr-chip${filter[k]===f?' active':''}" data-f="${f}">${t}<span class="n">${count[f]}</span></button>`).join('');
     const shown = rows.filter(r=>filter[k]==='all' || r.st===filter[k]);
     const body = shown.map(r=>{
-      const pill = r.st==='free' ? '—' : `<span class="pill ${PILL[r.st]}">${LABEL[r.st]}</span>`;
-      const cells = r.s.total ? T.cells(r.iso, r.s) : T.cols.map(()=>'—');
-      const note = [drafts.has(r.iso) ? '<span class="ldr-draft">แก้ไขแล้ว ยังไม่บันทึก</span>' : '', esc(THAI_HOLIDAYS[r.iso]||''), r.s.warn ? '⚠ '+r.s.warn+' รายการ' : ''].filter(Boolean).join(' · ');
+      const pill = r.st==='free' ? '—' : `<span class="pill ${PILL[r.st]}">${L[r.st]}</span>`;
+      const cells = T.has(r.s) ? T.cells(r.iso, r.s) : T.cols.map(()=>'—');
+      const note = [drafts.has(r.iso) ? '<span class="ldr-draft">แก้ไขแล้ว ยังไม่บันทึก</span>' : '', esc(THAI_HOLIDAYS[r.iso]||''), T.note(r.s)].filter(Boolean).join(' · ');
       return `<tr data-iso="${r.iso}" class="${isOff(r.iso)?'off':''}${r.iso===todayIso?' today':''}"><td class="l ldr-date"><span class="ldr-wd">${FUEL_WEEKDAY_FULL[r.wd]}</span><b>${r.d} ${FUEL_SHORT_MONTH[m-1]}</b></td><td>${pill}</td>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}<td class="l ldr-note">${note}</td></tr>`;
     }).join('') || `<tr><td colspan="${T.cols.length+3}">ไม่มีรายการ</td></tr>`;
     panel.querySelector('.ldr-reg').innerHTML = `<table><thead><tr><th class="l ldr-date"><span class="ldr-wd">วัน</span>วันที่</th><th>สถานะ</th>${T.cols.map(c=>`<th>${c}</th>`).join('')}<th class="l">ข้อสังเกต</th></tr></thead><tbody>${body}</tbody></table>`;
@@ -177,25 +262,31 @@
   const rowsInTable = () => [...wrapOf().querySelectorAll(`tr[data-${TABS[cur].rowAttr}]`)];
   const keyOf = tr => tr.dataset[TABS[cur].rowAttr];
   const findRow = () => rowsInTable().find(tr=>keyOf(tr)===item);
-  const selectedIso = k => TABS[k].day()==null ? '' : isoOf(TABS[k].mk(), TABS[k].day());
+  /* แถวย่อยของใช้รถรายวัน (ปุ่ม ⋯) เปิดเฉพาะตอนแก้ไข */
+  const stopEdit = () => { if(editing && cur && TABS[cur].onEdit){ editing = false; TABS[cur].onEdit(null); } editing = false; };
+  /* ช่องที่กำลังพิมพ์ค้าง : ออกจากช่องก่อน เพื่อให้ค่าถูกบันทึกก่อนซ่อนหน้าต่าง */
+  const commitFocus = () => { const a = document.activeElement; if(a && modal.contains(a) && a.blur) a.blur(); };
 
   function openDay(k, iso){
-    if(draftDatesFor(k).some(d=>d!==iso)){ alertUnsavedDraft(k); return; }
+    if(TABS[k].drafts().some(d=>d!==iso)){ TABS[k].draftAlert(); return; }
     TABS[k].go(iso);
-    if(selectedIso(k)!==iso) return;
+    if(TABS[k].selected()!==iso) return;
     cur = k; date = iso; item = null; editing = false;
-    Object.keys(TABS).forEach(t=>$('ldr-list-'+t).classList.toggle('ldr-off', t!==k));
+    KEYS.forEach(t=>$('ldr-list-'+t).classList.toggle('ldr-off', t!==k));
     modal.classList.remove('hidden');
     refresh();
     $('ldr-bd').scrollTop = 0;
   }
   function closeDay(){
+    commitFocus();
+    stopEdit();
     modal.classList.add('hidden');
-    item = null; editing = false;
+    item = null;
     if(cur) drawRegister(cur);
   }
   function refresh(){
     if(!cur) return;
+    if(TABS[cur].noDetail){ drawSimple(); return; }
     rowsInTable().forEach(tr=>{ const cb = tr.querySelector('.fd-cb'); if(cb && cb.title) cb.title = cb.title.replace('ติ๊กเมื่อตรวจแล้ว','ยืนยันตรวจรายการนี้'); });
     const tr = item!=null ? findRow() : null;
     if(!tr){ item = null; editing = false; }
@@ -207,26 +298,44 @@
     modal.querySelectorAll('.ldr-m-day').forEach(n=>n.classList.toggle('ldr-off', on));
     if(on) drawDetail(tr); else drawDayFoot();
   }
-  function drawDayFoot(){
-    const T = TABS[cur], s = T.status(date), rec = T.rec(date), canCk = canCheckFuel();
-    const st = s.st==='none' && isOff(date) ? 'วันหยุด' : LABEL[s.st];
+  function drawHead(){
+    const T = TABS[cur], s = T.status(date), L = T.labels || LABEL;
+    const st = s.st==='none' && isOff(date) ? 'วันหยุด' : L[s.st];
     $('ldr-title').textContent = dayText(date);
     $('ldr-sub').textContent = [T.short, THAI_HOLIDAYS[date]||'', st].filter(Boolean).join(' · ');
+    return s;
+  }
+  function drawDayFoot(){
+    const T = TABS[cur], s = drawHead(), rec = T.rec(date), canCk = canCheckFuel(), f = T.foot(date, s, rec, canCk);
     const b = $('ldr-confirm');
-    b.classList.toggle('ldr-off', !canCk || (!rec.confirmed && !s.total));
+    b.classList.toggle('ldr-off', !canCk || (!rec.confirmed && !f.hasRows));
     b.className = b.className.replace(/btn-(primary|ghost)/, rec.confirmed ? 'btn-ghost' : 'btn-primary');
     b.textContent = rec.confirmed ? 'ปลดล็อกวัน' : '✔ ยืนยันตรวจครบทั้งวัน';
-    b.disabled = !rec.confirmed && s.ck!==s.total;
+    b.disabled = !rec.confirmed && !f.canConfirm;
     b.onclick = () => rec.confirmed ? T.unlock(date) : T.confirm(date);
-    $('ldr-note').textContent = rec.confirmed ? `🔒 ยืนยันตรวจครบแล้ว — ${rec.confirmedBy||''} · ${fuelStamp(rec.confirmedAt)}`
-      : !s.total ? 'ไม่มีรายการเบิก — ไม่ต้องยืนยัน'
-      : `ตรวจแล้ว ${s.ck} / ${s.total} รายการ` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้');
+    $('ldr-note').textContent = f.note;
+  }
+  /* ลงเลขไมล์ : หัววัน + แถบตัวเลข + รายการกรอกของหน้าเดิม (บันทึกอัตโนมัติ) */
+  function drawSimple(){
+    box.classList.add('is-detail');
+    $('ldr-lists').classList.remove('ldr-off');
+    $('ldr-det').classList.add('ldr-off');
+    modal.querySelectorAll('.ldr-m-det').forEach(n=>n.classList.add('ldr-off'));
+    modal.querySelectorAll('.ldr-m-day').forEach(n=>n.classList.remove('ldr-off'));
+    $('ldr-confirm').classList.add('ldr-off');
+    const s = drawHead(), ready = TABS.ml.ready(), km = ready ? mlDayKm(date) : 0;
+    const fig = (k,v)=>`<div class="ldr-fig"><small>${k}</small><b>${v}</b></div>`;
+    $('ldr-mlfigs').innerHTML = fig('รถ / เครื่องจักรของวันนี้', ready ? s.total+' คัน' : '—') + fig('ลงเลขไมล์แล้ว', ready ? s.done+'/'+s.total : '—')
+      + fig('ผิดปกติ', ready ? s.warn+' คัน' : '—') + fig('ระยะทางรวม (กม.)', km ? fmtNum(km,0) : '—');
+    $('ldr-note').textContent = mlCanEdit(date) ? 'บันทึกอัตโนมัติเมื่อกรอก' : 'ดูอย่างเดียว';
   }
 
   /* ---------- รายละเอียด / แก้ไข ของรายการเดียว ---------- */
   const cellView = td => {
     const c = td.cloneNode(true);
     c.querySelectorAll('button').forEach(n=>n.remove());
+    const sels = td.querySelectorAll('select');
+    c.querySelectorAll('select').forEach((n,i)=>n.replaceWith(document.createTextNode(sels[i] && sels[i].value ? sels[i].selectedOptions[0].textContent : '—')));
     const lives = td.querySelectorAll('input');
     c.querySelectorAll('input').forEach((n,i)=>n.replaceWith(document.createTextNode(lives[i] && lives[i].value!=='' ? lives[i].value : '—')));
     c.querySelectorAll('[data-whoedit]').forEach(n=>{ n.removeAttribute('data-whoedit'); n.removeAttribute('tabindex'); n.removeAttribute('title'); n.classList.add('ro'); if(n.classList.contains('empty')) n.textContent = 'ไม่ระบุ'; });
@@ -253,13 +362,55 @@
     });
     return m;
   }
+  /* ใช้รถรายวัน : ช่องแก้ไขผูกกับช่องจริงด้วย data-vdf (ค่าเข้า vdDraft และบันทึกด้วยปุ่ม "บันทึก" เดิม) */
+  function vdMirror(live){
+    const m = live.cloneNode(true), f = live.dataset.vdf;
+    m.removeAttribute('data-vdf'); m.removeAttribute('data-vdl'); m.removeAttribute('id'); m.className = '';
+    m.dataset.fk = f; m.value = live.value;
+    const send = type => {
+      const tr = findRow(); if(!tr) return;
+      const sub = tr.nextElementSibling;
+      const l = tr.querySelector(`[data-vdf="${f}"]`) || (sub && sub.classList.contains('vd-sub') ? sub.querySelector(`[data-vdf="${f}"]`) : null);
+      if(l){ l.value = m.value; l.dispatchEvent(new Event(type, {bubbles:true})); }
+    };
+    if(live.tagName!=='SELECT') m.addEventListener('input', ()=>send('input'));
+    m.addEventListener('change', ()=>send('change'));
+    return m;
+  }
+  /* ส่วนที่เดิมซ่อนอยู่ใต้ปุ่ม ⋯ (แยกชั่วโมง / สายทาง-กม. / หมายเหตุ) อยู่ในแผ่นเดียวกันตอนแก้ไข */
+  function vdSubRows(tr, sheet){
+    const sub = tr.nextElementSibling;
+    if(!sub || !sub.classList.contains('vd-sub')) return;
+    [['แยกชั่วโมง','.vd-subgrid'],['สายทาง · กม.','.vd-subrow2'],['หมายเหตุ','.vd-subrow3']].forEach(([k,sel])=>{
+      const grid = el('<div class="ldr-subs"></div>');
+      sub.querySelectorAll(sel+' > div').forEach(d=>{
+        const live = d.querySelector('input,select'), lab = d.querySelector('label'), del = d.querySelector('[data-vdlocdel]');
+        if(live){
+          const w = el(`<div><label>${esc(lab ? lab.textContent : '')}</label></div>`);
+          w.appendChild(vdMirror(live)); grid.appendChild(w);
+        } else if(del){
+          const b = el('<button type="button" class="btn btn-ghost ldr-locdel">เอาสายทางนี้ออก</button>');
+          b.onclick = () => del.click();
+          grid.appendChild(b);
+        } else if(sel==='.vd-subrow2') grid.appendChild(el('<div></div>'));
+      });
+      if(sel==='.vd-subrow2'){
+        const row = [...sheet.children].find(c=>c.firstElementChild.textContent===k);
+        if(row){ row.lastElementChild.innerHTML = ''; row.lastElementChild.appendChild(grid); return; }
+      }
+      const row = el(`<div class="ldr-row"><div class="ldr-k">${k}</div><div class="ldr-v"></div></div>`);
+      row.lastElementChild.appendChild(grid); sheet.appendChild(row);
+    });
+  }
   function drawDetail(tr){
     const T = TABS[cur], cells = [...tr.cells], list = rowsInTable(), i = list.indexOf(tr), id = item;
     const rec = T.rec(date), locked = !!rec.confirmed, checked = (rec.checked||[]).includes(id);
     const cb = tr.querySelector('.fd-cb'), canToggle = !!cb && cb.classList.contains('can');
-    const mayEdit = isAdmin() && !locked && !checked;
-    if(!mayEdit) editing = false;
-    $('ldr-title').textContent = cells[2].querySelector('b')?.textContent || cells[2].textContent.trim();
+    const monthLocked = !!(T.monthLocked && T.monthLocked(date));
+    const mayEdit = isAdmin() && !locked && !checked && !monthLocked;
+    if(editing && !mayEdit) stopEdit();
+    if(!tr.isConnected) return;   /* ตารางถูกวาดใหม่แล้ว รอรอบถัดไป */
+    $('ldr-title').textContent = T.name ? T.name(cells) : cells[2].querySelector('b')?.textContent || cells[2].textContent.trim();
     $('ldr-sub').textContent = `${T.short} · ${dayText(date)} · รายการที่ ${i+1} จาก ${list.length} · ${editing?'แก้ไข':checked?'ตรวจแล้ว':'ยังไม่ตรวจ'}`;
     $('ldr-iprev').disabled = i<=0; $('ldr-inext').disabled = i>=list.length-1;
 
@@ -273,7 +424,8 @@
     T.list.forEach(([n,k])=>{
       const td = cells[n], who = td.querySelector('[data-whoedit]');
       let node;
-      if(editing && td.querySelector('input')) node = mirror(td, n);
+      if(editing && cur==='vd' && td.querySelector('input,select')) node = vdMirror(td.querySelector('input,select'));
+      else if(editing && td.querySelector('input')) node = mirror(td, n);
       else if(editing && who){ node = who.cloneNode(true); node.classList.remove('cell-dirty'); }   /* แตะแล้วกลายเป็นช่องเลือกชื่อ (startWhoEdit เดิม) */
       else {
         node = el('<div></div>'); node.innerHTML = cellView(td);
@@ -284,11 +436,12 @@
       row.lastElementChild.appendChild(node);
       sheet.appendChild(row);
     });
+    if(editing && cur==='vd') vdSubRows(tr, sheet);
     det.firstElementChild.appendChild(el(`<div class="ldr-status"><span>${locked?'วันนี้ยืนยันตรวจครบแล้ว':'วันนี้ยังไม่ยืนยันตรวจ'}</span><span>${checked?'รายการนี้ตรวจแล้ว':'รายการนี้ยังไม่ตรวจ'}</span></div>`));
     if(focused) det.querySelector(`[data-fk="${focused}"]`)?.focus();
 
-    const del = tr.querySelector(T.delSel);
-    $('ldr-del').classList.toggle('ldr-off', !isAdmin());
+    const del = T.delSel ? tr.querySelector(T.delSel) : null;
+    $('ldr-del').classList.toggle('ldr-off', !isAdmin() || !T.delSel);
     $('ldr-del').disabled = !del || !mayEdit;
     $('ldr-del').onclick = () => del && del.dispatchEvent(new MouseEvent('mousedown', {bubbles:true, cancelable:true}));
     const chk = $('ldr-check');
@@ -301,28 +454,31 @@
     edit.textContent = editing ? 'เสร็จ' : 'แก้ไข';
     edit.disabled = !editing && !mayEdit;
     edit.onclick = () => {
-      if(editing){ editing = false; item = null; }   /* เสร็จ → กลับรายการของวัน ซึ่งมีแถบบันทึกฉบับร่าง */
-      else editing = true;
+      if(editing){ commitFocus(); stopEdit(); item = null; }   /* เสร็จ → กลับรายการของวัน ซึ่งมีแถบบันทึกฉบับร่าง */
+      else { editing = true; if(T.onEdit) T.onEdit(item); }
       refresh();
     };
-    $('ldr-note').textContent = locked ? 'ปลดล็อกวันก่อนจึงแก้ได้' : checked ? 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้หรือลบได้' : draftCountFor(cur)>0 ? 'มีการแก้ไขที่ยังไม่ได้บันทึก' : '';
+    $('ldr-note').textContent = monthLocked ? 'เดือนนี้ปิดบัญชีแล้ว' : locked ? 'ปลดล็อกวันก่อนจึงแก้ได้'
+      : checked ? (T.delSel ? 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้หรือลบได้' : 'รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงแก้ได้')
+      : T.draftCount()>0 ? 'มีการแก้ไขที่ยังไม่ได้บันทึก' : '';
   }
-  function back(){ item = null; editing = false; refresh(); $('ldr-bd').scrollTop = 0; }
+  function back(){ commitFocus(); stopEdit(); item = null; refresh(); $('ldr-bd').scrollTop = 0; }
   function stepItem(n){
+    commitFocus();
     const list = rowsInTable(), next = list[list.findIndex(tr=>keyOf(tr)===item)+n];
-    if(next){ item = keyOf(next); editing = false; refresh(); }
+    if(next){ const key = keyOf(next); stopEdit(); item = key; refresh(); }
   }
   function stepDay(n){
     const d = new Date(date+'T00:00:00');
     for(let i=0;i<40;i++){
       d.setDate(d.getDate()+n);
       const iso = fuelIsoLocal(d);
-      if(!isOff(iso) || TABS[cur].status(iso).total){ openDay(cur, iso); return; }
+      if(!isOff(iso) || TABS[cur].has(TABS[cur].status(iso))){ commitFocus(); openDay(cur, iso); return; }
     }
   }
 
   /* ---------- ผูกเหตุการณ์ ---------- */
-  Object.keys(TABS).forEach(k=>{
+  KEYS.forEach(k=>{
     const T = TABS[k], panel = $(T.panel);
     panel.querySelector('.dwr-filter').addEventListener('click', ev=>{ const b = ev.target.closest('[data-f]'); if(b){ filter[k] = b.dataset.f; drawRegister(k); } });
     panel.querySelector('.ldr-reg').addEventListener('click', ev=>{ const tr = ev.target.closest('[data-iso]'); if(tr) openDay(k, tr.dataset.iso); });
@@ -330,7 +486,7 @@
   /* แตะแถว (นอกช่องกรอก/ปุ่ม) → รายละเอียดในหน้าต่างเดิม */
   $('ldr-lists').addEventListener('click', ev=>{
     if(ev.target.closest('input,select,button,a,textarea,label,.fd-cb,.fd-whobox')) return;
-    const tr = ev.target.closest('tr[data-mlabel],tr[data-flabel]'); if(!tr) return;
+    const tr = ev.target.closest('tr[data-mlabel],tr[data-flabel],tr[data-vdrow]'); if(!tr) return;
     item = keyOf(tr); editing = false; refresh(); $('ldr-bd').scrollTop = 0;
   });
   $('ldr-prev').onclick = () => stepDay(-1);
@@ -357,7 +513,38 @@
     clearTimeout(timers[k]);
     timers[k] = setTimeout(()=>{ if(isOpen() && cur===k) refresh(); drawRegister(k); }, 0);
   }
-  const baseMat = window.renderReportMaterial, baseFuel = window.renderReportFuel;
-  window.renderReportMaterial = function(mk){ baseMat(mk); afterRender('mat'); };
-  window.renderReportFuel = function(mk){ baseFuel(mk); afterRender('fuel'); };
+
+  /* ลงเลขไมล์ไม่มีช่องเลือกเดือนเดิม : ปีงบ/เดือนบนหัวแท็บตามวันที่ที่เลือกอยู่ */
+  function mlSyncPickers(){
+    const fySel = $('ml-fy'), mSel = $('ml-month'), fm = fyMonthOf(mlCurDate().slice(0,7));
+    const years = Array.from(new Set([2569, 2570, TODAY.getFullYear()+543, fm.fy].filter(y=>y>=2569))).sort((a,b)=>b-a);
+    if(Array.from(fySel.options).map(o=>+o.value).join(',')!==years.join(',')) fySel.innerHTML = years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
+    if(+fySel.value!==fm.fy) fySel.value = String(fm.fy);
+    if(+mSel.value!==fm.month) mSel.value = String(fm.month);
+  }
+  if(KEYS.includes('ml')){
+    const pick = () => {
+      const mk = ledgerMonthKey('ml-fy','ml-month'), todayIso = toLocalISODate(TODAY);
+      if(mlCurDate().slice(0,7)!==mk){
+        if(todayIso.slice(0,7)===mk) mlGo(todayIso);
+        else { const d = daysInMonthArr(mk).find(x=>!isWeekendDay(mk, x.day) && !x.hol) || daysInMonthArr(mk)[0]; mlGo(dateStrFor(mk, d.day)); }
+      }
+      drawRegister('ml');
+    };
+    $('ml-fy').addEventListener('change', pick);
+    $('ml-month').addEventListener('change', pick);
+  }
+
+  KEYS.forEach(k=>TABS[k].render.forEach(name=>{
+    const base = window[name];
+    window[name] = function(){
+      const out = base.apply(this, arguments);
+      if(name==='renderMileageTab') mlSyncPickers();
+      afterRender(k);
+      return out;
+    };
+  }));
+  if(KEYS.includes('ml')) mlSyncPickers();
+  /* กรณีหน้าวาดตารางของวันไปก่อนไฟล์นี้ทำงาน (ข้อมูลมาเร็ว) → วาดทะเบียนให้เลย */
+  KEYS.forEach(k=>{ const w = $(TABS[k].wrap); if(w && w.childElementCount) afterRender(k); });
 })();

@@ -1592,17 +1592,12 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <option value="7">ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
               </select>
               <span class="tb-sep"></span>
-              <button type="button" class="btn btn-ghost btn-ic" data-ic="calchk" data-tip="ปฏิทินภาพรวมการบันทึก/ตรวจรายเดือน" onclick="openVdCal()"></button>
+              <button type="button" class="btn btn-ghost btn-ic" data-ic="print" data-tip="พิมพ์ EC 1-W สัปดาห์ของวันที่เปิดล่าสุด" aria-label="พิมพ์ EC 1-W" onclick="vdPrintEc1w()"></button>
             </div>
           </div>
-          <div id="vd-wrap" class="grid-wrap"></div>
-          <div class="draft-chip hidden" id="draft-vd-chip" style="margin:12px 20px;">
-            <span class="dc-dot"></span>
-            <span id="draft-vd-count-text"></span>
-            <span style="flex:1;"></span>
-            <button class="dc-btn dc-clear" onclick="vdDiscard()">ล้างการแก้ไข</button>
-            <button class="dc-btn dc-save" id="vd-save-btn" onclick="vdSave()">บันทึก</button>
-          </div>
+          <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
+          <div class="table-wrap ldr-reg no-print"></div>
+          <div class="ldr-foot no-print">กำลังโหลดข้อมูล…</div>
         </div>
       </div>
 
@@ -1614,7 +1609,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               ลงเลขไมล์รถและเครื่องจักร
             </h2>
             <div class="toolbar no-print" style="flex-wrap:nowrap;">
-              <button type="button" class="btn btn-ghost btn-ic" data-ic="calchk" data-tip="ปฏิทินภาพรวมการลงเลขไมล์รายเดือน" aria-label="ปฏิทินภาพรวมการลงเลขไมล์รายเดือน" onclick="openMlCal()"></button>
+              <select id="ml-fy" data-fy class="edit-input" style="width:175px;flex:none;"></select>
+              <select id="ml-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน">
+                <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
+                <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
+                <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
+                <option value="7">ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
+              </select>
+              <span class="tb-sep"></span>
               <div class="ml-print" id="ml-print">
                 <button type="button" class="btn btn-primary btn-ic" id="ml-print-btn" data-ic="print" data-tip="พิมพ์แบบฟอร์มรายเดือน" aria-label="พิมพ์แบบฟอร์มรายเดือน" aria-haspopup="true" aria-expanded="false" onclick="mlTogglePrint()"></button>
                 <div class="ml-pop hidden" id="ml-print-pop">
@@ -1632,7 +1634,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               </div>
             </div>
           </div>
-          <div class="ml-block no-print">
+          <div class="ml-block no-print" style="display:none;">
             <div class="ml-step"><i>1</i>เลือกวันที่</div>
             <div class="ml-bar">
               <button type="button" class="btn btn-ghost btn-ic" data-ic="left" data-tip="วันก่อนหน้า" onclick="mlShift(-1)"></button>
@@ -1642,19 +1644,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <span class="ml-day" id="ml-day-label"></span>
             </div>
           </div>
-          <div id="ml-note"></div>
-          <div class="ml-block">
-            <div class="ml-step"><i>2</i>กรอกเลขไมล์และสายทาง</div>
-            <div id="ml-wrap"></div>
-          </div>
-          <div class="ml-block no-print" id="ml-add-block">
-            <div class="ml-step"><i>3</i>เพิ่มรถ/เครื่องจักร (ถ้ามี)</div>
-            <div class="ml-bar">
-              <select id="ml-add-sel" aria-label="เลือกรถ/เครื่องจักรที่จะเพิ่ม"></select>
-              <button type="button" class="btn btn-ghost" id="ml-add-btn" onclick="mlAddVehicle()">＋ เพิ่มลงตาราง</button>
-            </div>
-          </div>
-        </div>
+          <div class="mn-strip no-print"><div class="dwr-filter"></div></div>
+          <div class="table-wrap ldr-reg no-print"></div>
+          <div class="ldr-foot no-print">กำลังโหลดข้อมูล…</div>        </div>
       </div>
 
       <!-- ============ MACHINERY LOG EC1-W ============ -->
@@ -1714,6 +1706,59 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="vb-board" id="veh-board"></div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ใช้รถรายวัน / ลงเลขไมล์ : หน้าต่างรายวันหน้าต่างเดียว (day-register.js) ============ -->
+<div class="modal-overlay hidden no-print" id="ldr-overlay">
+  <div class="ldr-box">
+    <div class="ldr-hd">
+      <button type="button" class="ldr-nav ldr-m-day" id="ldr-prev" aria-label="วันก่อนหน้า">‹</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-back">‹ กลับ</button>
+      <div class="t"><b id="ldr-title"></b><small id="ldr-sub"></small></div>
+      <button type="button" class="ldr-nav ldr-m-day" id="ldr-next" aria-label="วันถัดไป">›</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-iprev">‹ ก่อนหน้า</button>
+      <button type="button" class="ldr-nav wide ldr-m-det" id="ldr-inext">ถัดไป ›</button>
+      <button type="button" class="ldr-nav" id="ldr-x" aria-label="ปิด">✕</button>
+    </div>
+    <div class="ldr-bd" id="ldr-bd">
+      <div id="ldr-lists">
+        <div id="ldr-list-vd">
+          <div id="vd-wrap" class="grid-wrap"></div>
+          <div class="draft-chip hidden" id="draft-vd-chip" style="margin:12px 20px;">
+            <span class="dc-dot"></span>
+            <span id="draft-vd-count-text"></span>
+            <span style="flex:1;"></span>
+            <button class="dc-btn dc-clear" onclick="vdDiscard()">ล้างการแก้ไข</button>
+            <button class="dc-btn dc-save" id="vd-save-btn" onclick="vdSave()">บันทึก</button>
+          </div>
+        </div>
+        <div id="ldr-list-ml">
+          <div class="ldr-top" id="ldr-mlfigs"></div>
+          <div id="ml-note"></div>
+          <div class="ml-block">
+            <div class="ml-step"><i>2</i>กรอกเลขไมล์และสายทาง</div>
+            <div id="ml-wrap"></div>
+          </div>
+          <div class="ml-block no-print" id="ml-add-block">
+            <div class="ml-step"><i>3</i>เพิ่มรถ/เครื่องจักร (ถ้ามี)</div>
+            <div class="ml-bar">
+              <select id="ml-add-sel" aria-label="เลือกรถ/เครื่องจักรที่จะเพิ่ม"></select>
+              <button type="button" class="btn btn-ghost" id="ml-add-btn" onclick="mlAddVehicle()">＋ เพิ่มลงตาราง</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="ldr-det"></div>
+    </div>
+    <div class="ldr-ft">
+      <button type="button" class="btn btn-ghost ldr-m-day" id="ldr-close">ปิด</button>
+      <button type="button" class="btn btn-danger ldr-m-det" id="ldr-del">ลบ</button>
+      <span class="ldr-lock" id="ldr-note"></span><span class="sp"></span>
+      <button type="button" class="btn btn-primary ldr-m-day" id="ldr-confirm"></button>
+      <button type="button" class="btn btn-ghost ldr-m-det" id="ldr-check"></button>
+      <button type="button" class="btn btn-primary ldr-m-det" id="ldr-edit"></button>
     </div>
   </div>
 </div>
@@ -6803,8 +6848,8 @@ async function vdSaveDayCheck(date, patch){
 }
 async function vdToggleCheck(date, label){
   if(!canCheckFuel() || vdDayRec(date).confirmed) return;
-  if(vdDraftDate===date && vdDraft[label]){ showAlertModal('คันนี้มีการแก้ไขที่ยังไม่ได้บันทึก — กด "บันทึก" ก่อนติ๊กตรวจ'); return; }
-  if(!ec1wFindLog(label, date)){ showAlertModal('คันนี้ยังไม่ได้บันทึกการใช้รถของวันนี้ — บันทึกก่อนจึงติ๊กตรวจได้'); return; }
+  if(vdDraftDate===date && vdDraft[label]){ showAlertModal('คันนี้มีการแก้ไขที่ยังไม่ได้บันทึก — กด "บันทึก" ก่อนยืนยันตรวจ'); return; }
+  if(!ec1wFindLog(label, date)){ showAlertModal('คันนี้ยังไม่ได้บันทึกการใช้รถของวันนี้ — บันทึกก่อนจึงยืนยันตรวจได้'); return; }
   const set = new Set(vdDayRec(date).checked);
   if(set.has(label)) set.delete(label); else set.add(label);
   try{ await vdSaveDayCheck(date, {checked:Array.from(set), checkedBy:apiCurrentUsername(), checkedAt:new Date().toISOString()}); }
@@ -6817,7 +6862,7 @@ function vdConfirmDay(date){
   const rows = vdRowsFor(date), ck = new Set(vdDayRec(date).checked);
   const notRec = rows.filter(v=>!ec1wFindLog(v.label, date)), notCk = rows.filter(v=>ec1wFindLog(v.label, date) && !ck.has(v.label));
   if(notRec.length){ showAlertModal('ยังไม่ได้บันทึกการใช้รถ '+notRec.length+' คัน: '+notRec.map(v=>vehicleShortName(v.label)+' '+vehicleRegNo(v.label)).join(', ')+'\nเลือกสถานะให้ครบทุกคันก่อน (คันที่ไม่ได้ใช้ ให้เลือก "ไม่ได้ใช้รถ" หรือ "วันหยุด")'); return; }
-  if(notCk.length){ showAlertModal('ยังไม่ได้ติ๊กตรวจ '+notCk.length+' คัน — ติ๊กช่อง "ตรวจแล้ว" ให้ครบก่อน'); return; }
+  if(notCk.length){ showAlertModal('ยังไม่ได้ยืนยันตรวจ '+notCk.length+' คัน — ยืนยันตรวจให้ครบทุกคันก่อน'); return; }
   showConfirmModal('ยืนยันตรวจครบทั้งวัน', `ยืนยันว่าตรวจการใช้รถของ ${fuelShortDate(date)} ครบถ้วนแล้ว?\nหลังยืนยัน วันนี้จะแก้ไขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก`, 'ยืนยัน', async function(){
     try{ await vdSaveDayCheck(date, {confirmed:true, confirmedBy:apiCurrentUsername(), confirmedAt:new Date().toISOString()}); }
     catch(err){ showAlertModal('บันทึกการยืนยันตรวจไม่สำเร็จ: '+err.message); return; }
@@ -6826,7 +6871,7 @@ function vdConfirmDay(date){
 }
 function vdUnlockDay(date){
   if(!canCheckFuel()) return;
-  showConfirmModal('ปลดล็อกวันที่ตรวจแล้ว', `ปลดล็อก ${fuelShortDate(date)}? หลังปลดล็อกจะแก้ไขการใช้รถของวันนี้ได้อีกครั้ง (รายการที่ติ๊กตรวจแล้วยังคงอยู่)`, 'ปลดล็อก', async function(){
+  showConfirmModal('ปลดล็อกวันที่ตรวจแล้ว', `ปลดล็อก ${fuelShortDate(date)}? หลังปลดล็อกจะแก้ไขการใช้รถของวันนี้ได้อีกครั้ง (รายการที่ตรวจแล้วยังคงอยู่)`, 'ปลดล็อก', async function(){
     try{ await vdSaveDayCheck(date, {confirmed:false, confirmedBy:'', confirmedAt:''}); }
     catch(err){ showAlertModal('ปลดล็อกไม่สำเร็จ: '+err.message); return; }
     renderVehDay();
@@ -7094,7 +7139,7 @@ function renderVehDay(){
     const isRec = !!ec1wFindLog(label, date), on = isRec && ckSet.has(label);
     const cls = on ? 'fd-ck' : !d.st ? (flags.length ? 'fd-rw' : 'fd-off') : (d.st==='X'||d.st==='OFF') && !flags.length ? 'fd-off'
       : flags.some(f=>f[0]==='b') ? 'fd-rb' : flags.length ? 'fd-rw' : '';
-    const ckTip = !isRec ? 'บันทึกก่อนจึงติ๊กตรวจได้' : canCk ? 'ติ๊กเมื่อตรวจแล้ว' : 'เฉพาะผู้มีสิทธิ์ตรวจ';
+    const ckTip = !isRec ? 'บันทึกก่อนจึงยืนยันตรวจได้' : canCk ? 'ยืนยันตรวจรายการนี้' : 'เฉพาะผู้มีสิทธิ์ตรวจ';
     const base = dirty ? vdBase(v, date) : null;
     const dc = (k)=> dirty && JSON.stringify(d[k])!==JSON.stringify(base[k]) ? ' cell-dirty' : '';
     const stOpts = `<option value="">— เลือก —</option>` + (d.st==='MIX' ? '<option value="MIX" selected>แยกชั่วโมง</option>' : '')
@@ -8693,7 +8738,7 @@ setInterval(__publishStockSnapshot, 5000);
 /* ปิด Modal ด้วย Esc — มาตรฐานเดียวกันทุกระบบ ปิดได้เฉพาะปุ่ม ✕ กับ Esc เท่านั้น (ไม่ปิดด้วยคลิกนอกกรอบ) */
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
-  document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(function(overlay){
+  document.querySelectorAll('.modal-overlay:not(.hidden):not(#ldr-overlay)').forEach(function(overlay){
     overlay.classList.add('hidden');
   });
 });
@@ -8843,5 +8888,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<script src="day-register.js?v=20261205b"></script>
 </body>
 </html>
