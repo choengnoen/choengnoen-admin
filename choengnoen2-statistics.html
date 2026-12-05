@@ -1268,7 +1268,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
         <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมแผนงาน-ผลงาน/ค่างานต่อหน่วย (showView ย้ายไปหัวการ์ดของแท็บที่เปิด) -->
         <div class="g-filter no-print hidden" id="g-filter">
           <select id="g-fy" data-fy onchange="applyGlobalFilter()"></select>
-          <select id="g-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="applyGlobalFilter()"></select>
+          <select id="g-month" data-month-of="g-fy" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="applyGlobalFilter()"></select>
         </div>
         <div class="g-filter hidden" id="g-kind-wrap">
           <select id="bmm-kind" data-fy data-fy-label="มุมมอง" aria-label="เลือกมุมมอง" onchange="renderBmmTable()">

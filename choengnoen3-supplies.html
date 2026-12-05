@@ -1386,7 +1386,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:wrap;">
               <select id="rep-ledger-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')"></select>
-              <select id="rep-ledger-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')">
+              <select id="rep-ledger-month" data-month-of="rep-ledger-fy" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-ledger-fy','rep-ledger-month')">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
@@ -1416,7 +1416,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:nowrap;overflow-x:auto;">
               <select id="rep-fuel-ledger-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')"></select>
-              <select id="rep-fuel-ledger-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')">
+              <select id="rep-fuel-ledger-month" data-month-of="rep-fuel-ledger-fy" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="syncRepLedger('rep-fuel-ledger-fy','rep-fuel-ledger-month')">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
@@ -1439,7 +1439,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar" style="flex-wrap:nowrap;">
               <select id="vd-fy" data-fy class="edit-input" style="width:175px;flex:none;" onchange="vdOnMonthPick()"></select>
-              <select id="vd-month" class="edit-input" style="width:80px;flex:none;" onchange="vdOnMonthPick()">
+              <select id="vd-month" data-month-of="vd-fy" class="edit-input" style="width:80px;flex:none;" onchange="vdOnMonthPick()">
                 <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
                 <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
                 <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
@@ -2018,7 +2018,7 @@ function renderMasterToolbar(){
   if(!keys.includes(mk)) keys.push(mk);
   sel.innerHTML = keys.map(o=>{
     const [y,m] = o.split('-').map(Number);
-    return `<option value="${o}" ${o===mk?'selected':''}>${o===cur?'เดือนนี้ · ':''}${monthNamesTh[m-1]} ${y+543}</option>`;
+    return `<option value="${o}" ${o===mk?'selected':''}>${o===cur?'เดือนนี้ · ':''}${FUEL_SHORT_MONTH[m-1]}${String(y+543).slice(-2)}</option>`;
   }).join('');
   const upd = document.getElementById('mc-upd');
   if(!upd) return;
@@ -7641,7 +7641,7 @@ function printP204(){
   document.getElementById('mat-act-title').textContent = 'พิมพ์รายงานสรุปวัสดุ พ.2-04 — พัสดุ'+acctType;
   document.getElementById('mat-act-body').innerHTML = `<div class="f-row"><label>สรุปยอด ณ สิ้นเดือน</label>
       <select id="p204-month" onchange="p204PickInfo()">${keys.map(o=>{ const [yy,mm] = o.split('-').map(Number);
-        return `<option value="${o}" ${o===sel?'selected':''}>${monthNamesTh[mm-1]} ${yy+543}${o===cur?' (เดือนนี้)':''}</option>`; }).join('')}</select></div>
+        return `<option value="${o}" ${o===sel?'selected':''}>${FUEL_SHORT_MONTH[mm-1]}${String(yy+543).slice(-2)}${o===cur?' (เดือนนี้)':''}</option>`; }).join('')}</select></div>
     <div class="ma-hint low" id="p204-info"></div>`;
   document.getElementById('mat-act-foot').innerHTML = `<button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ยกเลิก</button>
     <button type="button" class="btn btn-primary" id="p204-go" data-ic="print" onclick="p204Go()">พิมพ์</button>`;

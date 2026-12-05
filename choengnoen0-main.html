@@ -874,7 +874,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <div class="section-head" style="justify-content:flex-end;">
             <div class="toolbar">
               <select id="report-fy" data-fy onchange="renderSummaryReport()"></select>
-              <select id="report-month" onchange="renderSummaryReport()"></select>
+              <select id="report-month" data-month-of="report-fy" data-month-values="fiscal" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="renderSummaryReport()"></select>
               <button class="btn btn-primary btn-ic" data-ic="print" onclick="printExecReport()" data-tip="พิมพ์รายงานภาพรวม"></button>
             </div>
           </div>
@@ -2049,7 +2049,7 @@ function inspGo(mk, wk){
 function renderInspect(){
   const sel = document.getElementById('insp-month');
   const opts = inspMonthOptions(), keep = sel.value;
-  sel.innerHTML = opts.map(k=>`<option value="${k}">${MONTH_FULL[Number(k.slice(5,7))-1]} ${Number(k.slice(0,4))+543}</option>`).join('');
+  sel.innerHTML = opts.map(k=>`<option value="${k}">${MONTH_SHORT[Number(k.slice(5,7))-1]}${String(Number(k.slice(0,4))+543).slice(-2)}</option>`).join('');
   sel.value = opts.indexOf(keep)!==-1 ? keep : monthKeyNow();
   const mk = sel.value, edit = canInspect(), today = todayISO();
   document.getElementById('insp-items-btn').style.display = edit ? '' : 'none';

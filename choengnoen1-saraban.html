@@ -1307,7 +1307,7 @@ function docSortSecondaryNum(d){
 }
 function monthKeyLabel(key){
   const [y,m] = key.split('-').map(Number);
-  return THAI_MONTH_FULL[m-1] + ' ' + (y+543);
+  return THAI_MONTH_ABBR[m-1] + String(y+543).slice(-2);
 }
 let __docMonthFilterInitialized = false;
 function renderDocMonthOptions(){

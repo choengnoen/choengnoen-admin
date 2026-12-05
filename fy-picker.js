@@ -56,7 +56,27 @@
   }
   function currentFiscalYear() { return fiscalYearOf(new Date().toISOString().slice(0, 10)); }
 
+  /* ตัวเลือกเดือน → "พ.ย.68" ตามปีงบที่เลือก : <select data-month-of="id ของช่องปีงบ">
+     ค่า option = เลขเดือน 1-12 (data-month-values="fiscal" = ลำดับเดือนในปีงบ 1 = ต.ค.) */
+  var MONTH_ABBR = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  function labelMonths(sel) {
+    var id = sel.getAttribute('data-month-of');
+    var fyEl = id && document.getElementById(id);
+    var fy = fyEl ? +valDesc.get.call(fyEl) : 0;
+    if (!fy) return;
+    var fiscal = sel.getAttribute('data-month-values') === 'fiscal';
+    [].forEach.call(sel.options, function (o) {
+      var v = +o.value;
+      if (!(v >= 1 && v <= 12)) return;
+      var m = fiscal ? (v + 8) % 12 + 1 : v;
+      var t = MONTH_ABBR[m - 1] + String(m >= 10 ? fy - 1 : fy).slice(-2);
+      if (o.text !== t) o.text = t;
+    });
+  }
+
   function refresh(sel) {
+    labelMonths(sel);
+    if (sel.id) [].forEach.call(document.querySelectorAll('select[data-month-of="' + sel.id + '"]'), function (m) { if (m.__fyp) refresh(m); else labelMonths(m); });
     var w = sel.__fyp;
     if (!w) return;
     var o = sel.options[sel.selectedIndex];

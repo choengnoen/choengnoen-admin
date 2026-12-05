@@ -28,6 +28,7 @@
   const aliasLoad = () => { try{ return JSON.parse(localStorage.getItem(ALIAS_KEY)||'{}')||{}; }catch(e){ return {}; } };
   const aliasSave = o => { try{ localStorage.setItem(ALIAS_KEY, JSON.stringify(o)); }catch(e){} };
   const mkLabel = mk => { const p = String(mk).split('-').map(Number); return TH_MONTHS[p[1]-1]+' '+(p[0]+543); };
+  const mkShort = mk => { const p = String(mk).split('-').map(Number); return ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][p[1]-1]+String(p[0]+543).slice(-2); };
   const iso = d => { const p = String(d||'').trim().split('-'); return p.length===3 ? (+p[2]-543)+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0') : ''; };
   const dateTh = d => (typeof fmtDateShort==='function') ? fmtDateShort(d) : d;
   const normPerson = s => String(s||'').replace(/^\s*(นางสาว|น\.ส\.|นาง|นาย|ว่าที่ร้อยตรี|ด\.ช\.|ด\.ญ\.)\s*/,'').replace(/\s+/g,'');
@@ -431,7 +432,7 @@
     const keys = []; const now = new Date();
     for(let i=0;i<14;i++){ const d = new Date(now.getFullYear(), now.getMonth()-i, 1); keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
     if(sel && keys.indexOf(sel)<0) keys.unshift(sel);
-    return keys.map(k=>'<option value="'+k+'" '+(k===sel?'selected':'')+'>'+mkLabel(k)+'</option>').join('');
+    return keys.map(k=>'<option value="'+k+'" '+(k===sel?'selected':'')+'>'+mkShort(k)+'</option>').join('');
   }
   function render(msg, progress){
     const body = document.getElementById('doh-imp-body'); if(!body) return;

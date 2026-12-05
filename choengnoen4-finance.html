@@ -1473,7 +1473,7 @@ function populateLaborCycles(){
   const fy = Number(document.getElementById('labor-fy').value) || currentFiscalYear();
   const cycles = cyclesInFiscalYear(fy);
   const prevValue = sel.value;
-  sel.innerHTML = cycles.slice().reverse().map(c=>`<option value="${esc(c)}">${cycleLabel(c)}</option>`).join('');
+  sel.innerHTML = cycles.slice().reverse().map(c=>`<option value="${esc(c)}">${cycleLabel(c).replace(/\((\S+) \d\d(\d\d)\)$/, '($1$2)')}</option>`).join('');
   // ถ้ารอบเดิมที่เลือกอยู่ยังอยู่ในปีงบประมาณใหม่ ให้คงไว้ ไม่งั้นเลือกรอบล่าสุดของปีนั้นแทน
   sel.value = cycles.includes(prevValue) ? prevValue : (cycles[cycles.length-1] || '');
 }
