@@ -29,7 +29,8 @@
   // บวกเดือนแบบปฏิทิน (เหมือน ctAddMonths ในระบบที่ 2)
   function addM(iso, n){ const [y,m,d] = iso.split('-').map(Number); const last = new Date(y, m-1+n+1, 0).getDate(); const r = new Date(y, m-1+n, Math.min(d,last)); return r.getFullYear()+'-'+pad(r.getMonth()+1)+'-'+pad(r.getDate()); }
   function daysTo(iso, t){ return Math.round((new Date(iso+'T00:00:00') - new Date((t||todayIso())+'T00:00:00'))/86400000); }
-  const isTrue = v => v===true || v==='true';
+  function daysAfter(iso, n){ const [y,m,d] = iso.split('-').map(Number); const r = new Date(y, m-1, d+n); return r.getFullYear()+'-'+pad(r.getMonth()+1)+'-'+pad(r.getDate()); }
+  const isTrue = v =>v===true || v==='true';
   const dayTxt = d => d<0 ? 'เลยมา '+(-d)+' วัน' : d===0 ? 'วันนี้' : 'อีก '+d+' วัน';
 
   /* วัดค่าสะท้อนแสง: รอบแรกที่ยังไม่แจ้งแขวง → {round, date, d, level, text, sub}
@@ -56,7 +57,7 @@
      null = ไม่อยู่ในระยะค้ำประกัน (ยังไม่ส่งงาน / พ้นวันคืนค้ำแล้ว / ยกเลิก) */
   function damage(c, t){
     t = t || todayIso();
-    const w = iso10(c.warrantyEnd), base = iso10(c.acceptDate) || iso10(c.deliveryDate);
+    const w = iso10(c.warrantyEnd), base = iso10(c.deliveryDate) || iso10(c.acceptDate);
     if(!w || !base || c.status==='ยกเลิกสัญญา' || t > w || t < base) return null;
     const d = daysTo(w, t), winStart = addM(w, -3);
     const chk = iso10(c.damageCheckDate), res = c.damageResult || '';
@@ -69,8 +70,11 @@
     if(t >= addM(w, -1)) return {level:'red', text:'ต้องตรวจความเสียหาย / แจ้งซ่อมด่วน', sub, d};
     if(t >= addM(w, -2)) return {level:'amber', text:'ตรวจความเสียหายก่อนคืนค้ำประกัน', sub, d};
     if(t >= winStart) return {level:'blue', text:'วางแผนตรวจความเสียหายก่อนคืนค้ำ', sub, d};
-    // ก่อนเข้าช่วง 3 เดือนสุดท้าย: ตรวจตามรอบทุก 6 เดือน นับจากวันตรวจล่าสุด (ยังไม่เคยตรวจ = นับจากวันส่งงาน/ตรวจรับ)
-    const last = chk && chk > base ? chk : base, due = addM(last, PERIODIC_MONTHS);
+    // ก่อนเข้าช่วง 3 เดือนสุดท้าย: ตรวจตามรอบ 6 / 12 / 18 … เดือน นับจากวันส่งงาน (ไม่มีวันส่งงาน = วันตรวจรับ) วันตรวจจริงไม่ทำให้รอบเลื่อน
+    // ตรวจตั้งแต่ก่อนครบรอบไม่เกิน 14 วัน (ช่วงที่ระบบเริ่มเตือน) = จบรอบนั้นและรอบก่อนหน้า
+    const covered = chk ? daysAfter(chk, PERIODIC_LEAD_DAYS) : base;
+    let n = 1, due = addM(base, PERIODIC_MONTHS);
+    while(due <= covered && due < winStart) due = addM(base, PERIODIC_MONTHS * ++n);
     if(due < winStart){
       const dd = daysTo(due, t);
       if(dd < 0) return {level:'amber', text:'เลยรอบตรวจความเสียหาย 6 เดือน', sub:`ครบรอบ ${fd(due)} · ${dayTxt(dd)} · คืนค้ำ ${fd(w)}`, d:dd};
