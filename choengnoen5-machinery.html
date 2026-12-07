@@ -413,26 +413,27 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   }
   /* ===== ใช้รถรายวัน (EC 1-W) — ใช้ชุด fd- และ dwk- ของหน้า พ.1-03 + ส่วนเพิ่มด้านล่าง ===== */
   #vd-wrap{max-height:none;padding:0 20px 20px;}
-  table.fd-table.vd-table{min-width:1160px;}
+  table.fd-table.vd-table{min-width:1240px;}
+  .vd-table td .fd-in,.vd-table td .vd-st,.vd-table td .vd-in-t{box-sizing:border-box;}
   .vd-table td.fd-in-td{padding-left:8px;padding-right:8px;text-align:center;}
   .vd-table td.vd-vd{padding-left:10px;padding-right:8px;}
   /* 7 ธ.ค. 2569: รวมคอลัมน์ 11 → 7 (ผู้ขับ+รถ · สถานะ+ชั่วโมง · มิเตอร์ก่อน→เลิกงาน · ระยะทาง+น้ำมัน) แถวสูงขึ้น โปร่งขึ้น */
-  .vd-table tbody tr[data-vdrow] td{height:76px;}
-  .vd-vl1{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;margin-bottom:3px;}
-  .vd-vl1 .fd-vname{display:inline;overflow:hidden;text-overflow:ellipsis;}
-  .vd-plate{font-size:12px;color:var(--ink-400);flex:none;}
-  .vd-in-t.vd-drvin{height:30px;font-weight:400;font-size:13px;color:var(--ink-600);padding:0 4px;}
-  .vd-sh{display:flex;align-items:center;gap:10px;}
-  .vd-sh .vd-st{flex:1;min-width:150px;}
-  .vd-hrw{flex:none;width:78px;text-align:center;}
-  .vd-hrw .fd-in{min-width:0;}
-  .vd-mt{display:flex;align-items:center;gap:12px;}
-  .vd-prev{flex:none;min-width:78px;text-align:right;line-height:1.25;}
+  .vd-table tbody tr[data-vdrow] td{height:86px;}
+  .vd-vl1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .vd-vl1 .fd-vname{display:inline;}
+  .vd-plate{font-size:12px;color:var(--ink-400);line-height:1.3;white-space:nowrap;}
+  .vd-in-t.vd-drvin{height:28px;margin-top:2px;font-weight:400;font-size:13px;color:var(--ink-600);padding:0 4px;}
+  .vd-sh{display:flex;align-items:center;gap:8px;min-width:0;}
+  .vd-sh .vd-st{flex:1 1 0;min-width:0;width:auto;}
+  .vd-hrw{flex:none;width:70px;text-align:center;}
+  .vd-hrw .fd-in{min-width:0;width:100%;}
+  .vd-mt{display:flex;align-items:center;gap:8px;min-width:0;}
+  .vd-prev{flex:none;width:76px;text-align:right;line-height:1.25;}
   .vd-prev b{font-family:'Kanit',sans-serif;font-size:15px;color:var(--ink-900);}
   .vd-arr{flex:none;color:var(--ink-400);font-size:15px;}
-  .vd-mi{flex:1;min-width:104px;}
-  .vd-mi .fd-in{min-width:0;}
-  .vd-table td.vd-rtc{white-space:normal;}
+  .vd-mi{flex:1 1 0;min-width:0;}
+  .vd-mi .fd-in{min-width:0;width:100%;}
+  .vd-table td.vd-rtc{white-space:normal;text-align:left;}
   .vd-table td.vd-calc{text-align:left;padding-left:12px;line-height:1.5;}
   .vd-ck{display:inline-block;width:54px;font-size:11.5px;color:var(--ink-400);}
   .vd-in-t{width:100%;height:38px;border:1px solid transparent;border-radius:8px;padding:0 8px;font-family:'Sarabun',sans-serif;font-size:13.5px;font-weight:700;color:var(--navy-900);background:transparent;text-overflow:ellipsis;}
@@ -7034,7 +7035,7 @@ function renderVehDay(){
     const fuel = vdFuel(label, date);
     body += `<tr class="${cls}" data-vdrow="${la}">
       <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&isRec?' can':''}"${isRec?` data-vdck="${la}"`:''} title="${ckTip}">✔</div></td>
-      <td class="vd-vd" title="${esc(vehicleShortName(label))} ${esc(vehicleRegNo(label))}"><div class="vd-vl1"><b class="fd-vname">${esc(vehicleShortName(label))}</b><span class="vd-plate">${esc(vehicleRegNo(label))}</span></div><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}"${dis}></td>
+      <td class="vd-vd" title="${esc(vehicleShortName(label))} ${esc(vehicleRegNo(label))}"><div class="vd-vl1"><b class="fd-vname">${esc(vehicleShortName(label))}</b></div><div class="vd-plate">${esc(vehicleRegNo(label))}</div><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}"${dis}></td>
       <td class="fd-in-td"><div class="vd-sh"><select class="vd-st s-${d.st||'none'}${dc('st')}" data-vdf="st" data-vdl="${la}"${dis}>${stOpts}</select><div class="vd-hrw">${hrCell}</div></div></td>
       <td class="vd-rtc">${routeCell}</td>
       <td class="fd-in-td"><div class="vd-mt"><div class="vd-prev">${prev?`<b>${fmtNum(prev.val,0)}</b><div class="fd-mut">${fuelShortDate(prev.date)}</div>`:'<span class="fd-mut">—</span>'}</div><span class="vd-arr">→</span><div class="vd-mi">${miCell}</div></div></td>
@@ -7058,7 +7059,7 @@ function renderVehDay(){
     }
   });
   if(!rows.length) body = `<tr><td colspan="7" class="fd-empty">ยังไม่มีรถในรายการของวันนี้${ro?'':' — เพิ่มได้ที่ช่องด้านบน'}</td></tr>`;
-  const table = `<div class="fd-tablewrap"><table class="fd-table vd-table"><colgroup><col style="width:5%"><col style="width:16%"><col style="width:20%"><col style="width:18%"><col style="width:18%"><col style="width:12%"><col style="width:11%"></colgroup><thead><tr>
+  const table = `<div class="fd-tablewrap"><table class="fd-table vd-table"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:21%"><col style="width:16%"><col style="width:20%"><col style="width:11%"><col style="width:12%"></colgroup><thead><tr>
     <th>ตรวจ<br>แล้ว</th><th>ผู้ขับ / รถ<br><small>ชื่อรถ ทะเบียน · ผู้ขับ</small></th><th class="fd-cur">สถานะงาน · ชั่วโมง<br><small>รหัส EC 1-W</small></th><th>สายทาง · กม.<br><small>จากใบสั่งการ</small></th>
     <th class="fd-cur">มิเตอร์<br><small>ครั้งก่อน → เลิกงาน</small></th><th>ผลคำนวณ<br><small>ระยะทาง · น้ำมัน พ.1-03</small></th><th>ผลตรวจ</th></tr></thead>
     <tbody>${body}</tbody><tfoot><tr><td colspan="2" style="text-align:right;">รวมวันนี้</td><td class="fd-c">${fmtNum(hr,1).replace(/\.0$/,'')} ชม.</td><td></td><td></td><td class="vd-calc"><div><span class="vd-ck">ระยะทาง</span><b>${fmtNum(km,0)} กม.</b></div><div><span class="vd-ck">น้ำมัน</span><b>${fmtNum(fuelSum,1)} ล.</b></div></td><td></td></tr></tfoot></table></div>`;

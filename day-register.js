@@ -186,7 +186,7 @@
     ${M} .fd-left > *{margin:0 !important;border-radius:12px;}
     ${M} .md-add,${M} .fd-tablewrap{margin:0 !important;border-radius:14px;}
     ${M} .fd-tablewrap{overflow-x:auto;background:#fff;}
-    ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel],${M} .fd-table tbody tr[data-vdrow]{cursor:pointer;}
+    ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel]{cursor:pointer;}
     .ldr-v select{min-height:42px;width:100%;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:13.5px 'Sarabun',sans-serif;background:#fff;}
     .ldr-v input[type=checkbox]{display:block;width:24px;height:24px;min-height:0;padding:0;margin:8px 0;}
     .ldr-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
@@ -493,7 +493,8 @@
   /* แตะแถว (นอกช่องกรอก/ปุ่ม) → รายละเอียดในหน้าต่างเดิม */
   $('ldr-lists').addEventListener('click', ev=>{
     if(ev.target.closest('input,select,button,a,textarea,label,.fd-cb,.fd-whobox')) return;
-    const tr = ev.target.closest('tr[data-mlabel],tr[data-flabel],tr[data-vdrow]'); if(!tr) return;
+    /* 7 ธ.ค. 2569: แถวแท็บ EC1-W (data-vdrow) ไม่ต้องคลิกเปิดรายละเอียดแล้ว — ใช้ปุ่ม ⋯ ในแถวแทน */
+    const tr = ev.target.closest('tr[data-mlabel],tr[data-flabel]'); if(!tr) return;
     item = keyOf(tr); editing = false; refresh(); $('ldr-bd').scrollTop = 0;
   });
   $('ldr-prev').onclick = () => stepDay(-1);
