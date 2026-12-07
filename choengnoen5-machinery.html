@@ -6860,9 +6860,18 @@ function vdRowsFor(date){
   return vehicles.filter(v=> added.has(v.label) || ec1wFindLog(v.label, date)
     || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && vdAutoDay(v, date)) || fuelForVehicleDate(v.label, date, 'ดีเซล')>0);
 }
-/* รถบรรทุกน้ำขึ้นตารางเองเฉพาะวันเสาร์ — วันอื่นกด "+ เพิ่มรถ" เอง (วันที่มีบันทึก/เบิกน้ำมันแล้วยังแสดงตามปกติ) */
+/* รถที่ขึ้นตารางเองตามวัน (วันที่มีบันทึก/เบิกน้ำมัน หรือกด "+ เพิ่มรถ" เอง ยังแสดงตามปกติทุกวัน)
+   - วันทำการ (จ.-ศ. ที่ไม่ใช่วันหยุดนักขัตฤกษ์): รถดีเซลประจำหมวดทุกคัน ยกเว้นรถบรรทุกน้ำ (25-6997-16-0) และรถบดล้อเหล็ก (31-6250-96-2) ให้เจ้าหน้าที่กดเพิ่มเอง
+   - วันเสาร์: เฉพาะรถบรรทุกน้ำ 25-6997-16-0 คันเดียว
+   - วันอาทิตย์/วันหยุดนักขัตฤกษ์: ไม่ขึ้นเองเลย */
+const VD_SAT_AUTO_REG = '25-6997-16-0';
+const VD_NEVER_AUTO_REG = ['25-6997-16-0', '31-6250-96-2'];
 function vdAutoDay(v, date){
-  return vehicleShortName(v.label)!=='รถบรรทุกน้ำ' || new Date(date+'T00:00:00').getDay()===6;
+  const dow = new Date(date+'T00:00:00').getDay(), reg = vehicleRegNo(v.label);
+  if(dow===0) return false;
+  if(dow===6) return reg===VD_SAT_AUTO_REG;
+  if(THAI_HOLIDAYS[date]) return false;
+  return !VD_NEVER_AUTO_REG.includes(reg);
 }
 /* ค่าที่บันทึกไว้แล้วของคัน/วัน → รูปแบบร่างของหน้านี้ */
 function vdBase(v, date){
