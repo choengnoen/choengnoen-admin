@@ -137,7 +137,17 @@
     var idx = [].map.call(sel.options, function (o, i) { return i; });
     if (!sel.hasAttribute('data-month-of')) return idx;
     var isMon = function (i) { var v = +sel.options[i].value; return v >= 1 && v <= 12 && sel.options[i].value !== ''; };
-    return idx.filter(function (i) { return !isMon(i); }).concat(idx.filter(isMon).reverse());
+    // เดือนที่ยังไม่ถึงไม่แสดง (ยกเว้นเดือนที่เลือกค้างอยู่ จะได้เห็นว่าเลือกอะไร)
+    var fyEl = document.getElementById(sel.getAttribute('data-month-of'));
+    var fy = fyEl ? +valDesc.get.call(fyEl) : 0;
+    var fiscal = sel.getAttribute('data-month-values') === 'fiscal';
+    var d = new Date(), now = d.getFullYear() * 12 + d.getMonth();
+    var reached = function (i) {
+      if (!fy || i === sel.selectedIndex) return true;
+      var v = +sel.options[i].value, m = fiscal ? (v + 8) % 12 + 1 : v;
+      return (m >= 10 ? fy - 1 : fy - 0) * 12 - 543 * 12 + m - 1 <= now;
+    };
+    return idx.filter(function (i) { return !isMon(i); }).concat(idx.filter(isMon).filter(reached).reverse());
   }
   function build() {
     var h = '';

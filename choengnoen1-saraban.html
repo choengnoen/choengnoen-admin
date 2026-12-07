@@ -1314,7 +1314,8 @@ function renderDocMonthOptions(){
   const sel = document.getElementById('doc-month-filter');
   if(!sel) return;
   const prev = sel.value || 'all';
-  const keys = [...new Set(docs.map(docMonthKey).filter(Boolean))].sort().reverse();
+  const curMk = TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0');   // เดือนที่ยังไม่ถึงไม่แสดง
+  const keys = [...new Set(docs.map(docMonthKey).filter(k=>k && k<=curMk))].sort().reverse();
   sel.innerHTML = '<option value="all">ทุกเดือน</option>' + keys.map(k=>`<option value="${esc(k)}">${esc(monthKeyLabel(k))}</option>`).join('');
   if(!__docMonthFilterInitialized){
     __docMonthFilterInitialized = true;

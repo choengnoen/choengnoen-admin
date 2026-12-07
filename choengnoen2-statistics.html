@@ -1732,16 +1732,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                         <label><input type="radio" name="bf-kind" value="actual" onchange="onBfKindChange()"> ผล (รายเดือน)</label>
                       </div>
                     </div>
-                    <div class="f-row"><label>ปีงบประมาณ</label><input type="number" id="bf-fy" value="2569"></div>
+                    <div class="f-row"><label>ปีงบประมาณ</label><input type="number" id="bf-fy" value="2569" oninput="bfFillMonths()"></div>
                   </div>
                   <div class="two-col">
                     <div class="f-row" id="bf-month-row"><label>เดือน (สำหรับ "ผล" เท่านั้น)</label>
-                      <select id="bf-month">
-                        <option value="10">ต.ค.</option><option value="11">พ.ย.</option><option value="12">ธ.ค.</option>
-                        <option value="1">ม.ค.</option><option value="2">ก.พ.</option><option value="3">มี.ค.</option>
-                        <option value="4">เม.ย.</option><option value="5">พ.ค.</option><option value="6">มิ.ย.</option>
-                        <option value="7" selected>ก.ค.</option><option value="8">ส.ค.</option><option value="9">ก.ย.</option>
-                      </select>
+                      <select id="bf-month"></select>
                     </div>
                     <div class="f-row" style="position:relative;">
                       <label>รหัสงาน</label>
@@ -4390,6 +4385,19 @@ function removeBfSupplement(idx){
   }
   renderBfSuppList();
 }
+/* ช่องเดือนของฟอร์มแผน/ผล : ใหม่ไปเก่า ไม่แสดงเดือนที่ยังไม่ถึง (ยกเว้นเดือนของรายการที่กำลังแก้)
+   สร้างตัวเลือกใหม่ทุกครั้ง เพราะ iPad ไม่รองรับการซ่อน option */
+function bfFillMonths(value){
+  const el = document.getElementById('bf-month');
+  const fy = +document.getElementById('bf-fy').value || 2569;
+  const keep = +(value!=null ? value : el.value) || 0;
+  const nowMk = isoLocal(new Date()).slice(0,7);
+  const reached = m => ((m>=10 ? fy-1 : fy)-543)+'-'+String(m).padStart(2,'0') <= nowMk;
+  let list = DW_LOG_FY_MONTHS.slice().reverse().filter(m=>reached(m) || m===keep);
+  if(!list.length) list = DW_LOG_FY_MONTHS.slice().reverse();   // ปีงบที่ยังมาไม่ถึง หรือกำลังพิมพ์เลขปีค้างอยู่
+  el.innerHTML = list.map(m=>`<option value="${m}">${TH_MONTHS_ABBR[m-1]}</option>`).join('');
+  el.value = String(list.includes(keep) ? keep : list[0]);
+}
 function openBmmForm(no){
   if(!requireAdmin()) return;
   __bmmEditingNo = (no!=null) ? no : null;
@@ -4402,7 +4410,7 @@ function openBmmForm(no){
   const kindRadio = document.querySelector(`[name="bf-kind"][value="${rec ? rec.kind : 'plan'}"]`);
   if(kindRadio) kindRadio.checked = true;
   document.getElementById('bf-fy').value = rec ? rec.fy : (+document.getElementById('bmm-fy').value || 2569);
-  document.getElementById('bf-month').value = rec && rec.month ? rec.month : 7;
+  bfFillMonths(rec && rec.month ? rec.month : 0);
   if(rec) selectBfJob(rec.code, rec.unit);
   else { document.getElementById('bf-job').value = ''; document.getElementById('bf-job-search').value = ''; }
   hideBfJobSuggest();
@@ -6220,10 +6228,9 @@ function dwHolidayMap(mk){
 function dwRegStatus(iso, s){
   return (s.st==='none' && (dwIsOffDay(iso) || iso>isoLocal(new Date()))) ? 'free' : s.st;
 }
-/* เดือนล่าสุดที่เลือกได้ในทะเบียน = เดือนปัจจุบัน + 2 */
+/* เดือนล่าสุดที่เลือกได้ในทะเบียน = เดือนปัจจุบัน (เดือนที่ยังไม่ถึงไม่แสดง) */
 function dwLastMonth(){
-  const now = new Date();
-  return isoLocal(new Date(now.getFullYear(), now.getMonth()+2, 1)).slice(0,7);
+  return isoLocal(new Date()).slice(0,7);
 }
 /* ตัวเลือกปีงบประมาณ + เดือนของปีงบนั้น (ใหม่สุดอยู่บน) */
 function dwFillMonthSelect(){

@@ -2028,7 +2028,7 @@ function inspMonthOptions(){
   const cur = monthKeyNow(), set = new Set(['2026-11', cur]);
   Object.keys((D.main.inspect && D.main.inspect.m) || {}).forEach(k=>set.add(k));
   let k = '2026-11'; let g = 0; while(k < cur && g++ < 60){ set.add(k); k = monthAdd(k, 1); }
-  return Array.from(set).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();
+  return Array.from(set).filter(x=>/^\d{4}-\d{2}$/.test(x) && x<=cur).sort().reverse();
 }
 const __inspWeek = {};        // สัปดาห์ที่เลือกดูของแต่ละเดือน { 'YYYY-MM': 'w1' }
 const __inspNoteOpen = {};    // ช่องหมายเหตุที่กดเปิดไว้ { 'YYYY-MM|itemId': true }
