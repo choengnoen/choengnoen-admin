@@ -413,7 +413,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   }
   /* ===== ใช้รถรายวัน (EC 1-W) — ใช้ชุด fd- และ dwk- ของหน้า พ.1-03 + ส่วนเพิ่มด้านล่าง ===== */
   #vd-wrap{max-height:none;padding:0 20px 20px;}
-  table.fd-table.vd-table{min-width:1240px;}
+  /* 7 ธ.ค. 2569: ตารางกว้างเท่าหน้าต่างเสมอ ไม่เลื่อนซ้าย-ขวา — ถ้าพื้นที่แคบ ให้ย่อช่องตาม @container ด้านล่าง */
+  table.fd-table.vd-table{min-width:0;}
+  #vd-wrap .fd-tablewrap{container:vdtb / inline-size;}
+  .vd-table td.vd-rtc .vd-km{white-space:normal;}
+  table.vd-table td.fd-flags .fd-fl{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;}
+  @container vdtb (max-width:1160px){
+    .vd-table th{padding-left:4px;padding-right:4px;}
+    .vd-table th small{font-size:11px;}
+    .vd-table td.fd-in-td,.vd-table td.vd-vd,.vd-table td.vd-rtc,.vd-table td.fd-flags{padding-left:6px;padding-right:6px;}
+    .vd-table td.vd-calc{padding-left:8px;padding-right:4px;}
+    .vd-table .vd-sh,.vd-table .vd-mt,.vd-table td.fd-flags .fd-flagrow{gap:5px;}
+    .vd-table .vd-hrw{width:54px;}
+    .vd-table .vd-prev{width:62px;}
+    .vd-table .vd-ck{width:46px;}
+  }
+  @container vdtb (max-width:1000px){
+    .vd-table .vd-ck{display:block;width:auto;line-height:1.2;}
+    .vd-table td.fd-flags .fd-flagrow{flex-direction:column;}
+    .vd-table td.fd-flags .vd-more{margin:0;}
+  }
   .vd-table td .fd-in,.vd-table td .vd-st,.vd-table td .vd-in-t{box-sizing:border-box;}
   .vd-table td.fd-in-td{padding-left:8px;padding-right:8px;text-align:center;}
   .vd-table td.vd-vd{padding-left:10px;padding-right:8px;}
@@ -453,8 +472,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .vd-rt{background:var(--navy-900);color:#fff;border-radius:6px;padding:0 8px;font-weight:600;font-size:12.5px;line-height:22px;}
   .vd-km{display:inline-block;font-size:13px;color:var(--ink-900);white-space:nowrap;}
   .vd-link{display:block;margin-top:4px;font-size:11px;color:#1d5fa8;}
-  .vd-more{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-600);font-size:15px;line-height:1;flex:none;margin-left:auto;}
-  .vd-more.on{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
+  .vd-more{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;color:var(--ink-400);flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;}
+  .vd-more::before{content:"";border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent currentColor;transition:transform .15s;}
+  .vd-more:hover,.vd-more.on{color:var(--navy-900);}
+  .vd-more.on::before{transform:rotate(90deg);}
   .fd-table tr.vd-sub td{height:auto;white-space:normal;overflow:visible;background:var(--paper-50);padding:12px 14px;}
   .vd-subgrid{display:grid;grid-template-columns:repeat(8,minmax(76px,1fr));gap:8px;align-items:end;}
   .vd-subgrid label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-600);margin-bottom:2px;}
@@ -7034,7 +7055,7 @@ function renderVehDay(){
       : `<div class="vd-rtl1"><span class="vd-rts">${locs.map(x=>`<span class="vd-rt">${esc(vdLocText(x))}</span>`).join('') || '<span class="fd-mut">ยังไม่ระบุ</span>'}</span>${locs.some(x=>x.km)?`<span class="vd-km" title="${esc(locs.map(x=>x.km).filter(Boolean).join(', '))}">กม. ${esc(locs.map(x=>x.km).filter(Boolean).join(', '))}</span>`:''}</div>${d.linked?'<span class="vd-link">🔗 จากใบสั่งการ</span>':''}`;
     const mainHr = vdMainHr(d);
     const hrCell = (!d.st || d.st==='X' || d.st==='OFF') ? '<span class="fd-mut">—</span>'
-      : (d.st==='MIX' || ro) ? `<b class="fd-big"${d.st==='MIX'?' title="แยกหลายรหัส — แก้ที่ปุ่ม ⋯"':''}>${ec1wNum(mainHr)}</b>`
+      : (d.st==='MIX' || ro) ? `<b class="fd-big"${d.st==='MIX'?' title="แยกหลายรหัส — แก้ที่สามเหลี่ยม ▶ ท้ายแถว"':''}>${ec1wNum(mainHr)}</b>`
       : `<input type="number" min="0" step="0.5" class="fd-in${dc('hrs')}" value="${mainHr||''}" placeholder="—" data-vdf="hr" data-vdl="${la}"${dis}>`;
     const prev = vdHasMile(v) ? mileagePrevBefore(label, date) : null;
     const noMile = !vdHasMile(v);
@@ -7049,7 +7070,7 @@ function renderVehDay(){
       <td class="vd-rtc">${routeCell}</td>
       <td class="fd-in-td"><div class="vd-mt"><div class="vd-prev">${prev?`<b>${fmtNum(prev.val,0)}</b><div class="fd-mut">${fuelShortDate(prev.date)}</div>`:'<span class="fd-mut">—</span>'}</div><span class="vd-arr">→</span><div class="vd-mi">${miCell}</div></div></td>
       <td class="vd-calc"><div><span class="vd-ck">ระยะทาง</span>${dd?`<b${dd.val<0?' class="fd-neg"':''}>${dd.val>=0?'+':''}${fmtNum(dd.val,vdByHour(v)?1:0)} ${vdByHour(v)?'ชม.':'กม.'}</b>`:'<span class="fd-mut">—</span>'}</div><div><span class="vd-ck">น้ำมัน</span>${fuel>0?`<b>${fmtNum(fuel,1)} ล.</b>`:'<span class="fd-mut">—</span>'}</div></td>
-      <td class="fd-flags"><div class="fd-flagrow">${vdFlagHtml(v, d, date)}<button type="button" class="vd-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="รายละเอียดเพิ่มเติม: แยกชั่วโมง / สายทาง-กม. / หมายเหตุ">⋯</button></div></td></tr>`;
+      <td class="fd-flags"><div class="fd-flagrow">${vdFlagHtml(v, d, date)}<button type="button" class="vd-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="รายละเอียดเพิ่มเติม: แยกชั่วโมง / สายทาง-กม. / หมายเหตุ" aria-label="รายละเอียดเพิ่มเติม" aria-expanded="${vdOpenRow===label}"></button></div></td></tr>`;
     if(vdOpenRow===label){
       /* 7 ธ.ค. 2569: แผงกางออกเหลือเฉพาะที่กรอกที่อื่นไม่ได้ — สายทาง/กม. แก้ที่แท็บ "ลงเลขไมล์" (แสดงที่แถวหลักแล้ว) ·
          หมายเหตุ/วันหยุดไม่แสดงในแผง (ค่าเดิมที่บันทึกไว้ยังเก็บและบันทึกตามเดิม วันหยุดใช้สถานะ "วันหยุด") ·
@@ -7070,7 +7091,7 @@ function renderVehDay(){
   if(!rows.length) body = `<tr><td colspan="7" class="fd-empty">ยังไม่มีรถในรายการของวันนี้${ro?'':' — เพิ่มได้ที่ช่องด้านบน'}</td></tr>`;
   const table = `<div class="fd-tablewrap"><table class="fd-table vd-table"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:21%"><col style="width:16%"><col style="width:20%"><col style="width:11%"><col style="width:12%"></colgroup><thead><tr>
     <th>ตรวจ<br>แล้ว</th><th>ผู้ขับ / รถ<br><small>ชื่อรถ ทะเบียน · ผู้ขับ</small></th><th class="fd-cur">สถานะงาน · ชั่วโมง<br><small>รหัส EC 1-W</small></th><th>สายทาง · กม.<br><small>จากใบสั่งการ</small></th>
-    <th class="fd-cur">มิเตอร์<br><small>ครั้งก่อน → เลิกงาน</small></th><th>ผลคำนวณ<br><small>ระยะทาง · น้ำมัน พ.1-03</small></th><th>ผลตรวจ</th></tr></thead>
+    <th class="fd-cur">มิเตอร์<br><small>ครั้งก่อน → เลิกงาน</small></th><th>ผลคำนวณ<br><small>ระยะทาง · น้ำมัน <span style="white-space:nowrap">พ.1-03</span></small></th><th>ผลตรวจ</th></tr></thead>
     <tbody>${body}</tbody><tfoot><tr><td colspan="2" style="text-align:right;">รวมวันนี้</td><td class="fd-c">${fmtNum(hr,1).replace(/\.0$/,'')} ชม.</td><td></td><td></td><td class="vd-calc"><div><span class="vd-ck">ระยะทาง</span><b>${fmtNum(km,0)} กม.</b></div><div><span class="vd-ck">น้ำมัน</span><b>${fmtNum(fuelSum,1)} ล.</b></div></td><td></td></tr></tfoot></table></div>`;
 
   wrap.innerHTML = head + `<div class="fd-top"><div class="fd-left">${alertsHtml}${workAreaBoxHtml('vd', date)}</div>${progHtml}</div>` + addHtml + table;
