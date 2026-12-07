@@ -131,9 +131,18 @@
     return menu;
   }
   function isOpen() { return !!(menu && menu.style.display !== 'none'); }
+  /* ลำดับที่แสดงในเมนู : ช่องเดือน (data-month-of) แสดงใหม่ไปเก่า — ตัวเลือกที่ไม่ใช่เลขเดือน (เช่น "ทั้งปี") อยู่บนสุด
+     ลำดับ <option> จริงไม่เปลี่ยน จึงไม่กระทบโค้ดที่อ่านค่าจากช่อง */
+  function order(sel) {
+    var idx = [].map.call(sel.options, function (o, i) { return i; });
+    if (!sel.hasAttribute('data-month-of')) return idx;
+    var isMon = function (i) { var v = +sel.options[i].value; return v >= 1 && v <= 12 && sel.options[i].value !== ''; };
+    return idx.filter(function (i) { return !isMon(i); }).concat(idx.filter(isMon).reverse());
+  }
   function build() {
     var h = '';
-    [].forEach.call(cur.options, function (o, i) {
+    order(cur).forEach(function (i) {
+      var o = cur.options[i];
       var s = i === cur.selectedIndex;
       h += '<div class="fyp-item' + (s ? ' sel' : '') + '" role="option" data-i="' + i + '"><span>' + esc(o.text) + '</span>' + (s ? '<span class="fyp-tick">✓</span>' : '') + '</div>';
     });
@@ -171,9 +180,10 @@
     if (cur && cur.__fyp) cur.__fyp.btn.classList.remove('open');
   }
   function move(d) {
-    var n = cur.options.length;
+    var ord = order(cur), n = ord.length;
     if (!n) return;
-    active = (active + d + n) % n;
+    var p = ord.indexOf(active);
+    active = ord[((p < 0 ? 0 : p) + d + n) % n];
     paint();
   }
   function choose(i) {
