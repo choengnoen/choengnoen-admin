@@ -1360,18 +1360,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-rtwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4e0;color:#a3660a;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;}
   .ml-rtwarn span{flex:1;min-width:140px;}
   .ml-rtwarn button{border:1px solid #a3660a;background:#fff;color:#a3660a;border-radius:7px;min-height:32px;padding:0 12px;font:inherit;cursor:pointer;}
-  .ml-status{display:flex;flex-direction:column;gap:5px;}
-  .ml-side{display:flex;flex-direction:column;gap:8px;}
-  .ml-del{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--danger);font:600 12.5px 'Sarabun',sans-serif;cursor:pointer;}
+  .ml-side{display:grid;grid-template-columns:repeat(3,38px);gap:6px;align-content:start;}
+  .ml-status{display:contents;}
+  .ml-del{order:1;display:flex;align-items:center;justify-content:center;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--danger);cursor:pointer;}
   .ml-del:hover{background:var(--danger-bg);border-color:var(--danger);}
-  .ml-st{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;box-sizing:border-box;border:0;margin:0;padding:3px 9px;border-radius:99px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;text-align:left;background:var(--paper-100);color:var(--ink-600);}
-  .ml-st i{font-style:normal;font-weight:400;}
+  .ml-st{position:relative;display:flex;align-items:center;justify-content:center;height:38px;box-sizing:border-box;border:0;margin:0;padding:0;border-radius:10px;font-family:inherit;background:var(--paper-100);color:var(--ink-400);}
+  .ml-st b{position:absolute;right:3px;bottom:1px;font-size:11px;line-height:1.2;}
   .ml-st.ok{background:var(--success-bg);color:var(--success);}
   .ml-st.busy{background:#d8e6f6;color:#1d4f86;}
   .ml-st.off{background:#fff4e0;color:#a3660a;}
   .ml-st.fail{background:var(--danger-bg);color:var(--danger);}
-  button.ml-st{cursor:pointer;min-height:32px;border:1px solid var(--danger);}
-  .ml-msg{margin-top:5px;font-size:12px;font-weight:600;line-height:1.3;color:#a3660a;}
+  button.ml-st{cursor:pointer;border:1px solid var(--danger);}
+  .ml-msg{order:2;grid-column:1/-1;margin-top:0;font-size:12px;font-weight:600;line-height:1.3;color:#a3660a;}
   .ml-msg.b{color:var(--danger);}
   .ml-mlabel{display:none;}
   .ml-empty{padding:28px;text-align:center;color:var(--ink-600);}
@@ -1380,7 +1380,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .ml-list{border-top:1px solid var(--line);border-radius:9px;}
     .ml-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"veh status" "prev now" "route route";row-gap:12px;}
     .ml-row>[data-ml="veh"]{grid-area:veh;}
-    .ml-side{grid-area:status;justify-self:end;align-self:start;width:132px;}
+    .ml-side{grid-area:status;justify-self:end;align-self:start;}
     .ml-prev{grid-area:prev;text-align:left;}
     .ml-now{grid-area:now;}
     .ml-row>[data-ml="route"]{grid-area:route;}
@@ -7656,15 +7656,22 @@ function mlState(v, date, c){
     : mile.s==='ok' || route.s==='ok' ? 'warn' : '';
   return { cls, mile, route, driver };
 }
+const ML_ST_TEXT = { ok:'บันทึกแล้ว', busy:'กำลังบันทึก', off:'ยังไม่ถึงเซิร์ฟเวอร์', fail:'บันทึกไม่สำเร็จ' };
+const mlSvg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ML_SVG = {
+  'ไมล์': mlSvg('<path d="M4 19a9 9 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/>'),
+  'สายทาง': mlSvg('<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.900 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>'),
+  del: mlSvg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')
+};
 function mlStatusHtml(v, date, c){
   const key = v.label+'|'+date, st = mlState(v, date, c);
   const chip = (name, p)=>{
-    const info = p.dwo ? 'ใบสั่ง' : mlTimeText(p.t);
-    return `<span class="ml-st ${p.s}"><span>${ML_ICON[p.s]||'–'} ${name}</span><i>${esc(info)}</i></span>`;
+    const tip = name+' : '+(ML_ST_TEXT[p.s]||'ยังไม่กรอก')+(p.dwo?' (จากใบสั่งการ)':'');
+    return `<span class="ml-st ${p.s}" role="img" title="${tip}" aria-label="${tip}">${ML_SVG[name]}<b>${ML_ICON[p.s]||''}</b></span>`;
   };
   const retry = st.mile.s==='fail' && mlCanEdit(date);
   const msg = (cls, text)=>`<div class="ml-msg${cls}">${esc(text)}</div>`;
-  return (retry ? `<button type="button" class="ml-st fail no-print" data-mlretry="${esc(key)}"><span>⛔ ไมล์</span><i>ลองใหม่</i></button>` : chip('ไมล์', st.mile))
+  return (retry ? `<button type="button" class="ml-st fail no-print" data-mlretry="${esc(key)}" title="ไมล์ : บันทึกไม่สำเร็จ — กดลองใหม่" aria-label="บันทึกเลขไมล์ไม่สำเร็จ ลองใหม่">${ML_SVG['ไมล์']}<b>↻</b></button>` : chip('ไมล์', st.mile))
     + chip('สายทาง', st.route)
     + (st.route.s==='fail' ? msg(' b', 'บันทึกสายทางไม่สำเร็จ — เลือกใหม่') : '')
     + (st.driver==='fail' ? msg(' b', 'บันทึกผู้ขับไม่สำเร็จ') : st.driver==='busy' ? msg('', 'กำลังบันทึกผู้ขับ…') : '')
@@ -7849,7 +7856,7 @@ function mlRowHtml(v, date, canEdit){
     <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(String(Math.round(last.val)))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
     <div class="ml-now">${meter}<div data-ml="info">${mlInfoHtml(v, c)}</div></div>
     <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
-    <div class="ml-side"><div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>${canEdit?`<button type="button" class="ml-del no-print" data-mlrowdel="${esc(key)}">ลบรายการ</button>`:''}</div>
+    <div class="ml-side"><div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>${canEdit?`<button type="button" class="ml-del no-print" data-mlrowdel="${esc(key)}" title="ลบรายการ" aria-label="ลบรายการ">${ML_SVG.del}</button>`:''}</div>
   </div>`;
 }
 function renderMileageTab(){
