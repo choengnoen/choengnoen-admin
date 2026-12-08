@@ -1036,6 +1036,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwt-empty .big{font-size:32px;}
   /* ===== ทะเบียนรายวันทั้งเดือน (4 ธ.ค. 2569) ===== */
   .mn-strip #dw-week{flex:1;min-width:0;}
+  /* ตารางต่อจากแถบตัวกรองเป็นการ์ดใบเดียว: หัวตารางเหลี่ยมชนขอบ มนเฉพาะมุมล่าง */
+  #panel-routine>.section{border-top:0;border-radius:0 0 16px 16px;}
   .dwr-filter{display:flex;gap:8px;flex-wrap:wrap;}
   .dwr-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--ink-600);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
   .dwr-chip .n{font-size:11px;padding:0 7px;border-radius:10px;background:var(--paper-100);color:var(--ink-600);}
@@ -5394,10 +5396,15 @@ function dwVehicleRowsData(){
    - ค่าวัสดุ/น้ำมัน อิงจำนวนตามบัญชี พ.1-02/พ.1-03 (dwCostItems)
    - "แก้ตัวเลขเอง" ติ๊กอยู่ = ไม่เขียนทับ
    ============================================================ */
-/* จำนวนวันในเดือนของวันที่เลือก — ใช้เป็นตัวหารปันส่วนค่าเช่าเครื่องจักรรายวันอัตโนมัติ */
-function daysInMonthOf(dateStr){
+/* จำนวนวันทำการในเดือนของวันที่เลือก (ไม่นับเสาร์-อาทิตย์/วันหยุดนักขัตฤกษ์ ตาม dwIsOffDay)
+   — ใช้เป็นตัวหารปันส่วนค่าเช่าเครื่องจักรรายวันอัตโนมัติ */
+function workDaysInMonthOf(dateStr){
   const d = dateStr ? new Date(dateStr+'T00:00:00') : TODAY;
-  return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  const mk = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  let n = 0;
+  for(let day=1; day<=last; day++) if(!dwIsOffDay(mk+'-'+String(day).padStart(2,'0'))) n++;
+  return n || last;
 }
 const DW_COSTS = ['material','labor','rent','fuel'];
 let __dwCostBase = null;   /* แก้ใบเดิม: {no, saved:{ค่าที่บันทึกไว้}, sig:{ลายนิ้วมือรายการต้นทาง}} */
@@ -5447,10 +5454,10 @@ function dwCalcCosts(){
     const price = latestFuelPriceX(type);
     if(price) fuelSum += liters*price; else fuelMissing.push(`${type} ${fmtNum(liters,1)} ลิตร`);
   });
-  /* ค่าเช่า: อัตราที่มีผลในวันที่ของใบ ÷ จำนวนวันของเดือน */
-  const dim = daysInMonthOf(date);
+  /* ค่าเช่า: อัตราที่มีผลในวันที่ของใบ ÷ จำนวนวันทำการของเดือน */
+  const workDays = workDaysInMonthOf(date);
   const rentSum = vehs.map(r=>FBL.rentOnDate(r.vehicle.rentHistory, r.vehicle.monthlyRent, date))
-    .filter(r=>r!=null).reduce((s,r)=>s+r/dim,0);
+    .filter(r=>r!=null).reduce((s,r)=>s+r/workDays,0);
   /* แรงงาน: ค่าจ้างเป็นรายวัน คนที่อยู่ในใบอื่นวันเดียวกันที่บันทึกก่อนแล้ว ไม่นับซ้ำ */
   const staffList = getStaffX();
   const self = __dwEditingNo!=null ? dailyWorkOrders.find(d=>d.no===__dwEditingNo) : null;
