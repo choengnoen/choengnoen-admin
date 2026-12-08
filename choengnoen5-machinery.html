@@ -1431,6 +1431,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   }
   /* ===== EC1-W แบบแถว (8 ธ.ค. 2569) — หน้าตาชุดเดียวกับหน้าลงเลขไมล์ ===== */
   #vd-wrap{container:vde / inline-size;}
+  .vd-in-t.ml-drvpick{max-width:220px;height:32px;margin:2px 0 0 -8px;font-weight:400;font-size:13px;color:var(--ink-600);}
+  .vd-in-t.ml-drvpick.need{border:2px solid var(--danger);color:var(--danger);font-weight:700;}
   .vde-list{background:#fff;border:1px solid var(--line);border-radius:14px;}
   .vde-row{display:grid;grid-template-columns:36px minmax(160px,1.1fr) 84px 166px 200px minmax(200px,1.4fr) 126px;column-gap:14px;padding:18px 14px 18px 12px;border-left:4px solid var(--paper-100);align-items:start;text-align:left;}
   .vde-row:first-child{border-radius:14px 14px 0 0;}
@@ -1440,7 +1442,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .vde-ck{width:34px;height:34px;padding:0;border:2px solid #b9c0ca;border-radius:9px;background:#fff;color:transparent;font-size:18px;cursor:pointer;}
   .vde-ck.on{background:var(--success);border-color:var(--success);color:#fff;}
   .vde-ck:disabled{cursor:default;} .vde-ck:disabled:not(.on){opacity:.4;}
-  .vde-lab{display:block;font-size:11.5px;font-weight:400;color:var(--ink-400);margin-bottom:3px;}
+  .vde-lab{display:block;font-size:11.5px;line-height:18px;font-weight:400;color:var(--ink-400);margin-bottom:3px;}
+  /* ช่องติ๊ก ชื่อรถ และปุ่ม เริ่มตรงแนวช่องกรอก (ต่ำลงเท่าความสูงป้ายหัวช่อง) */
+  .vde-ckc,.vde-veh,.vde-side{margin-top:21px;}
   .vde-job .vd-sh{gap:6px;}
   .vde-job .vd-st{height:44px;}
   .vde-hr{flex:none;width:54px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;text-align:center;font:700 15px 'Sarabun',sans-serif;background:#fff;color:var(--ink-900);}
@@ -1448,8 +1452,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .vde-hr.cell-dirty{background:#fff6e6;border-color:var(--amber-400);}
   .ml-field:has(input.cell-dirty){border-color:var(--amber-400);background:#fff6e6;}
   .vde-route .ml-rtadd{width:100%;}
-  .vde-more{display:flex;align-items:center;justify-content:center;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-600);cursor:pointer;}
-  .vde-more.on svg{transform:rotate(180deg);}
+  .vde-more{order:2;grid-column:3;display:flex;align-items:center;justify-content:center;height:38px;padding:0;border:0;border-radius:10px;background:none;color:var(--ink-600);cursor:pointer;}
+  .vde-more::before{content:"";border-style:solid;border-width:8px 0 8px 12px;border-color:transparent transparent transparent currentColor;transition:transform .15s;}
+  .vde-more:hover,.vde-more.on{color:var(--navy-900);}
+  .vde-more.on::before{transform:rotate(90deg);}
   .vde-notes{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
   .vde-notes span{border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600;background:#fdf1de;color:#a3660a;}
   .vde-notes span.b{background:var(--danger-bg);color:var(--danger);}
@@ -1463,6 +1469,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .vde-row{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ck veh side" ". prev now" ". job job" ". route route";row-gap:12px;}
     .vde-ckc{grid-area:ck;} .vde-veh{grid-area:veh;} .vde-side{grid-area:side;justify-self:end;} .vde-prev{grid-area:prev;} .vde-now{grid-area:now;} .vde-job{grid-area:job;} .vde-route{grid-area:route;}
     .vde-notes,.vde-sub{grid-column:2/-1;margin-top:0;}
+    .vde-ckc,.vde-veh,.vde-side{margin-top:0;}
     .vde-sub .vd-subgrid{grid-template-columns:repeat(4,minmax(0,1fr));}
     .vde-add select{flex:1 1 100%;min-width:0;}
   }
@@ -5708,7 +5715,8 @@ function pickItems(kind, inp){
     // คนที่ลาในวันนั้น: แสดงในรายการพร้อมป้าย "ลา" ให้รู้เท่านั้น เลือกไม่ได้ (off)
     // data-noleave (ผู้รับผิดชอบประจำเครื่อง) = ไม่เกี่ยวกับการลา เลือกได้ทุกคนที่ปฏิบัติงานอยู่
     const ignoreLeave = !!(inp && inp.dataset.noleave);
-    return staffWorkingOn(date).map(s=>{
+    const role = (inp && inp.dataset.role) || '';   // ช่องผู้ขับ (EC1-W / ลงเลขไมล์) = เฉพาะคนงาน
+    return staffWorkingOn(date).filter(s=>!role || String(s.role||'').trim()===role).map(s=>{
       const onLeave = !ignoreLeave && !!approvedLeaveOnDate(s.name, date);
       return {value:s.name,
         sub:[s.role||'', s.status==='retired'?'เกษียณอายุ':s.status==='resigned'?'ลาออก':''].filter(Boolean).join(' · '),
@@ -7146,15 +7154,15 @@ function renderVehDay(){
     }
     body += `<div class="vde-row ${cls}" data-vdrow="${la}">
       <div class="vde-ckc"><button type="button" class="vde-ck${on?' on':''}"${isRec && canCk && !confirmed?` data-vdck="${la}"`:' disabled'} title="${ckTip}" aria-label="${ckTip}" aria-pressed="${on}">✔</button></div>
-      <div class="vde-veh ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(label))}<small>${esc(vehicleRegNo(label))}</small><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}" aria-label="ผู้ขับ"${dis}></div>
+      <div class="vde-veh ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(label))}<small>${esc(vehicleRegNo(label))}</small><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}" data-pick="staff" data-role="คนงาน" data-date="${date}" autocomplete="off" aria-label="ผู้ขับ"${dis}></div>
       <div class="vde-prev ml-prev"><span class="vde-lab">ครั้งก่อน</span>${prev?esc(String(Math.round(prev.val)))+'<small>'+esc(fmtDate(prev.date))+'</small>':'—'}</div>
       <div class="vde-now"><span class="vde-lab">มิเตอร์เลิกงาน</span>${miCell}<div class="ml-diff">${dd?`ระยะต่าง <b${dd.val<0?' class="fd-neg"':''}>${dd.val>=0?'+':''}${fmtNum(dd.val,vdByHour(v)?1:0)} ${unit}</b><br>`:''}น้ำมัน <b>${fuel>0?fmtNum(fuel,1)+' ล.':'—'}</b></div></div>
       <div class="vde-job"><span class="vde-lab">สถานะงาน · ชั่วโมง</span><div class="vd-sh"><select class="vd-st s-${d.st||'none'}${dc('st')}" data-vdf="st" data-vdl="${la}" aria-label="สถานะงาน"${dis}>${stOpts}</select>${hrCell}</div></div>
       <div class="vde-route"><span class="vde-lab">สายทางที่ปฏิบัติงาน</span>${routeCell}</div>
       <div class="vde-side ml-side">
         <span class="ml-st ${res.cls}" role="img" title="${esc(res.text)}" aria-label="${esc(res.text)}">${vdSvg(res.ic)}<b>${notes.length>1?notes.length:''}</b></span>
-        <button type="button" class="vde-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="แยกชั่วโมง" aria-label="แยกชั่วโมง" aria-expanded="${vdOpenRow===label}">${vdSvg('more')}</button>
         ${ro?'':`<button type="button" class="ml-del" data-vddel="${la}" title="ลบรายการ" aria-label="ลบรายการ">${vdSvg('del')}</button>`}
+        <button type="button" class="vde-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="แยกชั่วโมง" aria-label="แยกชั่วโมง" aria-expanded="${vdOpenRow===label}"></button>
       </div>
       ${notes.length?`<div class="vde-notes">${notes.map(f=>`<span class="${f[0]==='b'?'b':''}">${f[0]==='b'?'⛔':'⚠'} ${esc(f[1])}</span>`).join('')}</div>`:''}
       ${sub}
@@ -7168,7 +7176,7 @@ function renderVehDay(){
   if(focusKey){
     const i = focusKey.indexOf('|'), f = focusKey.slice(0,i), l = focusKey.slice(i+1);
     const t = Array.from(wrap.querySelectorAll('[data-vdf]')).find(e=>e.dataset.vdf===f && e.dataset.vdl===l);
-    if(t) t.focus();
+    if(t){ if(t.dataset.pick && window.pickQuietFocus) pickQuietFocus(t); else t.focus(); }
   }
   vdUpdateChip();
 }
@@ -7881,11 +7889,11 @@ function mlLeaveOf(name, date){
 function mlLeaveLabel(r){ const t = String(r.type||''); return !t ? 'ลา' : (/^(ลา|ขาด)/.test(t) ? t : 'ลา'+t); }
 function mlVehCellHtml(v, date){
   const code = mlCode(v.label), drv = mlDriver(v, date), leave = mlLeaveOf(drv, date);
-  const base = vdRegisterDriver(v, date), changed = !!drv && drv!==base;
-  const line = !drv ? '' : leave ? `<small class="ml-drv leave">${esc(drv)}<em>${esc(mlLeaveLabel(leave))}</em></small>` : `<small class="ml-drv">${esc(drv)}</small>`;
-  /* ช่องเปลี่ยนผู้ขับขึ้นเมื่อมีคนลา หรือเปลี่ยนไปแล้ว (ใช้รายการบุคลากรเดิม คนที่ลาเลือกไม่ได้) */
-  const pick = mlCanEdit(date) && (leave || mlLeaveOf(base, date) || vehicleDrivers[v.label+'|'+date])
-    ? `<input class="ml-drvin no-print${leave?' need':''}" data-pick="staff" data-date="${date}" data-mldrv="${esc(v.label+'|'+date)}" autocomplete="off" value="${esc(changed && !leave ? drv : '')}" placeholder="เปลี่ยนผู้ขับ…" aria-label="เปลี่ยนผู้ขับ">` : '';
+  const tag = leave ? `<em>${esc(mlLeaveLabel(leave))}</em>` : '';
+  /* แก้ได้ : ลบแล้วพิมพ์บางส่วนจะกรองรายชื่อคนงานให้เลือก ; เว้นว่าง = กลับไปใช้คนเดิมตามทะเบียน */
+  const line = mlCanEdit(date) ? '' : !drv ? '' : `<small class="ml-drv${leave?' leave':''}">${esc(drv)}${tag}</small>`;
+  const pick = mlCanEdit(date)
+    ? `<input class="vd-in-t ml-drvpick no-print${leave?' need':''}" data-pick="staff" data-role="คนงาน" data-date="${date}" data-mldrv="${esc(v.label+'|'+date)}" autocomplete="off" value="${esc(drv)}" placeholder="+ ระบุชื่อผู้ขับ" aria-label="ผู้ขับ">${leave?`<small class="ml-drv leave">${tag}</small>`:''}` : '';
   return `<div class="ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(v.label))}${vehIsDistrict(v)?'<span class="ml-tag">เครื่องจักรแขวง</span>':''}<small>${esc(vehicleRegNo(v.label))}</small>${line}</div>${pick}`;
 }
 /* ชื่อผู้ขับ/ใบลาโหลดเสร็จทีหลังตาราง : เติมเฉพาะช่องชื่อรถ ไม่แตะช่องที่กำลังพิมพ์ */
