@@ -1198,6 +1198,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="time-input.js?v=20261208"></script>
 <script src="contract-followup.js?v=20261205"></script>
 <script src="labor-calc.js?v=20261026"></script>
+<script src="labor-check.js?v=20261208"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
 <script src="doh-import.js?v=20261202" defer></script>
@@ -6276,6 +6277,7 @@ function renderDwRegister(){
   const body = document.getElementById('dw-reg-body'), chips = document.getElementById('dw-week'), foot = document.getElementById('dw-reg-foot');
   if(!body || !chips) return;
   dwFillMonthSelect();
+  try{ if(window.LaborCheck) LaborCheck.render(); }catch(e){ console.error('ตรวจกับบัญชีแรงงานไม่สำเร็จ', e); }
   const mk = dwSel.slice(0,7), [y,m] = mk.split('-').map(Number), today = isoLocal(new Date());
   if(!dwDataReady || !__dwFyLoaded[fyOfDate(mk+'-01')]){
     chips.innerHTML = ''; foot.textContent = '';
