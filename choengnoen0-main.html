@@ -1249,6 +1249,8 @@ function budgetSpentOf(cat, cycles){
   if(cat==='ค่าสาธารณูปโภค') return D.util.filter(b=>cycles.indexOf(b.cycle)!==-1).reduce((s,b)=>s+(Number(b.billAmount)||0),0);
   if(cat==='งบซ่อมบำรุง'){
     return cycles.reduce((s,c)=>{
+      const locked = ((D.s4||{}).laborSentStatus||{})[c] && ((D.s4||{}).laborSnapshots||{})[c]; // เดือนที่ล็อกยอดแล้ว = ยอดตามที่ส่ง
+      if(locked) __laborSpendCache[c] = locked.rows.reduce((a,r)=>a+(Number(r.amount)||0),0);
       if(!(c in __laborSpendCache)) __laborSpendCache[c] = LaborCalc.spendOf(c, LaborCalc.rosterFrom(D.staff, c), D.leave, D.holidays); // รายชื่อตามช่วงเวลาที่ปฏิบัติงานจริงของแต่ละเดือน
       return s + __laborSpendCache[c];
     },0);

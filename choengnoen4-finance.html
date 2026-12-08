@@ -371,6 +371,18 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .audit-card .amt span{color:var(--ink-600);font-weight:500;}
   .audit-link{background:none;border:none;padding:0;color:var(--navy-700);text-decoration:underline;cursor:pointer;font:inherit;}
   .audit-empty{color:var(--ink-400);font-size:13px;padding:8px 0 2px;}
+  /* ล็อกยอดบัญชีแรงงานที่ส่งแล้ว */
+  .snap-diff-btn{display:table;margin:3px 0 0 auto;border:0;font-family:inherit;cursor:pointer;}
+  .snap-diff{margin-bottom:14px;}
+  .snap-diff table{width:100%;margin-top:8px;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:13px;}
+  .snap-diff th,.snap-diff td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  .sum-table .snap-diff .num{text-align:right;}
+  .snap-diff .neg{color:var(--danger);font-weight:700;} .snap-diff .pos{color:var(--success);font-weight:700;}
+  .snap-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13.5px;font-weight:600;background:var(--success-bg);color:var(--success);}
+  .snap-banner.live{background:#fdf1de;color:#a3660a;}
+  .snap-banner .btn{margin-left:auto;}
+  .snap-kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;}
+  .snap-kv span{color:var(--ink-600);} .snap-kv b{text-align:right;font-variant-numeric:tabular-nums;}
   .labor-summary{display:flex;gap:14px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line);}
   .labor-summary .ov-metric{
     flex:1 1 200px;
@@ -519,9 +531,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <button type="button" class="modal-close" onclick="closeLaborReport()">✕</button>
             </div>
             <div class="modal-body">
+          <div id="labor-snap-banner"></div>
           <div class="toolbar" style="margin-bottom:12px;justify-content:flex-end;">
             <select id="labor-cycle" onchange="renderLabor()"></select>
-            <span class="tb-sep"></span><button class="btn btn-ghost" data-ic="pen" style="box-sizing:border-box;height:29px;padding:0 12px;" onclick="openPayerModal()">แก้ไขผู้จ่ายเงิน / หมายเหตุ</button><button class="btn btn-primary btn-ic" data-ic="print" onclick="printPaymentEvidence()" data-tip="พิมพ์"></button>
+            <span class="tb-sep"></span><button class="btn btn-ghost" id="labor-payer-btn" data-ic="pen" style="box-sizing:border-box;height:29px;padding:0 12px;" onclick="openPayerModal()">แก้ไขผู้จ่ายเงิน / หมายเหตุ</button><button class="btn btn-primary btn-ic" data-ic="print" onclick="printPaymentEvidence()" data-tip="พิมพ์"></button>
           </div>
           <div class="table-wrap" id="labor-table-wrap">
             <!-- ฟอร์ม ง.3-26 แบบเดียวกับที่พิมพ์ (buildPaymentEvidenceSVG) -->
@@ -531,6 +544,20 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           </div>
         </div>
         <!-- อยู่ในแผงบัญชีแรงงาน (เดิมวางในแผง OT ซึ่งถูกซ่อน ทำให้กดปุ่มแล้วไม่แสดง) และวางหลังหน้าต่างรายงานเพื่อให้ซ้อนอยู่ด้านบน -->
+        <div id="labor-lock-overlay" class="modal-overlay hidden no-print">
+          <div class="modal-box" style="max-width:460px;">
+            <div class="modal-head">
+              <div class="modal-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+              <h3 id="labor-lock-title"></h3>
+              <button type="button" class="modal-close" onclick="closeLaborLockModal()">✕</button>
+            </div>
+            <div class="modal-body" id="labor-lock-body"></div>
+            <div class="modal-foot">
+              <button type="button" class="btn btn-ghost" style="margin-left:auto;" onclick="closeLaborLockModal()">ยกเลิก</button>
+              <button type="button" class="btn btn-primary" id="labor-lock-ok" onclick="confirmLaborLock()"></button>
+            </div>
+          </div>
+        </div>
         <div id="payer-modal-overlay" class="modal-overlay hidden no-print">
           <div class="modal-box">
             <div class="modal-head">
@@ -960,6 +987,10 @@ function onLaborFYChange(){
 // สถานะ "ส่งบัญชีแรงงานรายวันแล้ว" ต่อรอบเดือน — ติ๊กด้วยมือ ไม่ผูกกับปุ่มพิมพ์ใดๆ
 // เพราะเจ้าหน้าที่อาจพิมพ์เอกสารจากไฟล์ภายนอกระบบก็ได้ คีย์คือ "YYYY-MM" ค่าเป็น true/false
 let laborSentStatus = {};
+/* ยอดที่ล็อกไว้ของเดือนที่ "ส่งแล้ว" — cycleKey -> {at, by, controller, payer, remark, rows:[{name,...,codes,amount}]}
+   เก็บใน app_state/s4 ; ไม่เก็บเลขบัญชีธนาคาร (อ่านจากทะเบียนบุคลากรตามสิทธิ์ตอนแสดง) */
+let laborSnapshots = {};
+let __laborLiveReady = false; // true เมื่อโหลดบุคลากร/การลา/วันหยุดจากฐานข้อมูลสำเร็จ — ก่อนนั้นห้ามเทียบยอดหรือล็อกยอด
 /* แปลง ot_requests ระหว่างรูปแบบภายใน (name/date/task/approvedOn/reportedOn) กับคอลัมน์
    Sheet (staffName/workDate/reason/approvedDate/reportDate) — otRequests ใช้ array index (i)
    เป็น key ภายในโค้ดหน้านี้อยู่แล้วหลายจุด เก็บ __backendId ไว้คู่กันสำหรับ update ที่ backend
@@ -1270,8 +1301,8 @@ function laborSentInfo(cyc, ignoreSent){
 }
 // ป้ายสถานะที่เปลี่ยนได้ — กดแล้วเปิดเมนูให้เลือกสถานะ (ต้องกด 2 ครั้งจึงเปลี่ยน กันกดพลาด)
 // labels = สถานะทั้งหมดของหัวข้อนั้น ใช้กำหนดความกว้างป้ายให้เท่ากันทุกแถว / items = ตัวเลือกในเมนู {label, cls, js} (ไม่ส่ง = ป้ายดูอย่างเดียว)
-function statusPill(labels, cur, cls, items){
-  const sizer = `<span class="st-lbl">${labels.map(l=>`<span${l===cur?' class="cur"':''}>${esc(l)}</span>`).join('')}</span>`;
+function statusPill(labels, cur, cls, items, pre){
+  const sizer = `${pre||''}<span class="st-lbl">${labels.map(l=>`<span${l===cur?' class="cur"':''}>${esc(l)}</span>`).join('')}</span>`;
   if(!items) return `<span class="pill st-pill ${cls}">${sizer}</span>`;
   const menu = items.map(it=>`<button type="button" ${it.label===cur?'disabled':`onclick="closeStatusMenu();${it.js}"`}><i class="dot ${it.cls}"></i>${esc(it.label)}${it.label===cur?' (ปัจจุบัน)':''}</button>`).join('');
   return `<button type="button" class="pill st-pill st-menu ${cls}" onclick="openStatusMenu(this,event)" title="คลิกเพื่อเปลี่ยนสถานะ">${sizer}<span class="car">▼</span></button><template>${menu}</template>`;
@@ -1302,17 +1333,8 @@ function renderLaborSummary(){
   const fy =Number(document.getElementById('labor-fy').value) || currentFiscalYear();
   // เรียงจากเดือนแรกของปีงบประมาณลงไปเดือนล่าสุด
   const rows = cyclesInFiscalYear(fy).map(cyc=>{
-    const att = generateAttendance(cyc);
-    // ปัดเศษ ปกส. รายคนแล้วค่อยรวม ให้ยอดตรงกับฟอร์ม ง.3-12 ด้านล่าง (เดิมปัดจากยอดรวมทั้งก้อน ทำให้ต่างกันหลักบาท)
-    let total=0, ss=0, days=0;
-    const roster = laborRosterOf(cyc);
-    roster.forEach(emp=>{
-      const wd = (att[emp.name]||[]).filter(c=>WORKDAY_CODES.has(c)).length;
-      const amount = LaborCalc.amountOf(emp, att[emp.name], cyc); // คิดตามอัตราที่มีผลแต่ละวัน (รองรับการปรับอัตราระหว่างเดือน)
-      total += amount; ss += Math.round(amount*0.05); days += wd;
-    });
-    const info = laborSentInfo(cyc);
-    return {cyc, total, ss, net: total-ss, days, people: roster.length, info};
+    const d = laborData(cyc); // เดือนที่ล็อกแล้ว = ยอดตามที่ส่ง
+    return Object.assign({cyc, locked: !!d.snap, diffs: d.snap ? laborDiffs(cyc, d) : [], info: laborSentInfo(cyc)}, laborTotals(cyc, d));
   });
   const viewing = document.getElementById('labor-cycle').value;
   const thead = `<thead><tr><th>รอบเดือน</th><th class="ctr">คน / วันทำงาน</th><th class="num">ยอดเงินรวม</th><th class="num">หัก ปกส. 5%</th><th class="num">ยอดรับจริงรวม</th><th class="ctr">สถานะการส่ง</th><th class="ctr">บันทึกการตรวจ</th><th class="no-print"></th></tr></thead>`;
@@ -1321,16 +1343,11 @@ function renderLaborSummary(){
       <td class="ctr">${r.people} คน / ${r.days} วัน</td>
       <td class="num">${fmtMoney(r.total)}</td>
       <td class="num">${r.ss.toLocaleString('en-US')}</td>
-      <td class="num"><b>${fmtMoney(r.net)}</b></td>
-      <td class="ctr">
-        ${(()=>{ const un = laborSentInfo(r.cyc, true);
-          return statusPill(['ส่งแล้ว','เกินกำหนดส่ง','รอรอบส่ง'], r.info.label, r.info.cls, canSetLaborSent()?[
-            {label:'ส่งแล้ว', cls:'pill-ok', js:`toggleLaborSentFor('${jsArg(r.cyc)}', true)`},
-            {label:un.label, cls:un.cls, js:`toggleLaborSentFor('${jsArg(r.cyc)}', false)`}]:null); })()}
-      </td>
+      <td class="num"><b>${fmtMoney(r.net)}</b>${r.diffs.length ? laborDiffBadge(r) : ''}</td>
+      <td class="ctr">${laborStatusCell(r)}</td>
       <td class="ctr">${auditBadgeHTML(r.cyc)}</td>
       <td class="num no-print" style="white-space:nowrap;"><button class="btn btn-ghost btn-ic btn-sm" data-ic="eye" data-tip="ดูรายงาน" onclick="openLaborReport('${jsArg(r.cyc)}')"></button> <button class="btn btn-ghost btn-ic btn-sm" data-ic="print" data-tip="พิมพ์หลักฐานการจ่ายเงิน" onclick="printPaymentEvidence('${jsArg(r.cyc)}')"></button></td>
-    </tr>${auditOpenCyc===r.cyc ? `<tr class="audit-row"><td colspan="8"><div class="audit-inner">${auditNotesHTML(r.cyc)}</div></td></tr>` : ''}`).join('');
+    </tr>${auditOpenCyc===r.cyc ? `<tr class="audit-row"><td colspan="8"><div class="audit-inner">${laborDiffHTML(r.cyc, r.diffs)}${auditNotesHTML(r.cyc)}</div></td></tr>` : ''}`).join('');
   // แถวรวมทั้งปีงบประมาณ — แสดงเมื่อมีมากกว่า 1 รอบเดือน
   const sum = k => rows.reduce((s,r)=>s+r[k],0);
   const tfoot = rows.length>1 ? `<tfoot><tr><td>รวมปีงบประมาณ ${fy} (${rows.length} เดือน)</td><td></td>
@@ -1346,12 +1363,164 @@ function markLaborSummaryViewing(cyc){
 function canSetLaborSent(){
   return !!(window.FBL && FBL.user && ['owner','chief','assistant'].indexOf(FBL.user.role)!==-1);
 }
-function toggleLaborSentFor(cyc, checked){
+/* ---------- ล็อกยอดเดือนที่ "ส่งแล้ว" ----------
+   กด "ส่งแล้ว" = เก็บรายชื่อ วันทำงาน จำนวนเงิน และผู้ลงนาม ณ ตอนนั้นไว้ ตาราง/แบบ ง.3-26 ของเดือนนั้นใช้ค่าที่เก็บ
+   ข้อมูลต้นทาง (การลา ฯลฯ) ยังแก้ได้ตามปกติ ถ้าต่างจากที่ส่งจะขึ้นป้ายเตือน */
+let laborViewLive = '';      // รอบเดือนที่หน้าต่างรายงานกำลังดู "ข้อมูลปัจจุบัน" แทนฉบับที่ส่ง
+let laborLockAction = null;  // {cyc, kind:'send'|'lock'|'unsend', snap}
+const LABOR_CODE_LABEL = {'1':'มาทำงาน', 'ป':'ลาป่วย', 'ปx':'ลาป่วยเกินสิทธิ์', 'ก':'ลากิจ', 'พ':'ลาพักผ่อน', 'ค':'ลาคลอด', 'ร':'ไปราชการ', 'ข':'ขาดงาน', '-':'ไม่มีค่าจ้าง'};
+/* ข้อมูลของรอบเดือน: เดือนที่ล็อกแล้วใช้ฉบับที่ส่ง เว้นแต่ขอ live */
+function laborData(cyc, live){
+  const snap = (!live && laborSentStatus[cyc]) ? laborSnapshots[cyc] : null;
+  if(!snap) return {snap:null, roster: laborRosterOf(cyc), att: generateAttendance(cyc), controller: laborController(), payer: laborPayer(), remark: laborRemark};
+  const bank = {}, att = {};
+  loadRealStaffRoster().forEach(s=>{ bank[s.name] = s.bankAcc; });
+  const roster = snap.rows.map(r=>{ att[r.name] = r.codes; return Object.assign({}, r, {bankAcc: bank[r.name] || ''}); });
+  return {snap, roster, att, controller: snap.controller, payer: snap.payer, remark: snap.remark};
+}
+function laborAmountOf(cyc, data, emp){
+  return data.snap ? (Number(emp.amount) || 0) : LaborCalc.amountOf(emp, data.att[emp.name], cyc); // คิดตามอัตราที่มีผลแต่ละวัน
+}
+/* ปัดเศษ ปกส. รายคนแล้วค่อยรวม ให้ยอดตรงกับแบบ ง.3-26 */
+function laborTotals(cyc, data){
+  let total=0, ss=0, days=0;
+  data.roster.forEach(emp=>{
+    const amount = laborAmountOf(cyc, data, emp);
+    total += amount; ss += Math.round(amount*0.05); days += LaborCalc.workDays(data.att[emp.name]);
+  });
+  total = Math.round(total*100)/100;
+  return {total, ss, net: Math.round((total-ss)*100)/100, days, people: data.roster.length};
+}
+/* รายชื่อที่วันทำงานหรือจำนวนเงินปัจจุบันต่างจากที่ส่ง */
+function laborDiffs(cyc, sent){
+  if(!__laborLiveReady) return [];
+  const live = laborData(cyc, true), out = [];
+  const S = new Map(sent.roster.map(e=>[e.name, e])), L = new Map(live.roster.map(e=>[e.name, e]));
+  const month = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][Number(cyc.slice(5,7))-1];
+  new Set([...S.keys(), ...L.keys()]).forEach(name=>{
+    const s = S.get(name), l = L.get(name);
+    const sc = s ? (sent.att[name] || []) : [], lc = l ? (live.att[name] || []) : [];
+    const sd = LaborCalc.workDays(sc), ld = LaborCalc.workDays(lc);
+    const sa = s ? laborAmountOf(cyc, sent, s) : 0, la = l ? laborAmountOf(cyc, live, l) : 0;
+    if(s && l && sd===ld && Math.abs(la-sa)<0.005) return;
+    let cause;
+    if(!l) cause = 'ไม่อยู่ในรายชื่อปัจจุบัน';
+    else if(!s) cause = 'เพิ่มเข้ารายชื่อภายหลัง';
+    else{
+      const days = [];
+      for(let i=0; i<Math.max(sc.length, lc.length); i++){
+        if(LaborCalc.WORKDAY_CODES.has(sc[i]) !== LaborCalc.WORKDAY_CODES.has(lc[i])) days.push(`${LABOR_CODE_LABEL[lc[i]] || lc[i]} ${i+1} ${month}`);
+      }
+      cause = days.length ? days.slice(0,3).join(', ') + (days.length>3 ? ` และอีก ${days.length-3} วัน` : '') : 'อัตราค่าจ้างเปลี่ยน';
+    }
+    out.push({name, cause, sentDays: sd, liveDays: ld, delta: Math.round((la-sa)*100)/100});
+  });
+  return out;
+}
+const laborSigned = n => (n>0 ? '+' : '') + fmtMoney(n);
+function laborDiffBadge(r){
+  const net = Math.round((laborTotals(r.cyc, laborData(r.cyc, true)).net - r.net)*100)/100;
+  return `<button type="button" class="pill pill-warn snap-diff-btn no-print" onclick="toggleAuditRow('${jsArg(r.cyc)}')">ข้อมูลปัจจุบันต่าง${net ? ' ' + laborSigned(net) : ''}</button>`;
+}
+function laborDiffHTML(cyc, diffs){
+  if(!diffs.length) return '';
+  const edit = canEditAuditNotes();
+  return `<div class="snap-diff"><div class="audit-head"><b>ต่างจากฉบับที่ส่ง</b></div><table>
+    <thead><tr><th>ชื่อ</th><th>สาเหตุ</th><th class="num">ที่ส่ง</th><th class="num">ปัจจุบัน</th><th class="num">ต่าง (ก่อนหัก ปกส.)</th>${edit?'<th></th>':''}</tr></thead>
+    <tbody>${diffs.map((d,i)=>`<tr><td>${esc(d.name)}</td><td>${esc(d.cause)}</td><td class="num">${d.sentDays} วัน</td><td class="num">${d.liveDays} วัน</td>
+      <td class="num ${d.delta<0?'neg':'pos'}">${laborSigned(d.delta)}</td>${edit?`<td class="num"><button type="button" class="btn btn-ghost btn-sm" data-ic="plus" onclick="auditFromDiff('${jsArg(cyc)}',${i})">ลงบันทึกการตรวจ</button></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+}
+/* เปิดหน้าต่างบันทึกการตรวจโดยกรอกชื่อ/วัน/จำนวนเงินจากส่วนต่างให้ */
+function auditFromDiff(cyc, i){
+  const d = laborDiffs(cyc, laborData(cyc))[i];
+  if(!d || !canEditAuditNotes()) return;
+  openAuditModal(cyc);
+  const sel = document.getElementById('audit-staff');
+  if(![...sel.options].some(o=>o.value===d.name)) sel.add(new Option(d.name, d.name));
+  sel.value = d.name;
+  document.getElementById('audit-kind').value = d.delta<0 ? 'จ่ายเกิน' : (d.delta>0 ? 'จ่ายขาด' : 'อื่น ๆ');
+  document.getElementById('audit-days').value = Math.abs(d.liveDays-d.sentDays) || '';
+  document.getElementById('audit-amount').value = d.delta ? Math.abs(d.delta).toFixed(2) : '';
+  document.getElementById('audit-fact').value = d.cause;
+}
+function laborStatusCell(r){
+  const cyc = jsArg(r.cyc), un = laborSentInfo(r.cyc, true), sent = !!laborSentStatus[r.cyc];
+  const items = [
+    {label:'ส่งแล้ว', cls:'pill-ok', js:`openLaborLockModal('${cyc}','send')`},
+    {label:un.label, cls:un.cls, js: r.locked ? `openLaborLockModal('${cyc}','unsend')` : `laborSaveSent('${cyc}',false)`}];
+  if(sent && !r.locked) items.push({label:'🔒 ล็อกยอด', cls:'pill-ok', js:`openLaborLockModal('${cyc}','lock')`});
+  return statusPill(['ส่งแล้ว','เกินกำหนดส่ง','รอรอบส่ง'], r.info.label, r.info.cls, canSetLaborSent() ? items : null, r.locked ? '<span title="ล็อกยอดแล้ว">🔒</span>' : '');
+}
+function laborBuildSnapshot(cyc){
+  const d = laborData(cyc, true), end = `${cyc}-${String(daysInCycle(cyc)).padStart(2,'0')}`, now = new Date();
+  return {
+    at: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,
+    by: (window.FBL && FBL.user && FBL.user.name) || '',
+    controller: d.controller, payer: d.payer, remark: d.remark,
+    rows: d.roster.map(e=>{
+      const codes = (d.att[e.name] || []).slice();
+      return {name:e.name, role:e.role, duty:e.duty, dutyStart:e.dutyStart, startDate:e.startDate, endDate:e.endDate, rate:e.rate, rateHistory:e.rateHistory,
+        position: laborPositionOf(e, end), codes, amount: LaborCalc.amountOf(e, codes, cyc)};
+    })
+  };
+}
+function openLaborLockModal(cyc, kind){
   if(!canSetLaborSent()) return;
-  laborSentStatus[cyc] = checked;
+  if(kind!=='unsend' && !__laborLiveReady){ alert('ข้อมูลบุคลากร/การลายังโหลดไม่ครบ กรุณารอสักครู่หรือรีเฟรชหน้าแล้วลองใหม่'); return; }
+  const snap = kind==='unsend' ? null : laborBuildSnapshot(cyc);
+  laborLockAction = {cyc, kind, snap};
+  const t = laborTotals(cyc, laborData(cyc, true));
+  const was = kind==='unsend' && laborSnapshots[cyc];
+  document.getElementById('labor-lock-title').textContent = ({send:'ส่งบัญชี ', lock:'ล็อกยอด ', unsend:'ยกเลิกสถานะส่ง '})[kind] + cycleLabel(cyc);
+  document.getElementById('labor-lock-body').innerHTML = (was ? `<div class="snap-banner live">ยอดที่ล็อกไว้เมื่อ ${fmtDateTH(was.at)} จะถูกยกเลิก</div>` : '')
+    + `<div class="snap-kv"><span>คน / วันทำงาน</span><b>${t.people} คน / ${t.days} วัน</b><span>ยอดเงินรวม</span><b>${fmtMoney(t.total)}</b><span>หัก ปกส. 5%</span><b>${t.ss.toLocaleString('en-US')}</b><span>ยอดรับจริงรวม</span><b>${fmtMoney(t.net)}</b></div>`;
+  const ok = document.getElementById('labor-lock-ok');
+  ok.textContent = ({send:'🔒 ส่งแล้ว', lock:'🔒 ล็อกยอดนี้', unsend:'ยกเลิกสถานะส่ง'})[kind];
+  ok.disabled = false;
+  document.getElementById('labor-lock-overlay').classList.remove('hidden');
+}
+function closeLaborLockModal(){ document.getElementById('labor-lock-overlay').classList.add('hidden'); laborLockAction = null; }
+async function confirmLaborLock(){
+  const a = laborLockAction;
+  if(!a) return;
+  const ok = document.getElementById('labor-lock-ok');
+  ok.disabled = true;
+  if(await laborSaveSent(a.cyc, a.kind!=='unsend', a.snap)) closeLaborLockModal();
+  else ok.disabled = false;
+}
+/* เขียนเฉพาะรอบเดือนนี้ใน transaction — ไม่ทับเดือนอื่นที่เครื่องอื่นเพิ่งล็อก ; เดือนที่ล็อกอยู่แล้วไม่ถูกล็อกทับ */
+async function laborSaveSent(cyc, sent, snap){
+  if(!canSetLaborSent()) return false;
+  try{
+    const out = await FBL.statePatch('s4', o=>{
+      const st = o.laborSentStatus || (o.laborSentStatus = {}), sn = o.laborSnapshots || (o.laborSnapshots = {});
+      if(!sent) delete sn[cyc];
+      else if(snap && !(st[cyc] && sn[cyc])) sn[cyc] = snap;
+      st[cyc] = sent;
+    });
+    Object.keys(laborSentStatus).forEach(k=>delete laborSentStatus[k]);
+    Object.assign(laborSentStatus, out.laborSentStatus || {});
+    laborSnapshots = out.laborSnapshots || {};
+    if(!sent) laborViewLive = '';
+  }catch(e){
+    alert('บันทึกสถานะการส่งไม่สำเร็จ: ' + e.message);
+    return false;
+  }
+  __saveState();
   renderLaborSummary();
   if(document.getElementById('labor-cycle').value === cyc) renderLabor();
+  return true;
 }
+function renderLaborBanner(cyc){
+  const box = document.getElementById('labor-snap-banner'), btn = document.getElementById('labor-payer-btn');
+  const sent = laborData(cyc), live = laborViewLive===cyc;
+  if(btn) btn.style.display = (sent.snap && !live) ? 'none' : ''; // ผู้จ่ายเงิน/หมายเหตุของฉบับที่ส่งถูกล็อกไว้แล้ว
+  if(!sent.snap){ box.innerHTML = ''; return; }
+  const changed = laborDiffs(cyc, sent).length > 0;
+  box.innerHTML = `<div class="snap-banner${live?' live':''}">${live ? 'ข้อมูลปัจจุบัน (ไม่ใช่ฉบับที่ส่ง)' : `🔒 ยอดที่ล็อกไว้เมื่อ ${fmtDateTH(sent.snap.at)} · ${esc(sent.snap.by)}`}
+    ${(changed || live) ? `<button type="button" class="btn btn-ghost btn-sm" onclick="toggleLaborLive('${jsArg(cyc)}')">${live ? 'กลับไปฉบับที่ส่ง' : 'ดูตามข้อมูลปัจจุบัน'}</button>` : ''}</div>`;
+}
+function toggleLaborLive(cyc){ laborViewLive = laborViewLive===cyc ? '' : cyc; renderLabor(); fitLaborForm(); }
 /* ---------- บันทึกการตรวจสอบรายเดือน ----------
    ข้อตรวจพบหลังส่งบัญชีแล้ว เช่น จ่ายเกินเพราะส่งฎีกาก่อนตัดวันลา แล้วหักชดเชยในเดือนถัดไป
    แสดงบนหน้าจอเท่านั้น ไม่พิมพ์ลงแบบ ง.3-26 และไม่เปลี่ยนตัวเลขที่ระบบคำนวณ — เก็บใน app_state/s4 ใช้ร่วมกันทุกเครื่อง
@@ -1463,6 +1632,7 @@ function deleteAuditNote(){
   renderLaborSummary();
 }
 function openLaborReport(cyc){
+  laborViewLive = '';
   document.getElementById('labor-cycle').value = cyc;
   renderLabor();
   document.getElementById('labor-report-overlay').classList.remove('hidden');
@@ -1499,8 +1669,10 @@ function renderLabor(){
   const cyc = document.getElementById('labor-cycle').value || currentCycle();
   // ฟอร์มในหน้าต่างรายงาน = แบบ ง.3-26 เดียวกับที่พิมพ์ (ฎีกา ปรับใหม่.pdf) — วาดจากตัวสร้างเดียวกัน
   const form = document.getElementById('labor-form');
-  form.innerHTML = buildPaymentEvidenceSVG(cyc, 'screen');
+  const live = laborViewLive===cyc;
+  form.innerHTML = buildPaymentEvidenceSVG(cyc, 'screen', live);
   __fitSvgText(form);
+  renderLaborBanner(cyc);
   markLaborSummaryViewing(cyc);
 }
 /* ============================================================
@@ -1620,8 +1792,8 @@ const GRF = {
   MID: 436.88                                                       // เส้นแบ่งในแถวรวม/ตัวอักษร
 };
 const GRF_CSS = `text{fill:#000;white-space:pre;} .bx{fill:none;stroke:#000;stroke-width:0.5;} .ck{fill:none;stroke:#000;stroke-width:1;stroke-linejoin:round;}`;
-function buildPaymentEvidenceSVG(cyc, mode){
-  const att = generateAttendance(cyc);
+function buildPaymentEvidenceSVG(cyc, mode, live){
+  const data = laborData(cyc, live), att = data.att;
   const [cy,cm] = cyc.split('-').map(Number);
   const nDays = daysInCycle(cyc);
   const DOW = ['อา','จ','อ','พ','พฤ','ศ','ส'];
@@ -1639,7 +1811,7 @@ function buildPaymentEvidenceSVG(cyc, mode){
   const shortName = n => String(n||'').replace(/^นางสาว/,'น.ส.').replace(/\s+/g,' ');
 
   /* จำนวนแถว: เท่าต้นฉบับ 25 แถวเสมอ (คนไม่ครบ = แถวว่าง) ถ้าคนเกิน 22 คน เพิ่มแถวและลดความสูงแถวให้ตารางจบที่ขอบล่างเดิม */
-  const roster = laborRosterOf(cyc);
+  const roster = data.roster;
   const nRows = Math.max(G.ROWS, roster.length + 3);
   const rh = Math.min(G.ROW, (G.BOTTOM - G.HB) / (nRows + 2));
   const bodyBot = G.HB + nRows*rh, totBot = bodyBot + rh, wordsBot = totBot + rh;
@@ -1686,7 +1858,7 @@ function buildPaymentEvidenceSVG(cyc, mode){
     if(isGuard(emp) && (!emp.dutyStart || emp.dutyStart<=cycEnd)) guards.push({no:i+1, from: (emp.dutyStart && emp.dutyStart>`${cyc}-01`) ? +emp.dutyStart.slice(8,10) : 0});
     const codes = att[emp.name] || [];
     const workDays = codes.filter(c=>WORKDAY_CODES.has(c)).length;
-    const amount = LaborCalc.amountOf(emp, codes, cyc), ss = Math.round(amount*0.05), net = amount-ss;
+    const amount = laborAmountOf(cyc, data, emp), ss = Math.round(amount*0.05), net = amount-ss;
     /* ช่องอัตราวันละ = อัตราที่มีผล ณ วันสุดท้ายที่ปฏิบัติงานในเดือนนี้ — ถ้าปรับอัตราระหว่างเดือน ระบุในหมายเหตุ */
     const rateDay = (emp.endDate && emp.endDate<cycEnd) ? emp.endDate : cycEnd;
     LaborCalc.rateChangesIn(emp, cyc).forEach(r=>rateNotes.push({no:i+1, r}));
@@ -1694,7 +1866,7 @@ function buildPaymentEvidenceSVG(cyc, mode){
     s += T(mid(C[0],C[1]), y, String(i+1), {a:'middle'})
        + T(C[1]+1.4, y, shortName(emp.name), {w:C[2]-C[1]-2.4})
        + T(mid(C[2],C[3]), y, emp.bankAcc||'', {a:'middle', w:C[3]-C[2]-2})
-       + T(mid(C[3],C[4]), y, laborPositionOf(emp, cycEnd), {a:'middle', w:C[4]-C[3]-2})
+       + T(mid(C[3],C[4]), y, data.snap ? emp.position : laborPositionOf(emp, cycEnd), {a:'middle', w:C[4]-C[3]-2})
        + T(C[5]-1.2, y, fmtMoney(LaborCalc.rateOn(emp, rateDay)), {a:'end', w:C[5]-C[4]-2});
     /* ลาป่วยเกินสิทธิ์ (ปx) แสดงเป็น "ป" ในช่องวัน และระบุวันที่ไม่ได้รับค่าจ้างในหมายเหตุ */
     const unpaidSick = [];
@@ -1722,7 +1894,7 @@ function buildPaymentEvidenceSVG(cyc, mode){
   g += L(C[0], G.TOP, C[0], wordsBot) + L(C[3], bodyBot, C[3], wordsBot) + L(G.MID, bodyBot, G.MID, wordsBot) + L(C[0], wordsBot, G.MID, wordsBot);
 
   /* ---------- คำรับรอง / ผู้ลงนาม 2 ท่าน / หมายเหตุ (ระยะห่างจากขอบล่างตารางเท่าต้นฉบับ) ---------- */
-  const yb = wordsBot, ctl = laborController(), pay = laborPayer();
+  const yb = wordsBot, ctl = data.controller, pay = data.payer;
   s += T(203.8, yb+21.72, 'ขอรับรองว่า ผู้ที่ได้รับเงินค่าจ้างได้ปฏิบัติงานจริง');
   /* ชื่อและตำแหน่งผู้ลงนามจัดกึ่งกลางเส้นประ "ลงชื่อ ......" ของแต่ละช่อง (เส้นประซ้าย 209.2–309.1, ขวา 515.2–596.4) */
   const DOTS_L = [209.2, 99.9], DOTS_R = [515.2, 81.2];
@@ -1741,7 +1913,7 @@ function buildPaymentEvidenceSVG(cyc, mode){
   });
   rateNotes.forEach(({no, r})=>notes.push(`ลำดับที่ ${no} ปรับอัตราค่าจ้างเป็นวันละ ${fmtMoney(r.rate)} บาท${r.note ? ` (${r.note})` : ''} ตั้งแต่วันที่ ${+r.from.slice(8,10)} ${MONTH_FULL[cm-1]} ${cy+543}`));
   sickNotes.forEach(({no, days})=>notes.push(`ลำดับที่ ${no} ลาป่วยเกิน ${LaborCalc.SICK_PAID_LIMIT} วันทำการในปีงบประมาณ ไม่ได้รับค่าจ้างวันที่ ${days.join(', ')} ${MONTH_FULL[cm-1]} ${cy+543}`));
-  String(laborRemark||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>notes.push(x));
+  String(data.remark||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>notes.push(x));
   notes.forEach((n,i)=>{
     const y = yb + 118.62 + i*12.1;
     s += (i===0 ? T(76.9, y, 'หมายเหตุ :') + T(106.2, y, n, {w:640}) : T(109.7, y, n, {w:640}));
@@ -1764,10 +1936,13 @@ function __fitSvgText(root){
 }
 // cyc ส่งมาจากปุ่มพิมพ์ในแถวตารางสรุป — ถ้าไม่ส่ง (ปุ่มในหน้าต่างรายงาน) ใช้รอบที่เลือกอยู่
 function printPaymentEvidence(cyc){
+  // ปุ่มในแถวตาราง = ฉบับที่ส่ง ; ปุ่มในหน้าต่างรายงาน = ฉบับที่กำลังดูอยู่
+  const fromReport = !cyc;
   cyc = cyc || document.getElementById('labor-cycle').value || currentCycle();
+  const live = fromReport && laborViewLive===cyc;
   // สูงต่ำกว่า A4 เล็กน้อยกันหน้าว่างตามหลัง
   const css = `.sheet{width:297mm;height:209.5mm;overflow:hidden;background:#fff;} svg{display:block;} ${GRF_CSS}`;
-  __printLandscape('หลักฐานการจ่ายเงินค่าจ้าง ง.3-26 ' + cycleLabel(cyc), css, `<div class="sheet">${buildPaymentEvidenceSVG(cyc, 'print')}</div>`);
+  __printLandscape('หลักฐานการจ่ายเงินค่าจ้าง ง.3-26 ' + cycleLabel(cyc), css, `<div class="sheet">${buildPaymentEvidenceSVG(cyc, 'print', live)}</div>`);
 }
 
 /* ============================================================
@@ -2652,14 +2827,23 @@ const __STORAGE_KEY = 'saraban_subsystem4_v2';
    (ยอดงบประมาณคงเหลือ ระบบหลักคำนวณเองจากข้อมูลจริงแล้ว ไม่ต้องส่ง snapshot จากหน้านี้)
    districtReports/laborSentStatus เป็นค่าสถานะที่ใช้ร่วมกันผ่าน app_state/s4 */
 function __collectState(){
-  return { districtReports, laborSentStatus, laborPayer: laborPayerOverride, laborRemark, laborAuditNotes };
+  return { districtReports, laborSentStatus, laborSnapshots, laborPayer: laborPayerOverride, laborRemark, laborAuditNotes };
 }
+/* ส่วนที่บันทึกอัตโนมัติขึ้นฐานข้อมูล — ไม่รวมสถานะส่ง/ยอดที่ล็อก (เขียนเฉพาะตอนกดยืนยันใน laborSaveSent)
+   กันเครื่องที่เปิดหน้าค้างไว้เขียนค่าเก่าทับยอดที่ล็อก */
+function __sharedPart(){
+  return { districtReports, laborPayer: laborPayerOverride, laborRemark, laborAuditNotes };
+}
+let __lastSharedJSON = '';
 function __applyState(saved){
   if(saved.laborAuditNotes){ Object.keys(laborAuditNotes).forEach(k=>delete laborAuditNotes[k]); Object.assign(laborAuditNotes, saved.laborAuditNotes); }
   if('laborPayer' in saved) laborPayerOverride = saved.laborPayer || null;
   if('laborRemark' in saved) laborRemark = saved.laborRemark || '';
   if(saved.districtReports){ districtReports.length=0; districtReports.push(...saved.districtReports); }
-  if(saved.laborSentStatus){ Object.keys(laborSentStatus).forEach(k=>delete laborSentStatus[k]); Object.assign(laborSentStatus, saved.laborSentStatus); }
+  if(saved.laborSentStatus){
+    Object.keys(laborSentStatus).forEach(k=>delete laborSentStatus[k]); Object.assign(laborSentStatus, saved.laborSentStatus);
+    laborSnapshots = saved.laborSnapshots || {};
+  }
 }
 function __loadPersistedState(){
   try{
@@ -2679,7 +2863,14 @@ function __saveState(){
     if(json !== __lastSavedJSON){
       localStorage.setItem(__STORAGE_KEY, json);
       __lastSavedJSON = json;
-      if(__stateLoadedFromServer && window.FBL && FBL.stateSet) FBL.stateSet('s4', obj);
+    }
+    if(__stateLoadedFromServer && window.FBL && FBL.statePatch && FBL.canEdit('s4')){
+      const shared = JSON.stringify(__sharedPart());
+      if(shared !== __lastSharedJSON){
+        __lastSharedJSON = shared;
+        FBL.statePatch('s4', o=>{ Object.assign(o, JSON.parse(shared)); })
+          .catch(e=>{ __lastSharedJSON = ''; console.warn('บันทึกค่าสถานะระบบที่ 4 ไม่สำเร็จ', e); });
+      }
     }
   }catch(e){ console.error('บันทึกข้อมูลล้มเหลว', e); }
 }
@@ -2746,7 +2937,7 @@ try{ const last = sessionStorage.getItem('cn_finance_tab'); const t = last && do
 (async function __initApiData(){
   // Firestore โหลดพร้อมกันได้ทุกตาราง (ไม่มีปัญหา quota แบบ Apps Script เดิม)
   // staff/leave_requests/public_holidays (ระบบ 1) ใช้คำนวณบัญชีแรงงานรายวัน ง.3-12
-  try{ await apiGetMultiple(['staff','leave_requests','public_holidays']); }catch(e){ console.error('โหลดรายชื่อบุคลากร/การลา/วันหยุดจากระบบที่ 1 ไม่สำเร็จ', e); }
+  try{ await apiGetMultiple(['staff','leave_requests','public_holidays']); __laborLiveReady = loadRealStaffRoster().length>0; }catch(e){ console.error('โหลดรายชื่อบุคลากร/การลา/วันหยุดจากระบบที่ 1 ไม่สำเร็จ', e); }
   // ทะเบียนผู้บริหารหมวด — ใช้ชื่อหัวหน้าหมวดปัจจุบันเป็น "ผู้จ่ายเงิน" ในหลักฐานการจ่ายเงิน ง.3-26
   try{ await apiGet('exec_terms'); }catch(e){ console.warn('โหลดทะเบียนผู้บริหารหมวดไม่สำเร็จ ใช้ชื่อสำรองแทน', e); }
   // ทะเบียนเครื่องจักร/ยานพาหนะ (ระบบ 3) — ผู้ประจำรถแสดงตำแหน่ง "พขร." ในบัญชีแรงงาน ง.3-12
@@ -2759,6 +2950,7 @@ try{ const last = sessionStorage.getItem('cn_finance_tab'); const t = last && do
     __applyState(shared || {});
     __ensureHistoricalDistrictReportSeed();
     FBL.stateMarkLoaded('s4', shared || {});
+    __lastSharedJSON = JSON.stringify(__sharedPart());
   }catch(e){ console.error('โหลดค่าสถานะที่ใช้ร่วมกันของระบบที่ 4 ไม่สำเร็จ', e); }
   await Promise.all([
     loadUtilityBillsFromApi(),
