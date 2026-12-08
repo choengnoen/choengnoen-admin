@@ -1475,7 +1475,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .vde-add select{flex:1 1 100%;min-width:0;}
   }
   /* หน้าต่างรายวัน EC1-W / ลงเลขไมล์ ไม่แสดงแถบตัวเลขสรุป (ดูได้ที่ตารางหน้าเว็บ) */
-  #ldr-overlay #vd-wrap .fd-dayhead,#ldr-overlay #ldr-mlfigs{display:none !important;}
+  #ldr-overlay #vd-wrap .fd-dayhead,#ldr-overlay #vd-wrap .fd-top,#ldr-overlay #ldr-mlfigs{display:none !important;}
   /* จอแคบมาก (มือถือ): ปุ่มไอคอนลงแถวของตัวเอง ไม่ทับชื่อรถ */
   @media (max-width:560px){
     #ldr-overlay #vd-wrap .vde-row{grid-template-areas:"ck veh veh" ". side side" ". prev now" ". job job" ". route route";}
@@ -7179,7 +7179,7 @@ function renderVehDay(){
   });
   const list = `<div class="vde-list">${body || `<div class="vde-empty">ยังไม่มีรถในรายการของวันนี้${ro?'':' — เพิ่มได้ที่ช่องด้านล่าง'}</div>`}</div>`;
 
-  wrap.innerHTML = head + `<div class="fd-top"><div class="fd-left">${workAreaBoxHtml('vd', date)}</div>${progHtml}</div>` + list + addHtml;
+  wrap.innerHTML = head + `<div class="fd-top">${progHtml}</div>` + list + addHtml;
   const days = wrap.querySelector('.fd-days'), sel = days && days.querySelector('.on');
   if(sel) days.scrollLeft = sel.offsetLeft - (days.clientWidth - sel.offsetWidth)/2;
   if(focusKey){
