@@ -1195,6 +1195,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="dsel.js"></script>
 <script src="fy-picker.js"></script>
 <script src="firebase-layer.js" data-page="s2"></script>
+<script src="time-input.js?v=20261208"></script>
 <script src="contract-followup.js?v=20261205"></script>
 <script src="labor-calc.js?v=20261026"></script>
 <script src="emoji-img.js" defer></script>
@@ -2007,7 +2008,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                     </div>
                   </div>
                   <div class="f-row"><label>สายทางที่ควบคุม</label><select id="ef2-route" onchange="validateRouteKm('ef2-route','ef2-loc','ef2-loc-msg')"></select></div>
-                  <div class="f-row"><label>วัน/เวลาที่เริ่มเกิดเหตุ</label><input type="datetime-local" id="ef2-start"></div>
+                  <div class="f-row"><label>วัน/เวลาที่เริ่มเกิดเหตุ</label><div style="display:flex;gap:8px;"><input type="date" id="ef2-start-date" style="flex:2;min-width:0;"><input type="text" id="ef2-start-time" data-time24 aria-label="เวลาที่เริ่มเกิดเหตุ" style="flex:1;min-width:0;"></div></div>
                 </div>
               </div>
               <div class="gmodal-footer">
@@ -7617,13 +7618,16 @@ async function endEm(no){
   try{ await apiPost('update', 'emergencies', emToApi(e)); }
   catch(err){ Object.assign(e, before); alert('บันทึกการยุติเหตุการณ์ไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message); renderAll(); }
 }
-function toggleEmForm(){ if(!requireAdmin()) return; document.getElementById('em-form-overlay').classList.toggle('hidden'); document.getElementById('ef2-start').value = TODAY.toISOString().slice(0,16); }
+function toggleEmForm(){ if(!requireAdmin()) return; document.getElementById('em-form-overlay').classList.toggle('hidden'); const now = new Date(); document.getElementById('ef2-start-date').value = now.toLocaleDateString('en-CA'); TIME24.set(document.getElementById('ef2-start-time'), now.toTimeString().slice(0,5)); }
 async function saveEm(){
   if(!isAdmin()) return;
   const loc = document.getElementById('ef2-loc').value.trim();
   if(!loc){ alert('กรุณาระบุตำแหน่งที่เกิดเหตุ'); return; }
   if(!confirmRouteSave('ef2-route','ef2-loc')) return;
-  const startVal = document.getElementById('ef2-start').value || TODAY.toISOString().slice(0,16);
+  const timeEl = document.getElementById('ef2-start-time');
+  if(!TIME24.ok(timeEl)){ alert('เวลาไม่ถูกต้อง เช่น 00.30'); timeEl.focus(); return; }
+  const startVal = (document.getElementById('ef2-start-date').value || new Date().toLocaleDateString('en-CA'))
+    + 'T' + (TIME24.norm(timeEl.value) || new Date().toTimeString().slice(0,5));
   const e = {
     no: emergencies.length ? Math.max(...emergencies.map(e=>e.no))+1 : 1,
     type: document.getElementById('ef2-type').value,

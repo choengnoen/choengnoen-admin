@@ -438,6 +438,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="dsel.js"></script>
 <script src="fy-picker.js"></script>
 <script src="firebase-layer.js" data-page="s4"></script>
+<script src="time-input.js?v=20261208"></script>
 <script src="labor-calc.js?v=20261026"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
@@ -631,7 +632,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                 <div class="dw-group-title"><span class="dot"></span>รายละเอียดการปฏิบัติงาน</div>
                 <div class="two-col">
                   <div class="f-row"><label>วันที่ปฏิบัติงาน <span class="req">*</span></label><input type="date" id="ot-date" onchange="checkOtGuard()"></div>
-                  <div class="f-row"><label>ช่วงเวลา <span class="req">*</span></label><input type="text" id="ot-time" placeholder="เช่น 16.30 - 20.30 น." oninput="checkOtGuard()"></div>
+                  <div class="f-row"><label>ช่วงเวลา <span class="req">*</span></label><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="ot-t1" data-time24 aria-label="เวลาเริ่ม" style="flex:1;min-width:0;" oninput="syncOtTime()" onblur="syncOtTime()"><span>-</span><input type="text" id="ot-t2" data-time24="end" aria-label="เวลาสิ้นสุด" style="flex:1;min-width:0;" oninput="syncOtTime()" onblur="syncOtTime()"></div><input type="hidden" id="ot-time"></div>
                 </div>
                 <div class="f-row">
                   <div class="ot-people-head">
@@ -1923,9 +1924,19 @@ function reportOT(i){
   renderAll();
   __saveOtStatus(i, before);
 }
+/* รวมเวลาเริ่ม-สิ้นสุดเป็นข้อความเดียวแบบที่เก็บอยู่เดิม "16.30 - 20.30 น." (กรอกไม่ครบ/ผิด = ว่าง) */
+function syncOtTime(){
+  const a = TIME24.norm(document.getElementById('ot-t1').value), b = TIME24.norm(document.getElementById('ot-t2').value, true);
+  document.getElementById('ot-time').value = a && b ? a.replace(':','.') + ' - ' + b.replace(':','.') + ' น.' : '';
+  checkOtGuard();
+}
+function clearOtTime(){
+  ['ot-t1','ot-t2'].forEach(id=>TIME24.set(document.getElementById(id), ''));
+  document.getElementById('ot-time').value='';
+}
 function openOTModal(){
   document.getElementById('ot-date').value='';
-  document.getElementById('ot-time').value='';
+  clearOtTime();
   document.getElementById('ot-task').value='';
   document.querySelectorAll('#ot-people input').forEach(c=>c.checked=false);
   checkOtGuard();
@@ -2017,7 +2028,7 @@ async function submitOT(){
   if(saveBtn){ saveBtn.disabled = false; saveBtn.textContent = originalLabel; }
   if(cancelBtn) cancelBtn.disabled = false;
   document.getElementById('ot-date').value='';
-  document.getElementById('ot-time').value='';
+  clearOtTime();
   document.getElementById('ot-task').value='';
   closeOTModal();
   renderAll();
