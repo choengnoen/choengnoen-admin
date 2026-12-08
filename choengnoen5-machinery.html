@@ -6871,7 +6871,7 @@ function vdCurDate(){
 }
 function vdHasMile(v){ return !!v && v.fuelType==='ดีเซล'; }
 /* มิเตอร์นับเป็นชั่วโมงหรือไม่ — รถยนต์/รถบรรทุกมีเลขไมล์เสมอ แม้อัตราน้ำมันในทะเบียนจะตั้งเป็น ลิตร/ชม. */
-function vdIsRoadType(type){ return /^(รถยนต์|รถบรรทุก|รถดัมพ์|รถกระบะ|รถปิคอัพ|รถตู้)/.test(String(type||'').trim()); }
+function vdIsRoadType(type){ return /^(รถยนต์|รถบรรทุก|รถดัมพ์|รถดั๊ม|รถกระบะ|รถกะบะ|รถปิคอัพ|รถตู้)/.test(String(type||'').trim()); }
 function vdByHour(v){ return !!v && !vdIsRoadType(vehicleShortName(v.label)) && /ชม/.test(v.fuelRateUnit||''); }
 function vdFuel(label, date){ return fuelForVehicleDate(label, date, 'ดีเซล') + fuelForVehicleDate(label, date, 'เบนซิน'); }
 /* รถที่ขึ้นเป็นแถว: รถดีเซลประจำหมวดที่ยังไม่คืน (ขึ้นอัตโนมัติ) + คันที่มีบันทึก EC 1-W/เบิกดีเซลในวันนั้น + คันที่กดเพิ่มเอง
