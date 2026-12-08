@@ -2,6 +2,7 @@
    นำเข้าไฟล์ CSV จากระบบกรม (rmms.doh.go.th) → สร้างรายการ "ใบสั่งการรายวัน" ของระบบเดิม (choengnoen2-statistics.html)
    - ผู้ใช้เลือก Export_CSV (ผลงานรายกิจกรรม) ของเดือนเดียว → ระบบแตกเป็นใบสั่งการรายวัน บันทึกลง daily_work_orders
      พร้อมตัดคลังน้ำมัน/วัสดุให้ด้วยกลไกเดียวกับการบันทึกจากฟอร์ม (ใบเดียว = batch เดียว สำเร็จครบหรือไม่เปลี่ยนอะไรเลย)
+   - ยกเว้นรหัส 21660 (8 ธ.ค. 2569): รวมเป็นใบรายเดือนใบเดียวต่อแผน ลงวันทำการแรกที่กรมลง ; เก็บว่าใครทำวันไหนใน staffDays (ดู dw-monthly.js)
    - กรมให้ยอดรวมทั้งช่วง: แบ่งเท่ากันทุกวันที่ปฏิบัติงาน (ปริมาณ/ค่าแรง), ค่าเช่าแบ่งเฉพาะวันทำการ, น้ำมันลงวันทำการแรก วัสดุลงวันแรก (รถ/เครื่องจักรไม่ลงวันหยุด) — ผู้ตรวจเทียบกระดาษแล้วแก้ในฟอร์มเดิม
    - ถ้ามีใบสั่งการ วัน+รหัสงาน+สายทาง เดียวกันที่คีย์เองอยู่แล้ว → แทนที่ใบเดิม (ลบพร้อมรายการตัดคลังของใบนั้น)
      ใบที่มาจากการนำเข้า (note มี [กรม:เดือน:แผน]) ไม่ถูกแทนที่/ไม่สร้างซ้ำ — นำเข้าไฟล์เดิมซ้ำได้ปลอดภัย
@@ -231,14 +232,56 @@
     return arr;
   }
 
+  /* ---------- 21660 = ใบรายเดือน ---------- */
+  const MONTHLY_CODE = '21660';
+  /* รวมไฟล์ 21660 ของเดือน/แผน/สายเดียวกันเป็นกิจกรรมเดียว ; รหัสอื่นคงเดิม
+     ไฟล์วันเดียว = คนในไฟล์ทำวันนั้น ; ไฟล์หลายวันที่ชั่วโมงไม่ครบทุกวัน (วันละ 7 ชม.) ระบบกำหนดวันให้ และติดธงให้ตรวจ */
+  function activities(){
+    const out = [], groups = {};
+    const leaves = getLeaveHistoryX();
+    S.parsed.forEach(a=>{
+      const dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).sort();
+      if(a.jobCode!==MONTHLY_CODE || !dates.length){ out.push(a); return; }
+      const mk = dates[0].slice(0,7), key = [mk, a.plan, a.route, a.control].join('|');
+      let g = groups[key];
+      if(!g){
+        g = groups[key] = Object.assign({}, a, { monthly:true, qty:0, extra:0, dates:[], labor:[], laborHrs:[], machines:[], mats:[], sum:{}, personDays:{}, guessed:[] });
+        out.push(g);
+      }
+      g.qty = r2(g.qty + a.qty); g.extra = r2(g.extra + a.extra);
+      a.dates.forEach(d=>{ if(iso(d).slice(0,7)===mk && g.dates.indexOf(d)<0) g.dates.push(d); });
+      Object.keys(a.sum).forEach(k=>{ g.sum[k] = r2((g.sum[k]||0) + a.sum[k]); });
+      a.machines.forEach(m=>{ const t = g.machines.find(x=>x.no===m.no); if(t){ t.hours = r2(t.hours+m.hours); t.liters = r2(t.liters+m.liters); } else g.machines.push(Object.assign({}, m)); });
+      a.mats.forEach(m=>{ const t = g.mats.find(x=>x.name===m.name && x.unit===m.unit); if(t) t.qty = r2(t.qty+m.qty); else g.mats.push(Object.assign({}, m)); });
+      const inMonth = dates.filter(d=>d.slice(0,7)===mk);
+      a.labor.forEach((name, k)=>{
+        let j = g.labor.findIndex(x=>normPerson(x)===normPerson(name));
+        if(j<0){ j = g.labor.push(name)-1; g.laborHrs.push(0); }
+        g.laborHrs[j] += a.laborHrs[k]||0;
+        const n = Math.round((a.laborHrs[k]||0)/7);
+        let mine = inMonth;
+        if(inMonth.length>1 && n>0 && n<inMonth.length){
+          const who = matchStaff(name) || name;
+          const rank = d => (leaves.some(l=>l.name===who && l.from<=d && d<=l.to) ? 2 : 0) + (dwIsOffDay(d) ? 1 : 0);
+          mine = inMonth.slice().sort((x,y)=>rank(x)-rank(y) || x.localeCompare(y)).slice(0, n);
+          if(g.guessed.indexOf(who)<0) g.guessed.push(who);
+        }
+        const set = g.personDays[g.labor[j]] = g.personDays[g.labor[j]] || [];
+        mine.forEach(d=>{ const day = +d.slice(8,10); if(set.indexOf(day)<0) set.push(day); });
+        set.sort((x,y)=>x-y);
+      });
+    });
+    return out;
+  }
+
   /* ---------- แตกเป็นใบสั่งการรายวัน (ยังไม่บันทึก) ---------- */
   async function buildPlan(){
-    const out = { items:[], skipNoDate:[], skipNoJob:[], skipLocked:[], skipDone:0, plans:S.parsed.length };
+    const out = { items:[], skipNoDate:[], skipNoJob:[], skipLocked:[], skipMonthly:[], skipDone:0, plans:S.parsed.length };
     const leaves = getLeaveHistoryX();
     const fys = Array.from(new Set(S.parsed.flatMap(a=>a.dates.map(iso).filter(Boolean).map(d=>fyOfDate(d))).concat([fyOfDate(S.importMk+'-01')])));
     await loadDailyWorkOrdersForFy(fys);
-    S.parsed.forEach(a=>{
-      const dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).sort();
+    activities().forEach(a=>{
+      let dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).sort();
       const label = 'แผน '+a.plan+' '+a.jobName+' (สาย '+a.route+')';
       if(!dates.length){ out.skipNoDate.push(label); return; }
       const job = findJob(a.jobCode);
@@ -247,6 +290,18 @@
       const routeValue = route ? route.routeNo : '__other__';
       const kmText = a.kmStart ? (a.kmEnd ? 'กม.'+a.kmStart+' - '+a.kmEnd : 'กม.'+a.kmStart) : '';
       const loc = ((route ? 'ทล.'+route.routeNo+' ('+route.section+') ' : '') + kmText).trim();
+      const allDates = dates;
+      if(a.monthly){
+        const mk = dates[0].slice(0,7), token = '[กรม:'+mk+':'+a.plan+']';
+        const had = dailyWorkOrders.filter(d=>String(d.date).slice(0,7)===mk && String(d.note||'').indexOf(token)>=0);
+        if(had.length){
+          const covered = new Set(had.reduce((s,d)=>s.concat(dwCoveredDates(d)), []));
+          if(allDates.every(d=>covered.has(d))) out.skipDone++;
+          else out.skipMonthly.push(label+' · มีใบของเดือนนี้อยู่แล้วแต่ยังไม่ครบวัน — ลบใบเดิมแล้วนำเข้าไฟล์ทั้งเดือนใหม่');
+          return;
+        }
+        dates = [dates.find(d=>!dwIsOffDay(d)) || dates[0]];   /* ใบเดียว ยอดทั้งเดือน */
+      }
       const days = dates.length;
       const staffNames = a.labor.map(n=>matchStaff(n) || n);
       const staffUnmatched = a.labor.filter(n=>!matchStaff(n));
@@ -284,12 +339,13 @@
         if(missVeh.length) issues.push({ t:'attn', s:'ไม่พบเครื่องจักรในทะเบียน(ไม่ตัดน้ำมัน) '+missVeh.join(','), msg:'ไม่พบเครื่องจักรในทะเบียน (ไม่ได้ตัดน้ำมัน): '+missVeh.join(', ') });
         if(missMat.length && i===0) issues.push({ t:'attn', s:'ไม่พบวัสดุในทะเบียน(ไม่ตัดคลัง) '+missMat.join(','), msg:'ไม่พบวัสดุในทะเบียนพัสดุ (ไม่ได้ตัดคลัง): '+missMat.join(', ') });
         /* ไฟล์กรมบอกแค่ชั่วโมงรวมต่อคน (วันละ 7 ชม.) ไม่บอกว่าทำวันไหน → ถือว่าชนวันลาก็ต่อเมื่อวันทำงานของคนนั้นมากกว่าวันที่ไม่ได้ลาในแผนนี้ */
-        const onLeave = staffNames.filter((n,k)=>{
+        const onLeave = a.monthly ? [] : staffNames.filter((n,k)=>{
           const lvOn = d=>leaves.some(l=>l.name===n && l.from<=d && d<=l.to);
           if(!lvOn(date)) return false;
           const workDays = Math.round((a.laborHrs[k]||0)/7);
           return workDays > dates.filter(d=>!lvOn(d)).length;
         }).filter(n=>dwLeaveBlockers(a.jobCode, [n], date).length);   // รหัส 21660 ลาได้ค่าจ้างลงชื่อได้
+        if(a.monthly && a.guessed.length) issues.push({ t:'attn', s:'กรมให้ชั่วโมงรวมหลายวัน ระบบกำหนดวันให้ ตรวจกับบัญชีแรงงาน '+a.guessed.join(','), msg:'ไฟล์กรมให้ชั่วโมงรวมหลายวัน ระบบกำหนดวันทำงานให้ ควรตรวจกับบัญชีแรงงาน: '+a.guessed.join(', ') });
         if(onLeave.length) issues.push({ t:'attn', s:'มีบันทึกลาวันนี้แต่กรมลงว่าทำงาน '+onLeave.join(','), msg:'มีบันทึกการลาในวันนี้ แต่กรมลงว่าทำงาน: '+onLeave.join(', ') });
         if(i===0 && (a.extra>0 || (a.sum['ค่าตอบแทน']||0)>0 || (a.sum['ค่าใช้สอย']||0)>0)) issues.push({ t:'attn', s:'กรมมีค่าตอบแทน/ค่าใช้สอย/ล่วงเวลา ไม่ได้นำเข้า ให้ตรวจกับระบบกรม', msg:'กรมมีค่าตอบแทน '+(a.sum['ค่าตอบแทน']||0)+' / ค่าใช้สอย '+(a.sum['ค่าใช้สอย']||0)+' / ล่วงเวลา-เบี้ยเลี้ยงรายคน — ใบสั่งการไม่มีช่องเหล่านี้ จึงไม่ได้นำเข้า (ตรวจกับแผนนี้ในระบบกรม)' });
         if(approx.length && i===0) issues.push({ t:'info', msg:'จับคู่วัสดุโดยประมาณ: '+approx.join(' · ') });
@@ -304,8 +360,9 @@
           parts: i===0 ? partsAll.map(p=>({ code:p.code, qty:p.qty })) : [],
           qty:qtyArr[i], qtyPending:false, unit:job.unit||'',
           material: i===0 ? (a.sum['ค่าวัสดุ']||0) : 0, labor:laborArr[i], rent:rentArr[i], fuel:fuelArr[i],
-          note:('นำเข้าจากกรม '+mkLabel(mk)+' แผน '+a.plan+' (วันที่ '+(i+1)+'/'+days+') '+token+attnTxt).slice(0,700)
+          note:('นำเข้าจากกรม '+mkLabel(mk)+' แผน '+a.plan+(a.monthly ? ' (ใบรายเดือน) ' : ' (วันที่ '+(i+1)+'/'+days+') ')+token+attnTxt).slice(0,700)
         };
+        if(a.monthly){ rec.staffDays = {}; a.labor.forEach((n,k)=>{ rec.staffDays[staffNames[k]] = a.personDays[n].slice(); }); }
         out.items.push({ rec, issues, label, planNo:a.plan });
       });
     });
@@ -451,7 +508,7 @@
       + '<div><i>1</i><b>เลือกไฟล์</b><span>Export_CSV <b>ทุกไฟล์ของเดือนเดียวกัน</b> จากระบบกรม เลือกพร้อมกันหลายไฟล์ได้</span></div>'
       + '<div><i>2</i><b>ตรวจสรุป</b><span>ระบบอ่านไฟล์ในเครื่องคุณเท่านั้น แล้วแสดงจำนวนใบที่จะสร้างให้ตรวจก่อน</span></div>'
       + '<div><i>3</i><b>นำเข้า</b><span>สร้างเป็นใบสั่งการรายวัน เปิดเทียบกับกระดาษและแก้ในฟอร์มเดิมได้</span></div></div>'
-      + '<ul class="dohi-rules"><li>ยอดรวมทั้งช่วงของกรมแบ่งเท่ากันทุกวันที่ปฏิบัติงาน · รถ/เครื่องจักร ค่าเช่า น้ำมัน ลงเฉพาะวันทำการ · น้ำมันลงยอดเต็มวันทำการแรก วัสดุลงวันแรกของแผน (ย้ายน้ำมันไปวันเบิกจริงได้ที่หน้า พ.1-03)</li>'
+      + '<ul class="dohi-rules"><li>รหัส 21660 สร้างเป็นใบรายเดือนใบเดียว</li><li>ยอดรวมทั้งช่วงของกรมแบ่งเท่ากันทุกวันที่ปฏิบัติงาน · รถ/เครื่องจักร ค่าเช่า น้ำมัน ลงเฉพาะวันทำการ · น้ำมันลงยอดเต็มวันทำการแรก วัสดุลงวันแรกของแผน (ย้ายน้ำมันไปวันเบิกจริงได้ที่หน้า พ.1-03)</li>'
       + '<li>ใบที่คีย์เองไว้แล้ว (วัน/รหัสงาน/สายทางเดียวกัน) จะถูก<b>แทนที่</b></li>'
       + '<li>นำเข้าไฟล์เดิมซ้ำได้ ระบบข้ามใบที่เคยนำเข้าแล้ว</li></ul>';
     if(!S.parsed.length){
@@ -475,7 +532,7 @@
       + '<div><b>'+p.replaceCount+'</b>ใบเดิมที่จะถูกแทนที่</div>'
       + '<div><b style="color:#c1402f">'+p.items.filter(x=>x.issues.some(i=>i.t==='attn')).length+'</b>ใบที่ควรตรวจหลังนำเข้า</div>'
       + '<div><b>'+p.skipDone+'</b>ข้าม (เคยนำเข้าแล้ว)</div></div>' : '';
-    const skipBlocks = p ? [['ข้าม: ไฟล์กรมไม่ระบุวันที่ปฏิบัติงาน (ต้องคีย์เอง)', p.skipNoDate],['ข้าม: ไม่พบรหัสงานในข้อมูลอ้างอิง', p.skipNoJob],['ข้าม: เดือนถูกล็อกบัญชีพัสดุแล้ว', p.skipLocked]]
+    const skipBlocks = p ? [['ข้าม: ไฟล์กรมไม่ระบุวันที่ปฏิบัติงาน (ต้องคีย์เอง)', p.skipNoDate],['ข้าม: ไม่พบรหัสงานในข้อมูลอ้างอิง', p.skipNoJob],['ข้าม: เดือนถูกล็อกบัญชีพัสดุแล้ว', p.skipLocked],['ข้าม: ใบรายเดือน 21660', p.skipMonthly]]
       .filter(x=>x[1].length).map(x=>'<div class="dohi-note warn"><b>'+x[0]+' ('+x[1].length+')</b><ul class="dohi-list">'+x[1].slice(0,12).map(s=>'<li>'+H(s)+'</li>').join('')+(x[1].length>12?'<li>… อีก '+(x[1].length-12)+'</li>':'')+'</ul></div>').join('') : '';
     body.innerHTML = (msg?'<div class="dohi-note bad">'+H(msg)+'</div>':'')
       + (S.cmpMsg?'<div class="dohi-note ok">'+H(S.cmpMsg)+'</div>':'')
@@ -585,7 +642,7 @@
   function buildCompare(){
     const leaves = getLeaveHistoryX();
     const planItems = (S.plan && S.plan.items) || [];
-    const pre = S.parsed.map(a=>{
+    const pre = activities().map(a=>{
       const dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).sort();
       const p = { a, dates, label:'แผน '+a.plan+' '+a.jobName+' (สาย '+a.route+')', cand:[], skip:'' };
       if(!dates.length){ p.skip = 'กรมไม่ระบุวันที่ปฏิบัติงาน'; return p; }
@@ -605,13 +662,14 @@
       c.exN = ex.length; c.ex = ex;
       const add = (k, text, o) => { c.diffs.push(text); c.iss.push(Object.assign({ k, text }, o||{})); };
       const cmpNum = (name, sys, dept, tol, k)=>{ if(Math.abs(sys-dept) > (tol||0.01)) add(k||'num', name+': ระบบ '+r2(sys)+' / กรม '+r2(dept), { name, sys:r2(sys), dept:r2(dept) }); else c.oks.push(name); };
-      const exDates = Array.from(new Set(ex.map(d=>d.date)));
+      const exDates = Array.from(new Set(ex.reduce((s,d)=>s.concat(dwCoveredDates(d)), []))).sort();
       const missing = dates.filter(d=>exDates.indexOf(d)<0), extra = exDates.filter(d=>dates.indexOf(d)<0);
       if(missing.length) add('dayDept', 'กรมลงวันที่ '+missing.map(dateTh).join(', ')+' แต่ระบบไม่มีใบ', { dates:missing });
-      if(extra.length) add('daySys', 'ระบบมีใบวันที่ '+extra.map(dateTh).join(', ')+' แต่กรมไม่ได้ลง', { sheets:ex.filter(d=>extra.indexOf(d.date)>=0).map(d=>({ date:d.date, id:d.__backendId })) });
+      if(extra.length) add('daySys', 'ระบบมีใบวันที่ '+extra.map(dateTh).join(', ')+' แต่กรมไม่ได้ลง', { sheets:ex.filter(d=>dwCoveredDates(d).some(x=>extra.indexOf(x)>=0)).map(d=>({ date:d.date, id:d.__backendId })) });
       if(!missing.length && !extra.length) c.oks.push('วันที่ปฏิบัติงาน');
-      const missItems = planItems.filter(it=>it.planNo===a.plan && it.label===label && missing.indexOf(it.rec.date)>=0);
-      if(missItems.length) c.actions.push({ type:'days', text:'สร้างใบสั่งการวันที่ขาด '+missItems.length+' ใบ (จากยอดของกรม)', items:missItems });
+      /* ใบรายเดือน: สร้างได้เมื่อเดือนนั้นยังไม่มีใบเลยเท่านั้น (กันยอดซ้ำกับใบรายวันเดิม) */
+      const missItems = planItems.filter(it=>it.planNo===a.plan && it.label===label && (a.monthly ? !ex.length : missing.indexOf(it.rec.date)>=0));
+      if(missItems.length) c.actions.push({ type:'days', text:a.monthly ? 'สร้างใบรายเดือน 1 ใบ (จากยอดของกรม)' : 'สร้างใบสั่งการวันที่ขาด '+missItems.length+' ใบ (จากยอดของกรม)', items:missItems });
       if(ex.length){
         const sum = k => ex.reduce((s,d)=>s+(d[k]||0),0);
         if(p.shared) c.iss.push({ k:'info', text:'บางวันใช้ใบเดียวกันกับแผนอื่นของงานเดียวกัน จึงเทียบยอดเงิน/ปริมาณรายแผนไม่ได้' });
@@ -642,7 +700,7 @@
         const moreStaff = sysStaff.filter(s=>!inDept(s));
         if(moreStaff.length) add('staffSys', 'คนที่อยู่ในใบของระบบแต่กรมไม่ได้ลง: '+moreStaff.join(', '), { names:moreStaff });
         // ลางาน (ใบลาในระบบ แต่ใบสั่งการของระบบลงชื่อว่าทำงาน)
-        ex.forEach(d=>{ const lv = dwLeaveBlockers(d.code, d.staff||[], d.date); if(lv.length) add('leave', 'วันที่ '+dateTh(d.date)+' มีบันทึกลาแต่ลงว่าทำงาน: '+lv.join(', '), { date:d.date, id:d.__backendId, names:lv, inDept:lv.filter(inDept) }); });
+        ex.forEach(d=>{ const lv = dwIsMonthly(d) ? (d.staff||[]).filter(n=>dwOrderDates(d, n).some(x=>dwLeaveBlockers(d.code, [n], x).length)) : dwLeaveBlockers(d.code, d.staff||[], d.date); if(lv.length) add('leave', 'วันที่ '+dateTh(d.date)+' มีบันทึกลาแต่ลงว่าทำงาน: '+lv.join(', '), { date:d.date, id:d.__backendId, names:lv, inDept:lv.filter(inDept) }); });
       }
       return c;
     });

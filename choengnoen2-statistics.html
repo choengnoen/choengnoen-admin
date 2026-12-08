@@ -1194,14 +1194,15 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="print-standard.js?v=20261102b"></script>
 <script src="dsel.js"></script>
 <script src="fy-picker.js"></script>
-<script src="firebase-layer.js" data-page="s2"></script>
+<script src="firebase-layer.js?v=20261208" data-page="s2"></script>
 <script src="time-input.js?v=20261208"></script>
 <script src="contract-followup.js?v=20261205"></script>
 <script src="labor-calc.js?v=20261026"></script>
-<script src="labor-check.js?v=20261208"></script>
+<script src="labor-check.js?v=20261208b"></script>
+<script src="dw-monthly.js?v=20261208"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
-<script src="doh-import.js?v=20261208" defer></script>
+<script src="doh-import.js?v=20261208b" defer></script>
 <style>
 /* ส่วนหัวขวา: แสดงเหมือนระบบงานอุบัติเหตุ — "ผู้บันทึก: ชื่อ" + ปุ่มออกจากระบบ (ไม่มีเมนูรูปโปรไฟล์) */
 .route-header .topbar-right{flex-direction:column;align-items:flex-end;gap:6px}
@@ -2233,7 +2234,8 @@ function dwoFromApi(row){
     material:Number(row.materialCost)||0, labor:Number(row.laborCost)||0,
     rent:Number(row.rentCost)||0, fuel:Number(row.fuelCost)||0, note:row.note||'',
     /* ช่องประวัติ (อ่านอย่างเดียว): lastUpdated มีอยู่แล้วทุกใบ; createdBy/createdAt/updatedBy จะมีก็ต่อเมื่อเพิ่มช่องในตาราง */
-    lastUpdated:row.lastUpdated||'', createdBy:row.createdBy||'', createdAt:row.createdAt||'', updatedBy:row.updatedBy||'' };
+    lastUpdated:row.lastUpdated||'', createdBy:row.createdBy||'', createdAt:row.createdAt||'', updatedBy:row.updatedBy||'',
+    staffDays:(row.staffDaysJson && typeof row.staffDaysJson==='object' && !Array.isArray(row.staffDaysJson)) ? row.staffDaysJson : {} };
 }
 function dwoToApi(d){
   return { id:d.__backendId, fiscalYear:fyOfDate(d.date), date:d.date, jobCode:d.code,
@@ -2242,7 +2244,7 @@ function dwoToApi(d){
     staffJson:d.staff||[], staffLabel:d.staffLabel||'', materialsJson:d.parts||[],
     machineryJson:d.vehicles||[], vehicleLabelsText:d.vehicle||'',
     laborCost:d.labor||0, materialCost:d.material||0, rentCost:d.rent||0, fuelCost:d.fuel||0,
-    totalCost:(d.material||0)+(d.labor||0)+(d.rent||0)+(d.fuel||0), note:d.note||'' };
+    totalCost:(d.material||0)+(d.labor||0)+(d.rent||0)+(d.fuel||0), note:d.note||'', staffDaysJson:d.staffDays||{} };
 }
 /* ข้อมูลใบสั่งการรายวันจริงย้ายไปอยู่ที่ Google Sheets แท็บ "daily_work_orders" แล้ว
    หน้านี้โหลดจาก API ตอนเปิดหน้าเสมอ ดูฟังก์ชัน loadDailyWorkOrdersFromApi() ด้านล่าง */
@@ -4878,10 +4880,10 @@ function getDwJobConflicts(){
   const date = document.getElementById('dw-date')?.value;
   const code = document.getElementById('dw-job')?.value;
   if(!date || !code || !dwSelectedStaff.length) return [];
-  const others = dailyWorkOrders.filter(d=> d.date===date && d.code!==code && d.no!==__dwEditingNo);
+  const others = dailyWorkOrders.filter(d=> d.code!==code && d.no!==__dwEditingNo);
   const conflicts = [];
   dwSelectedStaff.forEach(name=>{
-    const hit = others.find(d=> (d.staff||[]).includes(name));
+    const hit = others.find(d=> dwStaffOn(d, date).includes(name));
     if(hit) conflicts.push({name, code:hit.code});
   });
   return conflicts;
@@ -5463,11 +5465,11 @@ function dwCalcCosts(){
   /* แรงงาน: ค่าจ้างเป็นรายวัน คนที่อยู่ในใบอื่นวันเดียวกันที่บันทึกก่อนแล้ว ไม่นับซ้ำ */
   const staffList = getStaffX();
   const self = __dwEditingNo!=null ? dailyWorkOrders.find(d=>d.no===__dwEditingNo) : null;
-  const others = date ? dailyWorkOrders.filter(d=> d.date===date && d.no!==__dwEditingNo
+  const others = date ? dailyWorkOrders.filter(d=> dwStaffOn(d, date).length && d.no!==__dwEditingNo
     && !(self && self.createdAt && d.createdAt && d.createdAt>self.createdAt)) : [];
   let laborSum = 0; const counted = [];
   dwSelectedStaff.forEach(name=>{
-    const dup = others.find(d=> (d.staff||[]).includes(name));
+    const dup = others.find(d=> dwStaffOn(d, date).includes(name));
     if(dup){ counted.push(`${name} (${dup.code})`); return; }
     const s = staffList.find(x=>x.name===name);
     laborSum += s ? (LaborCalc.rateOn(s, date || new Date().toISOString().slice(0,10)) || 0) : 0;
@@ -6193,14 +6195,15 @@ function dwLeaveBlockers(code, staff, date){
 function dwLeaveProblemLabel(code){ return String(code)===DW_PAID_LEAVE_CODE ? 'ขาดงาน/ลาไม่ได้ค่าจ้าง' : 'ลา'; }
 /* ชื่อในใบนี้ที่ไปอยู่ในใบอื่นวันเดียวกันด้วย — ทุกใบ ไม่ว่ารหัสงานเดียวกันหรือต่างกัน (เช่น งานปะซ่อมคนละสายทาง) */
 function dwDupStaff(d, staff){
-  const keys = new Set();
-  dailyWorkOrders.forEach(x=>{ if(x.date===d.date && x.no!==d.no) dwStaffNames(x).forEach(n=>keys.add(dwPersonKey(n))); });
-  return (staff||dwStaffNames(d)).filter(n=>keys.has(dwPersonKey(n)));
+  return (staff||dwStaffNames(d)).filter(n=>{
+    const key = dwPersonKey(n);
+    return dwOrderDates(d, n).some(date=>dailyWorkOrders.some(x=>x.no!==d.no && dwStaffOn(x, date).some(m=>dwPersonKey(m)===key)));
+  });
 }
 /* ความผิดปกติของใบ (ล้อมกรอบแดงในรายการ): มีผู้ปฏิบัติงานลาในวันนั้น หรือชื่อซ้ำกับใบอื่นวันเดียวกัน */
 function dwProblems(d){
   const staff = dwStaffNames(d), out = [];
-  const onLeave = dwLeaveBlockers(d.code, staff, d.date);
+  const onLeave = dwIsMonthly(d) ? staff.filter(n=>dwOrderDates(d, n).some(date=>dwLeaveBlockers(d.code, [n], date).length)) : dwLeaveBlockers(d.code, staff, d.date);
   if(onLeave.length) out.push('มีผู้ปฏิบัติงานที่'+dwLeaveProblemLabel(d.code)+'ในวันนี้ '+onLeave.length+' คน');
   const dup = dwDupStaff(d, staff);
   if(dup.length) out.push('มีผู้ปฏิบัติงานซ้ำกับใบอื่นวันเดียวกัน '+dup.length+' คน');
@@ -6218,7 +6221,7 @@ function dwTimelineHtml(list){
     const ckBtn = (canCk || chk)
       ? `<button type="button" class="dwc-cb${chk?' on':''}${canCk&&!dayLk?' can':''}" ${canCk&&!dayLk?`onclick="event.stopPropagation();dwToggleCheck(${d.no})"`:''} title="${canCk ? (dayLk ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อน' : (chk ? 'ยกเลิกการตรวจ' : 'ยืนยันตรวจใบนี้')) : 'ผู้ตรวจยืนยันตรวจแล้ว'}">✔</button>` : '';
     return `<div class="dwt-item ${d.qtyPending?'pend':''}${bad}"><div class="dwt-card${bad}${chk?' chk':''}" role="button" tabindex="0" onclick="if(!event.target.closest('button,a,input,select,textarea'))openDwView(${d.no})" onkeydown="if(event.key==='Enter'&&event.target===this)openDwView(${d.no})">
-      <div class="dwt-h">${ckBtn}<span class="dwt-code">${esc(d.code)}</span><div class="dwt-name">${esc(job?job.name:'')}</div><div class="dwt-amt">${fmtMoney(dwTotal(d))}</div></div>
+      <div class="dwt-h">${ckBtn}<span class="dwt-code">${esc(d.code)}</span><div class="dwt-name">${dwIsMonthly(d)?'<b>ใบรายเดือน</b> · ':''}${esc(job?job.name:'')}</div><div class="dwt-amt">${fmtMoney(dwTotal(d))}</div></div>
       <div class="dwt-meta"><span>📍 ${esc(dwPlaceText(d))}</span><span>${dwQtyHtml(d)}</span><span>👥 ${crews.length ? esc(crews.join(', '))+' · ' : ''}${n} คน</span></div>
       ${probs.length ? `<div class="dwt-bad-tag">⚠ ผิดปกติ — ต้องตรวจสอบ: ${esc(probs.join(' · '))}</div>` : ''}
       ${chk && rawProbs.length ? `<div class="dwc-ack">✔ ตรวจแล้ว — รับทราบข้อสังเกต: ${esc(rawProbs.join(' · '))}${ckNote?' (เหตุผล: '+esc(ckNote)+')':''}</div>` : ''}
@@ -6278,6 +6281,7 @@ function renderDwRegister(){
   if(!body || !chips) return;
   dwFillMonthSelect();
   try{ if(window.LaborCheck) LaborCheck.render(); }catch(e){ console.error('ตรวจกับบัญชีแรงงานไม่สำเร็จ', e); }
+  try{ if(window.DwMonthly) DwMonthly.render(); }catch(e){ console.error('แสดงใบรายเดือนไม่สำเร็จ', e); }
   const mk = dwSel.slice(0,7), [y,m] = mk.split('-').map(Number), today = isoLocal(new Date());
   if(!dwDataReady || !__dwFyLoaded[fyOfDate(mk+'-01')]){
     chips.innerHTML = ''; foot.textContent = '';
@@ -6301,8 +6305,8 @@ function renderDwRegister(){
   const tr = shown.map(x=>{
     const off = dwIsOffDay(x.iso);
     const pill = x.st==='free' ? '—' : `<span class="pill ${DW_REG_LABEL[x.st][0]}">${DW_REG_LABEL[x.st][1]}</span>`;
-    const people = new Set(); x.list.forEach(d=>dwStaffNames(d).forEach(n=>people.add(dwPersonKey(n))));
-    const cells = x.list.length ? [x.list.length+' ใบ', x.s.ck+'/'+x.s.total, people.size+' คน'] : ['—','—','—'];
+    const people = new Set(); dailyWorkOrders.forEach(d=>dwStaffOn(d, x.iso).forEach(n=>people.add(dwPersonKey(n))));
+    const cells = x.list.length ? [x.list.length+' ใบ', x.s.ck+'/'+x.s.total, people.size+' คน'] : ['—','—', people.size ? people.size+' คน' : '—'];
     const note = [hol[x.iso]||'', x.s.bad ? 'ใบมีข้อสังเกต '+x.s.bad+' ใบ' : '', x.list.length && x.s.missing.length ? 'คนงานไม่อยู่ในใบ: '+x.s.missing.join(', ') : ''].filter(Boolean).join(' · ');
     return `<tr class="${off?'off':''}${x.iso===today?' today':''}" tabindex="0" onclick="dwOpenDay('${x.iso}')" onkeydown="if(event.key==='Enter')dwOpenDay('${x.iso}')"><td class="l dwr-date"><span class="dwr-wd">${TH_WEEKDAYS[x.wd]}</span><b>${x.day} ${TH_MONTHS_ABBR[m-1]}</b></td><td>${pill}</td>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}<td>${dwRoadsHtml(x.list)}</td><td class="l dwr-note">${esc(note)}</td></tr>`;
   }).join('');
@@ -6505,7 +6509,7 @@ function dwViewInfo(d){
   if(d.qtyPending) warns.push('รอปริมาณงาน — ยังไม่นับในแผนงาน-ผลงาน');
   const dup = dwDupStaff(d, staff);
   if(dup.length) warns.push('มีผู้ปฏิบัติงานซ้ำในใบอื่นวันเดียวกัน '+dup.length+' คน ('+dup.join(', ')+')');
-  const onLeave = dwLeaveBlockers(d.code, staff, d.date);
+  const onLeave = dwIsMonthly(d) ? staff.filter(n=>dwOrderDates(d, n).some(date=>dwLeaveBlockers(d.code, [n], date).length)) : dwLeaveBlockers(d.code, staff, d.date);
   if(onLeave.length) warns.push('มีบันทึกการ'+dwLeaveProblemLabel(d.code)+'ในวันนี้: '+onLeave.join(', '));
   const oddQ = dwQtyOddity(d);
   if(oddQ) warns.push(oddQ);
@@ -6549,7 +6553,7 @@ function renderDwView(){
     </div>
     ${info.warns.length ? `<div class="dwp-warn">${info.warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
     <div class="dwp-sheet">
-      ${row('ผู้ปฏิบัติงาน', info.staff.length+' คน', `<div class="dwp-people">${crews.map(c=>`<span class="crew">${esc(c)}</span>`).join('')}${info.staff.map(n=>`<span>${esc(n)}</span>`).join('') || '<i class="dwp-none">ไม่มีรายชื่อ</i>'}</div>`)}
+      ${row('ผู้ปฏิบัติงาน', info.staff.length+' คน', `<div class="dwp-people">${crews.map(c=>`<span class="crew">${esc(c)}</span>`).join('')}${info.staff.map(n=>`<span>${esc(n)}${dwIsMonthly(d)?' · '+dwOrderDates(d, n).length+' วัน':''}</span>`).join('') || '<i class="dwp-none">ไม่มีรายชื่อ</i>'}</div>`)}
       ${row('เครื่องจักร / วัสดุ', '', dwEquipHtml(d))}
       ${row('ค่าใช้จ่าย', 'บาท', `<div class="dwp-cost">${cost.map(([k,v])=>`<div class="${v?'':'zero'}"><small>${k}</small><b>${fmtNum(v||0,2)}</b></div>`).join('')}</div>`)}
       ${row('หมายเหตุ', '', `<div class="dwp-note">${note ? esc(note) : '<span class="dwp-none">ไม่มีหมายเหตุ</span>'}</div>${caseM ? `<div class="dwv-case">🔗 อ้างอิงเคสอุบัติเหตุ <b>${esc(caseM[2])}</b></div>` : ''}`)}
@@ -6630,7 +6634,7 @@ function dwMissingWorkers(date){
   if(!list.length) return [];
   const assigned = new Set();
   /* เทียบด้วย dwPersonKey (ตัดคำนำหน้า+ช่องว่าง) — ใบเก่าที่คีย์ "น.ส.พรนพิน คุชนาค" ต้องนับเป็นคนเดียวกับทะเบียน "นางสาวพรนพิน  คุชนาค" (23 พ.ย. 2569) */
-  list.forEach(d=>dwStaffNames(d).forEach(n=>assigned.add(dwPersonKey(n))));
+  dailyWorkOrders.forEach(d=>dwStaffOn(d, date).forEach(n=>assigned.add(dwPersonKey(n))));
   const workers = getStaffX().filter(s=>s && s.name && (s.status||'ok')==='ok' && isFieldWorkerStaff(s));
   if(!workers.length) return [];
   const leaves = getLeaveHistoryX();
@@ -6870,6 +6874,7 @@ function editDailyEntry(no){
   if(!requireAdmin() || dwWaitAll()) return;
   const rec = dailyWorkOrders.find(d=>d.no===no);
   if(!rec) return;
+  if(dwIsMonthly(rec)){ alert('ใบรายเดือนแก้ในฟอร์มรายวันไม่ได้ — แก้ที่ RMMS แล้วลบใบนี้และนำเข้าใหม่'); return; }
   if(blockIfDayLocked(rec.date) || blockIfOrderChecked(rec)) return;
   populateDwCrewVehicle();   /* เติมรายการ "เพิ่มทั้งชุด" — เดิมเติมเฉพาะตอนเปิดฟอร์มใบใหม่ เปิดแก้ไขก่อนจึงว่าง */
   __dwEditingNo = no;

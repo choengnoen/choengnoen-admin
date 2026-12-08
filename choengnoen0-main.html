@@ -759,7 +759,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="print-standard.js?v=20261102b"></script>
 <script src="dsel.js"></script>
 <script src="fy-picker.js"></script>
-<script src="firebase-layer.js" data-page="main"></script>
+<script src="firebase-layer.js?v=20261208" data-page="main"></script>
 <script src="contract-followup.js?v=20261205"></script>
 <script src="labor-calc.js?v=20261026"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -2294,7 +2294,9 @@ function section1Data(fy, idx){
     g.routes[rk] = (g.routes[rk]||0) + (Number(r.workQuantity)||0);
     g.qty += Number(r.workQuantity)||0; g.material += Number(r.materialCost)||0; g.labor += Number(r.laborCost)||0;
     g.rent += Number(r.rentCost)||0; g.fuel += Number(r.fuelCost)||0; g.total += Number(r.totalCost)||0;
-    g.days.add(r.date); g.staffDays += asArray(r.staffJson).length;
+    const sd = r.staffDaysJson && typeof r.staffDaysJson==='object' ? Object.values(r.staffDaysJson) : [];   /* ใบรายเดือน 21660 */
+    if(sd.length) sd.forEach(list=>{ list.forEach(n=>g.days.add(prefix+'-'+String(n).padStart(2,'0'))); g.staffDays += list.length; });
+    else { g.days.add(r.date); g.staffDays += asArray(r.staffJson).length; }
   });
   return Object.values(by).map(g=>({...g, dayCount:g.days.size, unitCost:g.qty>0?g.total/g.qty:0, perDay:g.days.size>0?g.qty/g.days.size:0, perPersonDay:g.staffDays>0?g.qty/g.staffDays:0}));
 }

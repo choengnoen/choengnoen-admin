@@ -1,7 +1,7 @@
 /* ===== ตรวจใบสั่งการ (ข้อมูลจาก RMMS) กับบัญชีแรงงาน — กล่องเหนือทะเบียนรายวันของระบบงานสถิติ (8 ธ.ค. 2569)
    อ่านข้อมูลอย่างเดียว ไม่บันทึกอะไร ; กฎวันได้ค่าจ้าง/อัตราค่าจ้างใช้ LaborCalc (labor-calc.js) ชุดเดียวกับบัญชีแรงงาน
    ใช้ตัวแปร/ฟังก์ชันของหน้า: dailyWorkOrders, dwSel, dwDataReady, __dwFyLoaded, fyOfDate, getStaffX, getLeaveHistoryX,
-   dwPersonKey, dwStaffNames, dwOpenDay, findJob, isoLocal, esc, fmtNum, TH_MONTHS_ABBR, TH_MONTHS_LONG */
+   dwPersonKey, dwStaffNames, dwOrderDates (dw-monthly.js), dwOpenDay, findJob, isoLocal, esc, fmtNum, TH_MONTHS_ABBR, TH_MONTHS_LONG */
 (function () {
   'use strict';
 
@@ -30,7 +30,7 @@
       const k = dwPersonKey(n);
       names[k] = names[k] || n;
       const m = byPerson[k] = byPerson[k] || {};
-      (m[d.date] = m[d.date] || []).push(d);
+      dwOrderDates(d, n).forEach(date => (m[date] = m[date] || []).push(d));   /* ใบรายเดือน = หลายวัน */
     }));
 
     const r = { mk, upto, acct: 0, labor: 0, miss: [], holiday: [], extra: [], dup: [], leave: [], outside: [], money: [],
@@ -68,13 +68,16 @@
       r.labor += +d.labor || 0;
       const list = dwStaffNames(d);
       if (list.some(n => !empOf[dwPersonKey(n)])) return;
-      let expect = 0, dupAmt = 0;
+      let expect = 0, dupAmt = 0, manDays = 0;
       list.forEach(n => {
-        const k = dwPersonKey(n), rate = LaborCalc.rateOn(empOf[k], d.date);
-        expect += rate;
-        if ((byPerson[k][d.date] || []).length > 1) dupAmt += rate;
+        const k = dwPersonKey(n);
+        dwOrderDates(d, n).forEach(date => {
+          const rate = LaborCalc.rateOn(empOf[k], date);
+          expect += rate; manDays++;
+          if ((byPerson[k][date] || []).length > 1) dupAmt += rate;
+        });
       });
-      const tol = Math.max(1, list.length * 0.1), got = +d.labor || 0;
+      const tol = Math.max(1, manDays * 0.1), got = +d.labor || 0;
       /* ใบที่คีย์ในระบบไม่นับค่าแรงคนซ้ำ — รายการซ้ำแจ้งแยกอยู่แล้ว */
       if (Math.abs(got - expect) > tol && Math.abs(got - (expect - dupAmt)) > tol) r.money.push({ date: d.date, code: d.code, n: list.length, got, expect });
     });
