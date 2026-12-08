@@ -5421,7 +5421,7 @@ function dwSigQty(list){
 function dwSigNames(date, names){ return date+'|'+names.map(normName).sort().join('|'); }
 function dwSetCostBase(rec){
   __dwCostPick = {};
-  __dwCostBase = rec ? { no:rec.no,
+  __dwCostBase = rec ? { no:rec.no, fromDept:/\[กรม:/.test(rec.note||''),   /* ใบจากกรม: ค่าเช่ายึดยอดกรม (8 ธ.ค. 2569) */
     saved:{ material:rec.material||0, labor:rec.labor||0, rent:rec.rent||0, fuel:rec.fuel||0 },
     sig:{
       material: dwSigQty((rec.parts||[]).map(p=>[p.code, +p.qty||0])),
@@ -5493,12 +5493,13 @@ function dwPaintCosts(){
     if(!manual){
       let v = c.value;
       if(base){
-        let use = c.sig===base.sig[k] ? 'saved' : 'calc';
+        const keepDept = k==='rent' && base.fromDept;   /* กรมคิดตามชั่วโมง หมวดคิดตามวันทำการ — ไม่คิดทับให้เอง */
+        let use = (c.sig===base.sig[k] || keepDept) ? 'saved' : 'calc';
         const pick = __dwCostPick[k];
         if(pick && pick.sig===c.sig) use = pick.use;
         const saved = base.saved[k], same = Math.abs(saved-c.value)<0.005;
         v = use==='saved' ? saved : c.value;
-        if(use==='saved') msg = same ? 'ค่าที่บันทึกไว้' : `ค่าที่บันทึกไว้ · คิดใหม่ได้ ${fmtNum(c.value,2)}<button type="button" onclick="dwCostPick('${k}','calc')">ใช้ค่านี้</button>`;
+        if(use==='saved') msg = same ? 'ค่าที่บันทึกไว้' : `${keepDept?'ยอดจากกรม':'ค่าที่บันทึกไว้'} · คิดใหม่ได้ ${fmtNum(c.value,2)}<button type="button" onclick="dwCostPick('${k}','calc')">ใช้ค่านี้</button>`;
         else msg = same ? 'ตรงกับค่าเดิม' : `คิดใหม่ตามรายการที่เปลี่ยน<button type="button" onclick="dwCostPick('${k}','saved')">กลับไปค่าเดิม ${fmtNum(saved,2)}</button>`;
       }
       if(input.value==='' || +input.value!==v) input.value = v;
