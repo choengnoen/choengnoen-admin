@@ -2,7 +2,7 @@
    นำเข้าไฟล์ CSV จากระบบกรม (rmms.doh.go.th) → สร้างรายการ "ใบสั่งการรายวัน" ของระบบเดิม (choengnoen2-statistics.html)
    - ผู้ใช้เลือก Export_CSV (ผลงานรายกิจกรรม) ของเดือนเดียว → ระบบแตกเป็นใบสั่งการรายวัน บันทึกลง daily_work_orders
      พร้อมตัดคลังน้ำมัน/วัสดุให้ด้วยกลไกเดียวกับการบันทึกจากฟอร์ม (ใบเดียว = batch เดียว สำเร็จครบหรือไม่เปลี่ยนอะไรเลย)
-   - กรมให้ยอดรวมทั้งช่วง: แบ่งเท่ากันทุกวันที่ปฏิบัติงาน (ปริมาณ/ค่าแรง/ค่าเช่า), น้ำมันและวัสดุลงวันแรก — ผู้ตรวจเทียบกระดาษแล้วแก้ในฟอร์มเดิม
+   - กรมให้ยอดรวมทั้งช่วง: แบ่งเท่ากันทุกวันที่ปฏิบัติงาน (ปริมาณ/ค่าแรง), ค่าเช่าแบ่งเฉพาะวันทำการ, น้ำมันลงวันทำการแรก วัสดุลงวันแรก (รถ/เครื่องจักรไม่ลงวันหยุด) — ผู้ตรวจเทียบกระดาษแล้วแก้ในฟอร์มเดิม
    - ถ้ามีใบสั่งการ วัน+รหัสงาน+สายทาง เดียวกันที่คีย์เองอยู่แล้ว → แทนที่ใบเดิม (ลบพร้อมรายการตัดคลังของใบนั้น)
      ใบที่มาจากการนำเข้า (note มี [กรม:เดือน:แผน]) ไม่ถูกแทนที่/ไม่สร้างซ้ำ — นำเข้าไฟล์เดิมซ้ำได้ปลอดภัย
    - ต้องใช้ของหน้า: jobCodeReference, controlledRoutes, dailyWorkOrders, ledgerLocks, getStaffX, getVehiclesX, getMaterialsX,
@@ -262,18 +262,25 @@
         if(ex) ex.qty = r2(ex.qty + m.qty); else partsAll.push({ code:hit.m.code, qty:m.qty });
       });
       const qtyArr = splitEven(a.qty, days), laborArr = splitEven(a.sum['ค่าแรงงาน']||0, days);
-      /* น้ำมันไม่แบ่งเท่ากันทุกวัน (จะเป็นตัวเลขเฉลี่ยที่ไม่ตรงการเบิกจริง) ทุกชนิดน้ำมัน — ไฟล์กรมไม่มีวันเบิกจริง จึงลงยอดเต็มวันแรกของแผนวันเดียว
+      /* รถ/เครื่องจักร ค่าเช่า น้ำมัน ลงเฉพาะวันทำการ (8 ธ.ค. 2569) — วันหยุดมีแต่คนและค่าแรง
+         น้ำมันไม่แบ่งเท่ากันทุกวัน (จะเป็นตัวเลขเฉลี่ยที่ไม่ตรงการเบิกจริง) ทุกชนิดน้ำมัน — ไฟล์กรมไม่มีวันเบิกจริง จึงลงยอดเต็มวันทำการแรกของแผนวันเดียว
          แล้วให้ผู้ตรวจย้าย/แก้เป็นวันที่เบิกจริงที่หน้า พ.1-03 */
-      const firstDayOnly = total => [r2(total)].concat(new Array(days-1).fill(0));
-      const rentArr = splitEven(a.sum['ค่าเช่าเครื่องจักร']||0, days), fuelArr = firstDayOnly(a.sum['ค่าน้ำมันเชื้อเพลิง']||0);
+      const vehDays = dates.map((d,i)=>dwIsOffDay(d) ? -1 : i).filter(i=>i>=0);
+      const onVehDays = shares => { const arr = new Array(days).fill(0); vehDays.forEach((di,k)=>{ arr[di] = shares[k]; }); return arr; };
+      const splitVeh = total => onVehDays(vehDays.length ? splitEven(total, vehDays.length) : []);
+      const firstDayOnly = total => onVehDays([r2(total)].concat(new Array(Math.max(vehDays.length-1, 0)).fill(0)));
+      const rentArr = splitVeh(a.sum['ค่าเช่าเครื่องจักร']||0), fuelArr = firstDayOnly(a.sum['ค่าน้ำมันเชื้อเพลิง']||0);
       const litersArr = vehBase.map(x=> S.opt.fuel ? firstDayOnly(x.liters) : new Array(days).fill(0));
+      const vehDropped = !vehDays.length && (a.machines.length || a.sum['ค่าเช่าเครื่องจักร']>0 || a.sum['ค่าน้ำมันเชื้อเพลิง']>0);
       dates.forEach((date, i)=>{
         const mk = date.slice(0,7);
         const token = '[กรม:'+mk+':'+a.plan+']';
         if((typeof ledgerLocks!=='undefined' && ledgerLocks[mk]) || (typeof dwDayLocked==='function' && dwDayLocked(date))){ out.skipLocked.push(dateTh(date)+' · '+label); return; }
         if(dailyWorkOrders.some(d=>d.date===date && String(d.note||'').indexOf(token)>=0)){ out.skipDone++; return; }
         const issues = [];
-        /* s = ข้อความสั้นที่เก็บลงหมายเหตุของใบ (ใช้แสดงในหน้าต่าง "ตรวจสอบ" ภายหลัง) */
+        const vehHere = vehDays.indexOf(i)>=0 ? vehBase : [];
+        if(vehDropped && i===0) issues.push({ t:'attn', s:'กรมลงรถ/เครื่องจักรในแผนที่มีแต่วันหยุด ไม่ได้นำเข้ารถ ค่าเช่า น้ำมัน', msg:'แผนนี้ไม่มีวันทำการ จึงไม่ได้นำเข้ารถ/เครื่องจักร ค่าเช่า และน้ำมัน (ตรวจวันที่กับระบบกรม)' });
+        /* s =ข้อความสั้นที่เก็บลงหมายเหตุของใบ (ใช้แสดงในหน้าต่าง "ตรวจสอบ" ภายหลัง) */
         if(missVeh.length) issues.push({ t:'attn', s:'ไม่พบเครื่องจักรในทะเบียน(ไม่ตัดน้ำมัน) '+missVeh.join(','), msg:'ไม่พบเครื่องจักรในทะเบียน (ไม่ได้ตัดน้ำมัน): '+missVeh.join(', ') });
         if(missMat.length && i===0) issues.push({ t:'attn', s:'ไม่พบวัสดุในทะเบียน(ไม่ตัดคลัง) '+missMat.join(','), msg:'ไม่พบวัสดุในทะเบียนพัสดุ (ไม่ได้ตัดคลัง): '+missMat.join(', ') });
         /* ไฟล์กรมบอกแค่ชั่วโมงรวมต่อคน (วันละ 7 ชม.) ไม่บอกว่าทำวันไหน → ถือว่าชนวันลาก็ต่อเมื่อวันทำงานของคนนั้นมากกว่าวันที่ไม่ได้ลาในแผนนี้ */
@@ -292,8 +299,8 @@
         const rec = {
           no:0, __backendId:null, date, code:a.jobCode, kmStart:a.kmStart, kmEnd:a.kmEnd, route:routeValue, loc,
           staff:staffNames.slice(), staffLabel:staffNames.map(n=>{ const c = crewLabelOf(n); return c?n+' ('+c+')':n; }).join(', '),
-          vehicles:vehBase.map((x,j)=>({ label:x.v.label, liters:litersArr[j][i], fuelType:x.v.fuelType||'' })),
-          vehicle:vehBase.map(x=>x.v.label).join(', '),
+          vehicles:vehHere.map((x,j)=>({ label:x.v.label, liters:litersArr[j][i], fuelType:x.v.fuelType||'' })),
+          vehicle:vehHere.map(x=>x.v.label).join(', '),
           parts: i===0 ? partsAll.map(p=>({ code:p.code, qty:p.qty })) : [],
           qty:qtyArr[i], qtyPending:false, unit:job.unit||'',
           material: i===0 ? (a.sum['ค่าวัสดุ']||0) : 0, labor:laborArr[i], rent:rentArr[i], fuel:fuelArr[i],
@@ -444,7 +451,7 @@
       + '<div><i>1</i><b>เลือกไฟล์</b><span>Export_CSV <b>ทุกไฟล์ของเดือนเดียวกัน</b> จากระบบกรม เลือกพร้อมกันหลายไฟล์ได้</span></div>'
       + '<div><i>2</i><b>ตรวจสรุป</b><span>ระบบอ่านไฟล์ในเครื่องคุณเท่านั้น แล้วแสดงจำนวนใบที่จะสร้างให้ตรวจก่อน</span></div>'
       + '<div><i>3</i><b>นำเข้า</b><span>สร้างเป็นใบสั่งการรายวัน เปิดเทียบกับกระดาษและแก้ในฟอร์มเดิมได้</span></div></div>'
-      + '<ul class="dohi-rules"><li>ยอดรวมทั้งช่วงของกรมแบ่งเท่ากันทุกวันที่ปฏิบัติงาน ยกเว้นน้ำมันและวัสดุที่ลงยอดเต็มวันแรกของแผน (ย้ายน้ำมันไปวันเบิกจริงได้ที่หน้า พ.1-03)</li>'
+      + '<ul class="dohi-rules"><li>ยอดรวมทั้งช่วงของกรมแบ่งเท่ากันทุกวันที่ปฏิบัติงาน · รถ/เครื่องจักร ค่าเช่า น้ำมัน ลงเฉพาะวันทำการ · น้ำมันลงยอดเต็มวันทำการแรก วัสดุลงวันแรกของแผน (ย้ายน้ำมันไปวันเบิกจริงได้ที่หน้า พ.1-03)</li>'
       + '<li>ใบที่คีย์เองไว้แล้ว (วัน/รหัสงาน/สายทางเดียวกัน) จะถูก<b>แทนที่</b></li>'
       + '<li>นำเข้าไฟล์เดิมซ้ำได้ ระบบข้ามใบที่เคยนำเข้าแล้ว</li></ul>';
     if(!S.parsed.length){
@@ -950,7 +957,7 @@
   function buildEc1w(){
     const map = {};
     S.parsed.forEach(a=>{
-      const dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).sort();
+      const dates = Array.from(new Set(a.dates.map(iso).filter(Boolean))).filter(d=>!dwIsOffDay(d)).sort();   /* ชั่วโมงเครื่องจักรลงเฉพาะวันทำการ */
       if(!dates.length) return;
       a.machines.forEach(m=>{
         const v = matchVehicle(m.no); if(!v || !(m.hours>0)) return;
