@@ -1429,6 +1429,44 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     body:has(#print-mileage.show-print) .app{display:none !important;}
     #print-mileage.show-print{page:mlpage;}
   }
+  /* ===== EC1-W แบบแถว (8 ธ.ค. 2569) — หน้าตาชุดเดียวกับหน้าลงเลขไมล์ ===== */
+  #vd-wrap{container:vde / inline-size;}
+  .vde-list{background:#fff;border:1px solid var(--line);border-radius:14px;}
+  .vde-row{display:grid;grid-template-columns:36px minmax(160px,1.1fr) 84px 166px 200px minmax(200px,1.4fr) 126px;column-gap:14px;padding:18px 14px 18px 12px;border-left:4px solid var(--paper-100);align-items:start;text-align:left;}
+  .vde-row:first-child{border-radius:14px 14px 0 0;}
+  .vde-row + .vde-row{border-top:1px solid var(--paper-100);}
+  .vde-row.done{border-left-color:var(--success);} .vde-row.warn{border-left-color:#e2a03f;} .vde-row.bad{border-left-color:var(--danger);}
+  .vde-row .vd-drvin{height:32px;margin-top:2px;font-weight:400;font-size:13px;color:var(--ink-600);padding:0 4px;margin-left:-4px;}
+  .vde-ck{width:34px;height:34px;padding:0;border:2px solid #b9c0ca;border-radius:9px;background:#fff;color:transparent;font-size:18px;cursor:pointer;}
+  .vde-ck.on{background:var(--success);border-color:var(--success);color:#fff;}
+  .vde-ck:disabled{cursor:default;} .vde-ck:disabled:not(.on){opacity:.4;}
+  .vde-lab{display:block;font-size:11.5px;font-weight:400;color:var(--ink-400);margin-bottom:3px;}
+  .vde-job .vd-sh{gap:6px;}
+  .vde-job .vd-st{height:44px;}
+  .vde-hr{flex:none;width:54px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;text-align:center;font:700 15px 'Sarabun',sans-serif;background:#fff;color:var(--ink-900);}
+  .vde-hr:disabled{background:var(--paper-100);color:var(--ink-600);}
+  .vde-hr.cell-dirty{background:#fff6e6;border-color:var(--amber-400);}
+  .ml-field:has(input.cell-dirty){border-color:var(--amber-400);background:#fff6e6;}
+  .vde-route .ml-rtadd{width:100%;}
+  .vde-more{display:flex;align-items:center;justify-content:center;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink-600);cursor:pointer;}
+  .vde-more.on svg{transform:rotate(180deg);}
+  .vde-notes{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .vde-notes span{border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:600;background:#fdf1de;color:#a3660a;}
+  .vde-notes span.b{background:var(--danger-bg);color:var(--danger);}
+  .vde-sub{grid-column:2/-1;margin-top:12px;background:var(--paper-50);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+  .vde-empty{padding:22px;text-align:center;color:var(--ink-400);}
+  .vde-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .vde-add b{font:600 16px 'Kanit',sans-serif;color:var(--navy-900);margin-right:auto;}
+  .vde-add select{min-height:46px;min-width:280px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;font:14px 'Sarabun',sans-serif;}
+  .vde-add .btn{min-height:46px;}
+  @container vde (max-width:1040px){
+    .vde-row{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ck veh side" ". prev now" ". job job" ". route route";row-gap:12px;}
+    .vde-ckc{grid-area:ck;} .vde-veh{grid-area:veh;} .vde-side{grid-area:side;justify-self:end;} .vde-prev{grid-area:prev;} .vde-now{grid-area:now;} .vde-job{grid-area:job;} .vde-route{grid-area:route;}
+    .vde-notes,.vde-sub{grid-column:2/-1;margin-top:0;}
+    .vde-sub .vd-subgrid{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .vde-add select{flex:1 1 100%;min-width:0;}
+  }
+  @media (max-width:900px){ #ldr-overlay .fd-stats.vde-stats{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);} }
 </style>
 </head>
 <body>
@@ -6887,8 +6925,9 @@ function vdFuel(label, date){ return fuelForVehicleDate(label, date, 'ดีเ�
 function vdRowsFor(date){
   const added = vdAdded[date] || new Set();
   return vehicles.filter(v=> added.has(v.label) || ec1wFindLog(v.label, date)
-    || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && vdAutoDay(v, date)) || fuelForVehicleDate(v.label, date, 'ดีเซล')>0);
+    || (!vehicleSkip[v.label+'|'+date] && vdIsAuto(v, date)) || fuelForVehicleDate(v.label, date, 'ดีเซล')>0);
 }
+function vdIsAuto(v, date){ return vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && vdAutoDay(v, date); }
 /* รถที่ขึ้นตารางเองตามวัน (วันที่มีบันทึก/เบิกน้ำมัน หรือกด "+ เพิ่มรถ" เอง ยังแสดงตามปกติทุกวัน)
    - วันทำการ (จ.-ศ. ที่ไม่ใช่วันหยุดนักขัตฤกษ์): รถดีเซลประจำหมวดทุกคัน ยกเว้นรถบรรทุกน้ำ (25-6997-16-0) และรถบดล้อเหล็ก (31-6250-96-2) ให้เจ้าหน้าที่กดเพิ่มเอง
    - วันเสาร์: เฉพาะรถบรรทุกน้ำ 25-6997-16-0 คันเดียว
@@ -6969,6 +7008,28 @@ function vdFlagHtml(v, d, date){
   return `<span class="fd-fl ${f.some(x=>x[0]==='b')?'fd-b':'fd-w'}" title="${esc(f.map(x=>x[1]).join(' · '))}">${f[0][0]==='b'?'⛔':'⚠'} ${esc(f[0][2])}${f.length>1?' +'+(f.length-1):''}</span>`;
 }
 function vdLocText(x){ return x.route ? x.route : (x.officeLabel || (x.km ? 'อื่นๆ' : '')); }
+/* ไอคอนท้ายแถว EC1-W (ชุดเดียวกับหน้าลงเลขไมล์) */
+function vdSvg(k){
+  const d = {
+    ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/>',
+    w:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    b:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
+    n:'<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>',
+    off:'<circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/>',
+    more:'<path d="M6 9l6 6 6-6"/>',
+    del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'
+  }[k];
+  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+/* ผลตรวจของแถว → ไอคอน + ข้อความ (ความหมายเดียวกับ vdFlagHtml เดิม) */
+function vdResult(d, flags){
+  if(!d.st) return flags.length ? {ic:'n', cls:'', text:'ยังไม่บันทึก'} : {ic:'off', cls:'', text:'วันหยุด'};
+  if(flags.some(f=>f[0]==='b')) return {ic:'b', cls:'fail', text:'พบข้อผิดปกติ '+flags.length+' ข้อ'};
+  if(flags.length) return {ic:'w', cls:'off', text:'มีข้อสังเกต '+flags.length+' ข้อ'};
+  if(d.st==='X' || d.st==='OFF') return {ic:'off', cls:'', text:d.st==='OFF'?'วันหยุด':'ไม่ใช้รถ'};
+  return {ic:'ok', cls:'ok', text:'ปกติ'};
+}
+/* 8 ธ.ค. 2569: รายการของวันเป็นแถวแบบเดียวกับหน้าลงเลขไมล์ (แทนตารางเดิม) — ค่าที่กรอกยังเข้า vdDraft และบันทึกด้วยปุ่ม "บันทึก" เดิม */
 function renderVehDay(){
   const wrap = document.getElementById('vd-wrap');
   if(!wrap) return;
@@ -6982,7 +7043,6 @@ function renderVehDay(){
   // เก็บตำแหน่งโฟกัสไว้คืนหลังวาดใหม่ (แบบเดียวกับหน้า พ.1-03)
   const ae = document.activeElement;
   const focusKey = (ae && wrap.contains(ae) && ae.dataset && ae.dataset.vdf) ? ae.dataset.vdf+'|'+ae.dataset.vdl : null;
-  const sx = wrap.scrollLeft;
 
   /* แถบสัปดาห์: ใต้วันที่ = บันทึกแล้วกี่คัน / ทั้งหมด */
   const weekIsos = fuelWeekDays(date), todayIso = toLocalISODate(TODAY);
@@ -7001,29 +7061,21 @@ function renderVehDay(){
   const holName = THAI_HOLIDAYS[date] || '';
 
   /* ตัวเลขสรุปของวัน */
-  let nUse = 0, km = 0, hr = 0, fuelSum = 0, nDone = 0;
+  let km = 0, hr = 0, fuelSum = 0;
   const data = rows.map(v=>{
     const d = vdGet(v, date), dd = vdDist(v, d, date);
-    if(vdIsUse(d)) nUse++;
-    if(d.st) nDone++;
     if(dd && dd.val>0 && !vdByHour(v)) km += dd.val;
     hr += VD_USE.reduce((s,k)=>s+(d.hrs[k]||0),0);
     fuelSum += vdFuel(v.label, date);
     return {v, d, dd};
   });
+  const nRec = rows.filter(v=>ec1wFindLog(v.label, date)).length;
+  const nCk = rows.filter(v=>ckSet.has(v.label) && ec1wFindLog(v.label, date)).length;
   const head = `<div class="dwk-bar"><button type="button" class="dwk-arr" data-vdstep="-1" title="สัปดาห์ก่อนหน้า">‹</button><div class="dwk-days fd-days">${chips}</div><button type="button" class="dwk-arr" data-vdstep="1" title="สัปดาห์ถัดไป">›</button></div>
     <div class="fd-dayhead">
       <h3>วัน${FUEL_WEEKDAY_FULL[dt0.getDay()]}ที่ ${dt0.getDate()} ${monthNamesTh[dt0.getMonth()]} ${dt0.getFullYear()+543}</h3><span class="fd-count">${rows.length} คัน</span>${date===todayIso?' <span class="fd-today">วันนี้</span>':''}${holName?` <span class="fd-hol">${esc(holName)}</span>`:''}${isMonthLocked(date)?' <span class="fd-hol">🔒 เดือนนี้ล็อกบัญชีแล้ว</span>':''}${confirmed?' <span class="fd-count" style="background:var(--success-bg);color:var(--success);">🔒 ยืนยันตรวจแล้ว</span>':''}<span style="flex:1"></span>
-      <div class="fd-stats"><div>ใช้งาน<b>${nUse} คัน</b></div><div>ระยะทางรวม<b>${fmtNum(km,0)} กม.</b></div><div>ชั่วโมงทำงาน<b>${fmtNum(hr,1).replace(/\.0$/,'')} ชม.</b></div><div>น้ำมัน (พ.1-03)<b>${fmtNum(fuelSum,1)} ล.</b></div></div></div>`;
+      <div class="fd-stats vde-stats"><div>รถ / เครื่องจักรของวันนี้<b>${rows.length} คัน</b></div><div>บันทึกแล้ว<b>${nRec}/${rows.length}</b></div><div>ตรวจแล้ว<b>${nCk}/${rows.length}</b></div><div>ระยะทางรวม<b>${fmtNum(km,0)} กม.</b></div><div>ชั่วโมงทำงาน<b>${fmtNum(hr,1).replace(/\.0$/,'')} ชม.</b></div><div>น้ำมัน (พ.1-03)<b>${fmtNum(fuelSum,1)} ล.</b></div></div></div>`;
 
-  const warn = data.filter(x=>x.d.st && !ckSet.has(x.v.label) && vdFlags(x.v, x.d, date).length);   // ติ๊กตรวจแล้ว = รับทราบข้อสังเกตแล้ว (เหมือน พ.1-03)
-  const notYet = data.filter(x=>!x.d.st && vdFlags(x.v, x.d, date).length);
-  const alertsHtml = (warn.length || notYet.length)
-    ? `<div class="fd-alert"><b>⚠ ต้องดูเป็นพิเศษ ${warn.length+notYet.length} รายการ</b>${warn.map(x=>`<div class="fd-li" data-vdgo="${esc(x.v.label)}"><b>${esc(vehicleShortName(x.v.label))} ${esc(vehicleRegNo(x.v.label))}</b> — ${vdFlags(x.v, x.d, date).map(f=>esc(f[1])).join(' · ')}</div>`).join('')}${notYet.length?`<div class="fd-li">ยังไม่บันทึก ${notYet.length} คัน: ${notYet.map(x=>esc(vehicleShortName(x.v.label)+' '+vehicleRegNo(x.v.label).split('-')[0])).join(', ')}</div>`:''}</div>`
-    : `<div class="fd-alert fd-alert-ok"><b>${rows.length?'✔ บันทึกครบ ไม่พบความผิดปกติ':'วันนี้ไม่มีรถในรายการ'}</b>${rows.length?'<div>มิเตอร์ สายทาง และการเบิกน้ำมันสอดคล้องกัน</div>':''}</div>`;
-
-  const nRec = rows.filter(v=>ec1wFindLog(v.label, date)).length;
-  const nCk = rows.filter(v=>ckSet.has(v.label) && ec1wFindLog(v.label, date)).length;
   let lockHtml;
   if(confirmed) lockHtml = `<div class="fd-lock">🔒 ยืนยันตรวจครบแล้ว — <span class="fd-nb">${esc(rec.confirmedBy||'')}</span> · <span class="fd-nb">${esc(fuelStamp(rec.confirmedAt))}</span>${canCk?` <a href="#" data-vdunlock="1">ปลดล็อก</a>`:''}</div>`;
   else if(!rows.length) lockHtml = `<div class="fd-noneed">ไม่มีรถในรายการ — ไม่ต้องยืนยัน</div>`;
@@ -7039,50 +7091,48 @@ function renderVehDay(){
   if(!ro){
     const shown = new Set(rows.map(v=>v.label));
     const opts = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date))
-      .map(v=>`<option value="${esc(vehicleShortName(v.label)+' '+vehicleRegNo(v.label))}"></option>`).join('');
-    addHtml = `<div class="md-add"><b>➕ เพิ่มรถ</b>
-      <label class="md-f md-f-item"><span>รถ/เครื่อง</span><input id="vd-add-veh" list="vd-add-list" autocomplete="off" placeholder="รถที่ไม่อยู่ในตาราง — พิมพ์ชื่อ/ทะเบียน แล้วเลือก" onkeydown="if(event.key==='Enter'){event.preventDefault();vdAddRow();}"></label>
-      <datalist id="vd-add-list">${opts}</datalist>
-      <button type="button" class="btn btn-primary md-add-btn" onclick="vdAddRow()">เพิ่ม</button></div>`;
+      .map(v=>`<option value="${esc(v.label)}">${esc((mlCode(v.label)?'รถ '+mlCode(v.label)+' · ':'')+vehicleShortName(v.label)+' ('+vehicleRegNo(v.label)+')')}</option>`).join('');
+    addHtml = `<div class="vde-add"><b>เพิ่มรถ/เครื่องจักร (ถ้ามี)</b><select id="vd-add-veh" aria-label="รถ/เครื่องจักรที่จะเพิ่ม"><option value="">เลือกรถ/เครื่องจักรที่จะเพิ่ม…</option>${opts}</select>
+      <button type="button" class="btn btn-ghost" onclick="vdAddRow()">＋ เพิ่มลงตาราง</button></div>`;
   }
 
   let body = '';
   data.forEach(({v, d, dd})=>{
     const label = v.label, la = esc(label), dirty = vdDraftDate===date && !!vdDraft[label];
-    const flags = vdFlags(v, d, date), use = vdIsUse(d);
+    const flags = vdFlags(v, d, date), use = vdIsUse(d), res = vdResult(d, flags);
     const isRec = !!ec1wFindLog(label, date), on = isRec && ckSet.has(label);
-    const cls = on ? 'fd-ck' : !d.st ? (flags.length ? 'fd-rw' : 'fd-off') : (d.st==='X'||d.st==='OFF') && !flags.length ? 'fd-off'
-      : flags.some(f=>f[0]==='b') ? 'fd-rb' : flags.length ? 'fd-rw' : '';
+    const cls = res.cls==='ok' || on ? 'done' : res.cls==='fail' ? 'bad' : res.cls==='off' ? 'warn' : '';
     const ckTip = !isRec ? 'บันทึกก่อนจึงยืนยันตรวจได้' : canCk ? 'ยืนยันตรวจรายการนี้' : 'เฉพาะผู้มีสิทธิ์ตรวจ';
     const base = dirty ? vdBase(v, date) : null;
     const dc = (k)=> dirty && JSON.stringify(d[k])!==JSON.stringify(base[k]) ? ' cell-dirty' : '';
+    const code = mlCode(label), unit = vdByHour(v) ? 'ชม.' : 'กม.';
+    const prev = vdHasMile(v) ? mileagePrevBefore(label, date) : null;
+    const fuel = vdFuel(label, date);
+    const miCell = !vdHasMile(v) ? '<span class="fd-mut">ไม่มีเลขไมล์</span>'
+      : `<div class="ml-field"><input type="text" inputmode="decimal" autocomplete="off" class="ml-in${dd&&dd.val<0?' ml-bad':''}${dc('end')}" value="${esc(d.end)}" data-vdf="end" data-vdl="${la}" aria-label="เลขไมล์เลิกงาน ${esc(vehicleShortName(label))}"${dis}><span>${unit}</span></div>`;
     const stOpts = `<option value="">— เลือก —</option>` + (d.st==='MIX' ? '<option value="MIX" selected>แยกชั่วโมง</option>' : '')
       + VD_ST.map(([k,t])=>`<option value="${k}"${d.st===k?' selected':''}>${t}${VD_HR.includes(k)?' ('+k+')':''}</option>`).join('');
-    const locs = d.locations.filter(x=>vdLocText(x));
-    const routeCell = (!use && d.st) ? '<span class="fd-mut">—</span>'
-      : `<div class="vd-rtl1"><span class="vd-rts">${locs.map(x=>`<span class="vd-rt">${esc(vdLocText(x))}</span>`).join('') || '<span class="fd-mut">ยังไม่ระบุ</span>'}</span>${locs.some(x=>x.km)?`<span class="vd-km" title="${esc(locs.map(x=>x.km).filter(Boolean).join(', '))}">กม. ${esc(locs.map(x=>x.km).filter(Boolean).join(', '))}</span>`:''}</div>${d.linked?'<span class="vd-link">🔗 จากใบสั่งการ</span>':''}`;
     const mainHr = vdMainHr(d);
-    const hrCell = (!d.st || d.st==='X' || d.st==='OFF') ? '<span class="fd-mut">—</span>'
-      : (d.st==='MIX' || ro) ? `<b class="fd-big"${d.st==='MIX'?' title="แยกหลายรหัส — แก้ที่สามเหลี่ยม ▶ ท้ายแถว"':''}>${ec1wNum(mainHr)}</b>`
-      : `<input type="number" min="0" step="0.5" class="fd-in${dc('hrs')}" value="${mainHr||''}" placeholder="—" data-vdf="hr" data-vdl="${la}"${dis}>`;
-    const prev = vdHasMile(v) ? mileagePrevBefore(label, date) : null;
-    const noMile = !vdHasMile(v);
-    const miCell = noMile ? '<span class="fd-mut">ไม่มีเลขไมล์</span>'
-      : ro ? `<b>${d.end?esc(d.end):'—'}</b>`
-      : `<input type="text" inputmode="decimal" class="fd-in${dd&&dd.val<0?' fd-inbad':''}${dc('end')}" value="${esc(d.end)}" placeholder="${vdByHour(v)?'ชม.เครื่อง':'เลขไมล์'}" data-vdf="end" data-vdl="${la}">`;
-    const fuel = vdFuel(label, date);
-    body += `<tr class="${cls}" data-vdrow="${la}">
-      <td class="fd-c"><div class="fd-cb${on?' on':''}${canCk&&!confirmed&&isRec?' can':''}"${isRec?` data-vdck="${la}"`:''} title="${ckTip}">✔</div></td>
-      <td class="vd-vd" title="${esc(vehicleShortName(label))} ${esc(vehicleRegNo(label))}"><div class="vd-vl1"><b class="fd-vname">${esc(vehicleShortName(label))}</b></div><div class="vd-plate">${esc(vehicleRegNo(label))}</div><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}"${dis}></td>
-      <td class="fd-in-td"><div class="vd-sh"><select class="vd-st s-${d.st||'none'}${dc('st')}" data-vdf="st" data-vdl="${la}"${dis}>${stOpts}</select><div class="vd-hrw">${hrCell}</div></div></td>
-      <td class="vd-rtc">${routeCell}</td>
-      <td class="fd-in-td"><div class="vd-mt"><div class="vd-prev">${prev?`<b>${fmtNum(prev.val,0)}</b><div class="fd-mut">${fuelShortDate(prev.date)}</div>`:'<span class="fd-mut">—</span>'}</div><span class="vd-arr">→</span><div class="vd-mi">${miCell}</div></div></td>
-      <td class="vd-calc"><div><span class="vd-ck">ระยะทาง</span>${dd?`<b${dd.val<0?' class="fd-neg"':''}>${dd.val>=0?'+':''}${fmtNum(dd.val,vdByHour(v)?1:0)} ${vdByHour(v)?'ชม.':'กม.'}</b>`:'<span class="fd-mut">—</span>'}</div><div><span class="vd-ck">น้ำมัน</span>${fuel>0?`<b>${fmtNum(fuel,1)} ล.</b>`:'<span class="fd-mut">—</span>'}</div></td>
-      <td class="fd-flags"><div class="fd-flagrow">${vdFlagHtml(v, d, date)}<button type="button" class="vd-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="รายละเอียดเพิ่มเติม: แยกชั่วโมง / สายทาง-กม. / หมายเหตุ" aria-label="รายละเอียดเพิ่มเติม" aria-expanded="${vdOpenRow===label}"></button></div></td></tr>`;
+    const hrCell = (!d.st || d.st==='X' || d.st==='OFF') ? '<input class="vde-hr" value="" placeholder="—" disabled aria-label="ชั่วโมง">'
+      : (d.st==='MIX' || ro) ? `<input class="vde-hr" value="${esc(String(ec1wNum(mainHr)))}" disabled aria-label="ชั่วโมง">`
+      : `<input type="number" min="0" step="0.5" class="vde-hr${dc('hrs')}" value="${mainHr||''}" placeholder="—" data-vdf="hr" data-vdl="${la}" aria-label="ชั่วโมง">`;
+    /* สายทาง : เลือกได้ในแถว (ไม่เกิน 2 สาย) เหมือนหน้าลงเลขไมล์ — เก็บในร่าง บันทึกลง EC1-W */
+    let routeCell = '<span class="fd-mut">—</span>';
+    if(use || !d.st){
+      const locs = d.locations.filter(x=>vdLocText(x));
+      const items = locs.map((x,i)=>`<div class="ml-rt">${mlRouteItemHtml(x)}${!ro && !(d.linked && locs.length===1) ? `<button type="button" class="ml-rtx" data-vdrtx="${i}" data-vdl="${la}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
+      let add = '';
+      if(!ro && locs.length<2){
+        const used = new Set();
+        locs.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
+        add = `<select class="ml-rtadd" data-vdroute="${la}" aria-label="เพิ่มสายทาง"><option value="">${locs.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''}</option>`).join('')}</select>`;
+      }
+      routeCell = items + (d.linked && locs.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + add || '<span class="fd-mut">ยังไม่ระบุ</span>';
+    }
+    const notes = d.st ? flags : [];
+    let sub = '';
     if(vdOpenRow===label){
-      /* 7 ธ.ค. 2569: แผงกางออกเหลือเฉพาะที่กรอกที่อื่นไม่ได้ — สายทาง/กม. แก้ที่แท็บ "ลงเลขไมล์" (แสดงที่แถวหลักแล้ว) ·
-         หมายเหตุ/วันหยุดไม่แสดงในแผง (ค่าเดิมที่บันทึกไว้ยังเก็บและบันทึกตามเดิม วันหยุดใช้สถานะ "วันหยุด") ·
-         ช่องรหัสหน่วยงานอื่น โผล่เมื่อมีชั่วโมง O · ช่องสาเหตุ โผล่เมื่อสถานะไม่ปฏิบัติงาน (ซ่อม/รองาน/ผู้ให้เช่าผิด/ไม่ได้ใช้รถ) */
+      /* แผงกางออกเหลือเฉพาะที่กรอกที่อื่นไม่ได้ — ช่องรหัสหน่วยงานอื่นโผล่เมื่อมีชั่วโมง O · ช่องสาเหตุโผล่เมื่อสถานะไม่ปฏิบัติงาน */
       const HR_NAME = {W:'ทำงานปกติ', M:'งานผู้ให้เช่า', C:'งานฉุกเฉิน', V:'งานอื่นหน่วย', O:'ช่วยหน่วยอื่น', F:'ผู้ให้เช่าผิด/ธรรมชาติ', R:'ชำรุด/ซ่อม', S:'รองาน'};
       const hin = k=>`<div class="hr${['F','R','S'].includes(k)?' nw':''}"><label>${k}<small>${HR_NAME[k]}</small></label><input type="number" min="0" step="0.5" class="fd-in" value="${d.hrs[k]||''}" data-vdf="h${k}" data-vdl="${la}"${dis}></div>`;
       const hrTotal = VD_HR.reduce((a,k)=>a+(+d.hrs[k]||0), 0);
@@ -7091,19 +7141,28 @@ function renderVehDay(){
       const extra = (showUnit || showReason) ? `<div class="vd-subfl">${
         showUnit ? `<div><label>รหัสหน่วยงานที่ช่วย (ชั่วโมง O)</label><input class="fd-in t" value="${esc(d.otherUnitCode)}" placeholder="ถ้ามี" data-vdf="ounit" data-vdl="${la}"${dis}></div>` : ''}${
         showReason ? `<div><label>สาเหตุที่ไม่ปฏิบัติงาน</label><input class="fd-in t" value="${esc(d.otherReason)}" placeholder="เช่น รอซ่อม, ฝนตก" data-vdf="reason" data-vdl="${la}"${dis}></div>` : ''}</div>` : '';
-      body += `<tr class="vd-sub"><td colspan="7">${extra}
-        <div class="vd-subgrid">${VD_HR.map(hin).join('')}</div>
-        <div class="vd-subsum">รวม ${fmtNum(hrTotal,1).replace(/\.0$/,'')} ชม. <span class="fd-mut">(ตรงกับช่อง “ชั่วโมง” ในแถวหลัก)</span></div></td></tr>`;
+      sub = `<div class="vde-sub">${extra}<div class="vd-subgrid">${VD_HR.map(hin).join('')}</div>
+        <div class="vd-subsum">รวม ${fmtNum(hrTotal,1).replace(/\.0$/,'')} ชม. <span class="fd-mut">(ตรงกับช่อง “ชั่วโมง” ในแถวหลัก)</span></div></div>`;
     }
+    body += `<div class="vde-row ${cls}" data-vdrow="${la}">
+      <div class="vde-ckc"><button type="button" class="vde-ck${on?' on':''}"${isRec && canCk && !confirmed?` data-vdck="${la}"`:' disabled'} title="${ckTip}" aria-label="${ckTip}" aria-pressed="${on}">✔</button></div>
+      <div class="vde-veh ml-veh">${code?'รถ '+esc(code)+' · ':''}${esc(vehicleShortName(label))}<small>${esc(vehicleRegNo(label))}</small><input class="vd-in-t vd-drvin${dc('driver')}" value="${esc(d.driver)}" placeholder="${esc(vdDefaultDriver(v, date)||'+ ระบุชื่อผู้ขับ')}" title="${esc(d.driver)}" data-vdf="driver" data-vdl="${la}" aria-label="ผู้ขับ"${dis}></div>
+      <div class="vde-prev ml-prev"><span class="vde-lab">ครั้งก่อน</span>${prev?esc(String(Math.round(prev.val)))+'<small>'+esc(fmtDate(prev.date))+'</small>':'—'}</div>
+      <div class="vde-now"><span class="vde-lab">มิเตอร์เลิกงาน</span>${miCell}<div class="ml-diff">${dd?`ระยะต่าง <b${dd.val<0?' class="fd-neg"':''}>${dd.val>=0?'+':''}${fmtNum(dd.val,vdByHour(v)?1:0)} ${unit}</b><br>`:''}น้ำมัน <b>${fuel>0?fmtNum(fuel,1)+' ล.':'—'}</b></div></div>
+      <div class="vde-job"><span class="vde-lab">สถานะงาน · ชั่วโมง</span><div class="vd-sh"><select class="vd-st s-${d.st||'none'}${dc('st')}" data-vdf="st" data-vdl="${la}" aria-label="สถานะงาน"${dis}>${stOpts}</select>${hrCell}</div></div>
+      <div class="vde-route"><span class="vde-lab">สายทางที่ปฏิบัติงาน</span>${routeCell}</div>
+      <div class="vde-side ml-side">
+        <span class="ml-st ${res.cls}" role="img" title="${esc(res.text)}" aria-label="${esc(res.text)}">${vdSvg(res.ic)}<b>${notes.length>1?notes.length:''}</b></span>
+        <button type="button" class="vde-more${vdOpenRow===label?' on':''}" data-vdmore="${la}" title="แยกชั่วโมง" aria-label="แยกชั่วโมง" aria-expanded="${vdOpenRow===label}">${vdSvg('more')}</button>
+        ${ro?'':`<button type="button" class="ml-del" data-vddel="${la}" title="ลบรายการ" aria-label="ลบรายการ">${vdSvg('del')}</button>`}
+      </div>
+      ${notes.length?`<div class="vde-notes">${notes.map(f=>`<span class="${f[0]==='b'?'b':''}">${f[0]==='b'?'⛔':'⚠'} ${esc(f[1])}</span>`).join('')}</div>`:''}
+      ${sub}
+    </div>`;
   });
-  if(!rows.length) body = `<tr><td colspan="7" class="fd-empty">ยังไม่มีรถในรายการของวันนี้${ro?'':' — เพิ่มได้ที่ช่องด้านบน'}</td></tr>`;
-  const table = `<div class="fd-tablewrap"><table class="fd-table vd-table"><colgroup><col style="width:5%"><col style="width:15%"><col style="width:21%"><col style="width:16%"><col style="width:20%"><col style="width:11%"><col style="width:12%"></colgroup><thead><tr>
-    <th>ตรวจ<br>แล้ว</th><th>ผู้ขับ / รถ<br><small>ชื่อรถ ทะเบียน · ผู้ขับ</small></th><th class="fd-cur">สถานะงาน · ชั่วโมง<br><small>รหัส EC 1-W</small></th><th>สายทาง · กม.<br><small>จากใบสั่งการ</small></th>
-    <th class="fd-cur">มิเตอร์<br><small>ครั้งก่อน → เลิกงาน</small></th><th>ผลคำนวณ<br><small>ระยะทาง · น้ำมัน <span style="white-space:nowrap">พ.1-03</span></small></th><th>ผลตรวจ</th></tr></thead>
-    <tbody>${body}</tbody><tfoot><tr><td colspan="2" style="text-align:right;">รวมวันนี้</td><td class="fd-c">${fmtNum(hr,1).replace(/\.0$/,'')} ชม.</td><td></td><td></td><td class="vd-calc"><div><span class="vd-ck">ระยะทาง</span><b>${fmtNum(km,0)} กม.</b></div><div><span class="vd-ck">น้ำมัน</span><b>${fmtNum(fuelSum,1)} ล.</b></div></td><td></td></tr></tfoot></table></div>`;
+  const list = `<div class="vde-list">${body || `<div class="vde-empty">ยังไม่มีรถในรายการของวันนี้${ro?'':' — เพิ่มได้ที่ช่องด้านล่าง'}</div>`}</div>`;
 
-  wrap.innerHTML = head + `<div class="fd-top"><div class="fd-left">${alertsHtml}${workAreaBoxHtml('vd', date)}</div>${progHtml}</div>` + addHtml + table;
-  wrap.scrollLeft = sx;
+  wrap.innerHTML = head + `<div class="fd-top"><div class="fd-left">${workAreaBoxHtml('vd', date)}</div>${progHtml}</div>` + list + addHtml;
   const days = wrap.querySelector('.fd-days'), sel = days && days.querySelector('.on');
   if(sel) days.scrollLeft = sel.offsetLeft - (days.clientWidth - sel.offsetWidth)/2;
   if(focusKey){
@@ -7112,6 +7171,38 @@ function renderVehDay(){
     if(t) t.focus();
   }
   vdUpdateChip();
+}
+/* เพิ่ม/เอาสายทางออกในแถว EC1-W → เก็บในร่าง */
+function vdSetRoute(label, change){
+  const d = vdEdit(label);
+  d.locations = change(d.locations.filter(x=>vdLocText(x)));
+  d.linked = false;
+  renderVehDay();
+}
+/* ปุ่มถังขยะ : คันนี้ไม่ใช้งานวันนั้น — ลบ EC1-W (เข้าถังขยะ) + เลขไมล์/สายทาง/ผู้ขับของวันนั้น แล้วเอาออกจากรายการ
+   คันที่เบิกน้ำมันวันนั้นลบไม่ได้ (ต้องยังอยู่ให้ตรวจเทียบกับ พ.1-03) */
+function vdDropRow(label){
+  const date = vdCurDate(), key = label+'|'+date;
+  if(!isAdmin() || blockIfMonthLocked(date) || vdDayRec(date).confirmed) return;
+  const name = vehicleShortName(label)+' '+vehicleRegNo(label);
+  if(vdFuel(label, date)>0){ showAlertModal(name+' มีการเบิกน้ำมันใน พ.1-03 วันนี้ — ลบออกจากรายการไม่ได้'); return; }
+  if((vdDayRec(date).checked||[]).includes(label)){ showAlertModal('รายการนี้ตรวจแล้ว — ยกเลิกการตรวจก่อนจึงลบได้'); return; }
+  const log = ec1wFindLog(label, date);
+  const run = async function(){
+    if(log){
+      try{ await apiPost('delete', 'machinery_logs', null, log.id); }
+      catch(err){ showAlertModal('ลบรายการ EC1-W ในฐานข้อมูลกลางไม่สำเร็จ: ' + err.message); return; }
+      const i = machineryLogs.findIndex(x=>x.id===log.id);
+      if(i>-1) machineryLogs.splice(i,1);
+    }
+    if(vdAdded[date]) vdAdded[date].delete(label);
+    if(vdDraftDate===date){ delete vdDraft[label]; if(!Object.keys(vdDraft).length) vdDraftDate = null; }
+    if(vdOpenRow===label) vdOpenRow = null;
+    await vehClearDay(label, date);
+    renderAll();
+  };
+  if(!log && !vehDayFilled(key) && !(vdDraftDate===date && vdDraft[label])){ run(); return; }
+  showConfirmModal('ยืนยันลบรายการ', `ต้องการลบรายการของ ${name} วันที่ ${fmtDate(date)} หรือไม่?\nบันทึก EC1-W เลขไมล์ สายทาง และผู้ขับของวันนี้จะถูกลบ`, 'ลบรายการ', run);
 }
 function vdUpdateChip(){
   const chip = document.getElementById('draft-vd-chip');
@@ -7175,10 +7266,11 @@ function vdAddRow(){
   if(!v){ showAlertModal(q ? 'ไม่พบรถ/เครื่องจักร "'+q+'" — เลือกจากรายการที่ขึ้นให้' : 'กรุณาเลือกรถ/เครื่องจักรที่จะเพิ่ม'); if(el) el.focus(); return; }
   const date = vdCurDate();
   (vdAdded[date] || (vdAdded[date] = new Set())).add(v.label);
+  vehRestoreDay(v.label, date);
   vdOpenRow = null;
   renderVehDay();
   const sel = Array.from(document.querySelectorAll('#vd-wrap select[data-vdf="st"]')).find(s=>s.dataset.vdl===v.label);
-  if(sel){ sel.closest('tr').scrollIntoView({block:'nearest', behavior:'smooth'}); sel.focus(); }
+  if(sel){ sel.closest('.vde-row').scrollIntoView({block:'nearest', behavior:'smooth'}); sel.focus(); }
 }
 /* บันทึกร่างทุกคัน — ทีละคัน คันไหนพลาดแจ้งรวมท้ายสุด (คันที่สำเร็จไม่ต้องบันทึกซ้ำ) */
 async function vdSave(){
@@ -7189,6 +7281,8 @@ async function vdSave(){
   if(vdDayRec(date).confirmed){ showAlertModal('วันที่ '+fmtDate(date)+' ยืนยันตรวจครบแล้ว — แก้ไขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก'); return; }
   for(const label of labels){
     const d = vdDraft[label];
+    const bv = vehicles.find(x=>x.label===label);
+    if(!d.st && bv && JSON.stringify(d.locations)!==JSON.stringify(vdBase(bv, date).locations)){ showAlertModal('กรุณาเลือกสถานะงานของ '+vehicleShortName(label)+' '+vehicleRegNo(label)+' ก่อนบันทึกสายทาง'); return; }
     if(vdIsUse(d) && !String(d.driver||'').trim()){ showAlertModal('กรุณาระบุชื่อผู้ขับของ '+vehicleShortName(label)+' '+vehicleRegNo(label)); return; }
     if(d.end && mileageNumeric(d.end)==null && !/ชำรุด|เสีย/.test(d.end)){ showAlertModal('มิเตอร์เลิกงานของ '+vehicleShortName(label)+' '+vehicleRegNo(label)+' ต้องเป็นตัวเลข (หรือคำว่า "ชำรุด")'); return; }
   }
@@ -7263,11 +7357,13 @@ function vdRemove(date, label){
     if(e.target.closest('[data-vdconfirm]')){ vdConfirmDay(vdCurDate()); return; }
     const ul = e.target.closest('[data-vdunlock]'); if(ul){ e.preventDefault(); vdUnlockDay(vdCurDate()); return; }
     const mo = e.target.closest('[data-vdmore]'); if(mo){ vdOpenRow = vdOpenRow===mo.dataset.vdmore ? null : mo.dataset.vdmore; renderVehDay(); return; }
-    const go = e.target.closest('[data-vdgo]');
-    if(go){ const tr = Array.from(wrap.querySelectorAll('tr[data-vdrow]')).find(r=>r.dataset.vdrow===go.dataset.vdgo); if(tr){ tr.scrollIntoView({block:'center', behavior:'smooth'}); tr.classList.add('fd-hl'); setTimeout(()=>tr.classList.remove('fd-hl'), 1600); } }
+    const del = e.target.closest('[data-vddel]'); if(del){ vdDropRow(del.dataset.vddel); return; }
+    const rx = e.target.closest('[data-vdrtx]'); if(rx) vdSetRoute(rx.dataset.vdl, list=>list.filter((x,i)=>i!==Number(rx.dataset.vdrtx)));
   });
   wrap.addEventListener('input', function(e){ if(e.target.dataset && e.target.dataset.vdf && e.target.type!=='checkbox' && e.target.tagName!=='SELECT') vdApplyInput(e.target); });
   wrap.addEventListener('change', function(e){
+    const rl = e.target.dataset && e.target.dataset.vdroute;
+    if(rl){ const r = getControlledRoutes()[Number(e.target.value)]; if(e.target.value!=='' && r) vdSetRoute(rl, list=>list.concat([{route:r.routeNo, km:mlKmValue(r), officeLabel:''}])); return; }
     if(!(e.target.dataset && e.target.dataset.vdf)) return;
     vdApplyInput(e.target);
     setTimeout(renderVehDay, 0);   // รอโฟกัสย้ายไปช่องถัดไปก่อนแล้วค่อยวาดใหม่ (วาดแล้วคืนโฟกัสให้)
@@ -7906,39 +8002,50 @@ function mlAddVehicle(){
   const date = mlCurDate();
   if(!mlCanEdit(date)) return;
   (mlAdded[date] || (mlAdded[date] = new Set())).add(sel.value);
-  const key = sel.value+'|'+date;
-  if(vehicleSkip[key]){   // เคยลบรายการไว้ : ยกเลิก
-    delete vehicleSkip[key];
-    __saveMileageEntry(sel.value, date).then(ok=>{ if(ok===false){ vehicleSkip[key] = true; renderMileageTab(); } });
-  }
+  vehRestoreDay(sel.value, date);   // เคยลบรายการไว้ : ยกเลิก
   renderMileageTab();
   const ins = Array.from(document.querySelectorAll('#ml-wrap input.ml-in')).filter(i=>i.dataset.mlv===sel.value);
   if(ins[0]){ ins[0].scrollIntoView({block:'nearest', behavior:'smooth'}); ins[0].focus(); }
 }
 /* ปุ่ม "ลบรายการ" : เอาคันที่ไม่ใช้งานออกจากวันนั้น — ลบเลขไมล์/สายทาง/ผู้ขับที่ลงจากแท็บนี้ ; บันทึก EC1-W ไม่แตะ
    คันที่ขึ้นตารางเองต้องจำไว้ (skip) ไม่งั้นเปิดวันนั้นใหม่จะกลับมา ; เลือกคืนได้จาก "เพิ่มลงตาราง" */
+/* เอาคันที่ไม่ใช้งานออกจากวันนั้น (ใช้ร่วมหน้าลงเลขไมล์ + EC1-W) : ลบเลขไมล์/สายทาง/ผู้ขับของวันนั้น
+   คันที่ขึ้นตารางเองต้องจำไว้ (skip) ไม่งั้นเปิดวันนั้นใหม่จะกลับมา — ไม่สำเร็จคืนค่าเดิมและคืน false */
+async function vehClearDay(label, date){
+  const key = label+'|'+date, v = vehicles.find(x=>x.label===label);
+  const stores = [vehicleMileage, vehicleMileageStart, vehicleRoutes, vehicleDrivers, vehicleSkip];
+  const old = stores.map(s=>s[key]);
+  stores.forEach(s=>delete s[key]);
+  if(v && (mlIsAuto(v, date) || vdIsAuto(v, date))) vehicleSkip[key] = true;
+  delete mlSaveState[key];
+  if(await __saveMileageEntry(label, date)!==false) return true;
+  stores.forEach((s,n)=>{ if(old[n]===undefined) delete s[key]; else s[key] = old[n]; });
+  return false;
+}
+function vehRestoreDay(label, date){
+  const key = label+'|'+date;
+  if(!vehicleSkip[key]) return;
+  delete vehicleSkip[key];
+  __saveMileageEntry(label, date).then(ok=>{ if(ok===false){ vehicleSkip[key] = true; renderVehDay(); renderMileageTab(); } });
+}
+function vehDayFilled(key){
+  return (vehicleMileage[key]!=null && String(vehicleMileage[key])!=='') || vehicleMileageStart[key]!==undefined || !!(vehicleRoutes[key]||[]).length || !!vehicleDrivers[key];
+}
+/* ปุ่ม "ลบรายการ" ในหน้าลงเลขไมล์ — บันทึก EC1-W ไม่แตะ ; เลือกคืนได้จาก "เพิ่มลงตาราง" */
 function mlRemoveRow(key){
   const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
   const v = vehicles.find(x=>x.label===label);
   if(!v || !mlCanEdit(date)){ renderMileageTab(); return; }
-  const stores = [vehicleMileage, vehicleMileageStart, vehicleRoutes, vehicleDrivers, vehicleSkip];
   const run = async function(){
-    const old = stores.map(s=>s[key]);
-    stores.forEach(s=>delete s[key]);
-    if(mlIsAuto(v, date)) vehicleSkip[key] = true;
     if(mlAdded[date]) mlAdded[date].delete(label);
-    delete mlSaveState[key];
+    const done = vehClearDay(label, date);
     renderMileageTab();
-    if(await __saveMileageEntry(label, date)===false){
-      stores.forEach((s,n)=>{ if(old[n]===undefined) delete s[key]; else s[key] = old[n]; });
-      (mlAdded[date] || (mlAdded[date] = new Set())).add(label);
-    } else if(vdDraftDate===date && vdDraft[label]){
-      delete vdDraft[label]; if(!Object.keys(vdDraft).length) vdDraftDate = null;
-    }
+    if(await done){
+      if(vdDraftDate===date && vdDraft[label]){ delete vdDraft[label]; if(!Object.keys(vdDraft).length) vdDraftDate = null; }
+    } else (mlAdded[date] || (mlAdded[date] = new Set())).add(label);
     renderMileageTab(); renderVehDay(); renderMachinery();
   };
-  const filled = (vehicleMileage[key]!=null && String(vehicleMileage[key])!=='') || vehicleMileageStart[key]!==undefined || (vehicleRoutes[key]||[]).length || vehicleDrivers[key];
-  if(!filled){ run(); return; }
+  if(!vehDayFilled(key)){ run(); return; }
   showConfirmModal('ยืนยันลบรายการ', `ต้องการลบรายการของ ${vehicleShortName(label)} ${vehicleRegNo(label)} วันที่ ${fmtDate(date)} หรือไม่?\nเลขไมล์ สายทาง และผู้ขับที่ลงไว้ของวันนี้จะถูกลบ`, 'ลบรายการ', run);
 }
 document.getElementById('ml-wrap')?.addEventListener('click', function(e){
