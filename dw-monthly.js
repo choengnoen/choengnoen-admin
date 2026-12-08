@@ -67,7 +67,17 @@
       .dwm-line .btn{margin-left:auto}
       .dwm-t{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
       .dwm-t td{padding:6px 8px;border-bottom:1px solid var(--line)}
-      .dwm-t td.n{text-align:right;font-weight:700}`;
+      .dwm-t td.n{text-align:right;font-weight:700}
+      .dwm-t th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:12.5px;color:var(--ink-400)}
+      .dwm-t th.n{text-align:right}
+      .dwm-day{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+      .dwm-day .dwm-line{border:0;padding:0 0 8px;margin:0}
+      .dwm-day .dwm-t{margin:0}
+      .dwm-day td.ok{color:#1c8a53}
+      .dwm-day td.bad{color:#92510b;font-weight:600}
+      .dwm-day tfoot td{border-bottom:0;font-weight:700}
+      .dwm-scroll{overflow-x:auto}
+      .dwm-day td:first-child{white-space:nowrap}`;
     document.head.appendChild(style);
     bar = document.createElement('div');
     bar.id = 'dw-monthly-bar';
@@ -101,8 +111,47 @@
     bar.innerHTML = h;
   }
 
-  /* ---------- รวมใบรายวันเดิม ---------- */
-  let pending = null;
+  /* ---------- ส่วนใบรายเดือนในหน้าต่างรายวัน (ดูอย่างเดียว) ---------- */
+  const LEAVE_NAME = { 'ป': 'ลาป่วย', 'ก': 'ลากิจ', 'พ': 'ลาพักผ่อน', 'ค': 'ลาคลอด', 'ร': 'ไปราชการ' };
+  const UNPAID_NAME = { '-': 'วันหยุด/นอกช่วงจ้าง', 'ข': 'ขาดงาน', 'ปx': 'ลาป่วยเกินสิทธิ์' };
+
+  const dayCount = date => new Set(dailyWorkOrders.filter(isMonthly).reduce((s, d) => s.concat(staffOn(d, date).map(dwPersonKey)), [])).size;
+
+  function dayHtml(date) {
+    const records = dailyWorkOrders.filter(d => isMonthly(d) && staffOn(d, date).length);
+    if (!records.length) return '';
+    ensureDom();
+    const mk = date.slice(0, 7), day = +date.slice(8, 10);
+    const roster = LaborCalc.rosterFrom(getStaffX(), mk);
+    const ph = (window.FBL && FBL.rows) ? FBL.rows('public_holidays') : [];
+    const att = LaborCalc.attendanceOf(mk, roster, getLeaveHistoryX(), ph);
+    return records.map(d => {
+      let total = 0, bad = 0;
+      const rows = staffOn(d, date).map(name => {
+        const key = dwPersonKey(name), e = roster.find(x => dwPersonKey(x.name) === key), warns = [];
+        let state = '–', pay = '–';
+        if (!e) warns.push('ไม่อยู่ในบัญชีแรงงาน');
+        else {
+          const code = (att[e.name] || [])[day - 1];
+          if (LaborCalc.WORKDAY_CODES.has(code)) {
+            const rate = LaborCalc.rateOn(e, date);
+            total += rate; pay = money(rate); state = LEAVE_NAME[code] || 'ได้ค่าจ้าง';
+          } else { state = UNPAID_NAME[code] || 'ไม่ได้ค่าจ้าง'; warns.push('อยู่ในใบแต่ไม่ได้ค่าจ้าง'); }
+        }
+        const other = dailyWorkOrders.filter(x => x !== d && staffOn(x, date).some(n => dwPersonKey(n) === key)).map(x => x.code);
+        if (other.length) warns.push('ซ้ำกับใบ ' + other.join(', '));
+        if (warns.length) bad++;
+        return `<tr><td>${esc(name)}</td><td>${state}</td><td class="n">${pay}</td><td class="${warns.length ? 'bad' : 'ok'}">${warns.length ? '⚠ ' + esc(warns.join(' · ')) : '✓ ตรง'}</td></tr>`;
+      });
+      return `<div class="dwm-day">
+        <div class="dwm-line"><span class="t">ใบรายเดือน ${esc(d.code)}</span><span>👥 ${rows.length} คน</span>${bad ? `<span class="pill pill-warn">ต้องตรวจ ${bad} คน</span>` : ''}<button type="button" class="btn btn-ghost btn-sm" onclick="openDwView(${d.no})">เปิดใบรายเดือน</button></div>
+        <div class="dwm-scroll"><table class="dwm-t"><thead><tr><th>ชื่อ</th><th>บัญชีแรงงานวันนี้</th><th class="n">ค่าแรงตามอัตรา</th><th>ผลตรวจ</th></tr></thead>
+        <tbody>${rows.join('')}</tbody><tfoot><tr><td colspan="2">รวม</td><td class="n">${money(total)}</td><td></td></tr></tfoot></table></div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- รวมใบรายวันเดิม ---------- */  let pending = null;
 
   function build(token) {
     const mk = String(dwSel).slice(0, 7);
@@ -212,5 +261,5 @@
     showSuccessModal('รวมเป็นใบรายเดือนเรียบร้อยแล้ว');
   }
 
-  window.DwMonthly = { render, open, close, merge, build };
+  window.DwMonthly = { render, open, close, merge, build, dayHtml, dayCount };
 })();

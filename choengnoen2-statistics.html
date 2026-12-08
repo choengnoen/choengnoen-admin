@@ -1199,7 +1199,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="contract-followup.js?v=20261205"></script>
 <script src="labor-calc.js?v=20261026"></script>
 <script src="labor-check.js?v=20261208b"></script>
-<script src="dw-monthly.js?v=20261208"></script>
+<script src="dw-monthly.js?v=20261208b"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
 <script src="doh-import.js?v=20261208b" defer></script>
@@ -6341,7 +6341,7 @@ async function dwStepDay(n){
       d.setDate(d.getDate()+n);
       const iso = isoLocal(d);
       await dwEnsureLoaded(iso);
-      if(!dwIsOffDay(iso) || dailyWorkOrders.some(o=>o.date===iso)){ await dwOpenDay(iso); return; }
+      if(!dwIsOffDay(iso) || dailyWorkOrders.some(o=>o.date===iso || dwStaffOn(o, iso).length)){ await dwOpenDay(iso); return; }
     }
   } finally { __dwStepping = false; }
 }
@@ -6358,7 +6358,8 @@ function dwPaintDay(){
   if(!detail){
     const s = dwDayStat(dwSel), st = dwRegStatus(dwSel, s), hol = dwHolidayMap(dwSel.slice(0,7))[dwSel];
     $('dw-day-title').textContent = fmtDayHeading(dwSel);
-    $('dw-day-sub').textContent = [hol||'', list.length+' ใบ', st==='free' ? (dwIsOffDay(dwSel)?'วันหยุด':'') : DW_REG_LABEL[st][1]].filter(Boolean).join(' · ');
+    const monthlyN = window.DwMonthly ? DwMonthly.dayCount(dwSel) : 0;
+    $('dw-day-sub').textContent = [hol||'', list.length+' ใบ', monthlyN ? 'ใบรายเดือน '+monthlyN+' คน' : '', st==='free' ? (dwIsOffDay(dwSel)?'วันหยุด':'') : DW_REG_LABEL[st][1]].filter(Boolean).join(' · ');
     $('dw-btn-add').classList.toggle('hidden', !isAdmin() || locked);
     $('dw-day-lock').textContent = locked ? 'วันนี้ยืนยันตรวจครบแล้ว — ปลดล็อกวันก่อนจึงเพิ่มหรือแก้ได้' : '';
     return;
@@ -6380,9 +6381,11 @@ function renderDailyLog(){
   if(!dwDayOpen()) return;
   const list = dwDayOrders();
   if(__dwViewNo!=null && !list.some(d=>d.no===__dwViewNo)) __dwViewNo = null;   /* ใบถูกลบหรือย้ายวัน → กลับไปรายการของวัน */
+  let monthly = '';
+  try{ if(window.DwMonthly) monthly = DwMonthly.dayHtml(dwSel); }catch(e){ console.error('แสดงใบรายเดือนของวันไม่สำเร็จ', e); }
   document.getElementById('dw-day').innerHTML = dwDayBarHtml(dwSel, list)
-    + (list.length ? dwTimelineHtml(list)
-      : `<div class="dwt-empty"><div class="big">🗓️</div><p style="margin:6px 0 0;">ยังไม่มีใบสั่งการในวันนี้</p></div>`);
+    + (list.length ? dwTimelineHtml(list) + monthly
+      : monthly || `<div class="dwt-empty"><div class="big">🗓️</div><p style="margin:6px 0 0;">ยังไม่มีใบสั่งการในวันนี้</p></div>`);
   if(__dwViewNo!=null) renderDwView();
   dwPaintDay();
 }
