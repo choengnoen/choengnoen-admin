@@ -1327,6 +1327,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-field input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
   /* สถานะการบันทึกของแต่ละช่อง : ok = ถึงฐานข้อมูลแล้ว · busy = กำลังบันทึก · off = รอเน็ต · fail = ไม่สำเร็จ */
   .ml-field>b{display:none;flex:none;padding-left:8px;font-size:16px;}
+  .ml-rt.dwo{border-color:var(--success);background:var(--success-bg);}   /* สายทางจากใบสั่งการ (ล็อก) — สถานะบันทึกด้านล่างยังทับได้ */
   .ml-field.ok,.ml-rt.ok{border-color:var(--success);background:var(--success-bg);}
   .ml-field.busy,.ml-rt.busy{border-color:#1d4f86;}
   .ml-field.off,.ml-rt.off{border-color:#e2a03f;background:#fff4e0;}
@@ -1473,7 +1474,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .vde-sub .vd-subgrid{grid-template-columns:repeat(4,minmax(0,1fr));}
     .vde-add select{flex:1 1 100%;min-width:0;}
   }
-  @media (max-width:900px){ #ldr-overlay .fd-stats.vde-stats{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);} }
+  /* หน้าต่างรายวัน EC1-W / ลงเลขไมล์ ไม่แสดงแถบตัวเลขสรุป (ดูได้ที่ตารางหน้าเว็บ) */
+  #ldr-overlay #vd-wrap .fd-dayhead,#ldr-overlay #ldr-mlfigs{display:none !important;}
+  /* จอแคบมาก (มือถือ): ปุ่มไอคอนลงแถวของตัวเอง ไม่ทับชื่อรถ */
+  @media (max-width:560px){
+    #ldr-overlay #vd-wrap .vde-row{grid-template-areas:"ck veh veh" ". side side" ". prev now" ". job job" ". route route";}
+    #ldr-overlay #ml-wrap .ml-row{grid-template-areas:"veh veh" "status status" "prev now" "route route";}
+    #ldr-overlay #vd-wrap .vde-side,#ldr-overlay #ml-wrap .ml-side{justify-self:start;}
+  }
 </style>
 </head>
 <body>
@@ -7128,14 +7136,15 @@ function renderVehDay(){
     let routeCell = '<span class="fd-mut">—</span>';
     if(use || !d.st){
       const locs = d.locations.filter(x=>vdLocText(x));
-      const items = locs.map((x,i)=>`<div class="ml-rt">${mlRouteItemHtml(x)}${!ro && !(d.linked && locs.length===1) ? `<button type="button" class="ml-rtx" data-vdrtx="${i}" data-vdl="${la}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
+      const fromOrder = mlFromOrder(label, date);
+      const items = locs.map((x,i)=>{ const locked = fromOrder(x); return `<div class="ml-rt${locked?' dwo':''}">${mlRouteItemHtml(x)}${!ro && !locked ? `<button type="button" class="ml-rtx" data-vdrtx="${i}" data-vdl="${la}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`; }).join('');
       let add = '';
       if(!ro && locs.length<2){
         const used = new Set();
         locs.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
         add = `<select class="ml-rtadd" data-vdroute="${la}" aria-label="เพิ่มสายทาง"><option value="">${locs.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''}</option>`).join('')}</select>`;
       }
-      routeCell = items + (d.linked && locs.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + add || '<span class="fd-mut">ยังไม่ระบุ</span>';
+      routeCell = items + (locs.some(fromOrder) ? ML_ORDER_NOTE : '') + add || '<span class="fd-mut">ยังไม่ระบุ</span>';
     }
     const notes = d.st ? flags : [];
     let sub = '';
@@ -7810,11 +7819,19 @@ function mlRouteItemHtml(x){
   if(!m.length) return `${badge}<div>${km}</div>`;
   return badge + '<div>' + m.map(r=>`${r.section?esc(r.section):''}<small>${esc(mlKmSpan(r.ranges))}</small>`).join('') + '</div>';
 }
+/* สายทางนี้ตรงกับใบสั่งการรายวันของคัน/วันนั้นหรือไม่ (เทียบเลขสายทาง / สถานที่) — ตรง = แสดงสีเขียวและเอาออกไม่ได้ แม้บันทึกแล้ว */
+function mlFromOrder(label, date){
+  const orders = dailyWorkOrderLocationsForVehicleDate(label, date);
+  return x => orders.some(o => x.route ? String(o.route)===String(x.route)
+    : !o.route && (o.officeLabel||'')===(x.officeLabel||'') && (!!x.officeLabel || o.km===x.km));
+}
+const ML_ORDER_NOTE = '<div class="ml-rtsrc">🔒 จากใบสั่งการ</div>';
 function mlRouteCellHtml(v, date, canEdit){
   const key = v.label+'|'+date, { list, src } = mlRoutes(v, date);
   const rs = mlRoutePart(v, date).s;
-  const items = list.map((x,i)=>`<div class="ml-rt ${rs}">${mlRouteItemHtml(x)}<b>${ML_ICON[rs]||''}</b>${
-    canEdit && !(src==='dwo' && list.length===1) ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
+  const fromOrder = mlFromOrder(v.label, date);
+  const items = list.map((x,i)=>{ const locked = fromOrder(x); return `<div class="ml-rt ${locked?'dwo ':''}${rs}">${mlRouteItemHtml(x)}<b>${ML_ICON[rs]||''}</b>${
+    canEdit && !locked ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`; }).join('');
   let add = '';
   if(canEdit && list.length < ML_MAX_ROUTES){
     const used = new Set();
@@ -7825,7 +7842,7 @@ function mlRouteCellHtml(v, date, canEdit){
   /* ลงสายทางไว้เองแล้วใบสั่งการ (อาจเพิ่มทีหลัง) มีสายอื่น : เตือน ไม่แก้ทับเอง */
   const miss = src==='dwo' ? [] : routesMissingFromLog(v.label, date, list);
   const warn = miss.length ? `<div class="ml-rtwarn no-print"><span>⚠ ใบสั่งการระบุ ${esc(miss.map(r=>'ทล.'+r).join(', '))}</span>${canEdit?`<button type="button" data-mlruse="${esc(key)}">ใช้ตามใบสั่งการ</button>`:''}</div>` : '';
-  return items + (src==='dwo' && list.length ? '<div class="ml-rtsrc">🔗 จากใบสั่งการ</div>' : '') + warn + add || '—';
+  return items + (list.some(fromOrder) ? ML_ORDER_NOTE : '') + warn + add || '—';
 }
 /* วาดเฉพาะช่องสายทาง (ไม่แตะช่องเลขไมล์ที่กำลังพิมพ์อยู่) */
 function mlRefreshRoutes(key){
