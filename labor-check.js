@@ -9,10 +9,13 @@
   const UNPAID_NAME = { '-': 'วันหยุด/นอกช่วงจ้าง', 'ข': 'ขาดงาน', 'ปx': 'ลาป่วยเกินสิทธิ์' };
   const money = v => fmtNum(v, 2);
   let last = null;   /* ผลตรวจล่าสุด ใช้ตอนเปิดหน้าต่าง/คัดลอก */
+  let view = 'date';   /* มุมมองรายการ: 'date' ตามวันที่ · 'person' ตามคน */
+  const DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
   function compute(mk) {
     const orders = dailyWorkOrders.filter(d => String(d.date).slice(0, 7) === mk);
-    if (!orders.length) return null;
+    /* เดือนที่ยังไม่มีใบ: แสดงยอดบัญชีแรงงานรอไว้ (ตั้งแต่ ต.ค. 69 ถึงเดือนปัจจุบัน) */
+    if (!orders.length && (mk < '2026-10' || mk > isoLocal(new Date()).slice(0, 7))) return null;
     const staff = getStaffX();
     const roster = LaborCalc.rosterFrom(staff, mk);
     if (!roster.length) return null;
@@ -33,7 +36,7 @@
       dwOrderDates(d, n).forEach(date => (m[date] = m[date] || []).push(d));   /* ใบรายเดือน = หลายวัน */
     }));
 
-    const r = { mk, upto, acct: 0, labor: 0, miss: [], holiday: [], extra: [], dup: [], leave: [], outside: [], money: [],
+    const r = { mk, upto, empty: !orders.length, acct: 0, labor: 0, miss: [], holiday: [], extra: [], dup: [], leave: [], outside: [], money: [],
       manual: orders.filter(d => !/\[กรม:/.test(d.note || '')).length };
     const inRoster = new Set();
     roster.forEach(e => {
@@ -48,7 +51,7 @@
         if (paid) r.acct += rate;
         if (paid && !list.length) {
           const t = (holidays.has(day) && code === '1') ? holiday : miss;
-          t.days.push({ date, tip: LEAVE_NAME[code] || '' });
+          t.days.push({ date, tip: LEAVE_NAME[code] || '', amt: rate });
           t.amt += rate;
         }
         if (!paid && list.length) extra.days.push({ date, tip: UNPAID_NAME[code] || '' });
@@ -117,7 +120,18 @@
       .lck-t td,.lck-t th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
       .lck-t .n{text-align:right;white-space:nowrap}
       .lck-day{border:1px solid #e3b676;background:#fff8ee;color:#92510b;border-radius:6px;padding:2px 8px;margin:0 4px 4px 0;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
-      .lck-day.h{border-color:var(--line);background:var(--paper-50);color:var(--ink-400)}`;
+      .lck-day.h{border-color:var(--line);background:var(--paper-50);color:var(--ink-400)}
+      .lck-sw{display:inline-flex;gap:3px;padding:3px;margin-bottom:12px;border-radius:10px;background:var(--paper-100)}
+      .lck-sw button{border:0;background:none;border-radius:8px;padding:6px 18px;font:inherit;font-size:13.5px;color:var(--ink-600);cursor:pointer}
+      .lck-sw button.on{background:#fff;color:var(--navy-900);font-weight:700;box-shadow:0 1px 3px rgba(10,37,64,.16)}
+      .lck-date{display:flex;gap:6px 14px;align-items:flex-start;padding:10px 8px;border-bottom:1px solid var(--line)}
+      .lck-date:nth-of-type(even){background:var(--paper-50)}
+      .lck-side{flex:0 0 118px}
+      .lck-side .lck-day{margin:0;padding:4px 10px;font-size:14px;font-weight:700}
+      .lck-side small{display:block;margin-top:3px;font-size:12px;color:var(--ink-600);line-height:1.5}
+      .lck-names{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 16px;margin:0;padding:3px 0 0;list-style:none;font-size:14px}
+      .lck-names em{font-style:normal;font-size:12px;color:#92510b}
+      @media(max-width:600px){.lck-date{flex-direction:column}.lck-side{flex:none}.lck-side small{display:inline;margin-left:8px}.lck-names{flex:none;width:100%}}`;
     document.head.appendChild(style);
     box = document.createElement('div');
     box.id = 'dw-labor-check';
@@ -145,13 +159,21 @@
     box.classList.toggle('hidden', !last);
     if (!last) return;
     const r = last, diff = r.labor - r.acct, n = problems(r);
+    const acctLabel = 'บัญชีแรงงาน' + (r.upto.slice(8) < String(LaborCalc.daysInCycle(r.mk)) ? ' ถึง ' + dayShort(r.upto) : '');
+    if (r.empty) {   /* ยังไม่มีใบ ไม่ต้องแจกแจงว่าใครขาด */
+      box.classList.remove('bad');
+      box.innerHTML = `<span class="t">ตรวจกับบัญชีแรงงาน</span>
+      <span><span class="k">${acctLabel}</span><span class="v">${money(r.acct)}</span></span>
+      <span class="tags"><span class="pill pill-neutral">ยังไม่มีใบสั่งการ</span></span>`;
+      return;
+    }
     const tags = GROUPS.map(([k, t]) => countDays(r[k]) ? `<span class="pill pill-warn">${t} ${countDays(r[k])} คน-วัน</span>` : '')
       .concat(r.money.length ? `<span class="pill pill-warn">ค่าแรงไม่ตรงอัตรา ${r.money.length} ใบ</span>` : '')
       .concat(countDays(r.holiday) ? `<span class="pill pill-neutral">วันหยุดไม่มีใบ ${countDays(r.holiday)} คน-วัน</span>` : '')
       .filter(Boolean).join('');
     box.classList.toggle('bad', n > 0);
     box.innerHTML = `<span class="t">ตรวจกับบัญชีแรงงาน</span>
-      <span><span class="k">บัญชีแรงงาน${r.upto.slice(8) < String(LaborCalc.daysInCycle(r.mk)) ? ' ถึง ' + dayShort(r.upto) : ''}</span><span class="v">${money(r.acct)}</span></span>
+      <span><span class="k">${acctLabel}</span><span class="v">${money(r.acct)}</span></span>
       <span><span class="k">ค่าแรงในใบสั่งการ</span><span class="v">${money(r.labor)}</span></span>
       <span><span class="k">ต่างกัน</span><span class="v">${diff > 0.005 ? '+' : ''}${money(diff)}</span></span>
       <span class="tags">${n ? tags : '<span class="pill pill-ok">รายชื่อตรงกัน</span>' + tags}</span>
@@ -164,16 +186,48 @@
       <td class="n">${x.amt ? money(x.amt) : x.days.length + ' วัน'}</td></tr>`).join('')}</tbody></table>`;
   }
 
+  /* กลับรายการรายคนเป็นรายวัน เรียงตามวันที่ */
+  function byDate(list) {
+    const m = {};
+    list.forEach(x => x.days.forEach(d => {
+      const o = m[d.date] = m[d.date] || { date: d.date, people: [], amt: 0 };
+      o.people.push({ name: x.name, tip: d.tip });
+      o.amt += d.amt || 0;
+    }));
+    return Object.keys(m).sort().map(k => m[k]);
+  }
+  const dayLong = date => DOW[new Date(date + 'T00:00:00').getDay()] + ' ' + dayShort(date);
+
+  function dateList(list, mute) {
+    return `<div>${byDate(list).map(o => `<div class="lck-date">
+      <div class="lck-side"><button type="button" class="lck-day${mute ? ' h' : ''}" onclick="LaborCheck.day('${o.date}')">${dayLong(o.date)}</button>
+        <small>${o.people.length} คน${o.amt ? ' · ' + money(o.amt) : ''}</small></div>
+      <ul class="lck-names">${o.people.map(p => `<li>${esc(p.name)}${p.tip ? ' <em>(' + esc(p.tip) + ')</em>' : ''}</li>`).join('')}</ul>
+    </div>`).join('')}</div>`;
+  }
+
+  const listOf = (list, mute) => view === 'date' ? dateList(list, mute) : peopleTable(list, mute);
+
+  function paint() {
+    const r = last;
+    let h = '';
+    if (GROUPS.some(([k]) => r[k].length) || r.holiday.length) h += `<div class="lck-sw">${[['date', 'ตามวันที่'], ['person', 'ตามคน']].map(([v, t]) =>
+      `<button type="button" class="${view === v ? 'on' : ''}" aria-pressed="${view === v}" onclick="LaborCheck.setView('${v}')">${t}</button>`).join('')}</div>`;
+    h += GROUPS.filter(([k]) => r[k].length).map(([k, t]) => `<div class="lck-h">${t} · ${countDays(r[k])} คน-วัน</div>${listOf(r[k])}`).join('');
+    if (r.money.length) h += `<div class="lck-h">ค่าแรงไม่ตรงอัตรา · ${r.money.length} ใบ</div><table class="lck-t"><thead><tr><th>วันที่</th><th>รหัสงาน</th><th class="n">คน</th><th class="n">ในใบ</th><th class="n">ตามอัตรา</th></tr></thead><tbody>${r.money.map(x =>
+      `<tr><td><button type="button" class="lck-day" onclick="LaborCheck.day('${x.date}')">${dayShort(x.date)}</button></td><td>${esc(x.code)}</td><td class="n">${x.n}</td><td class="n">${money(x.got)}</td><td class="n">${money(x.expect)}</td></tr>`).join('')}</tbody></table>`;
+    if (r.holiday.length) h += `<div class="lck-h">วันหยุดไม่มีใบ · ${countDays(r.holiday)} คน-วัน</div>${listOf(r.holiday, true)}`;
+    if (r.manual) h += `<div class="lck-h">ใบที่คีย์เองในระบบ · ${r.manual} ใบ</div>`;
+    document.getElementById('lck-body').innerHTML = h;
+  }
+
+  function setView(v) { view = v; if (last) paint(); }
+
   function open() {
     if (!last) return;
     const r = last;
     document.getElementById('lck-title').textContent = 'ตรวจกับบัญชีแรงงาน — ' + monthName(r.mk);
-    let h = GROUPS.filter(([k]) => r[k].length).map(([k, t]) => `<div class="lck-h">${t} · ${countDays(r[k])} คน-วัน</div>${peopleTable(r[k])}`).join('');
-    if (r.money.length) h += `<div class="lck-h">ค่าแรงไม่ตรงอัตรา · ${r.money.length} ใบ</div><table class="lck-t"><thead><tr><th>วันที่</th><th>รหัสงาน</th><th class="n">คน</th><th class="n">ในใบ</th><th class="n">ตามอัตรา</th></tr></thead><tbody>${r.money.map(x =>
-      `<tr><td><button type="button" class="lck-day" onclick="LaborCheck.day('${x.date}')">${dayShort(x.date)}</button></td><td>${esc(x.code)}</td><td class="n">${x.n}</td><td class="n">${money(x.got)}</td><td class="n">${money(x.expect)}</td></tr>`).join('')}</tbody></table>`;
-    if (r.holiday.length) h += `<div class="lck-h">วันหยุดไม่มีใบ · ${countDays(r.holiday)} คน-วัน</div>${peopleTable(r.holiday, true)}`;
-    if (r.manual) h += `<div class="lck-h">ใบที่คีย์เองในระบบ · ${r.manual} ใบ</div>`;
-    document.getElementById('lck-body').innerHTML = h;
+    paint();
     document.getElementById('lck-copy').classList.toggle('hidden', !problems(r));
     document.getElementById('lck-overlay').classList.remove('hidden');
   }
@@ -187,7 +241,12 @@
     GROUPS.forEach(([k, t]) => {
       if (!r[k].length) return;
       lines.push('', t + ' ' + countDays(r[k]) + ' คน-วัน');
-      r[k].forEach(x => lines.push('- ' + x.name + ' : ' + x.days.map(d => dayShort(d.date) + (d.tip ? ' (' + d.tip + ')' : '')).join(', ')));
+      const tip = t => t ? ' (' + t + ')' : '';
+      if (view === 'date') byDate(r[k]).forEach(o => {
+        lines.push(dayLong(o.date) + ' — ' + o.people.length + ' คน');
+        o.people.forEach(p => lines.push('- ' + p.name + tip(p.tip)));
+      });
+      else r[k].forEach(x => lines.push('- ' + x.name + ' : ' + x.days.map(d => dayShort(d.date) + tip(d.tip)).join(', ')));
     });
     if (r.money.length) {
       lines.push('', 'ค่าแรงไม่ตรงอัตรา ' + r.money.length + ' ใบ');
@@ -213,5 +272,5 @@
     setTimeout(() => { btn.textContent = 'คัดลอกรายการ'; }, 1500);
   }
 
-  window.LaborCheck = { render, open, close, day, copy, compute, text };
+  window.LaborCheck = { render, open, close, day, copy, compute, text, setView };
 })();

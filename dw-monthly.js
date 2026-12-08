@@ -6,6 +6,7 @@
   'use strict';
 
   const CODE = '21660';
+  const START = '2026-10';   /* เริ่มใช้ใบรายเดือน — เดือนก่อนหน้านี้ไม่เตือน */
   const TOKEN = /\[กรม:[^\]]*\]/;
 
   const isMonthly = d => !!(d && d.staffDays && !Array.isArray(d.staffDays) && Object.keys(d.staffDays).length);
@@ -65,6 +66,7 @@
       .dwm-line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:11px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
       .dwm-line .t{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900)}
       .dwm-line .btn{margin-left:auto}
+      .dwm-line.warn{background:#fffaf0;border-color:#ecd3a4}
       .dwm-t{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
       .dwm-t td{padding:6px 8px;border-bottom:1px solid var(--line)}
       .dwm-t td.n{text-align:right;font-weight:700}
@@ -102,6 +104,13 @@
     if (!dwDataReady || !__dwFyLoaded[fyOfDate(mk + '-01')]) { bar.innerHTML = ''; return; }
     const monthly = dailyWorkOrders.filter(d => isMonthly(d) && String(d.date).slice(0, 7) === mk);
     let h = monthly.map(d => `<div class="dwm-line"><span class="t">ใบรายเดือน ${esc(d.code)}</span><span>👥 ${dwStaffNames(d).length} คน · ${personDays(d)} คน-วัน</span><span><b>${money(dwTotal(d))}</b> บาท</span><button type="button" class="btn btn-ghost btn-sm" onclick="openDwView(${d.no})">เปิดใบ</button></div>`).join('');
+    /* ยังไม่มีใบ 21660 เลย: เดือนที่จบแล้วเตือน เดือนปัจจุบันรอครบเดือน */
+    const now = isoLocal(new Date()).slice(0, 7);
+    if (mk >= START && mk <= now && !dailyWorkOrders.some(d => String(d.code) === CODE && String(d.date).slice(0, 7) === mk)) {
+      h += mk < now
+        ? `<div class="dwm-line warn"><span class="t">ใบรายเดือน ${CODE}</span><span class="pill pill-warn">⚠ ยังไม่ได้นำเข้า</span>${isAdmin() ? '<button type="button" class="btn btn-ghost btn-sm" onclick="DohImp.openImport()">นำเข้าจาก RMMS</button>' : ''}</div>`
+        : `<div class="dwm-line"><span class="t">ใบรายเดือน ${CODE}</span><span class="pill pill-neutral">รอครบเดือน</span></div>`;
+    }
     const groups = dailyGroups(mk);
     if (isAdmin()) Object.keys(groups).forEach(token => {
       const daily = groups[token].filter(d => !isMonthly(d));
