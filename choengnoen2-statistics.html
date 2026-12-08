@@ -7608,11 +7608,13 @@ function renderEm(filter){
     </tr>`;
   }).join('');
 }
+/* เวลาไทย ณ ตอนกดปุ่ม "YYYY-MM-DD HH:MM" (ห้ามใช้ toISOString เพราะได้เวลา UTC ช้า 7 ชม.) */
+function emNowStamp(){ const n = new Date(); return n.toLocaleDateString('en-CA') + ' ' + n.toTimeString().slice(0,5); }
 async function updateEm(no){
   if(!isAdmin() || __emUpdating.has(no)) return;
   const e=emergencies.find(x=>x.no===no); if(!e) return;
   const before = e.lastUpdate;
-  e.lastUpdate = TODAY.toISOString().slice(0,16).replace('T',' ');
+  e.lastUpdate = emNowStamp();
   __emUpdating.add(no);
   renderAll();
   try{ await apiPost('update', 'emergencies', emToApi(e)); }
@@ -7624,7 +7626,7 @@ async function endEm(no){
   if(!isAdmin()) return;
   const e=emergencies.find(x=>x.no===no); if(!e) return;
   const before = {status:e.status, lastUpdate:e.lastUpdate};
-  e.status='ended'; e.lastUpdate = TODAY.toISOString().slice(0,16).replace('T',' ');
+  e.status='ended'; e.lastUpdate = emNowStamp();
   renderAll();
   try{ await apiPost('update', 'emergencies', emToApi(e)); }
   catch(err){ Object.assign(e, before); alert('บันทึกการยุติเหตุการณ์ไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message); renderAll(); }
