@@ -1474,6 +1474,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .vde-sub .vd-subgrid{grid-template-columns:repeat(4,minmax(0,1fr));}
     .vde-add select{flex:1 1 100%;min-width:0;}
   }
+  #ml-wrap .ml-row .vde-notes{grid-column:1/-1;}
+  .vde-notes:empty{display:none;}
   /* หน้าต่างรายวัน EC1-W / ลงเลขไมล์ ไม่แสดงแถบตัวเลขสรุป (ดูได้ที่ตารางหน้าเว็บ) */
   #ldr-overlay #vd-wrap .fd-dayhead,#ldr-overlay #vd-wrap .fd-top,#ldr-overlay #ldr-mlfigs{display:none !important;}
   /* จอแคบมาก (มือถือ): ปุ่มไอคอนลงแถวของตัวเอง ไม่ทับชื่อรถ */
@@ -7681,7 +7683,7 @@ function mlCalc(v, date){
   const start = vehicleMileageStart[v.label+'|'+date];
   const dist = now!=null && prev ? now - prev.val : null;
   const hit = mileageCheck(v, date, now, prev);
-  const flag = hit ? [hit.level, hit.text] : null;
+  const flag = hit ? [hit.level, hit.text, hit.short] : null;
   return { raw, now, prev, start, dist, flag, filled: (raw!=null && String(raw).trim()!=='') || start!=null };
 }
 /* ใต้ช่องเลขไมล์วันนี้ : ระยะต่างจากครั้งก่อน + ผลตรวจ */
@@ -7760,11 +7762,32 @@ function mlTimeText(iso){
   const day = toLocalISODate(d);
   return day===toLocalISODate(new Date()) ? String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0') : fmtDate(day).replace(/\s+\d+$/,'');
 }
+/* ข้อสังเกตของคัน/วันในหน้าลงเลขไมล์ — เงื่อนไขชุดเดียวกับหน้า EC1-W : [ระดับ b|w, ข้อความ, คำย่อ] */
+function mlFlags(v, date, c){
+  const f = c.flag ? [c.flag] : [];
+  if(c.raw==null || String(c.raw).trim()===''){
+    if(date<toLocalISODate(new Date()) && vdFuel(v.label, date)>0) f.push(['w','เบิกน้ำมันแต่ยังไม่กรอกเลขไมล์','ไม่มีไมล์']);
+    return f;
+  }
+  const list = mlRoutes(v, date).list;
+  if(!list.some(x=>x.route||x.km||x.officeLabel)) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
+  const miss = routesMissingFromLog(v.label, date, list);
+  if(miss.length) f.push(['w','สายทางไม่ตรงใบสั่งการ (ใบสั่งการมี '+miss.map(r=>'ทล.'+r).join(', ')+')','สายทางไม่ตรง']);
+  const drv = String(mlDriver(v, date)||'').trim();
+  if(!drv) f.push(['w','ยังไม่ระบุผู้ขับ','ไม่มีผู้ขับ']);
+  else if(mlLeaveOf(drv, date)) f.push(['b','ผู้ขับ "'+drv+'" ลาในวันนี้ — เปลี่ยนเป็นคนขับแทน','ผู้ขับลา']);
+  return f;
+}
+/* แถบข้อสังเกตใต้แถว : เฉพาะข้อที่ยังไม่ได้เตือนในช่องของมันเอง (เลขไมล์เตือนใต้ช่องไมล์ ; สายทางไม่ตรงเตือนในช่องสายทาง) */
+function mlNotesHtml(v, date, c){
+  return mlFlags(v, date, c).filter(f=>f!==c.flag && f[2]!=='สายทางไม่ตรง').map(f=>`<span class="${f[0]==='b'?'b':''}">${f[0]==='b'?'⛔':'⚠'} ${esc(f[1])}</span>`).join('');
+}
 function mlState(v, date, c){
   const key = v.label+'|'+date, mile = mlMilePart(key), route = mlRoutePart(v, date), driver = mlRunning(key, 'driver');
   const all = [mile.s, route.s, driver];
-  const cls = all.includes('fail') || (c.flag && c.flag[0]==='b') ? 'bad'
-    : c.flag || all.includes('off') ? 'warn'
+  const flags = mlFlags(v, date, c);
+  const cls = all.includes('fail') || flags.some(f=>f[0]==='b') ? 'bad'
+    : flags.length || all.includes('off') ? 'warn'
     : mile.s==='ok' && route.s==='ok' ? 'done'
     : mile.s==='ok' || route.s==='ok' ? 'warn' : '';
   return { cls, mile, route, driver };
@@ -7978,6 +8001,7 @@ function mlRowHtml(v, date, canEdit){
     <div class="ml-now">${meter}<div data-ml="info">${mlInfoHtml(v, c)}</div></div>
     <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
     <div class="ml-side"><div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>${canEdit?`<button type="button" class="ml-del no-print" data-mlrowdel="${esc(key)}" title="ลบรายการ" aria-label="ลบรายการ">${ML_SVG.del}</button>`:''}</div>
+    <div class="vde-notes" data-ml="notes">${mlNotesHtml(v, date, c)}</div>
   </div>`;
 }
 function renderMileageTab(){
@@ -8090,6 +8114,7 @@ function mlRefreshRow(key){
   const set = (n,h)=>{ const td = tr.querySelector('[data-ml="'+n+'"]'); if(td) td.innerHTML = h; };
   set('st', mlStatusHtml(v, date, c));
   set('info', mlInfoHtml(v, c));
+  set('notes', mlNotesHtml(v, date, c));
   const st = mlState(v, date, c);
   ['done','warn','bad'].forEach(n=>tr.classList.toggle(n, n===st.cls));
   /* กรอบ+เครื่องหมายในช่องไมล์และกล่องสายทาง : แก้เฉพาะคลาส ไม่วาดใหม่ (กันช่องที่กำลังพิมพ์/รายการที่กำลังเลือกหลุด) */
@@ -8197,13 +8222,15 @@ const ML_CAL_FIRST = '2025-10';   // เดือนแรกของปีง�
 function mlCalStatus(iso, off){
   const rows = mlRowsFor(iso);
   let done = 0, warn = 0;
+  const why = new Set();
   rows.forEach(v=>{
     const c = mlCalc(v, iso);
     if(c.raw!=null && String(c.raw).trim()!=='') done++;
-    if(c.flag) warn++;
+    const flags = mlFlags(v, iso, c);
+    if(flags.length){ warn++; flags.forEach(f=>why.add(f[2])); }
   });
   const st = warn ? 'bad' : (!done || off) ? 'none' : done>=rows.length ? 'ok' : 'wait';
-  return { st, done, warn, total: rows.length };
+  return { st, done, warn, why: Array.from(why), total: rows.length };
 }
 function openMlCal(){
   mlTogglePrint(false);
@@ -8226,7 +8253,7 @@ function renderMlCal(){
     let stHtml = '', tip = '';
     if(s.st==='bad'){
       stHtml = `<div class="fc-st">⚠<span class="fc-t"> ผิดปกติ ${s.warn}</span></div><div class="fc-sub">${part}</div>`;
-      tip = 'เลขไมล์ผิดปกติ '+s.warn+' คัน · '+part;
+      tip = 'พบข้อสังเกต '+s.warn+' คัน ('+s.why.join(', ')+') · '+part;
     } else if(s.st==='ok'){
       stHtml = `<div class="fc-st">✔<span class="fc-t"> ลงครบ</span></div><div class="fc-sub">${s.done} คัน</div>`;
       tip = 'ลงเลขไมล์ครบ '+s.done+' คัน';
@@ -8253,7 +8280,7 @@ function renderMlCal(){
       <button type="button" class="btn btn-ghost btn-ic" data-ic="right" data-fcalmk="${next}" data-tip="เดือนถัดไป"${next<=last?'':' disabled'}></button></div>
     <div class="fc-sum">
       <div class="fc-s fc-ok"><b>${count.ok}</b><span>✔ ลงครบ</span></div>
-      <div class="fc-s fc-bad"><b>${count.bad}</b><span>⚠ เลขไมล์ผิดปกติ</span></div>
+      <div class="fc-s fc-bad"><b>${count.bad}</b><span>⚠ พบข้อมูลผิดปกติ</span></div>
       <div class="fc-s fc-wait"><b>${count.wait}</b><span>⏳ ลงไม่ครบ</span></div>
       <div class="fc-s fc-none"><b>${count.none}</b><span>วันทำการที่ยังไม่ลง</span></div>
     </div>
@@ -8796,7 +8823,8 @@ document.getElementById('nav-machinery').addEventListener('click', ()=>{
     loadEc1wLessorFromState()
   ]);
   renderAll();
-  mlRefreshVehCells();
+  /* ใบลา/น้ำมันโหลดเสร็จแล้ว : ตรวจข้อสังเกตของหน้าลงเลขไมล์ใหม่ (ไม่วาดทับช่องที่กำลังพิมพ์) */
+  if(document.getElementById('ml-wrap').contains(document.activeElement)){ mlRefreshVehCells(); mlRefreshAll(); } else renderMileageTab();
   __s3DataReady = true;
   __publishStockSnapshot();
 })();
@@ -8981,6 +9009,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261205c"></script>
+<script src="day-register.js?v=20261208a"></script>
 </body>
 </html>

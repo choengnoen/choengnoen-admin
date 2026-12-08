@@ -89,7 +89,7 @@
       selected:()=>mlCurDate(),
       go:iso=>mlGo(iso),
       rec:iso=>vdDayRec(iso), status:iso=>mlCalStatus(iso, isOff(iso)),
-      has:s=>s.done>0, free:s=>!s.total, note:s=>s.warn ? '⚠ เลขไมล์ผิดปกติ '+s.warn+' คัน' : '',
+      has:s=>s.done>0, free:s=>!s.total, note:s=>s.warn ? '⚠ '+s.warn+' คัน · '+s.why.join(', ') : '',
       cells:(iso, s)=>{ const km = mlDayKm(iso); return [s.done+'/'+s.total+' คัน', km ? fmtNum(km,0) : '—']; },
       drafts:()=>[],
       render:['renderMileageTab','mlRefreshRow']
