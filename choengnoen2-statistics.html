@@ -1050,6 +1050,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #dw-reg-body tbody tr.today td{background:#fff6ec;}
   #dw-reg-body tbody tr.today td:first-child{box-shadow:inset 4px 0 0 var(--orange-500);}
   .dwr-date{white-space:nowrap;}
+  .dwr-road{display:grid;grid-template-columns:68px 200px;column-gap:10px;justify-content:center;text-align:left;line-height:1.7;}
+  .dwr-road b{font-weight:600;white-space:nowrap;}
+  .dwr-road span span{white-space:nowrap;}
   #dw-reg-body td.dwr-note{font-size:12.5px;min-width:160px;white-space:normal;}
   .dwr-wd{display:inline-block;width:78px;margin-right:12px;text-align:left;}
   td .dwr-wd{padding:2px 0;border-radius:7px;text-align:center;font-size:12.5px;font-weight:600;background:var(--paper-100);color:var(--ink-600);}
@@ -6215,6 +6218,19 @@ function dwTimelineHtml(list){
 }
 
 /* ---------- ทะเบียนรายวันทั้งเดือน ---------- */
+/* คอลัมน์สายทาง: แสดงเฉพาะ ทล. และ กม. (ตัดชื่อตอน) 1 สายทางต่อ 1 บรรทัด — สายเดียวกันหลายช่วง กม. คั่นด้วยจุลภาคในบรรทัดเดิม */
+function dwRoadsHtml(list){
+  const roads = new Map();
+  list.forEach(d=>{
+    const loc = String(d.loc||''), prefix = loc.replace(/กม\..*$/,'').trim();
+    const hw = prefix.match(/^ทล\.\s*[^\s(]+/), road = hw ? hw[0] : prefix;
+    const km = dwKmText(d) || (loc.match(/กม\..*$/)||[''])[0];
+    if(!road && !km) return;
+    if(!roads.has(road)) roads.set(road, new Set());
+    if(km) roads.get(road).add(km);
+  });
+  return Array.from(roads, ([road, kms])=>`<div class="dwr-road"><b>${esc(road||'—')}</b><span>${Array.from(kms).map(k=>`<span>${esc(k)}</span>`).join(', ')}</span></div>`).join('') || '—';
+}
 const DW_REG_LABEL = {ok:['pill-ok','ยืนยันแล้ว'], bad:['pill-danger','ผิดปกติ'], wait:['pill-warn','ยังไม่เสร็จ'], none:['pill-neutral','ไม่มีใบสั่งการ']};
 function dwHolidayMap(mk){
   const out = {};
@@ -6276,10 +6292,9 @@ function renderDwRegister(){
     const off = dwIsOffDay(x.iso);
     const pill = x.st==='free' ? '—' : `<span class="pill ${DW_REG_LABEL[x.st][0]}">${DW_REG_LABEL[x.st][1]}</span>`;
     const people = new Set(); x.list.forEach(d=>dwStaffNames(d).forEach(n=>people.add(dwPersonKey(n))));
-    const roads = Array.from(new Set(x.list.map(d=>String(d.loc||'').replace(/กม\..*$/,'').trim()).filter(Boolean)));
-    const cells = x.list.length ? [x.list.length+' ใบ', x.s.ck+'/'+x.s.total, people.size+' คน', roads.join(', ')||'—'] : ['—','—','—','—'];
+    const cells = x.list.length ? [x.list.length+' ใบ', x.s.ck+'/'+x.s.total, people.size+' คน'] : ['—','—','—'];
     const note = [hol[x.iso]||'', x.s.bad ? 'ใบมีข้อสังเกต '+x.s.bad+' ใบ' : '', x.list.length && x.s.missing.length ? 'คนงานไม่อยู่ในใบ: '+x.s.missing.join(', ') : ''].filter(Boolean).join(' · ');
-    return `<tr class="${off?'off':''}${x.iso===today?' today':''}" tabindex="0" onclick="dwOpenDay('${x.iso}')" onkeydown="if(event.key==='Enter')dwOpenDay('${x.iso}')"><td class="l dwr-date"><span class="dwr-wd">${TH_WEEKDAYS[x.wd]}</span><b>${x.day} ${TH_MONTHS_ABBR[m-1]}</b></td><td>${pill}</td>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}<td class="l dwr-note">${esc(note)}</td></tr>`;
+    return `<tr class="${off?'off':''}${x.iso===today?' today':''}" tabindex="0" onclick="dwOpenDay('${x.iso}')" onkeydown="if(event.key==='Enter')dwOpenDay('${x.iso}')"><td class="l dwr-date"><span class="dwr-wd">${TH_WEEKDAYS[x.wd]}</span><b>${x.day} ${TH_MONTHS_ABBR[m-1]}</b></td><td>${pill}</td>${cells.map(c=>`<td>${esc(c)}</td>`).join('')}<td>${dwRoadsHtml(x.list)}</td><td class="l dwr-note">${esc(note)}</td></tr>`;
   }).join('');
   body.innerHTML = `<table><thead><tr><th class="l dwr-date"><span class="dwr-wd">วัน</span>วันที่</th><th>สถานะ</th><th>ใบสั่งการ</th><th>ตรวจแล้ว</th><th>คนงาน</th><th>สายทาง</th><th class="l">ข้อสังเกต</th></tr></thead><tbody>${tr}</tbody></table>`;
   foot.textContent = `${TH_MONTHS_LONG[m-1]} ${y+543} · แสดง ${shown.length} วัน`;
