@@ -1327,7 +1327,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-field input.ml-in:disabled{background:var(--paper-100);color:var(--ink-600);}
   /* สถานะการบันทึกของแต่ละช่อง : ok = ถึงฐานข้อมูลแล้ว · busy = กำลังบันทึก · off = รอเน็ต · fail = ไม่สำเร็จ */
   .ml-field>b{display:none;flex:none;padding-left:8px;font-size:16px;}
-  .ml-rt.dwo{border-color:var(--success);background:var(--success-bg);}   /* สายทางจากใบสั่งการ (ล็อก) — สถานะบันทึกด้านล่างยังทับได้ */
+  .ml-rt.dwo{border-color:var(--success);background:var(--success-bg);}   /* สายทางจากใบสั่งการ (ล็อก) — สีกรอบตามสถานะบันทึกยังทับได้ */
   .ml-field.ok,.ml-rt.ok{border-color:var(--success);background:var(--success-bg);}
   .ml-field.busy,.ml-rt.busy{border-color:#1d4f86;}
   .ml-field.off,.ml-rt.off{border-color:#e2a03f;background:#fff4e0;}
@@ -1358,9 +1358,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-rtx:hover{background:var(--danger-bg);color:var(--danger);}
   select.ml-rtadd{width:100%;height:36px;border:1px dashed var(--line);border-radius:9px;padding:0 8px;font-size:13.5px;background:#fff;color:var(--ink-600);font-family:inherit;}
   .ml-rtsrc{font-size:11.5px;color:var(--ink-600);margin:0 0 6px;}
-  .ml-rtwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4e0;color:#a3660a;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;font-weight:600;}
-  .ml-rtwarn span{flex:1;min-width:140px;}
-  .ml-rtwarn button{border:1px solid #a3660a;background:#fff;color:#a3660a;border-radius:7px;min-height:32px;padding:0 12px;font:inherit;cursor:pointer;}
   .ml-side{display:grid;grid-template-columns:repeat(3,38px);gap:6px;align-content:start;}
   .ml-status{display:contents;}
   .ml-del{order:1;display:flex;align-items:center;justify-content:center;height:38px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--danger);cursor:pointer;}
@@ -6261,26 +6258,25 @@ function dailyWorkOrderLocationsForVehicleDate(vehicle, date, pick){   // pick (
   const seen = new Set();
   return locs.filter(l=>{ const k=l.route+'|'+l.km+'|'+l.officeLabel; if(seen.has(k)) return false; seen.add(k); return true; });
 }
-/* สายทางในใบสั่งการของคัน/วัน ที่ยังไม่มีในรายการที่ลงไว้ (เทียบเฉพาะเลขสายทาง ไม่ดู กม.)
-   ยังไม่ได้ลงอะไรไว้ = ไม่ถือว่าไม่ตรง ; ลงเกินจากใบสั่งการได้ ; ใบสั่งการแบบสถานที่อื่น (ไม่มีเลขสายทาง) ไม่นำมาเทียบ */
-function routesMissingFromLog(vehicle, date, locations){
-  if(!(locations||[]).some(x=>x.route || x.km || x.officeLabel)) return [];
-  const have = new Set(locations.map(x=>String(x.route||'')));
-  return Array.from(new Set(dailyWorkOrderLocationsForVehicleDate(vehicle, date).map(x=>String(x.route||'')).filter(r=>r && !have.has(r))));
-}
 /* ใช้แสดงในแถว "🛣️ สายทาง" ของตาราง พ.1-03 — อ่านสายทางที่บันทึกไว้ใน EC1-W ของคัน/วันเดียวกันก่อน ถ้ายังไม่มีค่อยย้อนไปดูใบสั่งการรายวันของระบบรองที่ 2 แสดงเฉพาะหมายเลขสายทาง เช่น "3574" (ไม่มีคำนำหน้า "ทล.", ไม่แสดงรายการที่ไม่ได้เลือกจากฐานข้อมูลสายทางที่ควบคุม) หรือชื่อสถานที่ เช่น "ขท.เชิงเนิน" ถ้าเป็นรหัสสถานที่พิเศษ */
-/* สายทางที่ใช้เมื่อ EC 1-W ของคัน/วันนั้นยังไม่ระบุ : ที่ลงไว้ในแท็บ "ลงเลขไมล์" ก่อน ถ้าไม่มีค่อยดึงจากใบสั่งการรายวัน */
-function linkedLocationsForVehicleDate(vehicle, date){
-  const own = vehicleRoutes[vehicle+'|'+date];
-  return (own && own.length) ? own : dailyWorkOrderLocationsForVehicleDate(vehicle, date);
+/* สายทางของคัน/วัน — ทุกหน้าและแบบพิมพ์ใช้ฟังก์ชันนี้
+   ใบสั่งการรายวันมีสายทาง/สถานที่แล้ว → ยึดตามใบสั่งการเท่านั้น (src='dwo' แก้ไม่ได้) ; ที่ลงไว้ก่อนหน้าไม่นำมาใช้
+   ยังไม่มีในใบสั่งการ → ใช้ที่ลงไว้ใน EC 1-W ถ้าไม่มีใช้ที่ลงในแท็บ "ลงเลขไมล์"
+   งานรหัส 21660 ไม่นับ : ไม่แสดงและไม่ล็อก รวมที่เคยถูกคัดลอกไปเก็บไว้แล้ว (hidden) ; ถ้ารหัสอื่นมีสายทาง/กม. เดียวกันยังแสดง */
+const NO_ROUTE_JOB = '21660';
+function routeKey(x){ return (x.officeLabel || x.route || '') + '|' + String(x.km||'').trim(); }
+function routesForVehicleDate(vehicle, date){
+  const from = pick => dailyWorkOrderLocationsForVehicleDate(vehicle, date, pick);
+  const order = from(d=>d.jobCode!==NO_ROUTE_JOB);
+  if(order.length) return { list: order, src: 'dwo', hidden: new Set() };
+  const hidden = new Set(from(d=>d.jobCode===NO_ROUTE_JOB).map(routeKey));
+  const l = ec1wFindLog(vehicle, date);
+  const kept = (l && l.locations && l.locations.length) ? l.locations : (vehicleRoutes[vehicle+'|'+date] || []);
+  return { list: kept.filter(x=>!hidden.has(routeKey(x))), src: '', hidden };
 }
 function routeLabelForVehicleDate(vehicle, date){
-  const l = ec1wFindLog(vehicle, date);
-  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
-  if(!locs || !locs.length) return '';
-  const labels = locs.map(loc=> (loc && loc.route) ? loc.route : ((loc && loc.officeLabel) ? loc.officeLabel : '')).filter(Boolean);
-  const uniq = Array.from(new Set(labels));
-  return uniq.join(', ');
+  const labels = routesForVehicleDate(vehicle, date).list.map(loc=> (loc && loc.route) ? loc.route : ((loc && loc.officeLabel) ? loc.officeLabel : '')).filter(Boolean);
+  return Array.from(new Set(labels)).join(', ');
 }
 function populateEc1wVehicleSelect(){
   const sel = document.getElementById('ec1w-veh-select');
@@ -6427,8 +6423,7 @@ function ec1wHasThaiFont(){
 function ec1wNum(n){ n = Number(n)||0; return n ? String(Math.round(n*100)/100) : '-'; }
 /* สถานที่ปฏิบัติงาน (ฟอร์มมีได้ 2 บรรทัดต่อวัน) — สายทางแสดงเฉพาะหมายเลขแบบต้นฉบับ เช่น "3574" */
 function ec1wLocLines(l, vehicle, date){
-  const locs = (l && l.locations && l.locations.length) ? l.locations : linkedLocationsForVehicleDate(vehicle, date);
-  const lines = (locs||[]).map(x=>({ route: x.route ? x.route : (x.officeLabel || (x.km ? 'อื่นๆ' : '')), km: x.km || '' }));
+  const lines = routesForVehicleDate(vehicle, date).list.map(x=>({ route: x.route ? x.route : (x.officeLabel || (x.km ? 'อื่นๆ' : '')), km: x.km || '' }));
   /* แบบฟอร์มมีวันละ 2 บรรทัด — เกิน 2 สายทาง (เช่น เพิ่มสายทางที่ไปตรวจ) บรรทัดที่ 2 รวมที่เหลือไว้ด้วยกัน */
   if(lines.length<=2) return lines;
   const rest = lines.slice(1);
@@ -6965,12 +6960,11 @@ function vdBase(v, date){
   const hrs = {}; VD_HR.forEach(k=>{ hrs[k] = l ? (Number(l['hr'+k])||0) : 0; });
   let st = '';
   if(l){ const nz = VD_HR.filter(k=>hrs[k]>0); st = nz.length>1 ? 'MIX' : nz.length===1 ? nz[0] : (l.dayOff ? 'OFF' : 'X'); }
-  const own = l && l.locations && l.locations.length ? l.locations : null;
-  const linked = own ? [] : linkedLocationsForVehicleDate(v.label, date);
-  const locs = (own || linked).map(x=>({route:x.route||'', km:x.km||'', officeLabel:x.officeLabel||''}));
+  const rt = routesForVehicleDate(v.label, date);
+  const locs = vdLocCopy(rt.list);
   const m = vehicleMileage[v.label+'|'+date];
   /* ผู้ขับ: ชื่อที่บันทึกไว้ใน EC 1-W ก่อน — ถ้าว่าง ใช้ vdDefaultDriver (ผู้เบิกใน พ.1-03 → ผู้รับผิดชอบตามทะเบียน) */
-  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: !own && linked.length>0 && !(vehicleRoutes[v.label+'|'+date]||[]).length,
+  return { st, hrs, driver: (l && String(l.driver||'').trim()) || vdDefaultDriver(v, date), locations: locs, linked: rt.src==='dwo',
     otherUnitCode: l ? l.otherUnitCode : '', otherReason: l ? l.otherReason : '', note: l ? l.note : '',
     dayOff: l && l.dayOff!=null ? !!l.dayOff : ec1wAutoDayOff(date),
     end: m!=null ? String(m) : '' };
@@ -6985,12 +6979,20 @@ function vdDefaultDriver(v, date){
 function vdRegisterDriver(v, date){
   return fuelEffWho('ดีเซล', v.label, date) || fuelEffWho('เบนซิน', v.label, date) || vehicleOperatorOn(v, date) || '';
 }
-function vdGet(v, date){ return (vdDraftDate===date && vdDraft[v.label]) || vdBase(v, date); }
+function vdLocCopy(list){ return list.map(x=>({route:x.route||'', km:x.km||'', officeLabel:x.officeLabel||''})); }
+/* ร่างที่ค้างอยู่ : ใบสั่งการมีสายทางแล้ว (อาจโหลด/กรอกเข้ามาทีหลัง) ให้ทับด้วยของใบสั่งการ */
+function vdFollowOrder(d, label, date){
+  const rt = routesForVehicleDate(label, date);
+  if(rt.src==='dwo'){ d.locations = vdLocCopy(rt.list); d.linked = true; }
+  else if(rt.hidden.size) d.locations = d.locations.filter(x=>!rt.hidden.has(routeKey(x)));
+  return d;
+}
+function vdGet(v, date){ return (vdDraftDate===date && vdDraft[v.label]) ? vdFollowOrder(vdDraft[v.label], v.label, date) : vdBase(v, date); }
 function vdEdit(label){
   const date = vdCurDate();
   if(vdDraftDate!==date){ vdDraft = {}; vdDraftDate = date; }
   if(!vdDraft[label]){ const v = vehicles.find(x=>x.label===label); vdDraft[label] = JSON.parse(JSON.stringify(vdBase(v, date))); }
-  return vdDraft[label];
+  return vdFollowOrder(vdDraft[label], label, date);
 }
 function vdIsUse(d){ return VD_USE.includes(d.st) || (d.st==='MIX' && VD_USE.some(k=>d.hrs[k]>0)); }
 function vdMainHr(d){ return VD_HR.includes(d.st) ? d.hrs[d.st] : (d.st==='MIX' ? VD_USE.reduce((s,k)=>s+(d.hrs[k]||0),0) : 0); }
@@ -7010,9 +7012,7 @@ function vdFlags(v, d, date){
   if(use && vdHasMile(v) && fuel>0 && mileageNumeric(d.end)==null) f.push(['w','เบิกน้ำมันแต่ยังไม่กรอกมิเตอร์เลิกงาน','ไม่มีไมล์']);
   const hit = vdHasMile(v) ? mileageCheck(v, date, mileageNumeric(d.end), mileagePrevBefore(v.label, date)) : null;
   if(hit) f.push([hit.level, hit.text, hit.short]);
-  if(use && !d.locations.some(x=>x.route||x.km||x.officeLabel)) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
-  const miss = use ? routesMissingFromLog(v.label, date, d.locations) : [];
-  if(miss.length) f.push(['w','สายทางไม่ตรงใบสั่งการ (ใบสั่งการมี '+miss.map(r=>'ทล.'+r).join(', ')+')','สายทางไม่ตรง']);
+  if(use && !d.locations.some(x=>x.route||x.km||x.officeLabel) && !routesForVehicleDate(v.label, date).hidden.size) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
   if(d.hrs.O>0 && !String(d.otherUnitCode||'').trim()) f.push(['w','มีชั่วโมง O แต่ยังไม่ระบุรหัสหน่วยงาน','ไม่มีรหัสหน่วย']);
   if(use && !String(d.driver||'').trim()) f.push(['w','ยังไม่ระบุผู้ขับ','ไม่มีผู้ขับ']);
   else if(use && approvedLeaveOnDate(String(d.driver).trim(), date)) f.push(['b','ผู้ขับ "'+String(d.driver).trim()+'" ลาในวันนี้ — แก้ชื่อเป็นคนขับแทน (หรือแก้ผู้เบิกใน พ.1-03)','ผู้ขับลา']);
@@ -7134,19 +7134,20 @@ function renderVehDay(){
     const hrCell = (!d.st || d.st==='X' || d.st==='OFF') ? '<input class="vde-hr" value="" placeholder="—" disabled aria-label="ชั่วโมง">'
       : (d.st==='MIX' || ro) ? `<input class="vde-hr" value="${esc(String(ec1wNum(mainHr)))}" disabled aria-label="ชั่วโมง">`
       : `<input type="number" min="0" step="0.5" class="vde-hr${dc('hrs')}" value="${mainHr||''}" placeholder="—" data-vdf="hr" data-vdl="${la}" aria-label="ชั่วโมง">`;
-    /* สายทาง : เลือกได้ในแถว (ไม่เกิน 2 สาย) เหมือนหน้าลงเลขไมล์ — เก็บในร่าง บันทึกลง EC1-W */
+    /* สายทาง : จากใบสั่งการ = ล็อก ; ยังไม่มีในใบสั่งการ เลือกได้ในแถว (ไม่เกิน 2 สาย) — เก็บในร่าง บันทึกลง EC1-W */
     let routeCell = '<span class="fd-mut">—</span>';
     if(use || !d.st){
       const locs = d.locations.filter(x=>vdLocText(x));
-      const fromOrder = mlFromOrder(label, date);
-      const items = locs.map((x,i)=>{ const locked = fromOrder(x); return `<div class="ml-rt${locked?' dwo':''}">${mlRouteItemHtml(x)}${!ro && !locked ? `<button type="button" class="ml-rtx" data-vdrtx="${i}" data-vdl="${la}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`; }).join('');
+      const rt = routesForVehicleDate(label, date), locked = rt.src==='dwo';
+      const items = locs.map((x,i)=>`<div class="ml-rt${locked?' dwo':''}">${mlRouteItemHtml(x)}${!ro && !locked ? `<button type="button" class="ml-rtx" data-vdrtx="${i}" data-vdl="${la}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
       let add = '';
-      if(!ro && locs.length<2){
+      if(!ro && !locked && locs.length<2){
         const used = new Set();
         locs.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
+        getControlledRoutes().forEach(r=>{ if(rt.hidden.has(r.routeNo+'|'+mlKmValue(r))) used.add(r); });
         add = `<select class="ml-rtadd" data-vdroute="${la}" aria-label="เพิ่มสายทาง"><option value="">${locs.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''}</option>`).join('')}</select>`;
       }
-      routeCell = items + (locs.some(fromOrder) ? ML_ORDER_NOTE : '') + add || '<span class="fd-mut">ยังไม่ระบุ</span>';
+      routeCell = items + (locked && locs.length ? ML_ORDER_NOTE : '') + add || '<span class="fd-mut">ยังไม่ระบุ</span>';
     }
     const notes = d.st ? flags : [];
     let sub = '';
@@ -7193,6 +7194,7 @@ function renderVehDay(){
 }
 /* เพิ่ม/เอาสายทางออกในแถว EC1-W → เก็บในร่าง */
 function vdSetRoute(label, change){
+  if(routesForVehicleDate(label, vdCurDate()).src==='dwo'){ renderVehDay(); return; }
   const d = vdEdit(label);
   d.locations = change(d.locations.filter(x=>vdLocText(x)));
   d.linked = false;
@@ -7299,7 +7301,7 @@ async function vdSave(){
   if(blockIfMonthLocked(date)) return;
   if(vdDayRec(date).confirmed){ showAlertModal('วันที่ '+fmtDate(date)+' ยืนยันตรวจครบแล้ว — แก้ไขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก'); return; }
   for(const label of labels){
-    const d = vdDraft[label];
+    const d = vdFollowOrder(vdDraft[label], label, date);
     const bv = vehicles.find(x=>x.label===label);
     if(!d.st && bv && JSON.stringify(d.locations)!==JSON.stringify(vdBase(bv, date).locations)){ showAlertModal('กรุณาเลือกสถานะงานของ '+vehicleShortName(label)+' '+vehicleRegNo(label)+' ก่อนบันทึกสายทาง'); return; }
     if(vdIsUse(d) && !String(d.driver||'').trim()){ showAlertModal('กรุณาระบุชื่อผู้ขับของ '+vehicleShortName(label)+' '+vehicleRegNo(label)); return; }
@@ -7320,7 +7322,7 @@ async function vdSave(){
 }
 async function vdSaveOne(label, date, d){
   const use = vdIsUse(d), driver = String(d.driver||'').trim() || vdDefaultDriver(vehicles.find(x=>x.label===label), date);
-  const locations = d.locations.filter(x=>x.route || x.km).map(x=>({route:x.route||'', km:String(x.km||'').trim()}));
+  const locations = d.locations.filter(x=>x.route || x.km || x.officeLabel).map(x=>{ const o = {route:x.route||'', km:String(x.km||'').trim()}; if(x.officeLabel) o.officeLabel = x.officeLabel; return o; });
   /* 1) EC 1-W */
   if(d.st){
     const existing = ec1wFindLog(label, date);
@@ -7769,18 +7771,16 @@ function mlFlags(v, date, c){
     if(date<toLocalISODate(new Date()) && vdFuel(v.label, date)>0) f.push(['w','เบิกน้ำมันแต่ยังไม่กรอกเลขไมล์','ไม่มีไมล์']);
     return f;
   }
-  const list = mlRoutes(v, date).list;
-  if(!list.some(x=>x.route||x.km||x.officeLabel)) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
-  const miss = routesMissingFromLog(v.label, date, list);
-  if(miss.length) f.push(['w','สายทางไม่ตรงใบสั่งการ (ใบสั่งการมี '+miss.map(r=>'ทล.'+r).join(', ')+')','สายทางไม่ตรง']);
+  const { list, hidden } = mlRoutes(v, date);
+  if(!list.some(x=>x.route||x.km||x.officeLabel) && !hidden.size) f.push(['w','ยังไม่ระบุสายทางที่ปฏิบัติงาน','ไม่มีสายทาง']);
   const drv = String(mlDriver(v, date)||'').trim();
   if(!drv) f.push(['w','ยังไม่ระบุผู้ขับ','ไม่มีผู้ขับ']);
   else if(mlLeaveOf(drv, date)) f.push(['b','ผู้ขับ "'+drv+'" ลาในวันนี้ — เปลี่ยนเป็นคนขับแทน','ผู้ขับลา']);
   return f;
 }
-/* แถบข้อสังเกตใต้แถว : เฉพาะข้อที่ยังไม่ได้เตือนในช่องของมันเอง (เลขไมล์เตือนใต้ช่องไมล์ ; สายทางไม่ตรงเตือนในช่องสายทาง) */
+/* แถบข้อสังเกตใต้แถว : เฉพาะข้อที่ยังไม่ได้เตือนในช่องของมันเอง (เลขไมล์เตือนใต้ช่องไมล์) */
 function mlNotesHtml(v, date, c){
-  return mlFlags(v, date, c).filter(f=>f!==c.flag && f[2]!=='สายทางไม่ตรง').map(f=>`<span class="${f[0]==='b'?'b':''}">${f[0]==='b'?'⛔':'⚠'} ${esc(f[1])}</span>`).join('');
+  return mlFlags(v, date, c).filter(f=>f!==c.flag).map(f=>`<span class="${f[0]==='b'?'b':''}">${f[0]==='b'?'⛔':'⚠'} ${esc(f[1])}</span>`).join('');
 }
 function mlState(v, date, c){
   const key = v.label+'|'+date, mile = mlMilePart(key), route = mlRoutePart(v, date), driver = mlRunning(key, 'driver');
@@ -7816,13 +7816,7 @@ function mlStatusHtml(v, date, c){
 /* ---- สายทางของแต่ละคัน (3 ธ.ค. 2569) : 1 คัน/วัน เลือกได้หลายสาย
    มีบันทึก EC 1-W ของคัน/วันนั้นแล้ว → เก็บในบันทึกนั้น ; ยังไม่มี → เก็บไว้กับแถวเลขไมล์ (ไม่สร้าง EC 1-W เปล่า ไม่งั้นจะถูกนับว่า "ไม่ใช้รถ")
    กม. ที่แสดง = ช่วงที่หมวดรับผิดชอบของสายทางนั้น จากฐานข้อมูลกลาง ---- */
-function mlRoutes(v, date){
-  const l = ec1wFindLog(v.label, date);
-  if(l && l.locations && l.locations.length) return { list: l.locations, src: '' };
-  const own = vehicleRoutes[v.label+'|'+date];
-  if(own && own.length) return { list: own, src: '' };
-  return { list: dailyWorkOrderLocationsForVehicleDate(v.label, date), src: 'dwo' };
-}
+function mlRoutes(v, date){ return routesForVehicleDate(v.label, date); }
 function mlKmSpan(ranges){ return ranges.map(([s,e])=>`กม.${kmFmt(s)} - กม.${kmFmt(e)}`).join(', '); }
 /* ค่า กม. ที่บันทึกลง EC 1-W เมื่อเลือกสายทาง (รูปแบบเดียวกับช่องกรอกเดิม ไม่มีคำนำหน้า กม.) */
 function mlKmValue(r){ return r.ranges.map(([s,e])=>`${kmFmt(s)} - ${kmFmt(e)}`).join(', '); }
@@ -7842,30 +7836,22 @@ function mlRouteItemHtml(x){
   if(!m.length) return `${badge}<div>${km}</div>`;
   return badge + '<div>' + m.map(r=>`${r.section?esc(r.section):''}<small>${esc(mlKmSpan(r.ranges))}</small>`).join('') + '</div>';
 }
-/* สายทางนี้ตรงกับใบสั่งการรายวันของคัน/วันนั้นหรือไม่ (เทียบเลขสายทาง / สถานที่) — ตรง = แสดงสีเขียวและเอาออกไม่ได้ แม้บันทึกแล้ว */
-function mlFromOrder(label, date){
-  const orders = dailyWorkOrderLocationsForVehicleDate(label, date);
-  return x => orders.some(o => x.route ? String(o.route)===String(x.route)
-    : !o.route && (o.officeLabel||'')===(x.officeLabel||'') && (!!x.officeLabel || o.km===x.km));
-}
 const ML_ORDER_NOTE = '<div class="ml-rtsrc">🔒 จากใบสั่งการ</div>';
 function mlRouteCellHtml(v, date, canEdit){
-  const key = v.label+'|'+date, { list, src } = mlRoutes(v, date);
+  const key = v.label+'|'+date, { list, src, hidden } = mlRoutes(v, date);
   const rs = mlRoutePart(v, date).s;
-  const fromOrder = mlFromOrder(v.label, date);
-  const items = list.map((x,i)=>{ const locked = fromOrder(x); return `<div class="ml-rt ${locked?'dwo ':''}${rs}">${mlRouteItemHtml(x)}<b>${ML_ICON[rs]||''}</b>${
-    canEdit && !locked ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`; }).join('');
+  const locked = src==='dwo';
+  const items = list.map((x,i)=>`<div class="ml-rt ${locked?'dwo ':''}${rs}">${mlRouteItemHtml(x)}<b>${ML_ICON[rs]||''}</b>${
+    canEdit && !locked ? `<button type="button" class="ml-rtx no-print" data-mlrdel="${i}" data-mlk2="${esc(key)}" title="เอาสายทางนี้ออก" aria-label="เอาสายทางนี้ออก">✕</button>` : ''}</div>`).join('');
   let add = '';
-  if(canEdit && list.length < ML_MAX_ROUTES){
+  if(canEdit && !locked && list.length < ML_MAX_ROUTES){
     const used = new Set();
     list.forEach(x=>{ if(x.route) mlRouteMatches(x).forEach(r=>used.add(r)); });
+    getControlledRoutes().forEach(r=>{ if(hidden.has(r.routeNo+'|'+mlKmValue(r))) used.add(r); });
     const opts = getControlledRoutes().map((r,i)=> used.has(r) ? '' : `<option value="${i}">ทล.${esc(r.routeNo)}${r.section?' ตอน '+esc(r.section):''} (${esc(mlKmSpan(r.ranges))})</option>`).join('');
     if(opts) add = `<select class="ml-rtadd no-print" data-mlradd="${esc(key)}" aria-label="เพิ่มสายทาง"><option value="">${list.length?'＋ เพิ่มสายทางอีก':'＋ เลือกสายทาง'}</option>${opts}</select>`;
   }
-  /* ลงสายทางไว้เองแล้วใบสั่งการ (อาจเพิ่มทีหลัง) มีสายอื่น : เตือน ไม่แก้ทับเอง */
-  const miss = src==='dwo' ? [] : routesMissingFromLog(v.label, date, list);
-  const warn = miss.length ? `<div class="ml-rtwarn no-print"><span>⚠ ใบสั่งการระบุ ${esc(miss.map(r=>'ทล.'+r).join(', '))}</span>${canEdit?`<button type="button" data-mlruse="${esc(key)}">ใช้ตามใบสั่งการ</button>`:''}</div>` : '';
-  return items + (list.some(fromOrder) ? ML_ORDER_NOTE : '') + warn + add || '—';
+  return items + (locked ? ML_ORDER_NOTE : '') + add || '—';
 }
 /* วาดเฉพาะช่องสายทาง (ไม่แตะช่องเลขไมล์ที่กำลังพิมพ์อยู่) */
 function mlRefreshRoutes(key){
@@ -7879,7 +7865,7 @@ function mlRefreshRoutes(key){
 /* บันทึกรายการสายทางของคัน/วัน — ไม่สำเร็จคืนค่าเดิม */
 async function mlSaveRoutes(key, list){
   const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
-  if(!mlCanEdit(date)){ renderMileageTab(); return; }
+  if(!mlCanEdit(date) || routesForVehicleDate(label, date).src==='dwo'){ renderMileageTab(); return; }
   const clean = list.map(x=>{ const o = {route:x.route||'', km:String(x.km||'').trim()}; if(x.officeLabel) o.officeLabel = x.officeLabel; return o; });
   const log = ec1wFindLog(label, date);
   const oldLog = log ? log.locations : null, oldOwn = vehicleRoutes[key];
@@ -7904,7 +7890,7 @@ async function mlSaveRoutes(key, list){
     if(log) log.locations = oldLog;
     if(oldOwn) vehicleRoutes[key] = oldOwn; else delete vehicleRoutes[key];
   } else if(vdDraftDate===date && vdDraft[label]){   // มีร่างค้างในแท็บใช้รถรายวัน : ให้สายทางตรงกัน กันกดบันทึกแล้วทับของใหม่
-    vdDraft[label].locations = (clean.length ? clean : dailyWorkOrderLocationsForVehicleDate(label, date)).map(x=>({route:x.route, km:x.km, officeLabel:x.officeLabel||''}));
+    vdDraft[label].locations = vdLocCopy(clean);
     vdDraft[label].linked = false;
   }
   mlEnd(tok, ok);
@@ -8182,13 +8168,6 @@ document.getElementById('ml-wrap')?.addEventListener('change', function(e){
   const key = e.target.dataset && e.target.dataset.mldrv;
   if(key) mlSaveDriver(key, String(e.target.value||'').trim());
 });
-/* "ใช้ตามใบสั่งการ" : มี EC 1-W แล้ว เขียนสายทางจากใบสั่งการลงบันทึกนั้น ; ยังไม่มี ล้างค่าที่ลงเอง ให้ตามใบสั่งการต่อไป */
-document.getElementById('ml-wrap')?.addEventListener('click', function(e){
-  const btn = e.target.closest('[data-mlruse]');
-  if(!btn) return;
-  const key = btn.dataset.mlruse, i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
-  mlSaveRoutes(key, ec1wFindLog(label, date) ? dailyWorkOrderLocationsForVehicleDate(label, date) : []);
-});
 document.getElementById('ml-wrap')?.addEventListener('click', function(e){
   const btn = e.target.closest('[data-mlrdel]');
   if(!btn) return;
@@ -8295,23 +8274,9 @@ document.getElementById('ml-cal-body')?.addEventListener('click', function(e){
 });
 
 /* ---- พิมพ์แบบฟอร์มจดเลขไมล์รายเดือน (A4 แนวตั้ง คันละ 1 แผ่น) : แถว = วันที่ 1..สิ้นเดือน ---- */
-/* สายทางในแบบฟอร์ม : EC 1-W → ที่ลงเองในแท็บลงเลขไมล์ → ใบสั่งการรายวัน (แสดงแม้วันนั้นยังไม่ลงเลขไมล์)
-   ไม่ใส่สายทางที่มาจากใบสั่งการรหัส 21660 (รวมที่ถูกคัดลอกลง EC 1-W แล้ว) ; ถ้ารหัสอื่นในวันเดียวกันมีสายทาง/กม. เดียวกันยังแสดง
-   ที่ลงเองในแท็บลงเลขไมล์แสดงตามที่ลง */
-const ML_NO_PRINT_JOB = '21660';
+/* สายทางในแบบฟอร์ม : ชุดเดียวกับหน้าจอ (routesForVehicleDate) — แสดงแม้วันนั้นยังไม่ลงเลขไมล์ */
 function mlRouteText(v, date){
-  const l = ec1wFindLog(v.label, date);
-  const saved = l && l.locations && l.locations.length ? l.locations : null;
-  const own = vehicleRoutes[v.label+'|'+date];
-  let locs = saved || own;
-  if(saved || !(own && own.length)){
-    const key = x => (x.officeLabel || x.route || '') + '|' + String(x.km||'').trim();
-    const from = pick => dailyWorkOrderLocationsForVehicleDate(v.label, date, pick);
-    const keep = new Set(from(d=>d.jobCode!==ML_NO_PRINT_JOB).map(key));
-    const hide = new Set(from(d=>d.jobCode===ML_NO_PRINT_JOB).map(key).filter(k=>!keep.has(k)));
-    locs = (saved || from()).filter(x=>!hide.has(key(x)));
-  }
-  return Array.from(new Set((locs||[]).map(x=> x.route ? mlPrintRoute(x) : vdLocText(x)).filter(Boolean)));
+  return Array.from(new Set(routesForVehicleDate(v.label, date).list.map(x=> x.route ? mlPrintRoute(x) : vdLocText(x)).filter(Boolean)));
 }
 /* "ทล.3 กม.225+000 - กม.230+000" : ใช้ กม. ที่บันทึกไว้ ; ไม่ได้บันทึก กม. ใช้ช่วงที่หมวดรับผิดชอบของสายทางนั้น */
 function mlPrintRoute(x){
