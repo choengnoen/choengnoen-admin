@@ -1361,6 +1361,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ml-rtwarn span{flex:1;min-width:140px;}
   .ml-rtwarn button{border:1px solid #a3660a;background:#fff;color:#a3660a;border-radius:7px;min-height:32px;padding:0 12px;font:inherit;cursor:pointer;}
   .ml-status{display:flex;flex-direction:column;gap:5px;}
+  .ml-side{display:flex;flex-direction:column;gap:8px;}
+  .ml-del{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--danger);font:600 12.5px 'Sarabun',sans-serif;cursor:pointer;}
+  .ml-del:hover{background:var(--danger-bg);border-color:var(--danger);}
   .ml-st{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;box-sizing:border-box;border:0;margin:0;padding:3px 9px;border-radius:99px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;text-align:left;background:var(--paper-100);color:var(--ink-600);}
   .ml-st i{font-style:normal;font-weight:400;}
   .ml-st.ok{background:var(--success-bg);color:var(--success);}
@@ -1377,7 +1380,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .ml-list{border-top:1px solid var(--line);border-radius:9px;}
     .ml-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"veh status" "prev now" "route route";row-gap:12px;}
     .ml-row>[data-ml="veh"]{grid-area:veh;}
-    .ml-status{grid-area:status;justify-self:end;align-self:start;width:132px;}
+    .ml-side{grid-area:status;justify-self:end;align-self:start;width:132px;}
     .ml-prev{grid-area:prev;text-align:left;}
     .ml-now{grid-area:now;}
     .ml-row>[data-ml="route"]{grid-area:route;}
@@ -3950,6 +3953,7 @@ let vehicleMileage = {};          // key `${vehicle label}|${date}` -> เลข
 let vehicleMileageIds = {};       // key เดียวกัน -> id จริงในตาราง vehicle_mileage_log (ไว้ update/delete ให้ตรงแถว)
 let vehicleMileageSavedAt = {};   // key เดียวกัน -> เวลาที่บันทึกแถวนั้นล่าสุด (lastUpdated) ใช้แสดงในสถานะแท็บ "ลงเลขไมล์"
 let vehicleMileageStart = {};     // key เดียวกัน -> เลขไมล์ตั้งต้นของวันนั้น (เครื่องจักรแขวงที่ไปทำงานที่อื่นมาก่อน)
+let vehicleSkip = {};             // key เดียวกัน -> true = กด "ลบรายการ" ในแท็บ "ลงเลขไมล์" (คันนี้ไม่ใช้งานวันนั้น)
 let vehicleDrivers = {};          // key เดียวกัน -> ผู้ขับที่เปลี่ยนจากแท็บ "ลงเลขไมล์" (ใช้เมื่อยังไม่มี EC 1-W ของวันนั้น)
 let vehicleRoutes = {};           // key เดียวกัน -> สายทางที่ระบุจากแท็บ "ลงเลขไมล์" [{route, km, officeLabel}] (ใช้เมื่อยังไม่มีสายทางใน EC 1-W)
 /* โหลดเลขไมล์จากฐานข้อมูลกลาง (2569-09-18 — แก้บั๊กเดิมที่เลขไมล์เก็บไว้ในหน่วยความจำ
@@ -3966,7 +3970,8 @@ async function loadVehicleMileageFromApi(){
       if(hasRoutes) vehicleRoutes[key] = r.routesJson;
       const hasDriver = !!r.driver;
       if(hasDriver) vehicleDrivers[key] = r.driver;
-      if(!((hasStart || hasRoutes || hasDriver) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      if(r.skip===true) vehicleSkip[key] = true;
+      if(!((hasStart || hasRoutes || hasDriver || r.skip===true) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
       vehicleMileageSavedAt[key] = r.lastUpdated;
     });
@@ -3994,14 +3999,17 @@ async function __saveMileageEntryNow(vehicle, date){
   try{
     const routes = vehicleRoutes[key] || [];
     const driver = vehicleDrivers[key] || '';
-    if(value===undefined && start===undefined && !routes.length && !driver){
+    const empty = value===undefined && start===undefined && !routes.length && !driver;
+    if(!empty) delete vehicleSkip[key];   // มีข้อมูลแล้ว = คันนี้ใช้งานวันนั้น
+    const skip = !!vehicleSkip[key];
+    if(empty && !skip){
       if(existingId){
         await apiPost('delete','vehicle_mileage_log', null, existingId);
         delete vehicleMileageIds[key];
       }
       return true;
     }
-    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes, driver };
+    const rec = { id: existingId, vehicleId: vehicle, date: date, mileage: value===undefined ? '' : value, startMileage: start===undefined ? '' : start, routesJson: routes, driver, skip };
     const saved = await apiPost(existingId ? 'update' : 'add', 'vehicle_mileage_log', rec);
     if(!existingId && saved && saved.id) vehicleMileageIds[key] = saved.id;
     if(saved && saved.lastUpdated) vehicleMileageSavedAt[key] = saved.lastUpdated;
@@ -7513,10 +7521,11 @@ function mlAutoDay(v, date){
   if(type==='รถบดล้อเหล็ก') return false;
   return type!=='รถบรรทุกน้ำ' || new Date(date+'T00:00:00').getDay()===6;
 }
+function mlIsAuto(v, date){ return vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && mlAutoDay(v, date); }
+function mlHasData(key){ return vehicleMileage[key]!==undefined || vehicleMileageStart[key]!==undefined || !!(vehicleRoutes[key]||[]).length || !!vehicleDrivers[key]; }
 function mlRowsFor(date){
   const added = mlAdded[date] || new Set();
-  return vehicles.filter(v=> added.has(v.label) || vehicleMileage[v.label+'|'+date]!==undefined || vehicleMileageStart[v.label+'|'+date]!==undefined || (vehicleRoutes[v.label+'|'+date]||[]).length || vehicleDrivers[v.label+'|'+date]
-    || (vdHasMile(v) && !vehIsDistrict(v) && vehicleActiveOn(v, date) && mlAutoDay(v, date)))
+  return vehicles.filter(v=> added.has(v.label) || mlHasData(v.label+'|'+date) || (!vehicleSkip[v.label+'|'+date] && mlIsAuto(v, date)))
     .sort((a,b)=> (vehIsDistrict(a)?1:0) - (vehIsDistrict(b)?1:0));
 }
 function mlCode(label){ const m = String(vehicleRegNo(label)||'').match(/^(\d+)-/); return m ? m[1] : ''; }
@@ -7840,7 +7849,7 @@ function mlRowHtml(v, date, canEdit){
     <div class="ml-prev"><span class="ml-mlabel">ครั้งก่อน</span>${last?esc(String(Math.round(last.val)))+'<small>'+esc(fmtDate(last.date))+'</small>':'—'}</div>
     <div class="ml-now">${meter}<div data-ml="info">${mlInfoHtml(v, c)}</div></div>
     <div data-ml="route">${mlRouteCellHtml(v, date, canEdit)}</div>
-    <div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>
+    <div class="ml-side"><div class="ml-status" data-ml="st">${mlStatusHtml(v, date, c)}</div>${canEdit?`<button type="button" class="ml-del no-print" data-mlrowdel="${esc(key)}">ลบรายการ</button>`:''}</div>
   </div>`;
 }
 function renderMileageTab(){
@@ -7868,7 +7877,7 @@ function renderMileageTab(){
     : '<div class="ml-empty">ยังไม่มีรถ/เครื่องจักรของวันนี้ — กด "เพิ่มลงตาราง" ด้านล่าง</div>';
   // รายการที่เพิ่มได้ (ที่ยังไม่อยู่ในตาราง) — เครื่องจักรประจำหมวดขึ้นก่อน
   const shown = new Set(rows.map(v=>v.label));
-  const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date) && mlIsVehicle(v));
+  const rest = vehicles.filter(v=>!shown.has(v.label) && vehicleActiveOn(v, date) && (mlIsVehicle(v) || vehicleSkip[v.label+'|'+date]));
   const opt = v=>`<option value="${esc(v.label)}">${esc((mlCode(v.label)?'รถ '+mlCode(v.label)+' · ':'')+vehicleShortName(v.label)+' ('+vehicleRegNo(v.label)+')')}</option>`;
   const dRest = rest.filter(vehIsDistrict), oRest = rest.filter(v=>!vehIsDistrict(v));
   const sel = document.getElementById('ml-add-sel');
@@ -7890,10 +7899,45 @@ function mlAddVehicle(){
   const date = mlCurDate();
   if(!mlCanEdit(date)) return;
   (mlAdded[date] || (mlAdded[date] = new Set())).add(sel.value);
+  const key = sel.value+'|'+date;
+  if(vehicleSkip[key]){   // เคยลบรายการไว้ : ยกเลิก
+    delete vehicleSkip[key];
+    __saveMileageEntry(sel.value, date).then(ok=>{ if(ok===false){ vehicleSkip[key] = true; renderMileageTab(); } });
+  }
   renderMileageTab();
   const ins = Array.from(document.querySelectorAll('#ml-wrap input.ml-in')).filter(i=>i.dataset.mlv===sel.value);
   if(ins[0]){ ins[0].scrollIntoView({block:'nearest', behavior:'smooth'}); ins[0].focus(); }
 }
+/* ปุ่ม "ลบรายการ" : เอาคันที่ไม่ใช้งานออกจากวันนั้น — ลบเลขไมล์/สายทาง/ผู้ขับที่ลงจากแท็บนี้ ; บันทึก EC1-W ไม่แตะ
+   คันที่ขึ้นตารางเองต้องจำไว้ (skip) ไม่งั้นเปิดวันนั้นใหม่จะกลับมา ; เลือกคืนได้จาก "เพิ่มลงตาราง" */
+function mlRemoveRow(key){
+  const i = key.lastIndexOf('|'), label = key.slice(0,i), date = key.slice(i+1);
+  const v = vehicles.find(x=>x.label===label);
+  if(!v || !mlCanEdit(date)){ renderMileageTab(); return; }
+  const stores = [vehicleMileage, vehicleMileageStart, vehicleRoutes, vehicleDrivers, vehicleSkip];
+  const run = async function(){
+    const old = stores.map(s=>s[key]);
+    stores.forEach(s=>delete s[key]);
+    if(mlIsAuto(v, date)) vehicleSkip[key] = true;
+    if(mlAdded[date]) mlAdded[date].delete(label);
+    delete mlSaveState[key];
+    renderMileageTab();
+    if(await __saveMileageEntry(label, date)===false){
+      stores.forEach((s,n)=>{ if(old[n]===undefined) delete s[key]; else s[key] = old[n]; });
+      (mlAdded[date] || (mlAdded[date] = new Set())).add(label);
+    } else if(vdDraftDate===date && vdDraft[label]){
+      delete vdDraft[label]; if(!Object.keys(vdDraft).length) vdDraftDate = null;
+    }
+    renderMileageTab(); renderVehDay(); renderMachinery();
+  };
+  const filled = (vehicleMileage[key]!=null && String(vehicleMileage[key])!=='') || vehicleMileageStart[key]!==undefined || (vehicleRoutes[key]||[]).length || vehicleDrivers[key];
+  if(!filled){ run(); return; }
+  showConfirmModal('ยืนยันลบรายการ', `ต้องการลบรายการของ ${vehicleShortName(label)} ${vehicleRegNo(label)} วันที่ ${fmtDate(date)} หรือไม่?\nเลขไมล์ สายทาง และผู้ขับที่ลงไว้ของวันนี้จะถูกลบ`, 'ลบรายการ', run);
+}
+document.getElementById('ml-wrap')?.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-mlrowdel]');
+  if(btn) mlRemoveRow(btn.dataset.mlrowdel);
+});
 function mlFindRow(key){ return Array.from(document.querySelectorAll('#ml-wrap .ml-row')).find(r=>r.dataset.mlk===key); }
 /* อัปเดตเฉพาะแถวเดียว (ไม่วาดทั้งตารางใหม่ เพื่อไม่ให้โฟกัสหลุดตอนกรอกคันถัดไป) */
 function mlRefreshRow(key){

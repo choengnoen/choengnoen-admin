@@ -4324,7 +4324,7 @@ async function loadVehicleMileageFromApi(){
       const hasRoutes = Array.isArray(r.routesJson) && r.routesJson.length>0;
       if(hasRoutes) vehicleRoutes[key] = r.routesJson;
       if(r.driver) vehicleDrivers[key] = r.driver;
-      if(!((hasStart || hasRoutes || r.driver) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
+      if(!((hasStart || hasRoutes || r.driver || r.skip===true) && (r.mileage==null || r.mileage===''))) vehicleMileage[key] = r.mileage;   // แถวที่มีแต่ไมล์ตั้งต้น/สายทาง ยังไม่ถือว่าลงเลขไมล์เลิกงาน
       vehicleMileageIds[key] = r.id;
     });
   }catch(err){
