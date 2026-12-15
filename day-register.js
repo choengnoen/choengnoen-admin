@@ -184,6 +184,51 @@
     ${M} .fd-top{display:block !important;margin:0;padding:0 !important;}
     ${M} .fd-left{display:flex;flex-direction:column;gap:12px;}
     ${M} .fd-left > *{margin:0 !important;border-radius:12px;}
+    /* แถบสรุปของวัน พ.1-02 / พ.1-03 (15 ธ.ค. 2569) : ช่องเท่ากัน ป้ายบน ค่าล่าง ; รายการพื้นที่ปฏิบัติงานซ่อน/แสดงได้ */
+    ${M} .dsb{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;}
+    ${M} .dsb-bar{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;min-height:56px;}
+    ${M} .dsb-c{padding:6px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-width:0;}
+    ${M} .dsb-c > small{font-size:12px;line-height:1.5;color:var(--ink-600);white-space:nowrap;}
+    ${M} .dsb-c > b{font:600 16px/1.45 'Kanit',sans-serif;color:var(--navy-900);white-space:nowrap;}
+    ${M} .dsb-c.w{background:#fff8e6;}
+    ${M} .dsb-c.w > small{color:#8a5a10;font-weight:700;}
+    ${M} .dsb-c.ok{background:var(--success-bg);}
+    ${M} .dsb-c.ok > small,${M} .dsb-c.ok > b{color:var(--success);}
+    ${M} .dsb .fd-li{cursor:pointer;line-height:1.6;}
+    ${M} .dsb .fd-li:hover{text-decoration:underline;}
+    ${M} .dsb.shut .dsb-c .fd-li{display:flex;gap:0 6px;}
+    ${M} .dsb.shut .dsb-c .fd-li > *{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    ${M} .dsb.shut .dsb-c .fd-li > b{flex:0 100 auto;min-width:5em;}
+    ${M} .dsb.shut .dsb-c .fd-li > strong{flex:none;}
+    ${M} .dsb.shut .dsb-who,${M} .dsb:not(.shut) .dsb-more,${M} .dsb.shut .dsb-als,${M} .dsb.shut .fd-wa{display:none;}
+    ${M} .dsb-tg{align-self:center;margin:6px 12px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 13px 'Sarabun',sans-serif;color:var(--navy-900);white-space:nowrap;cursor:pointer;}
+    ${M} .dsb-tg:hover{background:var(--paper-100);}
+    ${M} .dsb-als{background:#fff8e6;border-top:1px solid #f0cf6b;padding:5px 18px;}
+    ${M} .dsb .fd-wa{border:0;border-top:1px solid var(--line);border-radius:0;padding:3px 18px;}
+    ${M} .dsb .fd-wa-h{display:none;}
+    ${M} .dsb .fd-wa-none{padding:6px 0;}
+    ${M} .dsb .fd-wa-r{display:grid;grid-template-columns:56px minmax(0,1.5fr) minmax(0,1.25fr) 250px 140px;gap:0 12px;align-items:center;min-height:30px;padding:0;border-top:0;}
+    ${M} .dsb .fd-wa-r + .fd-wa-r{border-top:1px solid var(--paper-100);}
+    ${M} .dsb .fd-wa-code{text-align:center;padding:1px 4px;}
+    ${M} .dsb .fd-wa-loc{display:contents;}
+    ${M} .dsb .fd-wa-loc > div,${M} .dsb .fd-wa-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    ${M} .dsb .fd-wa-sub{font-size:12.5px;color:var(--ink-600);}
+    ${M} .dsb .fd-wa-q{grid-column:5;grid-row:1;}
+    @media (max-width:1000px){
+      ${M} .dsb-bar{grid-template-columns:auto auto auto minmax(0,1fr);}
+      ${M} .dsb-c:nth-child(3){border-right:0;}
+      ${M} .dsb-c.st{grid-column:1 / -1;grid-row:2;border-right:0;border-top:1px solid var(--line);}
+      ${M} .dsb-c.w{border-top-color:#f0cf6b;}
+      ${M} .dsb-tg{grid-column:4;grid-row:1;justify-self:end;}
+      ${M} .dsb .fd-wa-r{grid-template-columns:56px minmax(0,1fr) auto;gap:0 10px;padding:5px 0;}
+      ${M} .dsb .fd-wa-loc > div{grid-column:2 / -1;}
+      ${M} .dsb .fd-wa-loc > div:first-child{grid-column:2;}
+      ${M} .dsb .fd-wa-q{grid-column:3;}
+    }
+    @media (max-width:560px){
+      ${M} .dsb-c{padding:6px 10px;}
+      ${M} .dsb-tg{margin:6px 8px;padding:0 10px;}
+    }
     ${M} .md-add,${M} .fd-tablewrap{margin:0 !important;border-radius:14px;}
     ${M} .fd-tablewrap{overflow-x:auto;background:#fff;}
     ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel]{cursor:pointer;}
@@ -317,6 +362,71 @@
     b.onclick = () => rec.confirmed ? T.unlock(date) : T.confirm(date);
     $('ldr-note').textContent = f.note;
   }
+  /* แถบสรุปของวัน พ.1-02 / พ.1-03 : ย้ายตัวเลข กล่องเตือน และพื้นที่ปฏิบัติงานที่หน้าวาดไว้ มารวมเป็นแถบเดียว
+     (ใช้ชิ้นเดิม แตะรายการเตือนแล้วยังเลื่อนไปที่แถวได้ และกล่องพื้นที่ยังเติมข้อมูลเองเมื่อโหลดเสร็จ)
+     ซ่อน/แสดงจำไว้ในเครื่องนั้น ใช้ร่วมกันทุกวันและทั้งสองแท็บ */
+  const TOP_KEY = 'ldr-top-open';
+  let topOpen = false;
+  try{ topOpen = localStorage.getItem(TOP_KEY)==='1'; }catch(e){}
+  function buildSummary(k){
+    if(k!=='mat' && k!=='fuel') return;
+    const wrap = $(TABS[k].wrap), left = wrap && wrap.querySelector('.fd-left');
+    if(!left || left.querySelector('.dsb')) return;
+    const stats = wrap.querySelector('.fd-dayhead .fd-stats'), alertBox = left.querySelector('.fd-alert'), wa = left.querySelector('.fd-wa');
+    if(!stats || !alertBox || !wa) return;
+    const box = el('<div class="dsb"><div class="dsb-bar"><div class="dsb-c"><small>พื้นที่ปฏิบัติงาน</small><b></b></div></div></div>'), bar = box.firstElementChild;
+    const count = bar.querySelector('b');
+    [...stats.children].forEach(s=>{
+      const v = s.querySelector('b'), c = el('<div class="dsb-c"><small></small><b></b></div>');
+      c.lastElementChild.textContent = v ? v.textContent : '';
+      c.firstElementChild.textContent = [...s.childNodes].filter(n=>n!==v).map(n=>n.textContent).join('').trim();
+      bar.appendChild(c);
+    });
+    const lis = [...alertBox.querySelectorAll('.fd-li')], head = alertBox.querySelector('b');
+    let st;
+    if(lis.length){
+      st = el('<div class="dsb-c st w"><small></small></div>');
+      st.firstElementChild.textContent = head.textContent;
+      lis.forEach(li=>{
+        /* "ชื่อ (ผู้เบิก) — สาเหตุ" : แยกผู้เบิกกับสาเหตุ เพื่อย่อเฉพาะชื่อตอนซ่อน */
+        const name = li.querySelector('b'), rest = [...li.childNodes].filter(n=>n!==name).map(n=>n.textContent).join('');
+        const m = rest.match(/^\s*(?:\((.*?)\)\s*)?—\s*([\s\S]*)$/);
+        li.title = li.textContent.trim();
+        [...li.childNodes].forEach(n=>{ if(n!==name) n.remove(); });
+        if(m && m[1]){ const w = el('<span class="dsb-who"></span>'); w.textContent = ' ('+m[1]+')'; li.appendChild(w); }
+        const why = el('<span></span>'); why.textContent = m ? ' — '+m[2] : rest; li.appendChild(why);
+      });
+      st.appendChild(lis[0]);
+      if(lis.length>1) lis[0].appendChild(el(`<strong class="dsb-more">และอีก ${lis.length-1}</strong>`));
+    } else {
+      const none = !wrap.querySelector('.fd-cb[data-mck],.fd-cb[data-fck]');
+      st = el(`<div class="dsb-c st${none?'':' ok'}"><small>ผลตรวจ</small><b></b></div>`);
+      st.lastElementChild.textContent = head ? head.textContent : '';
+    }
+    bar.appendChild(st);
+    const tg = el('<button type="button" class="dsb-tg"></button>');
+    bar.appendChild(tg);
+    if(lis.length>1){ const more = el('<div class="dsb-als"></div>'); lis.slice(1).forEach(li=>more.appendChild(li)); box.appendChild(more); }
+    box.appendChild(wa);
+    const apply = () => {
+      box.classList.toggle('shut', !topOpen);
+      tg.textContent = topOpen ? 'ซ่อน ▴' : 'แสดง ▾';
+      tg.setAttribute('aria-expanded', String(topOpen));
+    };
+    tg.onclick = () => { topOpen = !topOpen; try{ localStorage.setItem(TOP_KEY, topOpen ? '1' : '0'); }catch(e){} apply(); };
+    const fill = () => {
+      const n = wa.querySelectorAll('.fd-wa-r').length, msg = (wa.querySelector('.fd-wa-none')||{}).textContent || '';
+      const t = /กำลังโหลด/.test(msg) ? 'กำลังโหลด…' : /ไม่สำเร็จ/.test(msg) ? 'โหลดไม่สำเร็จ' : n+' ใบสั่งการ';
+      count.textContent = t;
+      wa.querySelectorAll('.fd-wa-loc > div,.fd-wa-q').forEach(d=>{ d.title = d.textContent.trim(); });
+    };
+    new MutationObserver(fill).observe(wa, {childList:true});
+    fill(); apply();
+    alertBox.remove();
+    stats.closest('.fd-dayhead').style.setProperty('display', 'none', 'important');
+    left.prepend(box);
+  }
+
   /* ลงเลขไมล์ : หัววัน + แถบตัวเลข + รายการกรอกของหน้าเดิม (บันทึกอัตโนมัติ) */
   function drawSimple(){
     box.classList.add('is-detail');
@@ -548,11 +658,12 @@
     window[name] = function(){
       const out = base.apply(this, arguments);
       if(name==='renderMileageTab') mlSyncPickers();
+      buildSummary(k);
       afterRender(k);
       return out;
     };
   }));
   if(KEYS.includes('ml')) mlSyncPickers();
   /* กรณีหน้าวาดตารางของวันไปก่อนไฟล์นี้ทำงาน (ข้อมูลมาเร็ว) → วาดทะเบียนให้เลย */
-  KEYS.forEach(k=>{ const w = $(TABS[k].wrap); if(w && w.childElementCount) afterRender(k); });
+  KEYS.forEach(k=>{ const w = $(TABS[k].wrap); if(w && w.childElementCount){ buildSummary(k); afterRender(k); } });
 })();
