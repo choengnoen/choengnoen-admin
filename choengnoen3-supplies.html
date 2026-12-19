@@ -5847,18 +5847,6 @@ function stepMatDay(n){
   const d = new Date(dateStrFor(currentMatMk(), matCheckDay)+'T00:00:00');
   matGoDate(fuelIsoLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()+7*n)));
 }
-/* ปริมาณเบิกจริงของวัน (รวมฉบับร่างที่ยังไม่บันทึก) */
-function matEffQty(code, date){
-  let s = 0;
-  for(let n=0, c=matSlotCount(code, date); n<c; n++) s += matSlotQty(code, date, n);
-  return s;
-}
-function matIssueHistory(code, date, days){
-  const from = new Date(new Date(date).getTime() - days*86400000).toISOString().slice(0,10);
-  const by = {};
-  materialTransactions.forEach(t=>{ if(t.itemCode===code && t.kind==='issue' && t.date<date && t.date>=from && t.qty>0) by[t.date] = (by[t.date]||0) + t.qty; });
-  return Object.values(by);
-}
 /* คงเหลือหลังเบิกของวันนั้น = ยอดยกมา + รับเข้า(ถึงวันนั้น) − เบิก(ถึงวันนั้น) ในเดือนเดียวกัน (รวมฉบับร่าง) */
 function matBalanceAfter(m, mk, date){
   const s = materialMonthSummary(m.code, mk);
@@ -5878,8 +5866,7 @@ function matRowFlags(m, date, qty, after){
   const flags = [];
   if(qty>0){
     if(after<0) flags.push({c:'b', t:'ยอดคงเหลือติดลบ ('+fmtQtyExact(after)+' '+(m.unit||'')+') — เบิกมากกว่าที่มี หรือยังไม่ได้บันทึกรับเข้า', s:'ติดลบ'});
-    const hist = matIssueHistory(m.code, date, 90), dayQty = matEffQty(m.code, date);
-    if(hist.length>=3){ const avg = hist.reduce((s,x)=>s+x,0)/hist.length; if(dayQty>avg*2 || dayQty<avg*0.25) flags.push({c:'w', t:'ปริมาณต่างจากค่าเฉลี่ย 90 วัน ('+fmtQtyExact(Math.round(avg*10)/10)+') มาก', s:'ปริมาณต่างมาก'}); }
+    // ไม่เทียบปริมาณกับค่าเฉลี่ย: วัสดุเบิกตามงาน/คำร้องของแต่ละวัน จึงไม่มีจำนวนตั้งต้นให้เทียบ (ผู้ใช้กำหนด 19 ธ.ค. 2569)
   }
   return flags;
 }
