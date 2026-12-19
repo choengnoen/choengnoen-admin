@@ -65,7 +65,7 @@
       draftCount:()=>Object.keys(vdDraft).length,
       draftAlert:()=>showAlertModal('มีการแก้ไขของวันที่ '+fmtDate(vdDraftDate)+' ที่ยังไม่ได้บันทึก — เปิดวันนั้นแล้วกด "บันทึก" หรือ "ล้างการแก้ไข" ก่อน'),
       foot:(iso, s, rec, canCk)=>({
-        note: rec.confirmed ? `🔒 ยืนยันตรวจครบแล้ว — ${rec.confirmedBy||''} · ${fuelStamp(rec.confirmedAt)}`
+        note: rec.confirmed ? '🔒 ยืนยันตรวจครบแล้ว'
           : !s.total ? 'ไม่มีรถในรายการ — ไม่ต้องยืนยัน'
           : `บันทึกแล้ว ${s.done} / ${s.total} คัน · ตรวจแล้ว ${s.ck} / ${s.total}` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้'),
         canConfirm: !!s.total && s.done===s.total && s.ck===s.total,
@@ -105,7 +105,7 @@
     drafts:()=>draftDatesFor(k), draftCount:()=>draftCountFor(k), draftAlert:()=>alertUnsavedDraft(k),
     has:s=>s.total>0, note:s=>s.warn ? '⚠ '+s.warn+' รายการ' : '',
     foot:(iso, s, rec, canCk)=>({
-      note: rec.confirmed ? `🔒 ยืนยันตรวจครบแล้ว — ${rec.confirmedBy||''} · ${fuelStamp(rec.confirmedAt)}`
+      note: rec.confirmed ? '🔒 ยืนยันตรวจครบแล้ว'
         : !s.total ? 'ไม่มีรายการเบิก — ไม่ต้องยืนยัน'
         : `ตรวจแล้ว ${s.ck} / ${s.total} รายการ` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้'),
       canConfirm: s.ck===s.total,
