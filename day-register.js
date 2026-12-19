@@ -35,7 +35,7 @@
       mk:()=>currentFuelMk(), day:()=>fuelCheckDay, go:iso=>fuelGoDate(iso), rec:iso=>fuelDayRec(iso), status:iso=>fuelCalDayStatus(iso),
       cells:(iso, s)=>{
         const rows = fuelDayRows(iso, ['ดีเซล','เบนซิน'], '', false).filter(r=>r.lit>0);
-        const lit = ft => { const v = rows.filter(r=>r.ft===ft).reduce((a,r)=>a+r.lit,0); return v ? fmtNum(v,1) : '—'; };
+        const lit = ft => { const v = rows.filter(r=>r.ft===ft).reduce((a,r)=>a+r.lit,0); return v ? v.toLocaleString('en-US',{maximumFractionDigits:3}) : '—'; };   /* ไม่มีเศษ ไม่แสดงทศนิยม */
         return [s.total+' คัน', s.ck+'/'+s.total, lit('ดีเซล'), lit('เบนซิน')];
       },
       toggle:(iso, id)=>toggleFuelRowCheck(iso, id), confirm:iso=>confirmFuelDay(iso), unlock:iso=>unlockFuelDay(iso),
