@@ -2002,12 +2002,13 @@ function inspHint(kind, w){
   const inW = d=>{ d = String(d||'').slice(0,10); return d>=w.from && d<=w.to; };
   // ค่าล็อกตรวจรายวันที่หน้างานพัสดุ/สถิติบันทึกเป็น '1' (ว่าง = ยังไม่ล็อก) — รับรูปแบบอื่นเผื่อข้อมูลเก่า
   const isTrue = v=> v===true || v===1 || v==='1' || v==='TRUE' || v==='true';
-  const checked = rows=> rows ? rows.filter(x=>inW(x.dayKey) && isTrue(x.confirmed)).length : null;
-  const days = arr=> new Set(arr.map(x=>String(x.date||'').slice(0,10))).size;
+  // นับเฉพาะวันที่มีรายการ — วันว่างก็ล็อกได้ ถ้านับรวมจะเกินจำนวนวันและกลบวันที่ยังไม่ตรวจ
+  const checked = (rows, daySet)=> rows ? rows.filter(x=>inW(x.dayKey) && isTrue(x.confirmed) && daySet.has(String(x.dayKey).slice(0,10))).length : null;
+  const days = arr=> new Set(arr.map(x=>String(x.date||'').slice(0,10)));
   const withChk = (label, arr, chk)=>{
     // ข้อความสั้น 1 บรรทัด (ข้อความเต็มอยู่ใน f — แสดงเมื่อชี้เมาส์)
     if(!arr.length) return {none:true, t:`${label} · ไม่มี`, f:`${label}: ไม่มีรายการ`};
-    const d = days(arr), c = checked(chk);
+    const daySet = days(arr), d = daySet.size, c = checked(chk, daySet);
     return {t:`${label} ${arr.length}` + (c==null ? '' : ` · ตรวจ ${c}/${d} วัน`),
       f:`${label} ${arr.length} รายการ ${d} วัน` + (c==null ? '' : ` · ตรวจแล้ว ${c} วัน`), warn: c!=null && c<d};
   };

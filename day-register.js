@@ -104,12 +104,14 @@
     selected:()=>selectedLedger(k),
     drafts:()=>draftDatesFor(k), draftCount:()=>draftCountFor(k), draftAlert:()=>alertUnsavedDraft(k),
     has:s=>s.total>0, note:s=>s.warn ? '⚠ '+s.warn+' รายการ' : '',
+    /* 19 ธ.ค. 2569: วันที่ไม่มีการเบิกก็ล็อกได้ (ไม่รวมวันล่วงหน้า และต้องโหลดรายการเบิกมาแล้ว) */
     foot:(iso, s, rec, canCk)=>({
-      note: rec.confirmed ? '🔒 ยืนยันตรวจครบแล้ว'
-        : !s.total ? 'ไม่มีรายการเบิก — ไม่ต้องยืนยัน'
+      note: rec.confirmed ? (s.total ? '🔒 ยืนยันตรวจครบแล้ว' : '🔒 ล็อกวันแล้ว · ไม่มีรายการเบิก')
+        : !s.total ? 'ไม่มีรายการเบิก'
         : `ตรวจแล้ว ${s.ck} / ${s.total} รายการ` + (canCk ? '' : ' · เฉพาะผู้มีสิทธิ์ตรวจจึงยืนยันได้'),
       canConfirm: s.ck===s.total,
-      hasRows: !!s.total
+      label: s.total ? '' : '🔒 ล็อกวัน',
+      hasRows: !!s.total || (iso<=toLocalISODate(TODAY) && (k==='fuel' ? fuelTransactions : materialTransactions).length>0)
     })
   }));
   const selectedLedger = k => TABS[k].day()==null ? '' : isoOf(TABS[k].mk(), TABS[k].day());
@@ -367,7 +369,7 @@
     const b = $('ldr-confirm');
     b.classList.toggle('ldr-off', !canCk || (!rec.confirmed && !f.hasRows));
     b.className = b.className.replace(/btn-(primary|ghost)/, rec.confirmed ? 'btn-ghost' : 'btn-primary');
-    b.textContent = rec.confirmed ? 'ปลดล็อกวัน' : '✔ ยืนยันตรวจครบทั้งวัน';
+    b.textContent = rec.confirmed ? 'ปลดล็อกวัน' : f.label || '✔ ยืนยันตรวจครบทั้งวัน';
     b.disabled = !rec.confirmed && !f.canConfirm;
     b.onclick = () => rec.confirmed ? T.unlock(date) : T.confirm(date);
     $('ldr-note').textContent = f.note;

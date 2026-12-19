@@ -5282,7 +5282,8 @@ function confirmFuelDay(date){
   if(!canCheckFuel()) return;
   if(draftCountFor('fuel')>0){ showAlertModal('ยังมีข้อมูลฉบับร่างที่ยังไม่ได้กดบันทึก — กรุณากด "บันทึก" หรือ "ล้างการแก้ไข" ก่อนยืนยันตรวจ'); return; }
   if(fuelBlockIfLeave(fuelDayLeaveItems(date), 'ยืนยันตรวจไม่ได้')) return;
-  showConfirmModal('ยืนยันตรวจครบทั้งวัน', `ยืนยันว่าตรวจรายการเบิกน้ำมันของ ${fuelShortDate(date)} ครบถ้วนแล้ว?\nหลังยืนยัน วันนี้จะแก้ไขตัวเลขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก`, 'ยืนยัน', async function(){
+  const empty = !fuelCalDayStatus(date).total;   /* วันที่ไม่มีการเบิก ล็อกได้เช่นกัน */
+  showConfirmModal(empty ? 'ล็อกวันที่ไม่มีการเบิก' : 'ยืนยันตรวจครบทั้งวัน', empty ? `ยืนยันว่า ${fuelShortDate(date)} ไม่มีการเบิกน้ำมัน?\nหลังล็อก วันนี้จะเพิ่มรายการไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก` : `ยืนยันว่าตรวจรายการเบิกน้ำมันของ ${fuelShortDate(date)} ครบถ้วนแล้ว?\nหลังยืนยัน วันนี้จะแก้ไขตัวเลขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก`, empty ? 'ล็อกวัน' : 'ยืนยัน', async function(){
     try{ await saveFuelDayCheck(date, {confirmed:true, confirmedBy:apiCurrentUsername(), confirmedAt:new Date().toISOString()}); }
     catch(err){ showAlertModal('บันทึกการยืนยันตรวจไม่สำเร็จ: '+err.message); return; }
     renderReportFuel(currentFuelMk());
@@ -5796,7 +5797,8 @@ async function toggleMatRowCheck(date, code){
 function confirmMatDay(date){
   if(!canCheckFuel()) return;
   if(draftCountFor('mat')>0){ showAlertModal('ยังมีข้อมูลฉบับร่างที่ยังไม่ได้กดบันทึก — กรุณากด "บันทึก" หรือ "ล้างการแก้ไข" ก่อนยืนยันตรวจ'); return; }
-  showConfirmModal('ยืนยันตรวจครบทั้งวัน', `ยืนยันว่าตรวจรายการเบิกวัสดุของ ${fuelShortDate(date)} ครบถ้วนแล้ว?\nหลังยืนยัน วันนี้จะแก้ไขตัวเลขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก`, 'ยืนยัน', async function(){
+  const empty = !matCalDayStatus(date).total;   /* วันที่ไม่มีการเบิก ล็อกได้เช่นกัน */
+  showConfirmModal(empty ? 'ล็อกวันที่ไม่มีการเบิก' : 'ยืนยันตรวจครบทั้งวัน', empty ? `ยืนยันว่า ${fuelShortDate(date)} ไม่มีการเบิกวัสดุ?\nหลังล็อก วันนี้จะเพิ่มรายการไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก` : `ยืนยันว่าตรวจรายการเบิกวัสดุของ ${fuelShortDate(date)} ครบถ้วนแล้ว?\nหลังยืนยัน วันนี้จะแก้ไขตัวเลขไม่ได้ จนกว่าผู้มีสิทธิ์ตรวจจะปลดล็อก`, empty ? 'ล็อกวัน' : 'ยืนยัน', async function(){
     try{ await saveMatDayCheck(date, {confirmed:true, confirmedBy:apiCurrentUsername(), confirmedAt:new Date().toISOString()}); }
     catch(err){ showAlertModal('บันทึกการยืนยันตรวจไม่สำเร็จ: '+err.message); return; }
     renderReportMaterial(currentMatMk());
@@ -8251,6 +8253,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261219b"></script>
+<script src="day-register.js?v=20261219c"></script>
 </body>
 </html>
