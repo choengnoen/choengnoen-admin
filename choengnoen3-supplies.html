@@ -5449,6 +5449,7 @@ function pickFuelDay(mk){
   }
   return fuelCheckDay;
 }
+function fuelDayChange(){ setTimeout(()=>renderReportFuel(currentFuelMk()), 0); }  // คำนวณยอดรวม/ผลตรวจใหม่หลังกรอกลิตรเสร็จ (เหมือน matDayChange)
 function fuelMileageBlur(el){
   onGridCellBlur(el);
   __saveMileageEntry(el.dataset.miVehicle, el.dataset.miDate);
@@ -5601,7 +5602,7 @@ function renderReportFuel(mk){
     const dkey = r.ft+'|'+label+'|'+date;
     const isDirty = Object.prototype.hasOwnProperty.call(draftFuelCells, dkey);
     const litCell = editable
-      ? `<div class="fd-litbox"><input type="number" min="0" step="0.1" class="fd-in${isDirty?' cell-dirty':''}" value="${r.lit>0?r.lit:''}" placeholder="—" data-kind="fuel" data-fueltype="${r.ft}" data-vehicle="${esc(label)}" data-date="${date}" oninput="onFuelCellDraftInput(this)">ล.</div>`
+      ? `<div class="fd-litbox"><input type="number" min="0" step="0.1" class="fd-in${isDirty?' cell-dirty':''}" value="${r.lit>0?r.lit:''}" placeholder="—" data-kind="fuel" data-fueltype="${r.ft}" data-vehicle="${esc(label)}" data-date="${date}" oninput="onFuelCellDraftInput(this)" onchange="fuelDayChange()">ล.</div>`
       : `<b class="fd-big">${r.lit>0?fmtLit(r.lit):'—'}</b>`;
     const badMi = r.flags.some(f=>f.c==='b') ? ' fd-inbad' : '';
     const miCell = !r.hasMile ? '<span class="fd-mut">ไม่มีเลขไมล์</span>'
@@ -8232,6 +8233,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261219f"></script>
+<script src="day-register.js?v=20261219g"></script>
 </body>
 </html>

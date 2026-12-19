@@ -28,7 +28,7 @@
       render:['renderReportMaterial']
     },
     fuel: {
-      panel:'panel-reportfuel', short:'พ.1-03', wrap:'rep-fuel-grid-wrap', chip:'draft-fuel-chip', rowAttr:'flabel', delSel:'[data-fdel]',
+      panel:'panel-reportfuel', short:'พ.1-03', wrap:'rep-fuel-grid-wrap', chip:'draft-fuel-chip', rowAttr:'flabel', inlineOnly:true,   /* 19 ธ.ค. 2569: เหมือน พ.1-02 */
       cols:['รถที่เบิก','ตรวจแล้ว','ดีเซล (ล.)','เบนซิน (ล.)'],
       mk:()=>currentFuelMk(), day:()=>fuelCheckDay, go:iso=>fuelGoDate(iso), rec:iso=>fuelDayRec(iso), status:iso=>fuelCalDayStatus(iso),
       cells:(iso, s)=>{
@@ -38,8 +38,6 @@
       },
       toggle:(iso, id)=>toggleFuelRowCheck(iso, id), confirm:iso=>confirmFuelDay(iso), unlock:iso=>unlockFuelDay(iso),
       rerender:()=>renderReportFuel(currentFuelMk()),
-      figs:[[2,'รถ / เครื่องจักร'],[4,'เบิกครั้งนี้ (ลิตร)'],[7,'ระยะทาง'],[3,'เบิกครั้งล่าสุด']],
-      list:[[1,'ผู้เบิก'],[4,'จำนวน (ลิตร)'],[5,'เลขไมล์ครั้งก่อน'],[6,'เลขไมล์ครั้งนี้'],[8,'ผลตรวจ']],
       render:['renderReportFuel']
     },
 
