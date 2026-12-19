@@ -25,8 +25,8 @@
       cells:(iso, s)=>[s.total+' รายการ', s.ck+'/'+s.total],
       toggle:(iso, id)=>toggleMatRowCheck(iso, id), confirm:iso=>confirmMatDay(iso), unlock:iso=>unlockMatDay(iso),
       rerender:()=>renderReportMaterial(currentMatMk()),
-      figs:[[2,'พัสดุ'],[6,'เบิกวันนี้'],[5,'เบิกครั้งล่าสุด'],[7,'คงเหลือหลังเบิก']],
-      list:[[1,'ผู้เบิก'],[3,'หน่วย'],[4,'ประเภทบัญชี'],[6,'จำนวนเบิก'],[8,'ผลตรวจ']],
+      figs:[[2,'พัสดุ'],[5,'เบิกวันนี้'],[3,'หน่วย'],[6,'คงเหลือหลังเบิก']],
+      list:[[1,'ผู้เบิก'],[4,'ประเภทบัญชี'],[5,'จำนวนเบิก'],[7,'ผลตรวจ']],
       render:['renderReportMaterial']
     },
     fuel: {

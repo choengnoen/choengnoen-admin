@@ -1797,8 +1797,8 @@ function activeStaff(){ return staff.filter(s=>s.status==='ok'); }
 function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00'); const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; return d.getDate()+' '+months[d.getMonth()]+' '+(d.getFullYear()+543-2500).toString().padStart(2,'0'); }
 function fmtDateFull(iso){ if(!iso) return '—'; const d=new Date(iso+'T00:00:00'); const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']; return d.getDate()+' '+months[d.getMonth()]+' พ.ศ. '+(d.getFullYear()+543); }
 function fmtNum(n,dec){ dec=dec===undefined?2:dec; return (n||0).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
-/* จำนวนที่กรอกจริงในช่องที่ล็อกแล้ว: ไม่ปัดทศนิยมทิ้ง (5.19 แสดง 5.19) แต่ยังมีทศนิยมอย่างน้อย 1 ตำแหน่ง (5 แสดง 5.0) */
-function fmtQtyExact(n){ return (n||0).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:3}); }
+/* จำนวนที่กรอกจริงในช่องที่ล็อกแล้ว: ไม่ปัดทศนิยมทิ้ง (5.19 แสดง 5.19) ไม่มีเศษไม่แสดงทศนิยม (5 แสดง 5) */
+function fmtQtyExact(n){ return (Math.round((n||0)*1000)/1000||0).toLocaleString('en-US',{maximumFractionDigits:3}); }
 /* ลิตรในตารางรายวัน พ.1-03: แสดงทศนิยมเฉพาะเมื่อมีเศษ เช่น 50 ล. / 45.5 ล. */
 function fmtLit(n){ return (n||0).toLocaleString('en-US',{maximumFractionDigits:3})+' ล.'; }
 /* เลขไมล์ในตารางรายวัน พ.1-03: ไม่มี , คั่นหลักพัน (ข้อความ เช่น "ชำรุด" แสดงตามเดิม) */
@@ -5853,12 +5853,6 @@ function matEffQty(code, date){
   for(let n=0, c=matSlotCount(code, date); n<c; n++) s += matSlotQty(code, date, n);
   return s;
 }
-function matLastIssueBefore(code, date){
-  let best = null;
-  materialTransactions.forEach(t=>{ if(t.itemCode===code && t.kind==='issue' && t.date<date && t.qty>0 && (!best || t.date>best)) best = t.date; });
-  if(!best) return null;
-  return {date:best, qty:materialTransactions.filter(t=>t.itemCode===code && t.kind==='issue' && t.date===best).reduce((s,t)=>s+(t.qty||0),0)};
-}
 function matIssueHistory(code, date, days){
   const from = new Date(new Date(date).getTime() - days*86400000).toISOString().slice(0,10);
   const by = {};
@@ -5883,9 +5877,9 @@ function matBalanceAfter(m, mk, date){
 function matRowFlags(m, date, qty, after){
   const flags = [];
   if(qty>0){
-    if(after<0) flags.push({c:'b', t:'ยอดคงเหลือติดลบ ('+fmtNum(after,1)+' '+(m.unit||'')+') — เบิกมากกว่าที่มี หรือยังไม่ได้บันทึกรับเข้า', s:'ติดลบ'});
+    if(after<0) flags.push({c:'b', t:'ยอดคงเหลือติดลบ ('+fmtQtyExact(after)+' '+(m.unit||'')+') — เบิกมากกว่าที่มี หรือยังไม่ได้บันทึกรับเข้า', s:'ติดลบ'});
     const hist = matIssueHistory(m.code, date, 90), dayQty = matEffQty(m.code, date);
-    if(hist.length>=3){ const avg = hist.reduce((s,x)=>s+x,0)/hist.length; if(dayQty>avg*2 || dayQty<avg*0.25) flags.push({c:'w', t:'ปริมาณต่างจากค่าเฉลี่ย 90 วัน ('+fmtNum(avg,1)+') มาก', s:'ปริมาณต่างมาก'}); }
+    if(hist.length>=3){ const avg = hist.reduce((s,x)=>s+x,0)/hist.length; if(dayQty>avg*2 || dayQty<avg*0.25) flags.push({c:'w', t:'ปริมาณต่างจากค่าเฉลี่ย 90 วัน ('+fmtQtyExact(Math.round(avg*10)/10)+') มาก', s:'ปริมาณต่างมาก'}); }
   }
   return flags;
 }
@@ -6198,10 +6192,9 @@ function renderReportMaterialDay(mk){
 
   const rows = slots.map(({m, n, id})=>{
     const qty = matSlotQty(m.code, date, n);
-    const last = matLastIssueBefore(m.code, date);
     const after = matBalanceAfter(m, mk, date);
     const flags = matRowFlags(m, date, qty, after);
-    return {m, n, id, qty, last, after, flags};
+    return {m, n, id, qty, after, flags};
   });
   const real = rows.filter(r=>r.qty>0);
   const warnRows = real.filter(r=>r.flags.length);
@@ -6275,15 +6268,14 @@ function renderReportMaterialDay(mk){
       <td class="md-name" title="${esc(m.name)}"><b>${esc(m.name)}</b></td>
       <td class="fd-c">${esc(m.unit||'')}</td>
       <td class="fd-c"><span class="fd-tag ${acct==='นอกบัญชี'?'fd-g':'fd-d'}">${acct}</span></td>
-      <td class="fd-r">${r.last?`<b>${fmtNum(r.last.qty,1)}</b><div class="fd-mut">${fuelShortDate(r.last.date)}</div>`:'<span class="fd-mut">ไม่มีประวัติ</span>'}</td>
       <td class="fd-in-td">${qtyCell}</td>
-      <td class="fd-c"><span class="md-bal"><b class="fd-big${r.after<0?' fd-neg':''}">${fmtNum(r.after,1)}</b></span></td>
+      <td class="fd-c"><span class="md-bal"><b class="fd-big${r.after<0?' fd-neg':''}">${fmtQtyExact(r.after)}</b></span></td>
       <td class="fd-flags"><div class="fd-flagrow">${flagHtml}${editable ? fdDelBtn(`data-mdel="${esc(r.id)}"`) : ''}</div></td></tr>`;
   });
-  if(!rows.length) body = `<tr><td colspan="9" class="fd-empty">วันนี้ไม่มีรายการเบิก${editable?' — เพิ่มรายการได้ที่ช่องด้านบน':''}</td></tr>`;
-  const table = `<div class="fd-tablewrap"><table class="fd-table md-table"><colgroup><col style="width:5%"><col style="width:17%"><col style="width:24.5%"><col style="width:6%"><col style="width:9%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:10.5%"></colgroup><thead><tr>
-    <th style="width:54px">ตรวจ<br>แล้ว</th><th>ผู้เบิก</th><th>ชื่อพัสดุ</th><th>หน่วย</th><th>ประเภทบัญชี</th><th>เบิกครั้งล่าสุด<br><small>จำนวน · วันที่</small></th><th class="fd-cur">เบิกวันนี้<br><small>(จำนวน)</small></th><th>คงเหลือ<br>หลังเบิก</th><th>ผลตรวจ</th></tr></thead>
-    <tbody>${body}</tbody><tfoot><tr><td colspan="6" style="text-align:right;">รวมวันนี้</td><td class="fd-c">${real.length} รายการ</td><td colspan="2"></td></tr></tfoot></table></div>`;
+  if(!rows.length) body = `<tr><td colspan="8" class="fd-empty">วันนี้ไม่มีรายการเบิก${editable?' — เพิ่มรายการได้ที่ช่องด้านบน':''}</td></tr>`;
+  const table = `<div class="fd-tablewrap"><table class="fd-table md-table"><colgroup><col style="width:5%"><col style="width:19%"><col style="width:27%"><col style="width:7%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup><thead><tr>
+    <th style="width:54px">ตรวจ<br>แล้ว</th><th>ผู้เบิก</th><th>ชื่อพัสดุ</th><th>หน่วย</th><th>ประเภทบัญชี</th><th class="fd-cur">เบิกวันนี้<br><small>(จำนวน)</small></th><th>คงเหลือ<br>หลังเบิก</th><th>ผลตรวจ</th></tr></thead>
+    <tbody>${body}</tbody><tfoot><tr><td colspan="5" style="text-align:right;">รวมวันนี้</td><td class="fd-c">${real.length} รายการ</td><td colspan="2"></td></tr></tfoot></table></div>`;
 
   wrap.innerHTML = head + `<div class="fd-top"><div class="fd-left">${alertsHtml}${workAreaBoxHtml('mat', date)}</div>${sumHtml}</div>` + addHtml + table;
   wrap.scrollLeft = sx; wrap.scrollTop = sy;
@@ -8253,6 +8245,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261219c"></script>
+<script src="day-register.js?v=20261219d"></script>
 </body>
 </html>
