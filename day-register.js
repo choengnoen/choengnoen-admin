@@ -232,6 +232,7 @@
     ${M} .md-add,${M} .fd-tablewrap{margin:0 !important;border-radius:14px;}
     ${M} .fd-tablewrap{overflow-x:auto;background:#fff;}
     ${M} .fd-table tbody tr[data-mlabel],${M} .fd-table tbody tr[data-flabel]{cursor:pointer;}
+    ${M} .fd-table tbody tr.ldr-noedit{cursor:default;}
     .ldr-v select{min-height:42px;width:100%;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:13.5px 'Sarabun',sans-serif;background:#fff;}
     .ldr-v input[type=checkbox]{display:block;width:24px;height:24px;min-height:0;padding:0;margin:8px 0;}
     .ldr-subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
@@ -313,6 +314,13 @@
   const stopEdit = () => { if(editing && cur && TABS[cur].onEdit){ editing = false; TABS[cur].onEdit(null); } editing = false; };
   /* ช่องที่กำลังพิมพ์ค้าง : ออกจากช่องก่อน เพื่อให้ค่าถูกบันทึกก่อนซ่อนหน้าต่าง */
   const commitFocus = () => { const a = document.activeElement; if(a && modal.contains(a) && a.blur) a.blur(); };
+  /* 19 ธ.ค. 2569: ตัดหน้ารายละเอียดแบบดูอย่างเดียว (ข้อมูลซ้ำกับรายการของวัน)
+     แตะแถวที่แก้ได้ → เข้าหน้าแก้ไขทันที ; แถวที่แก้ไม่ได้ (วันล็อก/ตรวจแล้ว/ปิดบัญชี/ไม่มีสิทธิ์) แตะแล้วไม่เปิดอะไร */
+  const rowEditable = key => {
+    const T = TABS[cur], rec = T.rec(date);
+    return isAdmin() && !rec.confirmed && !(rec.checked||[]).includes(key) && !(T.monthLocked && T.monthLocked(date));
+  };
+  const openEdit = key => { item = key; editing = true; if(TABS[cur].onEdit) TABS[cur].onEdit(key); refresh(); $('ldr-bd').scrollTop = 0; };
 
   function openDay(k, iso){
     if(TABS[k].drafts().some(d=>d!==iso)){ TABS[k].draftAlert(); return; }
@@ -335,8 +343,10 @@
     if(!cur) return;
     if(TABS[cur].noDetail){ drawSimple(); return; }
     rowsInTable().forEach(tr=>{ const cb = tr.querySelector('.fd-cb'); if(cb && cb.title) cb.title = cb.title.replace('ติ๊กเมื่อตรวจแล้ว','ยืนยันตรวจรายการนี้'); });
-    const tr = item!=null ? findRow() : null;
+    let tr = item!=null ? findRow() : null;
+    if(tr && (!editing || !rowEditable(item))){ stopEdit(); tr = null; }   /* ไม่มีหน้าดูอย่างเดียวแล้ว → กลับรายการของวัน */
     if(!tr){ item = null; editing = false; }
+    if(!tr) rowsInTable().forEach(r=>r.classList.toggle('ldr-noedit', !rowEditable(keyOf(r))));
     const on = !!tr;
     box.classList.toggle('is-detail', on);
     $('ldr-lists').classList.toggle('ldr-off', on);
@@ -582,8 +592,12 @@
   function back(){ commitFocus(); stopEdit(); item = null; refresh(); $('ldr-bd').scrollTop = 0; }
   function stepItem(n){
     commitFocus();
-    const list = rowsInTable(), next = list[list.findIndex(tr=>keyOf(tr)===item)+n];
-    if(next){ const key = keyOf(next); stopEdit(); item = key; refresh(); }
+    /* ข้ามรายการที่แก้ไม่ได้ */
+    const list = rowsInTable();
+    for(let i = list.findIndex(tr=>keyOf(tr)===item)+n; i>=0 && i<list.length; i+=n){
+      const key = keyOf(list[i]);
+      if(rowEditable(key)){ stopEdit(); openEdit(key); return; }
+    }
   }
   function stepDay(n){
     const d = new Date(date+'T00:00:00');
@@ -605,7 +619,8 @@
     if(ev.target.closest('input,select,button,a,textarea,label,.fd-cb,.fd-whobox')) return;
     /* 7 ธ.ค. 2569: แถวแท็บ EC1-W (data-vdrow) ไม่ต้องคลิกเปิดรายละเอียดแล้ว — ใช้ปุ่ม ⋯ ในแถวแทน */
     const tr = ev.target.closest('tr[data-mlabel],tr[data-flabel]'); if(!tr) return;
-    item = keyOf(tr); editing = false; refresh(); $('ldr-bd').scrollTop = 0;
+    const key = keyOf(tr);
+    if(rowEditable(key)) openEdit(key);
   });
   $('ldr-prev').onclick = () => stepDay(-1);
   $('ldr-next').onclick = () => stepDay(1);
