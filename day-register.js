@@ -19,14 +19,12 @@
   /* ---------- ตั้งค่าของแต่ละแท็บ ---------- */
   const TABS = {
     mat: {
-      panel:'panel-report', short:'พ.1-02', wrap:'rep-mat-grid-wrap', chip:'draft-mat-chip', rowAttr:'mlabel', delSel:'[data-mdel]',
+      panel:'panel-report', short:'พ.1-02', wrap:'rep-mat-grid-wrap', chip:'draft-mat-chip', rowAttr:'mlabel', inlineOnly:true,   /* 19 ธ.ค. 2569: แก้/ลบ/ตรวจในแถวของตารางเท่านั้น ไม่มีหน้าแก้ไขแยก */
       cols:['รายการเบิก','ตรวจแล้ว'],
       mk:()=>currentMatMk(), day:()=>matCheckDay, go:iso=>matGoDate(iso), rec:iso=>matDayRec(iso), status:iso=>matCalDayStatus(iso),
       cells:(iso, s)=>[s.total+' รายการ', s.ck+'/'+s.total],
       toggle:(iso, id)=>toggleMatRowCheck(iso, id), confirm:iso=>confirmMatDay(iso), unlock:iso=>unlockMatDay(iso),
       rerender:()=>renderReportMaterial(currentMatMk()),
-      figs:[[2,'พัสดุ'],[5,'เบิกวันนี้'],[3,'หน่วย'],[6,'คงเหลือหลังเบิก']],
-      list:[[1,'ผู้เบิก'],[4,'ประเภทบัญชี'],[5,'จำนวนเบิก'],[7,'ผลตรวจ']],
       render:['renderReportMaterial']
     },
     fuel: {
@@ -331,7 +329,7 @@
      แตะแถวที่แก้ได้ → เข้าหน้าแก้ไขทันที ; แถวที่แก้ไม่ได้ (วันล็อก/ตรวจแล้ว/ปิดบัญชี/ไม่มีสิทธิ์) แตะแล้วไม่เปิดอะไร */
   const rowEditable = key => {
     const T = TABS[cur], rec = T.rec(date);
-    return isAdmin() && !rec.confirmed && !(rec.checked||[]).includes(key) && !(T.monthLocked && T.monthLocked(date));
+    return !T.inlineOnly && isAdmin() && !rec.confirmed && !(rec.checked||[]).includes(key) && !(T.monthLocked && T.monthLocked(date));
   };
   const openEdit = key => { item = key; editing = true; if(TABS[cur].onEdit) TABS[cur].onEdit(key); refresh(); $('ldr-bd').scrollTop = 0; };
 
