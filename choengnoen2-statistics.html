@@ -918,15 +918,29 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dw-step-err{padding:9px 13px;border-radius:10px;background:var(--danger-bg);color:var(--danger);font-size:13px;font-weight:600;white-space:pre-line;}
   .dw-step-err.hidden,.dwp-warn.hidden{display:none;}
   .dw-field-err{border-color:var(--danger) !important;box-shadow:0 0 0 3px rgba(193,64,47,.14) !important;}
-  .dw-ledger-box{margin-bottom:12px;padding:12px 14px;border-radius:12px;background:#fdf2df;border:1px solid #e3c07a;}
+  .dw-ledger-box{margin-bottom:14px;border-radius:12px;background:#fff;border:1px solid #e3c07a;overflow:hidden;}
   .dw-ledger-box.hidden{display:none;}
-  .dw-lg-h{font-size:13px;font-weight:700;color:#7a4e0b;}
-  .dw-lg-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 0;margin-top:10px;border-top:1px solid #ecd39a;}
-  .dw-lg-name{flex:1 1 220px;font-size:13px;font-weight:600;color:var(--ink-900);word-break:break-word;}
-  .dw-lg-name small{display:block;font-weight:400;font-size:11.5px;color:var(--ink-400);}
-  .dw-lg-seg{display:flex;flex-wrap:wrap;gap:6px;}
-  .dw-lg-seg button{min-height:38px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-900);}
-  .dw-lg-seg button.on{background:var(--orange-600);border-color:var(--orange-600);color:#fff;font-weight:600;}
+  .dw-lg-h{padding:10px 14px;font-size:14px;font-weight:700;color:#7a4e0b;background:#fdf2df;border-bottom:1px solid #ecd39a;}
+  .dw-lg-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);}
+  .dw-lg-cols{padding-top:8px;padding-bottom:8px;border-top:0;background:var(--paper-50);font-size:12.5px;font-weight:700;color:var(--ink-600);}
+  .dw-lg-cols + .dw-lg-row{border-top:1px solid var(--line);}
+  .dw-lg-name{font-size:13.5px;font-weight:600;color:var(--ink-900);overflow-wrap:anywhere;}
+  .dw-lg-name small{display:block;font-weight:400;font-size:12px;color:var(--ink-600);}
+  .dw-lg-opt{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;text-align:left;cursor:pointer;color:var(--ink-900);}
+  .dw-lg-opt::before{content:"";flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink-400);background:#fff;}
+  .dw-lg-opt.on{border-color:var(--orange-600);background:#fff7ee;box-shadow:inset 0 0 0 1px var(--orange-600);font-weight:700;}
+  .dw-lg-opt.on::before{border:5px solid var(--orange-600);}
+  .dw-lg-opt em{display:none;font-style:normal;font-weight:400;font-size:12px;color:var(--ink-600);}
+  .dw-lg-opt small{display:block;font-weight:400;font-size:12px;color:var(--ink-600);}
+  .dw-lg-res{grid-column:2 / -1;font-size:12.5px;color:var(--ink-600);}
+  .dw-lg-res b{color:var(--ink-900);}
+  @media(max-width:640px){
+    .dw-lg-cols{display:none;}
+    .dw-lg-cols + .dw-lg-row{border-top:0;}
+    .dw-lg-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .dw-lg-name,.dw-lg-res{grid-column:1 / -1;}
+    .dw-lg-opt em{display:block;}
+  }
   .dw-editcost{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:400;font-size:12.5px;color:var(--ink-600);cursor:pointer;}
   .dw-editcost input{width:18px;height:18px;flex:none;}
   .dw-cost-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
@@ -4721,7 +4735,7 @@ async function buildSubsys3DeleteOps(orderId, toTrash){
 /* ===== กันการบันทึกใบสั่งการทับตัวเลขที่แก้ในบัญชี พ.1-02/พ.1-03 (4 ธ.ค. 2569) =====
    เทียบ 3 ค่าต่อรายการ: ใบที่บันทึกไว้ (saved) · บัญชีตอนนี้ (ledger) · ใบที่กำลังกรอก (value)
    - บัญชีตรงกับใบเดิม → ทำตามใบ (ไม่ได้แก้จำนวน = ไม่แตะแถวบัญชีเลย)
-   - บัญชีไม่ตรง → ให้เลือก "คงตามบัญชี / ใช้ตามใบ" ; ค่าตั้งต้น: ไม่ได้แก้รายการนั้นในใบ = คงตามบัญชี, แก้ = ใช้ตามใบ
+   - บัญชีไม่ตรง → ให้เลือกจำนวน "ในบัญชีคลัง" (keep) / "ในใบสั่งการนี้" (order) ; ค่าตั้งต้น: ไม่ได้แก้รายการนั้นในใบ = คงตามบัญชี, แก้ = ใช้ตามใบ
    แถวที่คงไว้ไม่ถูกลบ/สร้างใหม่ (เลขที่ใบ ผู้เบิก ราคา อยู่ครบ) ; เปลี่ยนวันที่ใบ = ย้ายแถวไปวันใหม่ */
 const DW_TX_TABLE = { fuel:'fuel_transactions', mat:'material_transactions' };
 function dwQ(n){ return Math.round((+n||0)*1000)/1000; }
@@ -4828,13 +4842,22 @@ function renderDwLedgerBox(){
   if(!list.length){ dwSetHtml(box, ''); return; }
   const mats = getMaterialsX();
   const n = v => v.toLocaleString('en-US',{maximumFractionDigits:3});
-  dwSetHtml(box, '<div class="dw-lg-h">⚠ บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่จะใช้</div>' + list.map((c,i)=>{
+  dwSetHtml(box, '<div class="dw-lg-h">⚠ จำนวนในใบสั่งการกับบัญชีคลังไม่ตรงกัน — เลือกจำนวนที่ถูกต้อง</div>'
+    + '<div class="dw-lg-row dw-lg-cols"><span>รายการ</span><span>ในใบสั่งการนี้</span><span>ในบัญชีคลัง</span></div>' + list.map((c,i)=>{
     const m = c.kind==='mat' ? mats.find(x=>x.code===c.key) : null;
     const name = c.kind==='fuel' ? c.key : (m ? m.code+' — '+m.name : c.key);
     const unit = esc(c.kind==='fuel' ? 'ลิตร' : (m && m.unit) || '');
-    const btn = (v, text) => `<button type="button" class="${c.choice===v?'on':''}" aria-pressed="${c.choice===v}" onclick="dwPickLedger(${i},'${v}')">${text}</button>`;
-    return `<div class="dw-lg-line"><div class="dw-lg-name">${esc(name)}<small>${c.kind==='fuel'?'พ.1-03':'พ.1-02'} · ใบเดิม ${n(c.saved)} ${unit} · บัญชี ${c.ledger ? n(c.ledger)+' '+unit : 'ไม่พบ'}</small></div>
-      <div class="dw-lg-seg">${btn('keep', c.ledger ? `คงตามบัญชี ${n(c.ledger)} ${unit}` : 'ไม่ลงบัญชี')}${btn('order', c.value ? `ใช้ตามใบ ${n(c.value)} ${unit}` : 'ลบออกตามใบ')}</div></div>`;
+    const book = c.kind==='fuel' ? 'พ.1-03' : 'พ.1-02';
+    const amt = v => `${n(v)} ${unit}`;
+    const opt = (v, src, text, sub) => `<button type="button" class="dw-lg-opt${c.choice===v?' on':''}" aria-pressed="${c.choice===v}" onclick="dwPickLedger(${i},'${v}')"><span><em>${src}</em>${text}${sub?`<small>${sub}</small>`:''}</span></button>`;
+    /* ผลต่อบัญชีคลังเมื่อกดบันทึก ตามตัวเลือกปัจจุบัน */
+    const res = c.choice==='keep' ? (c.ledger ? `คงเดิม ${amt(c.ledger)}` : 'ไม่ลงรายการนี้')
+      : !c.value ? `ลบรายการนี้ออก (เดิม ${amt(c.ledger)})`
+      : c.ledger ? `เปลี่ยนจาก ${amt(c.ledger)} เป็น ${amt(c.value)}` : `ลงเพิ่ม ${amt(c.value)}`;
+    return `<div class="dw-lg-row"><div class="dw-lg-name">${esc(name)}<small>${c.kind==='fuel'?'น้ำมัน':'วัสดุ'} · บัญชี ${book}</small></div>
+      ${opt('order', 'ในใบสั่งการนี้', c.value ? amt(c.value) : 'ไม่มีรายการ', c.value!==c.saved ? (c.saved ? `ก่อนแก้ ${amt(c.saved)}` : 'เพิ่มใหม่ในใบ') : '')}
+      ${opt('keep', 'ในบัญชีคลัง', c.ledger ? amt(c.ledger) : 'ไม่มีรายการ', '')}
+      <div class="dw-lg-res">เมื่อบันทึก บัญชี ${book}: <b>${res}</b></div></div>`;
   }).join(''));
 }
 function dwPickLedger(i, choice){
@@ -6074,7 +6097,7 @@ function refreshDwAccBadges(){
   const rec = __dwEditingNo!=null ? dailyWorkOrders.find(d=>d.no===__dwEditingNo) : null;
   if(rec) (rec.vehicles||[]).filter(v=>!getVehiclesX().some(x=>x.label===v.label))
     .forEach(v=>warns.push(`${v.label} ไม่อยู่ในทะเบียนเครื่องจักร — ถ้าบันทึก รายการนี้จะถูกเอาออกจากใบ`));
-  if(dwLedgerPlanNow()?.conflicts.length) warns.push('บัญชีคลังไม่ตรงกับใบ — เลือกตัวเลขที่หัวข้อค่าใช้จ่าย');
+  if(dwLedgerPlanNow()?.conflicts.length) warns.push('จำนวนในใบสั่งการกับบัญชีคลังไม่ตรงกัน — เลือกจำนวนที่หัวข้อค่าใช้จ่าย');
   const w = document.getElementById('dw-review-warn');
   dwSetHtml(w, warns.map(t=>`<div>⚠ ${esc(t)}</div>`).join(''));
   w.classList.toggle('hidden', !warns.length);
@@ -7153,7 +7176,7 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
       __dwSeenSig = sig;
       releaseButtons();
       document.getElementById(sig ? 'dw-ledger-box' : 'dw-material').scrollIntoView({block:'center'});
-      alert('ยังไม่ได้บันทึก — ' + (sig ? 'บัญชีคลังไม่ตรงกับใบ' : 'บัญชีคลังเปลี่ยน') + ' กรุณาตรวจตัวเลือกและค่าใช้จ่าย แล้วกดบันทึกอีกครั้ง');
+      alert('ยังไม่ได้บันทึก — ' + (sig ? 'จำนวนในใบสั่งการกับบัญชีคลังไม่ตรงกัน' : 'บัญชีคลังเปลี่ยน') + ' กรุณาตรวจตัวเลือกและค่าใช้จ่าย แล้วกดบันทึกอีกครั้ง');
       return;
     }
     const lockedMonth = plan.changes.find(c=>ledgerLocks[String(c.date).slice(0,7)] || (c.oldDate && ledgerLocks[String(c.oldDate).slice(0,7)]));
@@ -7167,7 +7190,7 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
       releaseButtons();
       alert('ยังไม่ได้บันทึก — การบันทึกนี้จะเปลี่ยนบัญชีของวันที่ผู้ตรวจยืนยันล็อกไว้แล้ว (🔒):\n'
         + lockedDays.map(w=>`• ${w.kind==='fuel'?'พ.1-03 น้ำมัน':'พ.1-02 วัสดุ'} วันที่ ${fmtDateShort(w.date)}`).join('\n')
-        + '\n\nให้ผู้ตรวจปลดล็อกวันนั้นก่อน หรือเลือก "คงตามบัญชี" / ไม่เปลี่ยนจำนวนของรายการนั้น');
+        + '\n\nให้ผู้ตรวจปลดล็อกวันนั้นก่อน หรือเลือกจำนวนในช่อง "ในบัญชีคลัง" / ไม่เปลี่ยนจำนวนของรายการนั้น');
       return;
     }
     if(isEdit && !dupOk){
@@ -7175,7 +7198,7 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
       if(dups.length){
         releaseButtons();
         showConfirmModal('อาจตัดคลังซ้ำ',
-          `บัญชีมีรายการเบิกวันเดียวกันที่ไม่ได้ผูกกับใบนี้:\n${dups.join('\n')}\n\nถ้าเป็นรายการเดียวกัน ให้ยกเลิกแล้วเลือก "ไม่ลงบัญชี"`,
+          `บัญชีมีรายการเบิกวันเดียวกันที่ไม่ได้ผูกกับใบนี้:\n${dups.join('\n')}\n\nถ้าเป็นรายการเดียวกัน ให้ยกเลิกแล้วเลือก "ไม่มีรายการ" ในช่อง "ในบัญชีคลัง"`,
           'ลงเพิ่ม', function(){ proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPending, staffList, staffLabel, true); });
         return;
       }
