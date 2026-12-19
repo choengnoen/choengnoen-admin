@@ -1089,7 +1089,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwp-fig + .dwp-fig{border-left:1px solid var(--paper-100);}
   .dwp-fig small{display:block;font-size:12px;color:var(--ink-400);}
   .dwp-fig b{display:block;font:600 18px/1.4 'Kanit',sans-serif;color:var(--navy-900);overflow-wrap:anywhere;}
-  .dwp-fig em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-400);}
+  .dwp-fig em{display:block;font-style:normal;font-size:12.5px;color:var(--ink-600);}
+  .dwp-fig b .km{display:block;font-size:16px;}
   .dwp-fig.money{background:#fff8ef;border-radius:0 13px 13px 0;text-align:right;}
   .dwp-fig.money b{font-size:24px;color:var(--orange-600);}
   .dwp-warn{background:#fdf3df;border:1px solid #e3c07a;border-radius:12px;padding:9px 14px;font-size:13.5px;color:#7a4a08;}
@@ -1098,10 +1099,22 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwp-row + .dwp-row{border-top:1px solid var(--paper-100);}
   .dwp-k{font-weight:700;font-size:13.5px;color:var(--navy-900);padding-top:3px;}
   .dwp-k small{display:block;font-weight:400;font-size:12px;color:var(--ink-400);}
-  .dwp-people{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-  .dwp-people span{background:var(--paper-100);border-radius:99px;padding:3px 13px;font-size:14px;}
-  .dwp-people .crew{background:var(--navy-900);color:#fff;font-weight:600;}
-  .dwp-row .dwv-tab th{padding-top:3px;}
+  .dwp-crew+.dwp-crew{margin-top:10px;padding-top:10px;border-top:1px solid var(--paper-100);}
+  .dwp-crew-h{font-weight:700;font-size:14px;color:var(--navy-900);margin-bottom:2px;}
+  .dwp-crew-h small{font-weight:400;font-size:12.5px;color:var(--ink-600);margin-left:6px;}
+  .dwp-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 16px;font-size:14.5px;}
+  .dwp-names span{overflow-wrap:anywhere;}
+  .dwp-names small{font-size:12.5px;color:var(--ink-600);white-space:nowrap;}
+  .dwp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+  .dwp-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .dwp-card h4{margin:0;background:var(--paper-50);padding:6px 12px;font:700 13px/1.5 'Sarabun',sans-serif;color:var(--navy-900);border-bottom:1px solid var(--line);}
+  .dwp-it{display:flex;gap:12px;justify-content:space-between;padding:8px 12px;font-size:14px;}
+  .dwp-it+.dwp-it{border-top:1px solid var(--paper-100);}
+  .dwp-it>div{min-width:0;overflow-wrap:anywhere;}
+  .dwp-it small{display:block;font-size:12.5px;color:var(--ink-600);}
+  .dwp-qty{flex:none;text-align:right;white-space:nowrap;font-size:13px;color:var(--ink-600);font-variant-numeric:tabular-nums;}
+  .dwp-qty b{font-size:15.5px;color:var(--navy-900);margin-right:5px;}
+  .dwp-qty.zero{color:var(--ink-400);}
   .dwp-cost{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
   .dwp-cost div{border:1px solid var(--line);border-radius:10px;padding:6px 12px;}
   .dwp-cost small{display:block;font-size:12px;color:var(--ink-400);}
@@ -1121,6 +1134,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .dwp-fig.money{border-radius:0 0 13px 0;}
     .dwp-row{grid-template-columns:1fr;gap:6px;}
     .dwp-cost{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .dwp-names{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .dwp-two{grid-template-columns:1fr;}
   }
   @media (max-width:900px){ #dw-reg-body th,#dw-reg-body td{padding-left:8px !important;padding-right:8px !important;} .dwr-wd{width:68px;margin-right:8px;} }
   .dwv-hd{color:#fff;background:var(--modal-head-bg);padding:16px 22px 12px;flex:none;}
@@ -1146,13 +1161,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwv-names li{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;}
   .dwv-names li:nth-last-child(-n+2){border-bottom:0;}
   .dwv-names .no{width:22px;color:var(--ink-400);text-align:left;flex:none;font-variant-numeric:tabular-nums;}
-  .dwv-tab{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
-  .dwv-tab th{text-align:left;font-size:12px;color:var(--ink-400);font-weight:600;padding:0 4px 7px;border-bottom:1px solid var(--line);width:25%;white-space:normal;overflow-wrap:anywhere;line-height:1.3;}
-  .dwv-tab td{padding:8px 4px;border-bottom:1px dashed var(--line);vertical-align:top;width:25%;}
-  .dwv-tab tr:last-child td{border-bottom:0;}
-  .dwv-tab .grp td{background:var(--paper-50);font-size:12px;font-weight:700;color:var(--ink-600);padding:5px 6px;border-bottom:1px solid var(--line);}
-  .dwv-tab .n{text-align:right;font-variant-numeric:tabular-nums;}
-  .dwv-tab .id{color:var(--ink-600);white-space:nowrap;}
   .dwv-tabs{display:flex;gap:2px;margin:-4px 0 10px;border-bottom:1px solid var(--line);}
   .dwv-tabs button{border:0;background:none;padding:7px 12px;font:600 13.5px 'Sarabun',sans-serif;color:var(--ink-400);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
   .dwv-tabs button.on{color:var(--navy-900);border-bottom-color:var(--orange-500);}
@@ -6049,16 +6057,16 @@ function refreshDwAccBadges(){
 
   const total = DW_COSTS.reduce((s,k)=>s+(+val('dw-'+k)||0), 0);
   const kmS = val('dw-loc').trim(), kmE = val('dw-loc-end').trim();
-  const place = (routeLabelPrefix('dw-route') + (kmS ? (kmE ? `กม.${kmS} - ${kmE}` : `กม.${kmS}`) : '')).trim();
+  const road = routeLabelPrefix('dw-route').trim(), km = dwKmText({kmStart:kmS, kmEnd:kmE});
   const pending = document.getElementById('dw-qty-pending').checked, qty = +val('dw-qty') || 0, unit = val('dw-unit');
   const per = (!pending && qty>0) ? total/qty : null;
   const std = per!=null && code ? dwStdUnitCost(code) : null;
   const fig = (k,v,sub,cls)=>`<div class="dwp-fig ${cls||''}"><small>${k}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div>`;
   dwSetHtml(document.getElementById('dwf-top'),
-    fig('สถานที่', place ? esc(place) : '—')
-    + fig('ปริมาณงาน', pending ? 'รอปริมาณ' : esc((fmtQtyShort(qty)+' '+unit).trim()))
+    fig('สถานที่', dwPlaceHtml(road, km))
+    + fig('ปริมาณงาน', pending ? 'รอปริมาณ' : esc(fmtQtyShort(qty)), esc(unit||''))
     + fig('ต้นทุน/หน่วย', per!=null ? fmtNum(per,2) : '—', per!=null ? 'บาท/'+esc(unit||'หน่วย')+(std ? ' · มาตรฐาน '+fmtNum(std,2) : '') : '')
-    + fig('ค่าใช้จ่ายรวม (บาท)', fmtNum(total,2), '', 'money'));
+    + fig('ค่าใช้จ่ายรวม', fmtNum(total,2), 'บาท', 'money'));
 
   const warns = [];
   const odd = dwQtyOddity(dwFormQtyProbe());
@@ -6157,6 +6165,10 @@ function dwPlaceText(d){
   const prefix = String(d.loc||'').replace(/กม\..*$/,'').trim();
   const km = dwKmText(d);
   return (prefix + (km ? ' '+km : '')).trim() || String(d.loc||'—');
+}
+/* ช่องสถานที่บนแถบสรุปของใบ (หน้ารายละเอียดและหน้าบันทึก/แก้ไข): สายทางบรรทัดบน กม. บรรทัดถัดไป */
+function dwPlaceHtml(road, km){
+  return esc(road || km || '—') + (road && km ? `<span class="km">${esc(km).replace(' – ', ' – <wbr>')}</span>` : '');
 }
 function dwQtyHtml(d){
   return d.qtyPending
@@ -6486,25 +6498,40 @@ function dwFmtDT(iso){
 function dwVehRows(d){
   return (d.vehicles && d.vehicles.length ? d.vehicles : (d.vehicle ? d.vehicle.split(',').map(s=>({label:s.trim()})).filter(v=>v.label) : []));
 }
-/* ตารางเครื่องจักร/วัสดุ: ประเภท / เลขประจำเครื่อง (หรือรหัสวัสดุ) / จำนวนเบิก / หน่วย */
+/* รายชื่อผู้ปฏิบัติงานแยกตามชุด คนที่ไม่มีชุดอยู่กลุ่มท้าย (ไม่มีชุดเลยทั้งใบ = ไม่ขึ้นหัวกลุ่ม) */
+function dwPeopleHtml(d){
+  const staff = dwStaffNames(d), monthly = dwIsMonthly(d);
+  if(!staff.length) return '<span class="dwp-none">ไม่มีรายชื่อ</span>';
+  const groups = dwCrewNames(d).map(c=>[c, staff.filter(n=>crewLabelOf(n)===c)]);
+  const rest = staff.filter(n=>!crewLabelOf(n));
+  if(rest.length) groups.push([groups.length ? 'ไม่สังกัดชุด' : '', rest]);
+  return groups.map(([c, names])=>`<div class="dwp-crew">${c ? `<div class="dwp-crew-h">${esc(c)}<small>${names.length} คน</small></div>` : ''}<div class="dwp-names">${names.map(n=>`<span>${esc(n)}${monthly ? ` <small>${dwOrderDates(d, n).length} วัน</small>` : ''}</span>`).join('')}</div></div>`).join('');
+}
+/* ชื่อเครื่องจักรกับหมายเลขแยกกัน: ทะเบียนที่ไม่ได้กรอกประเภท/หมายเลข แยกจากป้าย "ชื่อ (หมายเลข)" */
+function dwVehParts(v, date){
+  const m = getVehiclesX().find(x=>x.label===v.label) || v;
+  let name = m.vehicleType || vehicleBaseName(m), reg = m.regNumber || '';
+  if(!reg){
+    const p = /^(.+?)\s*\(([^()]*\d[^()]*)\)$/.exec(vehicleBaseName(m));
+    if(p){ name = m.vehicleType || p[1]; reg = p[2]; }
+  }
+  return {name, sub:[reg, vehicleOperatorName(m, date)].filter(Boolean).join(' · ')};
+}
+/* เครื่องจักร/น้ำมัน และวัสดุที่เบิก : กล่องคู่ */
 function dwEquipHtml(d){
-  const veh = dwVehRows(d), parts = d.parts||[], rows = [];
-  if(veh.length){
-    rows.push('<tr class="grp"><td colspan="4">เครื่องจักร/รถ (น้ำมันที่เบิก)</td></tr>');
-    veh.forEach(v=>{
-      const m = getVehiclesX().find(x=>x.label===v.label);
-      rows.push(`<tr><td>${esc((m && (m.vehicleType || vehicleLabelOn(m, d.date))) || v.label)}</td><td class="id">${esc((m && m.regNumber) || '—')}</td><td class="n">${v.liters ? fmtQtyShort(v.liters) : '—'}</td><td>${v.liters ? 'ลิตร' : ''}</td></tr>`);
-    });
-  }
-  if(parts.length){
-    rows.push('<tr class="grp"><td colspan="4">วัสดุที่เบิก</td></tr>');
-    parts.forEach(p=>{
-      const m = getMaterialsX().find(x=>x.code===p.code);
-      rows.push(`<tr><td>${esc((m && m.name) || p.code)}</td><td class="id">${esc(p.code||'—')}</td><td class="n">${fmtQtyShort(p.qty)}</td><td>${esc((m && m.unit) || '')}</td></tr>`);
-    });
-  }
-  if(!rows.length) return '<div style="color:var(--ink-400);font-size:13.5px;padding:6px 0;">ไม่มีการใช้เครื่องจักรหรือวัสดุ</div>';
-  return `<table class="dwv-tab tbl-sm"><thead><tr><th>ประเภท</th><th>เลขประจำเครื่อง/รหัส</th><th class="n">จำนวนเบิก</th><th>หน่วย</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  const item = (name, sub, qty) => `<div class="dwp-it"><div>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${qty}</div>`;
+  const amount = (n, unit) => `<span class="dwp-qty"><b>${fmtQtyShort(n)}</b>${esc(unit||'')}</span>`;
+  const card = (title, list) => list.length ? `<div class="dwp-card"><h4>${title}</h4>${list.join('')}</div>` : '';
+  const veh = dwVehRows(d).map(v=>{
+    const p = dwVehParts(v, d.date);
+    return item(p.name, p.sub, v.liters ? amount(v.liters, 'ลิตร') : '<span class="dwp-qty zero">ไม่เบิกน้ำมัน</span>');
+  });
+  const mat = (d.parts||[]).map(p=>{
+    const m = getMaterialsX().find(x=>x.code===p.code);
+    return item((m && m.name) || p.code || '—', m && m.name ? p.code : '', amount(p.qty, m && m.unit));
+  });
+  if(!veh.length && !mat.length) return '<div class="dwp-none" style="font-size:14px;padding-top:2px;">ไม่มีการใช้เครื่องจักรหรือวัสดุ</div>';
+  return `<div class="dwp-two">${card('เครื่องจักร / น้ำมันที่เบิก', veh)}${card('วัสดุที่เบิก', mat)}</div>`;
 }
 /* ข้อมูลสถานะ/คำเตือนของใบ — ใช้ข้อมูลที่โหลดอยู่แล้ว ยกเว้นการตัดคลังที่ตรวจจากเซิร์ฟเวอร์ */
 function dwViewInfo(d){
@@ -6532,8 +6559,10 @@ function dwViewInfo(d){
 function renderDwView(){
   const d = dailyWorkOrders.find(x=>x.no===__dwViewNo), box = document.getElementById('dw-view-box');
   if(!d || !box) return;
-  const info = dwViewInfo(d), crews = dwCrewNames(d);
-  const per = (!d.qtyPending && d.qty>0) ? dwTotal(d)/d.qty : null;
+  const info = dwViewInfo(d);
+  const place = dwPlaceText(d), kmAt = place.indexOf('กม.');
+  const road = (kmAt<0 ? place : place.slice(0, kmAt)).trim(), km = kmAt<0 ? '' : place.slice(kmAt).trim();
+  const per =(!d.qtyPending && d.qty>0) ? dwTotal(d)/d.qty : null;
   const std = per!=null ? dwStdUnitCost(d.code) : null;
   const noteRaw = String(d.note||'');
   const caseM = noteRaw.match(/\[เคส:([a-z]+):([\w-]+)\]/);
@@ -6550,14 +6579,14 @@ function renderDwView(){
   ].join('');
   box.innerHTML = `<div class="dwp">
     <div class="dwp-top">
-      ${fig('สถานที่', esc(dwPlaceText(d)))}
-      ${fig('ปริมาณงาน', d.qtyPending ? 'รอปริมาณ' : esc(fmtQtyShort(d.qty)+' '+(d.unit||'')), d.qtyPending && d.unit ? 'หน่วย '+esc(d.unit) : '')}
+      ${fig('สถานที่', dwPlaceHtml(road, km))}
+      ${fig('ปริมาณงาน', d.qtyPending ? 'รอปริมาณ' : esc(fmtQtyShort(d.qty)), esc(d.unit||''))}
       ${fig('ต้นทุน/หน่วย', per!=null ? fmtNum(per,2) : '—', perSub)}
-      ${fig('ค่าใช้จ่ายรวม (บาท)', fmtNum(dwTotal(d),2), '', 'money')}
+      ${fig('ค่าใช้จ่ายรวม', fmtNum(dwTotal(d),2), 'บาท', 'money')}
     </div>
     ${info.warns.length ? `<div class="dwp-warn">${info.warns.map(w=>`<div>⚠ ${esc(w)}</div>`).join('')}</div>` : ''}
     <div class="dwp-sheet">
-      ${row('ผู้ปฏิบัติงาน', info.staff.length+' คน', `<div class="dwp-people">${crews.map(c=>`<span class="crew">${esc(c)}</span>`).join('')}${info.staff.map(n=>`<span>${esc(n)}${dwIsMonthly(d)?' · '+dwOrderDates(d, n).length+' วัน':''}</span>`).join('') || '<i class="dwp-none">ไม่มีรายชื่อ</i>'}</div>`)}
+      ${row('ผู้ปฏิบัติงาน', info.staff.length+' คน', dwPeopleHtml(d))}
       ${row('เครื่องจักร / วัสดุ', '', dwEquipHtml(d))}
       ${row('ค่าใช้จ่าย', 'บาท', `<div class="dwp-cost">${cost.map(([k,v])=>`<div class="${v?'':'zero'}"><small>${k}</small><b>${fmtNum(v||0,2)}</b></div>`).join('')}</div>`)}
       ${row('หมายเหตุ', '', `<div class="dwp-note">${note ? esc(note) : '<span class="dwp-none">ไม่มีหมายเหตุ</span>'}</div>${caseM ? `<div class="dwv-case">🔗 อ้างอิงเคสอุบัติเหตุ <b>${esc(caseM[2])}</b></div>` : ''}`)}
