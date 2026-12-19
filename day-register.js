@@ -101,6 +101,7 @@
   }
   /* ค่าที่ พ.1-02/พ.1-03 ใช้เหมือนกัน */
   ['mat','fuel'].forEach(k=>Object.assign(TABS[k], {
+    monthBadge:true,
     selected:()=>selectedLedger(k),
     drafts:()=>draftDatesFor(k), draftCount:()=>draftCountFor(k), draftAlert:()=>alertUnsavedDraft(k),
     has:s=>s.total>0, note:s=>s.warn ? '⚠ '+s.warn+' รายการ' : '',
@@ -136,6 +137,9 @@
     .ldr-reg tr.today td .ldr-wd{background:var(--orange-500);color:#fff;}
     .ldr-reg td.ldr-note{font-size:12.5px;white-space:normal;min-width:150px;}
     .ldr-draft{color:#8a5a10;font-weight:700;}
+    /* 19 ธ.ค. 2569: แถบเขียวท้ายแถบตัวเลือก เมื่อยืนยันครบทุกวันทำการของเดือน */
+    .ldr-done{margin:0 -20px 0 auto;padding:0 20px;min-height:40px;display:inline-flex;align-items:center;gap:7px;background:var(--success);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;}
+    .ldr-done svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
     .ldr-foot{padding:10px 20px 14px;font-size:12px;color:var(--ink-400);}
 
     ${M}{z-index:45;align-items:flex-start;padding:20px;overflow:hidden;}
@@ -275,6 +279,8 @@
 
   /* ---------- ทะเบียนรายวันทั้งเดือน ---------- */
   const filter = {mat:'all', fuel:'all', vd:'all', ml:'all'};
+  /* ครบเดือน = วันทำการยืนยันแล้วทุกวัน และวันหยุดที่มีรายการเบิกก็ยืนยันแล้ว */
+  const monthDone = rows => rows.every(r=>r.st==='ok' || (r.st==='free' && isOff(r.iso)));
   function drawRegister(k){
     const T = TABS[k], panel = $(T.panel), mk = T.mk(), L = T.labels || LABEL;
     if(!panel || !mk) return;
@@ -293,6 +299,11 @@
     panel.querySelector('.dwr-filter').innerHTML = [['all','ทุกวัน'],['bad',L.bad],['wait',L.wait],['none',L.none],['ok',L.ok]]
       .filter(([f])=>f==='all' || count[f]>0)
       .map(([f,t])=>`<button type="button" class="dwr-chip${filter[k]===f?' active':''}" data-f="${f}">${t}<span class="n">${count[f]}</span></button>`).join('');
+    if(T.monthBadge){
+      const strip = panel.querySelector('.mn-strip'), old = strip.querySelector('.ldr-done'), done = monthDone(rows);
+      if(old && !done) old.remove();
+      if(!old && done) strip.appendChild(el('<span class="ldr-done"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ยืนยันครบ</span>'));
+    }
     const shown = rows.filter(r=>filter[k]==='all' || r.st===filter[k]);
     const body = shown.map(r=>{
       const pill = r.st==='free' ? '—' : `<span class="pill ${PILL[r.st]}">${L[r.st]}</span>`;
