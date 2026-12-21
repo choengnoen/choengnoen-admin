@@ -926,6 +926,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .dwf-cur{padding:8px 12px;font-size:12.5px;line-height:1.45;background:var(--paper-50);border-bottom:1px solid var(--line);color:var(--ink-600);}
   .dwf-cur b{color:var(--ink-900);}
   #daily-form-box .qty-unit-group{min-height:48px;}
+  /* เครื่องจักร: ชั่วโมงกับลิตรซ้อนกันในคอลัมน์เดียว */
+  .dwf-qs{display:flex;flex-direction:column;gap:4px;flex:none;}
+  #daily-form-box .dwf-qs .qty-unit-group{min-height:36px;}
+  #daily-form-box .dwf-qs .qty-unit-group input{min-height:34px;}
   .dwf-pick > div{right:-114px !important;}   /* รายการค้นหากว้างคลุมช่องจำนวน ชื่อยาวอ่านง่ายขึ้น */
   @media (max-width:900px){
     #daily-form-box .dwp-two{grid-template-columns:minmax(0,1fr);}
@@ -1248,6 +1252,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="labor-calc.js?v=20261026"></script>
 <script src="labor-check.js?v=20261208d"></script>
 <script src="dw-monthly.js?v=20261208c"></script>
+<script src="rmms-sheet.js?v=20261221"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
 <script src="doh-import.js?v=20261208b" defer></script>
@@ -1319,6 +1324,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           <select id="dw-reg-fy" data-fy aria-label="เลือกปีงบประมาณ" onchange="dwPickFy(this.value)"></select>
           <select id="dw-reg-month" data-fy data-fy-label="เดือน" aria-label="เลือกเดือน" onchange="dwPickMonth(this.value)"></select>
           <span class="tb-sep"></span>
+          <button type="button" class="icb" id="rmms-sheet-btn" onclick="RmmsSheet.open()" title="ใบกรอก RMMS2" aria-label="ใบกรอก RMMS2" data-ic="doc"></button>
           <button type="button" class="icb" id="doh-imp-btn" onclick="DohImp.openImport()" title="นำเข้าข้อมูลจากกรม — ไฟล์ CSV จากระบบ rmms สร้างเป็นรายการใบสั่งการรายวัน (ตัดคลังน้ำมัน/วัสดุให้อัตโนมัติ)" aria-label="นำเข้าข้อมูลจากกรม" data-ic="down"></button>
         </div>
         <!-- ตัวกรองปี/เดือนชุดเดียว ใช้ร่วมแผนงาน-ผลงาน/ค่างานต่อหน่วย (showView ย้ายไปหัวการ์ดของแท็บที่เปิด) -->
@@ -5233,6 +5239,7 @@ function dwPaintPicks(){
       if(!p) return;
       dwSetHtml(btn, `<span>${esc(p.name)}</span>${p.reg ? `<small class="reg">${esc(p.reg)}</small>` : ''}${(p.reg ? p.op : p.sub) ? `<small>${esc(p.reg ? p.op : p.sub)}</small>` : ''}`);
       btn.dataset.tip = [p.name, p.sub].filter(Boolean).join(' · ');
+      if(kind==='veh') dwFillVehHours(idx);
     });
   });
 }
@@ -5307,9 +5314,15 @@ function addDwVehicleRow(){
         <input type="hidden" id="dw-veh-id-${idx}">
         <div id="dw-veh-suggest-${idx}" class="hidden" style="position:absolute;z-index:20;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 7px 7px;max-height:220px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.10);"></div>
       </div>
-      <div class="qty-unit-group">
-        <input type="number" step="0.1" id="dw-veh-liters-${idx}" placeholder="0" oninput="suggestFuelCost();suggestRentCost();">
-        <span class="unit-label">ลิตร</span>
+      <div class="dwf-qs">
+        <div class="qty-unit-group">
+          <input type="number" step="0.5" min="0" max="24" id="dw-veh-hours-${idx}" aria-label="ชั่วโมงทำงานของเครื่อง">
+          <span class="unit-label">ชม.</span>
+        </div>
+        <div class="qty-unit-group">
+          <input type="number" step="0.1" id="dw-veh-liters-${idx}" placeholder="0" oninput="suggestFuelCost();suggestRentCost();">
+          <span class="unit-label">ลิตร</span>
+        </div>
       </div>
       <button type="button" class="rm-btn" title="ลบรายการนี้" onclick="removeDwVehicleRow(${idx})">✕</button>
     </div>
@@ -5480,6 +5493,18 @@ function selectDwVeh(idx, id){
   if(opName && !staffHasApprovedLeaveOnDate(opName, date)) selectDwStaff(opName);
   updateDwVehOperatorHint(idx, v);
 }
+/* ชั่วโมงทำงานของเครื่องต่อวัน (ใช้คิดค่าเช่าใน RMMS2) — ค่าเริ่มต้น: เครื่องตัดหญ้า/เลื่อยยนต์ 4 ชม. ที่เหลือ 5 ชม. ; ใบเก่าที่ยังไม่มีชั่วโมงใช้ค่าเริ่มต้นนี้ (21 ธ.ค. 2569) */
+function dwVehHoursDefault(v){ return isMowerVehicle(v) || isChainsawVehicle(v) ? 4 : 5; }
+function dwVehHoursOf(v){ return v && v.hours!=null && isFinite(v.hours) ? +v.hours : dwVehHoursDefault(v); }
+/* เติมค่าเริ่มต้นเมื่อเลือกเครื่องใหม่หรือเปลี่ยนเครื่องในแถวเดิม — ไม่ทับค่าที่ผู้ใช้แก้ */
+function dwFillVehHours(idx){
+  const el = document.getElementById('dw-veh-hours-'+idx), id = document.getElementById('dw-veh-id-'+idx)?.value || '';
+  if(!el || !id || el.dataset.veh===id) return;
+  const v = getVehiclesX().find(x=>x.id===vehIdVal(id));
+  if(!v) return;
+  el.dataset.veh = id;
+  el.value = dwVehHoursDefault(v);
+}
 /* รวบรวมรายการเครื่องจักร/รถ + น้ำมันที่กรอกไว้ในฟอร์ม ให้ฟังก์ชันอื่นเรียกใช้ร่วมกัน */
 function dwVehicleRowsData(){
   return Array.from(document.querySelectorAll('#dw-vehicle-items > div')).map(div=>{
@@ -5487,7 +5512,8 @@ function dwVehicleRowsData(){
     const vehId = vehIdVal(document.getElementById('dw-veh-id-'+idx)?.value);
     const liters = +document.getElementById('dw-veh-liters-'+idx)?.value || 0;
     const v = vehId ? getVehiclesX().find(x=>x.id===vehId) : null;
-    return v ? {vehicle:v, liters} : null;
+    const h = document.getElementById('dw-veh-hours-'+idx)?.value;
+    return v ? {vehicle:v, liters, hours:(h==null || h==='') ? dwVehHoursDefault(v) : Math.min(24, Math.max(0, +h || 0))} : null;
   }).filter(Boolean);
 }
 /* ============================================================
@@ -6391,6 +6417,7 @@ function renderDwRegister(){
   dwFillMonthSelect();
   try{ if(window.LaborCheck) LaborCheck.render(); }catch(e){ console.error('ตรวจกับบัญชีแรงงานไม่สำเร็จ', e); }
   try{ if(window.DwMonthly) DwMonthly.render(); }catch(e){ console.error('แสดงใบรายเดือนไม่สำเร็จ', e); }
+  try{ if(window.RmmsSheet) RmmsSheet.refresh(); }catch(e){ console.error('แสดงใบกรอก RMMS2 ไม่สำเร็จ', e); }
   const mk = dwSel.slice(0,7), [y,m] = mk.split('-').map(Number), today = isoLocal(new Date());
   if(!dwDataReady || !__dwFyLoaded[fyOfDate(mk+'-01')]){
     chips.innerHTML = ''; foot.textContent = '';
@@ -6621,7 +6648,7 @@ function dwEquipHtml(d){
   const card = (title, list) => list.length ? `<div class="dwp-card"><h4>${title}</h4>${list.join('')}</div>` : '';
   const veh = dwVehRows(d).map(v=>{
     const p = dwVehParts(v, d.date);
-    return item(p.name, p.op, v.liters ? amount(v.liters, 'ลิตร') : '<span class="dwp-qty zero">ไม่เบิกน้ำมัน</span>', p.reg);
+    return item(p.name, [p.op, v.hours!=null ? fmtQtyShort(v.hours)+' ชม.' : ''].filter(Boolean).join(' · '), v.liters ? amount(v.liters, 'ลิตร') : '<span class="dwp-qty zero">ไม่เบิกน้ำมัน</span>', p.reg);
   });
   const mat = (d.parts||[]).map(p=>{
     const m = getMaterialsX().find(x=>x.code===p.code);
@@ -7047,6 +7074,9 @@ function editDailyEntry(no){
     document.getElementById('dw-veh-id-'+idx).value = match ? match.id : '';
     document.getElementById('dw-veh-search-'+idx).value = match ? vehicleLabelOn(match, rec.date) : v.label;
     document.getElementById('dw-veh-liters-'+idx).value = v.liters||0;
+    const hEl = document.getElementById('dw-veh-hours-'+idx);
+    hEl.value = v.hours!=null ? v.hours : dwVehHoursDefault(match || v);
+    hEl.dataset.veh = document.getElementById('dw-veh-id-'+idx).value;
   });
   renumberDwVehicleRows();
   refreshAllDwVehOperatorHints();
@@ -7213,7 +7243,7 @@ async function proceedSaveDailyEntry(date, code, kmStart, kmEnd, locText, qtyPen
     date, code, kmStart, kmEnd, route: document.getElementById('dw-route').value || '',
     loc: (routeLabelPrefix('dw-route') + locText).trim(),
     staff: staffList, staffLabel,
-    vehicles: vehRows.map(r=>({label:r.vehicle.label, liters:r.liters, fuelType:r.vehicle.fuelType})),
+    vehicles: vehRows.map(r=>({label:r.vehicle.label, liters:r.liters, fuelType:r.vehicle.fuelType, hours:r.hours})),
     vehicle: vehicleLabels.join(', '), parts: partRows,
     qty: qtyPending ? 0 : (+document.getElementById('dw-qty').value||0),
     qtyPending: qtyPending,
