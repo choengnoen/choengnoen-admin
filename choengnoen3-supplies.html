@@ -4376,9 +4376,7 @@ async function __saveMileageEntryNow(vehicle, date){
 }
 let fuelOpeningOverride = {};     // key `${fuelType}|${monthKey}` -> ลิตร (ตั้งยอดยกมาเองสำหรับเดือนที่ไม่มีข้อมูลก่อนหน้า)
 let fuelReceivedOverride = {};    // key `${fuelType}|${monthKey}` -> ลิตร (ตั้งยอดรับเข้ารวมของเดือนเองแทนการรวมจากรายการรับเข้าทีละครั้ง)
-// ยอดยกมาเดือน ก.ค. 2569 = ยอดคงเหลือปิดบัญชี มิ.ย. 2569 จากไฟล์จริงของผู้ใช้ (ดีเซล 918.00, เบนซิน 470.00)
-fuelOpeningOverride['ดีเซล|2026-07'] = 918;
-fuelOpeningOverride['เบนซิน|2026-07'] = 470;
+// (21 ธ.ค. 2569) เอายอดยกมา ก.ค. 2569 ที่ฝังในโค้ดออก — เริ่มใช้ระบบจากปีงบ 2570 ยอดยกมา 1 ต.ค. 2569 อยู่ใน ledger_overrides แล้ว
 let __fuelTxNextId = 482;
 
 /* แปลง fuel_transactions ระหว่างรูปแบบภายใน (vehicle/liters) กับคอลัมน์ Sheet
@@ -4411,107 +4409,10 @@ async function loadFuelTransactionsFromApi(){
    เลขไมล์รถประจำวัน (ก.ค. 2569) — จากแบบฟอร์มจดบันทึกเลขไมล์รถ หมวดทางหลวงเชิงเนิน
    เชื่อมโยง (แสดงในตำแหน่งเดียวกัน) กับตาราง พ.1-03 ตามวัน/รถ เพื่อใช้ตรวจสอบเอกสาร
    ============================================================ */
-const VEH_LABEL_BY_CODE = {
-  '44': 'รถยนต์ปิคอัพ (44-0254-17-0) — นายดำรัส ทิพนาค',
-  '46': 'รถบรรทุก (46-7096-20-6) — นายธานี  เนตรหลับ',
-  '25': 'รถบรรทุกน้ำ (25-6997-16-0) — นายสายยัน  วิเชียรรัตน์',
-  '82': 'รถขุดตัก (82-6156-16-6) — นายเฉลิมพงษ์ บุญเพ็ง',
-  '23': 'รถกะบะ (23-6041-95-4) — นายสำเริง ริมสมุทร'
-};
-function seedMileage(code, dateStr, value){
-  const label = VEH_LABEL_BY_CODE[code];
-  if(!label || value==null || value==='' || value==='-') return;
-  vehicleMileage[label+'|'+dateStr] = value;
-}
-(function seedJulyMileage(){
-  const rows = [
-    ['01','230140','72529',null,null,null],['02','230245','72579',null,null,null],
-    ['03','230291','72602','15449',null,null],['06','230443','72668',null,null,null],
-    ['07','230582','72696',null,'7831','ชำรุด'],['08','230675','72747',null,'7836','ชำรุด'],
-    ['09','230766','72813','15469','7841','ชำรุด'],['10','230823','72876',null,'7846','ชำรุด'],
-    ['13','230968','72902',null,'7851','ชำรุด'],['14','231087','72940',null,'7856','ชำรุด'],
-    ['15','231150','72976','15489','7861','ชำรุด'],['16','231284','73000',null,'7866','ชำรุด'],
-    ['17','231333','73036',null,'7871','ชำรุด'],['20','231566','73064',null,'7876','ชำรุด'],
-    ['21','231667','73103','15509','7881','ชำรุด'],['22','231728','73142',null,'7886','ชำรุด'],
-    ['23','231823','73181','15529','7891','ชำรุด'],['24','231957','73240',null,'7896','ชำรุด'],
-    ['27','232177','73288',null,'7901','ชำรุด'],['31','232454','73343',null,'7906','ชำรุด']
-  ];
-  rows.forEach(([day,m44,m46,m25,m82,m23])=>{
-    const d = '2026-07-'+day;
-    seedMileage('44', d, m44); seedMileage('46', d, m46); seedMileage('25', d, m25);
-    seedMileage('82', d, m82); seedMileage('23', d, m23);
-  });
-})();
+// (21 ธ.ค. 2569) เอาเลขไมล์ ก.ค. 2569 ที่ฝังในโค้ดออก — เลขไมล์อ่านจาก vehicle_mileage_log อย่างเดียว
 let materialOpeningOverride = {}; // key `${itemCode}|${monthKey}` -> จำนวน
 let materialReceivedOverride = {}; // key `${itemCode}|${monthKey}` -> จำนวน (ตั้งยอดรับเข้ารวมของเดือนเองแทนการรวมจากรายการรับเข้าทีละครั้ง)
-// ยอดยกมาเดือน ก.ค. 2569 ของแต่ละรายการ = ยอดคงเหลือปิดบัญชี มิ.ย. 2569 จากไฟล์จริงของผู้ใช้ (ให้ตรงกับค่า stock ในทะเบียนพัสดุด้านบน)
-materialOpeningOverride['M01|2026-07'] = 29;
-materialOpeningOverride['M02|2026-07'] = 60;
-materialOpeningOverride['M03|2026-07'] = 8;
-materialOpeningOverride['M04|2026-07'] = 8;
-materialOpeningOverride['M05|2026-07'] = 12;
-materialOpeningOverride['M06|2026-07'] = 7;
-materialOpeningOverride['M07|2026-07'] = 1;
-materialOpeningOverride['M08|2026-07'] = 0;
-materialOpeningOverride['M09|2026-07'] = 0;
-materialOpeningOverride['M10|2026-07'] = 13;
-materialOpeningOverride['M11|2026-07'] = 0;
-materialOpeningOverride['M12|2026-07'] = 0;
-materialOpeningOverride['M13|2026-07'] = 0;
-materialOpeningOverride['M14|2026-07'] = 13;
-materialOpeningOverride['M15|2026-07'] = 0;
-materialOpeningOverride['M16|2026-07'] = 2;
-materialOpeningOverride['M17|2026-07'] = 13;
-materialOpeningOverride['M18|2026-07'] = 19;
-materialOpeningOverride['M19|2026-07'] = 3;
-materialOpeningOverride['M20|2026-07'] = 9;
-materialOpeningOverride['M21|2026-07'] = 10;
-materialOpeningOverride['M22|2026-07'] = 23;
-materialOpeningOverride['M23|2026-07'] = 0;
-materialOpeningOverride['M24|2026-07'] = 0;
-materialOpeningOverride['M25|2026-07'] = 0;
-materialOpeningOverride['M26|2026-07'] = 0;
-materialOpeningOverride['M27|2026-07'] = 2;
-materialOpeningOverride['M28|2026-07'] = 0;
-materialOpeningOverride['M29|2026-07'] = 6;
-materialOpeningOverride['M30|2026-07'] = 0;
-materialOpeningOverride['M31|2026-07'] = 0;
-materialOpeningOverride['M32|2026-07'] = 0;
-materialOpeningOverride['M33|2026-07'] = 0;
-materialOpeningOverride['M34|2026-07'] = 16;
-materialOpeningOverride['M35|2026-07'] = 0;
-materialOpeningOverride['M36|2026-07'] = 0;
-materialOpeningOverride['M37|2026-07'] = 0;
-materialOpeningOverride['M38|2026-07'] = 0;
-materialOpeningOverride['M39|2026-07'] = 45;
-materialOpeningOverride['M40|2026-07'] = 5;
-materialOpeningOverride['M41|2026-07'] = 0;
-materialOpeningOverride['M42|2026-07'] = 0;
-materialOpeningOverride['M43|2026-07'] = 0;
-materialOpeningOverride['M44|2026-07'] = 0;
-materialOpeningOverride['M45|2026-07'] = 0;
-materialOpeningOverride['M46|2026-07'] = 5;
-materialOpeningOverride['M47|2026-07'] = 6;
-materialOpeningOverride['N01|2026-07'] = 10;
-materialOpeningOverride['N02|2026-07'] = 8;
-materialOpeningOverride['N03|2026-07'] = 7;
-materialOpeningOverride['N04|2026-07'] = 2;
-materialOpeningOverride['N05|2026-07'] = 19;
-materialOpeningOverride['N06|2026-07'] = 10;
-materialOpeningOverride['N07|2026-07'] = 5;
-materialOpeningOverride['N08|2026-07'] = 5;
-materialOpeningOverride['N09|2026-07'] = 2;
-materialOpeningOverride['N10|2026-07'] = 4;
-materialOpeningOverride['N11|2026-07'] = 9;
-materialOpeningOverride['N12|2026-07'] = 3;
-materialOpeningOverride['N13|2026-07'] = 2;
-materialOpeningOverride['N14|2026-07'] = 1;
-materialOpeningOverride['N15|2026-07'] = 18;
-materialOpeningOverride['N16|2026-07'] = 4;
-materialOpeningOverride['N17|2026-07'] = 2;
-materialOpeningOverride['N18|2026-07'] = 7;
-materialOpeningOverride['N19|2026-07'] = 25;
-materialOpeningOverride['N20|2026-07'] = 0;
+// (21 ธ.ค. 2569) เอายอดยกมาวัสดุ ก.ค. 2569 ที่ฝังในโค้ดออก — ยอดยกมา 1 ต.ค. 2569 อยู่ใน ledger_overrides แล้ว
 let __matTxNextId = 19;
 
 /* แปลง material_transactions ระหว่างรูปแบบภายใน (itemCode/ref) กับคอลัมน์ Sheet
