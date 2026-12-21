@@ -3347,8 +3347,8 @@ function lvnTop(F, nm, s, subject, whoLabel){
   /* วันที่หัวใบลา = วันที่บันทึกรายการ (LV_FILED) ; ไม่มี/ผิดรูปแบบ (ใบลาเก่า, ใบยกเลิกวันลา) = วันนี้ */
   const fd = LV_FILED ? new Date(LV_FILED+'T00:00:00') : null;
   const td = (fd && !isNaN(fd)) ? fd : TODAY, rl = lvRoleLevel(s.role), Y = F.y;
-  /* เรียน: ตำแหน่ง "คนงาน" เรียน ชม.ขท.เชิงเนิน ; ตำแหน่งอื่นเรียน ผอ.ขท.ระยอง */
-  const toWho = String(s.role||'').trim()==='คนงาน' ? 'ชม.ขท.เชิงเนิน' : 'ผอ.ขท.ระยอง';
+  /* เรียน: ตำแหน่ง "คนงาน" เรียน ชม.ขท.เชิงเนิน ยกเว้นใบลาพักผ่อน (F.toDir) เรียน ผอ.ขท.ระยอง ; ตำแหน่งอื่นเรียน ผอ.ขท.ระยอง ทุกแบบ */
+  const toWho = !F.toDir && String(s.role||'').trim()==='คนงาน' ? 'ชม.ขท.เชิงเนิน' : 'ผอ.ขท.ระยอง';
   let h = '';
   h += lvTitle(nx(F.cx), ny(Y.title), F.title);
   h += lvLead(nx(F.wx), ny(Y.wr), LVN_R-nx(F.wx), '(เขียนที่)') + lvV(nx(F.wx)+41.8, LVN_R, ny(Y.wr), 'หมวดทางหลวงเชิงเนิน', {lead:2});
@@ -3390,7 +3390,7 @@ function buildFormVac(name, s, from, to, days, cover, contact, stats, fy){
   const nm = String(name).trim(), dnum = parseInt(days||0);
   LV_BASE = 12.7; LV_DY = 0;
   /* ระยะบรรทัดสม่ำเสมอ: ส่วนหัว (เขียนที่→วันที่→เรื่อง→เรียน→ข้าพเจ้า) ห่างกัน 40px ≈ 26pt ; เนื้อความห่างกัน 32px ≈ 20.7pt */
-  const F = {title:'แบบใบลาพักผ่อน', cx:484, wx:567, dx:489, tx:552, sx:384, subW:0, neat:1,
+  const F = {title:'แบบใบลาพักผ่อน', cx:484, wx:567, dx:489, tx:552, sx:384, subW:0, neat:1, toDir:1,
     y:{title:82, wr:123, dt:163, sub:203, to:243, me:283, lv:315}};
   let h = lvnTop(F, nm, s, 'ขอลาพักผ่อน', 'ข้าพเจ้า');
   /* วันลาสะสม / สิทธิปีนี้ / รวม: เว้นว่างทุกคน — ผู้ตรวจสอบของแขวงเป็นผู้ลงเอง */
