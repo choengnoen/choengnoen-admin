@@ -698,7 +698,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mu-chip b{color:var(--navy-900);}
   .mu-chip.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
   .mu-chip.active b{color:#fff;}
-  .mu-chip .mu-warn{background:#fdeede;color:#a3350f;border-radius:99px;padding:0 8px;font-size:11.5px;font-weight:600;}
   .mc-use{display:inline-block;margin-top:4px;margin-left:4px;background:#e8eef7;color:#27466f;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;}
   /* วัสดุ: กล่องกลุ่มสี (ตรวจสอบ / ต้องสั่งซื้อ / ปกติ) เรียงลงมา ภายในเป็นแถวการ์ดแนวนอน
      ทุกแถวใช้ grid เดียวกัน คอลัมน์ตัวเลขจึงตรงกันทุกกลุ่ม (2569-10-29 — เดิมเป็น 3 คอลัมน์การ์ดแนวตั้ง) */
@@ -876,18 +875,12 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .mc-row .mc-f{display:none;}
     .mc-row .mc-v{text-align:left;}
   }
-  /* โมดัลตรวจสอบ / แจ้งซื้อ */
+  /* โมดัลแจ้งซื้อ / แก้ไขรายการ */
   .ma-box{background:var(--paper-50);border-radius:10px;padding:11px 14px;display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;}
   .ma-box small{display:block;color:var(--ink-600);font-size:11.5px;}
   .ma-box b{font-family:'Kanit',sans-serif;font-size:17px;}
   .ma-hint{border-radius:10px;padding:10px 13px;font-size:13px;line-height:1.5;margin-bottom:14px;}
   .ma-hint.neg{background:var(--danger-bg);color:var(--danger);}.ma-hint.low{background:#fdeede;color:#a3350f;}
-  .ma-tx{margin:0 0 14px;padding:0;list-style:none;border-left:2px solid var(--line);padding-left:16px;}
-  .ma-tx li{position:relative;padding:5px 0;font-size:13px;}
-  .ma-tx li::before{content:"";position:absolute;left:-23px;top:11px;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--navy-700);}
-  .ma-tx li.out::before{border-color:var(--orange-500);}
-  .ma-tx li span.q{float:right;font-weight:600;}
-  .ma-tx li small{display:block;color:var(--ink-400);font-size:11.5px;}
   .ma-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .ma-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);background:var(--paper-50);border-radius:0 0 20px 20px;}
   .ma-chs{display:flex;gap:8px;}
@@ -2044,18 +2037,17 @@ function setMasterTab(el){
 let masterUsage = 'all'; // ตัวกรองลักษณะการใช้งานในหน้าทะเบียน: all | งานบำรุง | สำนักงาน
 function usageMatch(m){ return masterUsage==='all' || matUsage(m)===masterUsage; }
 function setMatUsage(v){ masterUsage = v; renderMaterials(); }
-/* แถบสรุปตามลักษณะการใช้งาน: จำนวนรายการ + จำนวนที่ต้องจัดการ (ยอดติดลบหรือต่ำกว่าจุดสั่งซื้อ) ของแท็บบัญชีที่เปิดอยู่ ณ เดือนที่เลือก */
+/* แถบสรุปตามลักษณะการใช้งาน: จำนวนรายการของแท็บบัญชีที่เปิดอยู่ */
 function renderMatUsageBar(){
   const el = document.getElementById('mat-usage-bar'); if(!el) return;
-  const acctType = currentMasterTab()==='nok' ? 'นอกบัญชี' : 'ในบัญชี', mk = masterMk();
-  const st = {all:{n:0,w:0}, 'งานบำรุง':{n:0,w:0}, 'สำนักงาน':{n:0,w:0}};
+  const acctType = currentMasterTab()==='nok' ? 'นอกบัญชี' : 'ในบัญชี';
+  const st = {all:0, 'งานบำรุง':0, 'สำนักงาน':0};
   materials.forEach(m=>{
     if((m.accountType||'ในบัญชี')!==acctType) return;
-    const c = materialMonthSummary(m.code, mk).closing, bad = c<=m.reorder ? 1 : 0, u = matUsage(m);
-    st.all.n++; st.all.w += bad; st[u].n++; st[u].w += bad;
+    st.all++; st[matUsage(m)]++;
   });
-  const chip = (v,label)=>`<button type="button" class="mu-chip ${masterUsage===v?'active':''}" onclick="setMatUsage('${v}')">${label} <b>${st[v].n}</b>${st[v].w?`<span class="mu-warn">ต้องจัดการ ${st[v].w}</span>`:''}</button>`;
-  el.innerHTML = chip('all','ทั้งหมด') + chip('งานบำรุง','🛠 งานบำรุง') + chip('สำนักงาน','🗂 สำนักงาน');
+  const chip = (v,label)=>`<button type="button" class="mu-chip ${masterUsage===v?'active':''}" onclick="setMatUsage('${v}')">${label} <b>${st[v]}</b></button>`;
+  el.innerHTML = chip('all','ทั้งหมด') + chip('งานบำรุง','🚧 งานบำรุง') + chip('สำนักงาน','🗂 สำนักงาน');
 }
 function renderMaterials(){
   const tab = currentMasterTab();
@@ -2075,7 +2067,7 @@ function renderMaterials(){
 /* ============================================================
    ทะเบียนพัสดุแบบ 3 คอลัมน์ตามความเร่งด่วน + เลือกดูรายเดือน (2569-10-18)
    - ยอดรายเดือนใช้ materialMonthSummary()/fuelMonthSummary() ชุดเดียวกับรายงาน พ.1-02 / พ.1-03 (ไม่คำนวณซ้ำ)
-   - ปุ่มบนการ์ด: ตรวจสอบ (ยอดติดลบ → ปรับยอดผ่านรายการ [ปรับยอด] เหมือน "แก้ไขรายการ" เดิม)
+   - ปุ่มบนการ์ด: รับเข้า (ยอดติดลบ → เปิดฟอร์มใบเบิกรับเข้า)
                   แจ้งซื้อ (สร้างข้อความแจ้งจัดซื้อให้คัดลอก — ยังไม่มีตารางใบแจ้งจัดซื้อในฐานข้อมูล)
                   ประวัติ (ใช้โมดัลประวัติเดิม openItemHistoryModal)
    - ดูเดือนที่ผ่านมาได้อย่างเดียว (ซ่อนปุ่มแก้) แก้ยอดย้อนหลังให้ทำที่ พ.1-02
@@ -2132,16 +2124,14 @@ function renderMaterialCols(){
       return {m, s, c, k, watch: k==='ok' && m.reorder>0 && c<=m.reorder*1.3};
     })
     .sort((a,b)=>a.m.name.localeCompare(b.m.name,'th'));
-  // ปุ่มบนการ์ด (รับเข้า/แจ้งซื้อ/ประวัติ + ไอคอนแก้ไข/ปรับยอด) แสดงเฉพาะผู้มีสิทธิ์แก้ไข — คนทั่วไปดูตัวเลขอย่างเดียว
+  // ปุ่มบนการ์ด (รับเข้า/แจ้งซื้อ/ประวัติ + ไอคอนแก้ไข) แสดงเฉพาะผู้มีสิทธิ์แก้ไข — คนทั่วไปดูตัวเลขอย่างเดียว
   const admin = isAdmin();
   const card = r=>{
     // ยอดติดลบ: ผู้ดูแลกด "รับเข้า" เปิดฟอร์มใบเบิกรับเข้าโดยเลือกวัสดุไว้ให้ (สาเหตุส่วนใหญ่คือของเข้าแล้วยังไม่ได้ลงใบเบิก)
-    const act = !isCur ? 'history' : r.k==='neg' ? (isAdmin() ? 'recv' : 'check') : r.k==='low' ? 'buy' : 'history';
-    const lab = act==='recv' ? 'รับเข้า' : act==='check' ? 'ตรวจสอบ' : act==='buy' ? 'แจ้งซื้อ' : 'ประวัติ';
+    const act = !isCur ? 'history' : r.k==='neg' ? 'recv' : r.k==='low' ? 'buy' : 'history';
+    const lab = act==='recv' ? 'รับเข้า' : act==='buy' ? 'แจ้งซื้อ' : 'ประวัติ';
     const cj0 = jsArg(r.m.code);
-    const onclick = act==='history' ? `openItemHistoryModal('material','${cj0}')` : act==='recv' ? `openReceiveFor('${cj0}')` : `openMatAction('${act}','${cj0}')`;
-    // ไอคอนตาชั่ง (ตรวจสอบยอดติดลบ) เอาออก 2569-11-26 — ปรับยอดยังทำได้ผ่านปุ่มแก้ไข → "ปรับยอดตามที่นับจริง"
-    const alt = '';
+    const onclick = act==='history' ? `openItemHistoryModal('material','${cj0}')` : act==='recv' ? `openReceiveFor('${cj0}')` : `openMatAction('${cj0}')`;
     // แก้ไขทีละรายการ (ผู้ดูแล, เฉพาะเดือนปัจจุบัน) — แทนโหมดแก้ทั้งตารางเดิม
     const ed = isCur && isAdmin() ? `<button type="button" class="mc-ed" data-ic="pen" data-tip="แก้ไขรายการ" aria-label="แก้ไขรายการ" onclick="openMatEdit('${cj0}')"></button>` : '';
     return `<div class="mc-card mc-row">
@@ -2151,7 +2141,7 @@ function renderMaterialCols(){
       <div class="mc-f in">+${fmtNum(r.s.received,1)}</div>
       <div class="mc-f out">−${fmtNum(r.s.issued,1)}</div>
       <div class="mc-v ${r.k}">${fmtNum(r.c,1)}<small>${esc(r.m.unit)}</small></div>
-      <div class="mc-act">${admin ? `${alt}${ed}<button type="button" class="mc-go${act==='history'?' soft':act==='recv'?' recv':act==='buy'?' buy':''}" onclick="${onclick}">${lab}</button>` : ''}</div>
+      <div class="mc-act">${admin ? `${ed}<button type="button" class="mc-go${act==='history'?' soft':act==='recv'?' recv':act==='buy'?' buy':''}" onclick="${onclick}">${lab}</button>` : ''}</div>
     </div>`;
   };
   const head = `<div class="mc-row mc-head"><span>รายการ</span><span>จุดสั่งซื้อ</span><span>ยกมา</span><span>รับเข้า</span><span>เบิก</span><span>คงเหลือ</span><span></span></div>`;
@@ -2166,84 +2156,35 @@ function renderMaterialCols(){
   };
   el.innerHTML = col('neg','ต้องตรวจสอบ (ยอดติดลบ)','⚠️') + col('low','ต้องสั่งซื้อ','🛒') + col('ok','ปกติ','✅');
 }
-/* ---- โมดัลตรวจสอบ / แจ้งซื้อ ---- */
+/* ---- โมดัลแจ้งซื้อ (ปุ่มปรับยอดตามที่นับจริงเอาออก 2569-12-21 — แก้ยอดที่ "ตั้งยอดยกมา") ---- */
 function closeMatActModal(){ document.getElementById('mat-act-overlay').classList.add('hidden'); }
 function matByCode(code){ return materials.find(x=>x.code===code); }
 function matActBoxHtml(m, stock){
   return `<div class="ma-box"><div><small>ยอดในระบบ</small><b style="color:${stock<0?'var(--danger)':'var(--navy-900)'}">${fmtNum(stock,1)} ${esc(m.unit)}</b></div>
     <div><small>จุดสั่งซื้อ</small><b>${fmtNum(m.reorder,1)}</b></div></div>`;
 }
-function openMatAction(kind, code){
+function openMatAction(code){
   const m = matByCode(code);
   if(!m) return;
   const stock = currentStock(m);
   const icon = document.getElementById('mat-act-icon'), title = document.getElementById('mat-act-title');
   const body = document.getElementById('mat-act-body'), foot = document.getElementById('mat-act-foot');
   const cj = jsArg(m.code);
-  if(kind==='check'){
-    const neg = stock < 0;
-    BtnStd.setIcon(icon, neg ? 'warn' : 'scale'); title.textContent = (neg ? 'ตรวจสอบยอดติดลบ: ' : 'ปรับยอดตามที่นับจริง: ')+m.name;
-    const txs = materialTransactions.filter(t=>t.itemCode===m.code).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
-    const txHtml = txs.length ? `<ul class="ma-tx">${txs.map(t=>`<li class="${t.kind==='issue'?'out':''}"><span class="q">${t.kind==='issue'?'−':'+'}${fmtNum(t.qty,1)} ${esc(m.unit)}</span><b>${isAdjustmentTx(t)?'🔧 ปรับยอด':t.kind==='issue'?'เบิกจ่าย':'รับเข้า'}</b><small>${fmtDate(t.date)}${t.note?' · '+esc(String(t.note).replace(ADJUSTMENT_NOTE_PREFIX,'')):''}</small></li>`).join('')}</ul>`
-      : '<div style="font-size:13px;color:var(--ink-400);margin-bottom:14px;">ยังไม่มีรายการเคลื่อนไหว — ยอดมาจากยอดตั้งต้นของรายการ</div>';
-    const admin = isAdmin();
-    body.innerHTML = matActBoxHtml(m, stock) +
-      (neg ? `<div class="ma-hint neg">ยอดติดลบมักเกิดจาก <b>เบิกก่อนบันทึกรับเข้า</b> หรือบันทึกจำนวนเบิกผิด/ซ้ำ ตรวจรายการล่าสุดด้านล่าง แล้วใส่ยอดที่นับได้จริง ระบบจะบันทึกเป็นรายการ [ปรับยอด] ในบัญชี พ.1-02 ของวันนี้</div>`
-        : `<div class="ma-hint low">ใช้เมื่อยอดในระบบไม่ตรงกับของที่นับได้จริง ตรวจรายการล่าสุดด้านล่างก่อน ถ้าเป็นของที่รับเข้าจากแขวงให้บันทึกที่ <b>ใบเบิกรับเข้า</b> แทน · ยอดที่ปรับจะบันทึกเป็นรายการ [ปรับยอด] ในบัญชี พ.1-02 ของวันนี้</div>`) +
-      `
-       <div style="font-weight:600;font-size:12.5px;margin-bottom:8px;">รายการเคลื่อนไหวล่าสุด</div>${txHtml}` +
-      (admin ? `<div class="ma-two"><div class="f-row"><label>ยอดที่นับได้จริง (${esc(m.unit)}) <span class="req">*</span></label><input type="number" step="0.01" id="ma-count" placeholder="เช่น 0"></div>
-        <div class="f-row"><label>สาเหตุ</label><select id="ma-reason"><option>รับเข้าแล้วแต่ยังไม่ได้บันทึก</option><option>บันทึกจำนวนเบิกผิด</option><option>บันทึกซ้ำ</option><option>ตรวจนับสต็อกใหม่</option><option>อื่น ๆ</option></select></div></div>
-        <div class="f-row"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="ma-note" placeholder="เช่น รับของจากพัสดุแขวง 10 ต.ค. ยังไม่ได้ลงระบบ"></div>`
-        : '<div class="ma-hint low">การปรับยอดทำได้เฉพาะผู้ดูแลระบบ — แจ้งผู้ดูแลให้ตรวจสอบรายการนี้</div>');
-    foot.innerHTML = `<button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ปิด</button>
-      <button type="button" class="btn btn-ghost" data-ic="hist" onclick="closeMatActModal();openItemHistoryModal('material','${cj}')">ประวัติทั้งหมด</button>` +
-      (admin ? `<button type="button" class="btn btn-primary" id="ma-save-btn" onclick="saveMatCheck('${cj}')">บันทึกการปรับยอด</button>` : '');
-  } else {
-    BtnStd.setIcon(icon, 'cart'); title.textContent = 'แจ้งจัดซื้อ: '+m.name;
-    const qty = m.reorder>0 ? m.reorder : 1;
-    body.innerHTML = matActBoxHtml(m, stock) +
-      `<div class="ma-hint low">คงเหลือต่ำกว่าจุดสั่งซื้อ — ระบบสร้างข้อความแจ้งจัดซื้อให้คัดลอกไปส่งงานพัสดุแขวง (ยังไม่ได้ส่งอัตโนมัติ)</div>
-       <div class="f-row"><label>จำนวนที่ขอซื้อ (${esc(m.unit)})</label><input type="number" min="0" step="0.01" id="ma-qty" value="${qty}"></div>
-       <div class="f-row"><label>ความเร่งด่วน</label><div class="ma-chs"><button type="button" class="on" onclick="pickMaChip(this)">ปกติ</button><button type="button" onclick="pickMaChip(this)">ด่วน</button><button type="button" onclick="pickMaChip(this)">ด่วนมาก</button></div></div>
-       <div class="f-row"><label>หมายเหตุถึงงานพัสดุแขวง (ถ้ามี)</label><input type="text" id="ma-note" placeholder="เช่น ใช้ซ่อมบำรุงสายทาง 3 สัปดาห์หน้า"></div>`;
-    foot.innerHTML = `<button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ยกเลิก</button>
-      <button type="button" class="btn btn-primary" data-ic="copy" onclick="copyMatBuy('${cj}')">คัดลอกข้อความแจ้งจัดซื้อ</button>`;
-  }
+  BtnStd.setIcon(icon, 'cart'); title.textContent = 'แจ้งจัดซื้อ: '+m.name;
+  const qty = m.reorder>0 ? m.reorder : 1;
+  body.innerHTML = matActBoxHtml(m, stock) +
+    `<div class="ma-hint low">คงเหลือต่ำกว่าจุดสั่งซื้อ — ระบบสร้างข้อความแจ้งจัดซื้อให้คัดลอกไปส่งงานพัสดุแขวง (ยังไม่ได้ส่งอัตโนมัติ)</div>
+     <div class="f-row"><label>จำนวนที่ขอซื้อ (${esc(m.unit)})</label><input type="number" min="0" step="0.01" id="ma-qty" value="${qty}"></div>
+     <div class="f-row"><label>ความเร่งด่วน</label><div class="ma-chs"><button type="button" class="on" onclick="pickMaChip(this)">ปกติ</button><button type="button" onclick="pickMaChip(this)">ด่วน</button><button type="button" onclick="pickMaChip(this)">ด่วนมาก</button></div></div>
+     <div class="f-row"><label>หมายเหตุถึงงานพัสดุแขวง (ถ้ามี)</label><input type="text" id="ma-note" placeholder="เช่น ใช้ซ่อมบำรุงสายทาง 3 สัปดาห์หน้า"></div>`;
+  foot.innerHTML = `<button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ยกเลิก</button>
+    <button type="button" class="btn btn-primary" data-ic="copy" onclick="copyMatBuy('${cj}')">คัดลอกข้อความแจ้งจัดซื้อ</button>`;
   document.getElementById('mat-act-overlay').classList.remove('hidden');
 }
 function pickMaChip(b){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }
-async function saveMatCheck(code){
-  if(!isAdmin()) return;
-  const m = matByCode(code);
-  if(!m) return;
-  const v = parseFloat(document.getElementById('ma-count').value);
-  if(isNaN(v)){ showAlertModal('กรุณากรอกยอดที่นับได้จริงก่อนบันทึก'); return; }
-  const delta = v - currentStock(m);
-  if(Math.abs(delta) < 1e-9){ closeMatActModal(); showAlertModal('ยอดที่กรอกตรงกับยอดในระบบอยู่แล้ว จึงไม่ต้องปรับ'); return; }
-  const today = toLocalISODate(TODAY);
-  if(blockIfMonthLocked(today)) return;
-  const reason = document.getElementById('ma-reason').value;
-  const note = (document.getElementById('ma-note').value||'').trim();
-  const tx = {date:today, itemCode:m.code, kind: delta>0?'receive':'issue', qty:Math.abs(delta),
-    note: ADJUSTMENT_NOTE_PREFIX + reason + (note ? ' — '+note : '') + ' (ปรับจากหน้าทะเบียนพัสดุ)'};
-  const btn = document.getElementById('ma-save-btn');
-  if(btn){ btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
-  try{
-    const saved = await apiPost('add', 'material_transactions', matTxToApi(tx));
-    materialTransactions.push(matTxFromApi(saved));
-  }catch(err){
-    closeMatActModal();
-    showAlertModal('บันทึกการปรับยอดไปยังฐานข้อมูลกลางไม่สำเร็จ: ' + err.message);
-    return;
-  }
-  closeMatActModal();
-  renderAll();
-  showSuccessModal('ปรับยอด "'+m.name+'" เป็น '+fmtNum(v,1)+' '+m.unit+' เรียบร้อยแล้ว');
-}
 /* ---- แก้ไขทีละรายการ (2569-10-25) — แทนโหมด "แก้ไขรายการ" ทั้งตารางเดิม
    แก้ได้เฉพาะข้อมูลประจำรายการ (ชื่อ/หน่วยนับ/ลักษณะการใช้งาน/จุดสั่งซื้อ) บันทึกทีละรายการ
-   ยอดคงเหลือไม่แก้ในนี้ — ส่งต่อไปโมดัล "ปรับยอด" (openMatAction 'check') ซึ่งแสดงรายการเคลื่อนไหวก่อนปรับ ---- */
+   ยอดคงเหลือไม่แก้ในนี้ — แก้ยอดยกมาที่ปุ่ม "ตั้งยอดยกมา" (openOb) ---- */
 function openMatEdit(code){
   if(!isAdmin()) return;
   const m = matByCode(code); if(!m) return;
@@ -2255,10 +2196,9 @@ function openMatEdit(code){
      <div class="ma-two"><div class="f-row"><label>หน่วยนับ <span class="req">*</span></label><input type="text" id="me-unit" value="${esc(m.unit)}"></div>
        <div class="f-row"><label>จุดสั่งซื้อ (${esc(m.unit)})</label><input type="number" min="0" step="0.01" id="me-reorder" value="${m.reorder}"></div></div>
      <div class="f-row"><label>ลักษณะการใช้งาน</label><select id="me-usage"><option value="งานบำรุง" ${u==='งานบำรุง'?'selected':''}>งานบำรุง</option><option value="สำนักงาน" ${u==='สำนักงาน'?'selected':''}>สำนักงาน</option></select></div>
-     <div class="foot-note" style="margin:0;">ยอดคงเหลือแก้ในหน้านี้ไม่ได้ — ถ้ายอดไม่ตรงกับของจริง กด <b>ปรับยอดตามที่นับจริง</b> ด้านล่าง · ประเภท ${esc(m.accountType||'ในบัญชี')}</div>`;
+     <div class="foot-note" style="margin:0;">ประเภท ${esc(m.accountType||'ในบัญชี')}</div>`;
   document.getElementById('mat-act-foot').innerHTML = `<div class="me-foot-l">
-      <button type="button" class="btn btn-ghost" style="color:var(--danger);" data-ic="trash" onclick="openMatMerge('${cj}')">ลบ/รวมรายการซ้ำ</button>
-      <button type="button" class="btn btn-ghost" data-ic="scale" onclick="openMatAction('check','${cj}')">ปรับยอดตามที่นับจริง</button></div>
+      <button type="button" class="btn btn-ghost" style="color:var(--danger);" data-ic="trash" onclick="openMatMerge('${cj}')">ลบ/รวมรายการซ้ำ</button></div>
     <button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ยกเลิก</button>
     <button type="button" class="btn btn-primary" id="me-save-btn" onclick="saveMatEdit('${cj}')">บันทึก</button>`;
   document.getElementById('mat-act-overlay').classList.remove('hidden');
@@ -2935,7 +2875,7 @@ function ibDeleteFromEdit(){
 }
 /* จากการ์ดยอดติดลบ: เปิดฟอร์มรับเข้า โดยเลือกวัสดุนั้นไว้ให้ */
 function openReceiveFor(code){
-  if(!isAdmin()){ openMatAction('check', code); return; }
+  if(!isAdmin()) return;
   openIbCreate('material', code);
 }
 function updateMaterial(i, field, val){
@@ -4965,7 +4905,8 @@ function onGridCellBlur(el){
 /* ---- แก้ไข/บันทึก ยอดยกมา โดยตรงในตาราง พ.1-02/พ.1-03 (แก้ยอดยกมาที่ผิดได้ทันทีโดยไม่ต้องเดา/สลับแท็บ) ---- */
 let repMatEditMode = false;
 let repFuelEditMode = false;
-/* แท็กแยกรายการ "ปรับยอด" (แก้ไขจำนวนให้ตรงกับที่นับจริง) ออกจากรายการรับเข้า/เบิกจ่ายจริง (2569-09-18)
+/* (2569-12-21: เลิกสร้างรายการปรับยอดใหม่แล้ว เก็บไว้เพื่อแสดงรายการเก่าให้ถูกป้าย)
+   แท็กแยกรายการ "ปรับยอด" (แก้ไขจำนวนให้ตรงกับที่นับจริง) ออกจากรายการรับเข้า/เบิกจ่ายจริง (2569-09-18)
    — เดิมทั้งสองแบบถูกบันทึกเป็น material_transactions ปนกันโดยไม่มีป้ายกำกับ ทำให้ดูประวัติ/รายงาน
    พ.1-02 แล้วแยกไม่ออกว่าตัวเลขวันนั้นเป็นการเบิกจ่ายจริงหรือแค่แก้ยอดจากนับสต็อกผิด */
 const ADJUSTMENT_NOTE_PREFIX = '[ปรับยอด] ';
