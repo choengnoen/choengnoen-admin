@@ -765,7 +765,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
   .ib-row{cursor:pointer;}
   .ib-row:hover td{background:var(--paper-50);}
-  .ib-row.open td{background:var(--paper-50);border-bottom-color:transparent;}
+  /* แถวที่เปิดดู: พื้นส้มอ่อน + ขีดส้มซ้าย + สามเหลี่ยมหมุนลง แบบเดียวกับตารางสรุปยอดจ่ายค่าแรงรายเดือน (ใช้สีทึบเพราะแถวนี้ตรึงทับเนื้อหาตอนเลื่อน) */
+  .ib-tbl tbody tr.ib-row.open>td{background:#fdf5e6;border-bottom-color:transparent;}
+  .ib-tbl tbody tr.ib-row.open>td:first-child{box-shadow:inset 3px 0 0 var(--orange-600);}
+  .ib-caret{display:inline-block;width:16px;color:var(--ink-400);font-size:10px;transition:transform .15s;}
+  .ib-row.open .ib-caret{transform:rotate(90deg);}
   .ib-date{white-space:nowrap;color:var(--ink-600);}
   .ib-ref{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);word-break:break-all;}
   .ib-ref.none{color:var(--danger);font-weight:500;font-size:13px;}
@@ -2554,8 +2558,8 @@ function renderInbound(){
       const body = s.lines.map(l=>`<tr><td>${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="c-qty">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="c-price">${l.unitPrice ? fmtNum(l.unitPrice,2) : '<span class="na">–</span>'}</td><td class="c-total">${l.unitPrice ? fmtNum(lineTot(l),2) : '<span class="na">–</span>'}</td></tr>`).join('');
       detail = `<tr class="ib-lines"><td class="ib-lines-gap"></td><td colspan="${ncol-1}"><table class="ib-lt tbl-sm"><thead><tr><th>รายการ</th><th class="c-qty">จำนวน</th><th class="c-price">ราคา/หน่วย (บาท)</th><th class="c-total">รวม (บาท)</th></tr></thead><tbody>${body}</tbody>${hasAnyPrice ? `<tfoot><tr><td colspan="3">รวมทั้งใบ</td><td class="c-total">${fmtNum(grand,2)}</td></tr></tfoot>` : ''}</table></td></tr>`;
     }
-    return `<tr class="ib-row${open?' open':''}" onclick="ibToggle('${kj}',this)">
-      <td class="ib-date">${fmtDate(s.date)}</td>
+    return `<tr class="ib-row${open?' open':''}" onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ">
+      <td class="ib-date"><span class="ib-caret no-print">▶</span>${fmtDate(s.date)}</td>
       <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}</td>
       <td>${tags}</td>
       <td>${status}</td>${acts}
