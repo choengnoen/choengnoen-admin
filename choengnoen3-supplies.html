@@ -1261,6 +1261,38 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     .route-header{padding:16px 16px 0;}
     .brand-text .t1{font-size:17px;}
   }
+/* หน้าต่างตั้งยอดยกมา 1 ต.ค. (21 ธ.ค. 2569) */
+#ob-box{max-width:940px !important;width:100%;height:min(780px,92vh);}
+#ob-box .modal-body{padding:0;}
+.ob-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);}
+.ob-bar .search-box{margin-left:auto;}
+.ob-bar select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;font:600 13.5px 'Sarabun',sans-serif;background:#fff;color:var(--ink-900);}
+#ob-tabs .n{font-size:11px;padding:0 7px;border-radius:10px;background:var(--orange-600);color:#fff;}
+.ob-t th.r,.ob-t td.r{text-align:right;}
+.ob-t td.r{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ob-t .u{color:var(--ink-400);font-size:12px;margin-left:5px;}
+.ob-t .ob-note{display:block;color:#a3350f;font-size:12px;}
+.ob-t th.inp,.ob-t td.inp{width:170px;}
+.ob-t input{width:118px;text-align:right;padding:8px 10px;border:1px solid #b9c2cc;border-radius:8px;font:600 14.5px 'Sarabun',sans-serif;background:#fff;color:var(--ink-900);}
+.ob-t input:focus{outline:2px solid var(--orange-500);outline-offset:0;border-color:var(--orange-500);}
+.ob-t input:disabled{background:var(--paper-100);color:var(--ink-600);border-color:var(--line);}
+.ob-t tr.chg td{background:#fff6ea;}
+.ob-t tr.bad td{background:var(--danger-bg);}
+.ob-t tr.bad input{border-color:var(--danger);}
+.ob-t .err{display:block;color:var(--danger);font-size:12px;font-weight:600;}
+.ob-t s{color:var(--ink-400);margin-right:6px;}
+.ob-up{color:var(--success);font-weight:700;}.ob-dn{color:var(--danger);font-weight:700;}.ob-nil{color:var(--ink-400);}
+.ob-undo{border:0;background:transparent;color:var(--ink-600);cursor:pointer;padding:4px;vertical-align:middle;visibility:hidden;}
+.ob-undo svg{width:17px;height:17px;display:block;}
+.ob-t tr.chg .ob-undo,.ob-t tr.bad .ob-undo{visibility:visible;}
+.ob-lock{margin:14px 20px;background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600;}
+#ob-foot{align-items:center;}
+#ob-foot .sum{margin-right:auto;font-size:13.5px;color:var(--ink-600);}
+#ob-foot .sum b{color:var(--navy-900);}
+#ob-foot .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;}
+.ob-rv{padding:16px 20px;}
+.ob-warn{background:#fdeede;color:#a3350f;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:14px;}
+@media(max-width:700px){.ob-t .now{display:none;}.ob-t th.inp,.ob-t td.inp{width:auto;}.ob-t input{width:84px;}}
 /* แถบเลื่อนบางแบบเดียวกับระบบโจรกรรม */
 .modal-body,.modal-overlay,.mat-scroll-wrap,.table-wrap-scroll,.refdata-list,#mat-table-wrap,#veh-table-wrap,#labor-table-wrap{scrollbar-width:thin;scrollbar-color:#c3cad3 transparent}
 .modal-body::-webkit-scrollbar,.modal-overlay::-webkit-scrollbar,.mat-scroll-wrap::-webkit-scrollbar,.table-wrap-scroll::-webkit-scrollbar,.refdata-list::-webkit-scrollbar,#mat-table-wrap::-webkit-scrollbar,#veh-table-wrap::-webkit-scrollbar,#labor-table-wrap::-webkit-scrollbar{width:8px;height:8px}
@@ -1347,6 +1379,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <div class="search-box" id="mat-search-box">🔍 <input id="mat-search" oninput="renderMaterials()" placeholder="ค้นหาชื่อวัสดุ"></div>
               <button type="button" class="btn btn-ghost btn-ic hidden" id="mat-print-btn" data-ic="print" onclick="printP204()" data-tip="พิมพ์รายงานสรุปวัสดุ พ.2-04 (เลือกเดือนได้)"></button>
               <button type="button" class="btn btn-ghost btn-ic fuel-hist-btn-top hidden" id="fuel-hist-btn" data-ic="hist" onclick="openFuelHistoryModal()" data-tip="สรุปยอดน้ำมันรายเดือน (ดีเซล / เบนซิน)"></button>
+              <button type="button" class="btn btn-ghost btn-ic hidden" id="ob-open-btn" data-ic="scale" onclick="openOb()" data-tip="ตั้งยอดยกมา" aria-label="ตั้งยอดยกมา"></button>
             </div>
           </div>
           <div class="tabs" id="master-tabs">
@@ -1657,6 +1690,20 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
       <button type="button" class="modal-close" onclick="closeFuelHistoryModal()">✕</button>
     </div>
     <div class="modal-body" id="fuel-history-body"></div>
+  </div>
+</div>
+
+<!-- ============ ตั้งยอดยกมา 1 ต.ค. (21 ธ.ค. 2569) — เปิดจากไอคอนตาชั่งในทะเบียนพัสดุ ============ -->
+<div class="modal-overlay hidden no-print" id="ob-overlay">
+  <div class="modal-box" id="ob-box">
+    <div class="modal-head">
+      <div class="modal-head-icon" data-ic="scale"></div>
+      <h3 id="ob-title">ตั้งยอดยกมา</h3>
+      <button type="button" class="modal-close" onclick="closeOb()">✕</button>
+    </div>
+    <div id="ob-top"></div>
+    <div class="modal-body" id="ob-body"></div>
+    <div class="ma-foot" id="ob-foot"></div>
   </div>
 </div>
 
@@ -1992,6 +2039,7 @@ function renderMaterials(){
   document.getElementById('mat-usage-bar').classList.toggle('hidden', isFuel);
   document.getElementById('fuel-hist-btn').classList.toggle('hidden', !isFuel);
   document.getElementById('mat-print-btn').classList.toggle('hidden', isFuel);
+  document.getElementById('ob-open-btn').classList.toggle('hidden', !canSetOpening());
   if(isFuel){ renderMasterFuel(); return; }
   renderMatUsageBar();
   renderMaterialCols();
@@ -4965,6 +5013,9 @@ async function doMatMerge(dropCode){
       });
     });
   }
+  /* ค่าแก้ยอดเขียน/ลบได้เฉพาะเจ้าของระบบ/หมวด/ผู้ช่วยหมวด (21 ธ.ค. 2569) — กันไว้ก่อนเริ่ม ไม่ให้รวมค้างครึ่งทาง */
+  const dropHasOv = [materialOpeningOverride, materialReceivedOverride].some(map=>Object.keys(map).some(k=>k.slice(0, k.lastIndexOf('|'))===dropCode));
+  if((ovWrites.length || dropHasOv) && !canSetOpening()){ showAlertModal('รายการนี้มียอดยกมาที่ตั้งไว้ — รวม/ลบได้เฉพาะเจ้าของระบบ หมวด หรือผู้ช่วยหมวด'); return; }
   const btn = document.getElementById('mm-go-btn');
   if(btn){ btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
   try{
@@ -5038,17 +5089,20 @@ function toggleFuelOpeningEdit(){
    รีเฟรชแล้วหาย) kind = fuelOpening|fuelReceived|matOpening|matReceived — upsert ตาม kind+itemKey+monthKey
    เขียนเฉพาะช่องที่ค่าต่างจากค่าที่ใช้อยู่จริง (กันการ "ตรึง" ยอดรับเข้าที่คำนวณอัตโนมัติไว้โดยไม่ตั้งใจ) */
 let ledgerOverrideIds = {};
+function applyLedgerOverrideRows(rows){
+  rows.forEach(r=>{
+    const key = r.itemKey+'|'+r.monthKey;
+    const val = Number(r.value)||0;
+    if(r.kind==='fuelOpening') fuelOpeningOverride[key] = val;
+    else if(r.kind==='fuelReceived') fuelReceivedOverride[key] = val;
+    else if(r.kind==='matOpening') materialOpeningOverride[key] = val;
+    else if(r.kind==='matReceived') materialReceivedOverride[key] = val;
+    ledgerOverrideIds[r.kind+'|'+key] = r.id;
+  });
+}
 async function loadLedgerOverridesFromApi(){
   try{
-    (await apiGet('ledger_overrides')).forEach(r=>{
-      const key = r.itemKey+'|'+r.monthKey;
-      const val = Number(r.value)||0;
-      if(r.kind==='fuelOpening') fuelOpeningOverride[key] = val;
-      else if(r.kind==='fuelReceived') fuelReceivedOverride[key] = val;
-      else if(r.kind==='matOpening') materialOpeningOverride[key] = val;
-      else if(r.kind==='matReceived') materialReceivedOverride[key] = val;
-      ledgerOverrideIds[r.kind+'|'+key] = r.id;
-    });
+    applyLedgerOverrideRows(await apiGet('ledger_overrides'));
   }catch(err){
     console.error('โหลดค่าแก้ยอดยกมา/รับเข้าจากฐานข้อมูลกลางไม่สำเร็จ', err);
   }
@@ -5089,6 +5143,154 @@ async function saveFuelOpeningEdits(){
   if(eb) eb.classList.remove('hidden');
   if(sb) sb.classList.add('hidden');
   renderAll();
+}
+/* ============================================================
+   ตั้งยอดยกมา 1 ต.ค. (21 ธ.ค. 2569) — ไอคอนตาชั่งในทะเบียนพัสดุ
+   บันทึกลง ledger_overrides (fuelOpening/matOpening) เดือน ต.ค. ของปีงบที่เลือก เฉพาะช่องที่แก้
+   เขียนได้เฉพาะเจ้าของระบบ/หมวด/ผู้ช่วยหมวด — ต้องตรงกับ canWrite() ใน firestore.rules
+   ============================================================ */
+const OB_FIRST_FY = 2570;   // เริ่มใช้ระบบปีงบ 2570
+const OB_GROUPS = {fuel:'น้ำมันเชื้อเพลิง', nai:'พัสดุในบัญชี', nok:'พัสดุนอกบัญชี'};
+let ob = null;              // {fy, mk, tab, q, step, busy, locked:[เดือน], rows:[], edits:{ลำดับแถว:ข้อความ}}
+function canSetOpening(){ return isAdmin() && canCheckFuel(); }
+function obRound(v){ return Math.round(v*1000)/1000; }
+function obFmt(v){ return (v||0).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:3}); }
+/* อ่านค่าแก้ยอดและสถานะล็อกล่าสุดก่อนเปิด/ก่อนบันทึก — อ่านไม่ได้ต้องไม่ให้บันทึก (กันบันทึกซ้ำ/ทับค่าของคนอื่น) */
+async function obRefresh(){
+  const [ov, lk] = await Promise.all([apiGet('ledger_overrides'), apiGet('ledger_locks')]);
+  [fuelOpeningOverride, fuelReceivedOverride, materialOpeningOverride, materialReceivedOverride, ledgerOverrideIds].forEach(m=>Object.keys(m).forEach(k=>delete m[k]));
+  applyLedgerOverrideRows(ov);
+  ledgerLocks = {};
+  lk.forEach(r=>{ ledgerLocks[r.monthKey] = {lockedBy:r.lockedBy, lockedAt:r.lockedAt}; });
+}
+function obMonths(mk){   // เดือน ต.ค. ของปีงบนั้น ถึงเดือนปัจจุบัน
+  const out = [], cur = currentMonthKey();
+  for(let k=mk; k<=cur && out.length<600; ){ out.push(k); const [y,m]=k.split('-').map(Number); k = m===12 ? (y+1)+'-01' : y+'-'+String(m+1).padStart(2,'0'); }
+  return out;
+}
+function obShortMonth(mk){ const [y,m]=mk.split('-').map(Number); return FUEL_SHORT_MONTH[m-1]+' '+(y+543); }
+function obLoad(fy){
+  const mk = (fy-544)+'-10', months = obMonths(mk), cur = currentMonthKey();
+  const row = (g, kind, key, name, unit, map, sum)=>({g, kind, key, name, unit, map, old:obRound(sum(key, mk).opening), now:sum(key, cur).closing,
+    stop:months.slice(1).find(k=>map[key+'|'+k]!==undefined) || ''});   // stop = เดือนหลัง ต.ค. ที่ตั้งยอดแยกไว้ → ยอดใหม่ไหลไปไม่ถึงวันนี้
+  ob.fy = fy; ob.mk = mk; ob.edits = {}; ob.step = 1;
+  ob.locked = months.filter(isMonthLocked);
+  ob.rows = ['ดีเซล','เบนซิน'].map(ft=>row('fuel','fuelOpening',ft,ft,'ลิตร',fuelOpeningOverride,fuelMonthSummary))
+    .concat(materials.slice().sort((a,b)=>a.name.localeCompare(b.name,'th')).map(m=>row((m.accountType||'ในบัญชี')==='นอกบัญชี'?'nok':'nai','matOpening',m.code,m.name,m.unit,materialOpeningOverride,materialMonthSummary)));
+  ob.rows.forEach((r,i)=>{ r.i = i; });
+}
+async function openOb(){
+  if(!canSetOpening() || !__s3DataReady) return;
+  const btn = document.getElementById('ob-open-btn');
+  btn.disabled = true;
+  try{ await obRefresh(); }
+  catch(err){ showAlertModal('โหลดยอดยกมาล่าสุดไม่สำเร็จ: '+err.message+'\nกรุณาลองใหม่อีกครั้ง'); return; }
+  finally{ btn.disabled = false; }
+  ob = {tab:currentMasterTab(), q:'', busy:false};
+  const cur = currentMonthKey().split('-').map(Number);
+  obLoad(Math.max(OB_FIRST_FY, cur[0]+543+(cur[1]>=10?1:0)));
+  document.getElementById('ob-overlay').classList.remove('hidden');
+  obDraw();
+}
+function obHide(){ document.getElementById('ob-overlay').classList.add('hidden'); ob = null; }
+function closeOb(){
+  if(!ob || ob.busy) return;
+  if(!Object.keys(ob.edits).some(i=>obChg(ob.rows[i])||obBad(ob.rows[i]))){ obHide(); return; }
+  showConfirmModal('ปิดโดยไม่บันทึก', 'มียอดที่แก้ไว้และยังไม่ได้บันทึก ต้องการปิดหรือไม่?', 'ปิดโดยไม่บันทึก', obHide);
+}
+function obPickFy(sel){
+  const fy = +sel.value;
+  if(!ob.rows.some(r=>obChg(r)||obBad(r))){ obLoad(fy); obDraw(); return; }
+  sel.value = ob.fy;
+  showConfirmModal('เปลี่ยนปีงบ', 'ยอดที่แก้ไว้ยังไม่ได้บันทึกและจะหายไป ต้องการเปลี่ยนปีงบหรือไม่?', 'เปลี่ยนปีงบ', ()=>{ obLoad(fy); obDraw(); });
+}
+function obVal(r){ const t = String(ob.edits[r.i]===undefined ? r.old : ob.edits[r.i]).trim(); return t==='' ? NaN : obRound(Number(t)); }
+function obSame(r){ return Math.abs(obVal(r)-r.old) < 1e-9; }
+function obBad(r){ return ob.edits[r.i]!==undefined && !obSame(r) && !(isFinite(obVal(r)) && obVal(r)>=0); }
+function obChg(r){ return ob.edits[r.i]!==undefined && !obSame(r) && !obBad(r); }
+function obAfter(r){ return r.stop ? r.now : r.now + obVal(r) - r.old; }
+function obDiffHtml(r){ const x = obRound(obVal(r)-r.old); return x>0 ? `<span class="ob-up">+${obFmt(x)}</span>` : `<span class="ob-dn">−${obFmt(-x)}</span>`; }
+function obNowHtml(r){
+  if(!obChg(r) || r.stop) return obFmt(r.now);
+  const b = obAfter(r);
+  return `<s>${obFmt(r.now)}</s><b class="${b<0?'ob-dn':''}">${obFmt(b)}</b>`;
+}
+function obNameHtml(r){ return `${esc(r.name)}<span class="u">${esc(r.unit)}</span>${r.stop?`<span class="ob-note">${obShortMonth(r.stop)} ตั้งยอดแยกไว้</span>`:''}`; }
+function obTabsHtml(){
+  return Object.keys(OB_GROUPS).map(g=>{ const n = ob.rows.filter(r=>r.g===g && obChg(r)).length;
+    return `<div class="tab ${g===ob.tab?'active':''}" onclick="ob.tab='${g}';obDraw()">${OB_GROUPS[g]}${n?` <span class="n">${n}</span>`:''}</div>`; }).join('');
+}
+function obDraw(){ if(ob.step===2) obDrawReview(); else obDrawEdit(); }
+function obDrawEdit(){
+  const cur = currentMonthKey().split('-').map(Number), last = Math.max(OB_FIRST_FY, cur[0]+543+(cur[1]>=10?1:0));
+  let opts = ''; for(let y=last; y>=OB_FIRST_FY; y--) opts += `<option value="${y}" ${y===ob.fy?'selected':''}>ปีงบ ${y}</option>`;
+  document.getElementById('ob-title').textContent = 'ตั้งยอดยกมา ณ 1 ต.ค. '+(ob.fy-1);
+  document.getElementById('ob-top').innerHTML = `<div class="ob-bar"><select aria-label="ปีงบประมาณ" onchange="obPickFy(this)">${opts}</select><div class="search-box">🔍 <input id="ob-q" placeholder="ค้นหาชื่อรายการ" value="${esc(ob.q)}" oninput="ob.q=this.value;obRows()"></div></div>
+    <div class="tabs" id="ob-tabs">${obTabsHtml()}</div>${ob.locked.length?`<div class="ob-lock">ล็อกบัญชีแล้ว: ${ob.locked.map(obShortMonth).join(', ')} — แก้ยอดยกมาไม่ได้</div>`:''}`;
+  obRows(); obFoot();
+}
+function obRows(){
+  const q = ob.q.trim().toLowerCase(), list = ob.rows.filter(r=>r.g===ob.tab && r.name.toLowerCase().includes(q));
+  document.getElementById('ob-body').innerHTML = `<table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดที่ใช้อยู่</th><th class="r inp">ยอดยกมาจริง</th><th class="r">ผลต่าง</th><th class="r now">คงเหลือวันนี้</th></tr></thead><tbody>${
+    list.length ? list.map(r=>`<tr id="ob-r${r.i}"><td>${obNameHtml(r)}</td><td class="r">${obFmt(r.old)}</td><td class="r inp"><button type="button" class="ob-undo" title="คืนค่าเดิม" aria-label="คืนค่าเดิม" onclick="obUndo(${r.i})">${BtnStd.icon('undo')}</button><input type="number" inputmode="decimal" step="any" aria-label="ยอดยกมาจริง ${esc(r.name)}" value="${esc(String(ob.edits[r.i]===undefined?r.old:ob.edits[r.i]))}" ${ob.locked.length?'disabled':''} oninput="obEdit(${r.i},this)" onfocus="this.select()" onwheel="this.blur()" onkeydown="obNext(event,this)"><span class="err"></span></td><td class="r df"></td><td class="r now nw"></td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:28px;">ไม่พบรายการ</td></tr>'}</tbody></table>`;
+  list.forEach(obPaint);
+}
+function obPaint(r){
+  const tr = document.getElementById('ob-r'+r.i); if(!tr) return;
+  tr.className = obBad(r) ? 'bad' : obChg(r) ? 'chg' : '';
+  tr.querySelector('.df').innerHTML = obChg(r) ? obDiffHtml(r) : '<span class="ob-nil">–</span>';
+  tr.querySelector('.nw').innerHTML = obNowHtml(r);
+  tr.querySelector('.err').textContent = !obBad(r) ? '' : obVal(r)<0 ? 'ติดลบไม่ได้' : 'กรุณาใส่ตัวเลข';
+}
+function obEdit(i, el){ ob.edits[i] = el.value; obPaint(ob.rows[i]); document.getElementById('ob-tabs').innerHTML = obTabsHtml(); obFoot(); }
+function obUndo(i){ delete ob.edits[i]; obRows(); document.getElementById('ob-tabs').innerHTML = obTabsHtml(); obFoot(); }
+function obNext(e, el){ if(e.key!=='Enter') return; e.preventDefault(); const a = Array.from(document.querySelectorAll('#ob-body .ob-t input')), n = a[a.indexOf(el)+1]; if(n) n.focus(); else el.blur(); }
+function obFoot(){
+  const c = ob.rows.filter(obChg).length, b = ob.rows.filter(obBad).length, lk = ob.locked.length;
+  document.getElementById('ob-foot').innerHTML = `<span class="sum">${lk?'ดูอย่างเดียว':b?`<b class="ob-dn">มี ${b} ช่องต้องแก้ก่อน</b>`:c?`แก้ไข <b>${c}</b> รายการ`:'ยังไม่มีการแก้ไข'}</span><button type="button" class="btn btn-ghost" onclick="closeOb()">${lk?'ปิด':'ยกเลิก'}</button>${lk?'':`<button type="button" class="btn btn-primary" ${c&&!b?'':'disabled'} onclick="ob.step=2;obDraw()">ตรวจทาน</button>`}`;
+}
+function obDrawReview(){
+  const list = ob.rows.filter(obChg), neg = list.filter(r=>!r.stop && obAfter(r)<0), stop = list.filter(r=>r.stop);
+  document.getElementById('ob-title').textContent = 'ตรวจทานก่อนบันทึก';
+  document.getElementById('ob-top').innerHTML = '';
+  document.getElementById('ob-body').innerHTML = `<div class="ob-rv">${neg.length?`<div class="ob-warn"><b>คงเหลือวันนี้จะติดลบ ${neg.length} รายการ</b>: ${neg.map(r=>esc(r.name)).join(', ')}</div>`:''}${stop.length?`<div class="ob-warn"><b>คงเหลือวันนี้จะไม่เปลี่ยน</b> เพราะมียอดที่ตั้งแยกไว้: ${stop.map(r=>esc(r.name)+' ('+obShortMonth(r.stop)+')').join(', ')}</div>`:''}
+    <table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดยกมา 1 ต.ค.</th><th class="r">ผลต่าง</th><th class="r">คงเหลือวันนี้</th></tr></thead><tbody>${list.map(r=>`<tr><td>${obNameHtml(r)}</td><td class="r"><s>${obFmt(r.old)}</s><b>${obFmt(obVal(r))}</b></td><td class="r">${obDiffHtml(r)}</td><td class="r">${obNowHtml(r)}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('ob-foot').innerHTML = `<span class="sum">มีผลตั้งแต่ ต.ค. ${ob.fy-1} เป็นต้นไป</span><button type="button" class="btn btn-ghost" id="ob-back-btn" onclick="ob.step=1;obDraw()">กลับไปแก้</button><button type="button" class="btn btn-primary" id="ob-save-btn" onclick="saveOb()">บันทึก ${list.length} รายการ</button>`;
+}
+async function saveOb(){
+  if(!ob || ob.busy || !canSetOpening()) return;
+  const list = ob.rows.filter(obChg).map(r=>({r, val:obVal(r)}));
+  if(!list.length) return;
+  const mk = ob.mk, btn = document.getElementById('ob-save-btn');
+  const again = ()=>{ ob.busy = false; ob.step = 1; obDraw(); };
+  ob.busy = true; btn.disabled = true; document.getElementById('ob-back-btn').disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try{ await obRefresh(); }
+  catch(err){ again(); showAlertModal('ยังไม่ได้บันทึก — โหลดข้อมูลล่าสุดไม่สำเร็จ: '+err.message); return; }
+  ob.locked = obMonths(mk).filter(isMonthLocked);
+  if(ob.locked.length){ again(); showAlertModal('ยังไม่ได้บันทึก — บัญชีเพิ่งถูกล็อก: '+ob.locked.map(obShortMonth).join(', ')); return; }
+  const sum = r=>r.kind==='fuelOpening' ? fuelMonthSummary(r.key,mk) : materialMonthSummary(r.key,mk);
+  const moved = list.filter(x=>Math.abs(obRound(sum(x.r).opening)-x.r.old)>1e-9);
+  if(moved.length){
+    const fy = ob.fy; ob.busy = false; obLoad(fy); obDraw(); renderAll();
+    showAlertModal('ยังไม่ได้บันทึก — มีผู้อื่นแก้ยอดระหว่างที่เปิดหน้านี้: '+moved.map(x=>x.r.name).join(', ')+'\nแสดงยอดล่าสุดให้แล้ว กรุณากรอกใหม่');
+    return;
+  }
+  const failed = []; let done = 0;
+  for(const x of list){
+    try{
+      await __saveLedgerOverride(x.r.kind, x.r.key, mk, x.val);
+      x.r.map[x.r.key+'|'+mk] = x.val;
+      done++; btn.textContent = `กำลังบันทึก ${done}/${list.length}`;
+    }catch(err){ failed.push({x, msg:err.message}); }
+  }
+  ob.busy = false;
+  if(!failed.length){ obHide(); renderAll(); showSuccessModal('บันทึกยอดยกมา '+done+' รายการเรียบร้อยแล้ว'); return; }
+  /* บางรายการไม่สำเร็จ: คงค่าที่กรอกไว้เฉพาะรายการนั้น */
+  obLoad(ob.fy);
+  failed.forEach(f=>{ const r = ob.rows.find(y=>y.kind===f.x.r.kind && y.key===f.x.r.key); if(r) ob.edits[r.i] = String(f.x.val); });
+  obDraw(); renderAll();
+  showAlertModal(`บันทึกแล้ว ${done} จาก ${list.length} รายการ\nไม่สำเร็จ: ${failed.map(f=>f.x.r.name).join(', ')} (${failed[0].msg})\nกรุณาลองบันทึกรายการที่เหลืออีกครั้ง`);
 }
 /* แถบสรุปยอดด้านบนตาราง พ.1-03 (แบบ A, 2569-09-19) — ยกมา/รับเข้า/จ่าย/คงเหลือ/สถานะสต็อก ต่อชนิดน้ำมัน
    ใช้ fuelMonthSummary() ชุดเดียวกับการ์ดในทะเบียนพัสดุ ตัวเลขจึงตรงกันเสมอ */

@@ -775,6 +775,7 @@
     const sec = sectionOf(table);
     if (!sec) return false;
     if (table === 'fuel_day_checks' || table === 'mat_day_checks' || table === 'veh_day_checks' || table === 'order_day_checks') return FBL.canCheckFuel(); // ตรวจรายวัน (น้ำมัน/วัสดุ/ใช้รถ/ใบสั่งการ): ต้องมีสิทธิ์ตรวจโดยเฉพาะ
+    if (table === 'ledger_overrides') return FBL.canEdit(sec) && FBL.canCheckFuel(); // ยอดยกมา: แก้ครั้งเดียวกระทบทุกเดือนถัดไป — เฉพาะเจ้าของระบบ/หมวด/ผู้ช่วยหมวด ที่แก้ระบบ 3 ได้ (21 ธ.ค. 2569)
     if (FBL.canEdit(sec)) return true;
     return (CROSS_WRITE[table] || []).some(function (s) { return FBL.canEdit(s); });
   }
