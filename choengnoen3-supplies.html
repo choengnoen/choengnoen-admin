@@ -1272,6 +1272,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 .ob-t td.r{font-variant-numeric:tabular-nums;white-space:nowrap;}
 .ob-t .u{color:var(--ink-400);font-size:12px;margin-left:5px;}
 .ob-t .ob-note{display:block;color:#a3350f;font-size:12px;}
+.ob-t tr.ob-grp td{background:#e4eaf1;color:var(--navy-900);font-weight:700;font-size:13.5px;padding:8px 14px;}
+.ob-t tr.ob-grp .n{margin-left:8px;background:#fff;border-radius:99px;padding:1px 10px;font-size:12px;}
 .ob-t th.inp,.ob-t td.inp{width:170px;}
 .ob-t input{width:118px;text-align:right;padding:8px 10px;border:1px solid #b9c2cc;border-radius:8px;font:600 14.5px 'Sarabun',sans-serif;background:#fff;color:var(--ink-900);}
 .ob-t input:focus{outline:2px solid var(--orange-500);outline-offset:0;border-color:var(--orange-500);}
@@ -5177,7 +5179,7 @@ function obLoad(fy){
   ob.locked = months.filter(isMonthLocked);
   ob.rows = ['ดีเซล','เบนซิน'].map(ft=>row('fuel','fuelOpening',ft,ft,'ลิตร',fuelOpeningOverride,fuelMonthSummary))
     .concat(materials.slice().sort((a,b)=>a.name.localeCompare(b.name,'th')).map(m=>row((m.accountType||'ในบัญชี')==='นอกบัญชี'?'nok':'nai','matOpening',m.code,m.name,m.unit,materialOpeningOverride,materialMonthSummary)));
-  ob.rows.forEach((r,i)=>{ r.i = i; });
+  ob.rows.forEach((r,i)=>{ r.i = i; r.use = r.kind==='matOpening' ? matUsage(matByCode(r.key)) : ''; });
 }
 async function openOb(){
   if(!canSetOpening() || !__s3DataReady) return;
@@ -5230,9 +5232,11 @@ function obDrawEdit(){
   obRows(); obFoot();
 }
 function obRows(){
-  const q = ob.q.trim().toLowerCase(), list = ob.rows.filter(r=>r.g===ob.tab && r.name.toLowerCase().includes(q));
+  const q = ob.q.trim().toLowerCase(), split = ob.tab==='nai', office = r=>split && r.use==='สำนักงาน' ? 1 : 0;   // พัสดุในบัญชี: งานบำรุงก่อน แล้วสำนักงาน (ลำดับชื่อเดิมในแต่ละกลุ่ม)
+  const list = ob.rows.filter(r=>r.g===ob.tab && r.name.toLowerCase().includes(q)).sort((a,b)=>office(a)-office(b));
+  const grpHtml = (r,i)=>split && (!i || office(r)!==office(list[i-1])) ? `<tr class="ob-grp"><td colspan="5">${office(r)?'พัสดุสำนักงาน':'พัสดุงานบำรุง'}<span class="n">${list.filter(x=>office(x)===office(r)).length}</span></td></tr>` : '';
   document.getElementById('ob-body').innerHTML = `<table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดที่ใช้อยู่</th><th class="r inp">ยอดยกมาจริง</th><th class="r">ผลต่าง</th><th class="r now">คงเหลือวันนี้</th></tr></thead><tbody>${
-    list.length ? list.map(r=>`<tr id="ob-r${r.i}"><td>${obNameHtml(r)}</td><td class="r">${obFmt(r.old)}</td><td class="r inp"><button type="button" class="ob-undo" title="คืนค่าเดิม" aria-label="คืนค่าเดิม" onclick="obUndo(${r.i})">${BtnStd.icon('undo')}</button><input type="number" inputmode="decimal" step="any" aria-label="ยอดยกมาจริง ${esc(r.name)}" value="${esc(String(ob.edits[r.i]===undefined?r.old:ob.edits[r.i]))}" ${ob.locked.length?'disabled':''} oninput="obEdit(${r.i},this)" onfocus="this.select()" onwheel="this.blur()" onkeydown="obNext(event,this)"><span class="err"></span></td><td class="r df"></td><td class="r now nw"></td></tr>`).join('')
+    list.length ? list.map((r,i)=>grpHtml(r,i)+`<tr id="ob-r${r.i}"><td>${obNameHtml(r)}</td><td class="r">${obFmt(r.old)}</td><td class="r inp"><button type="button" class="ob-undo" title="คืนค่าเดิม" aria-label="คืนค่าเดิม" onclick="obUndo(${r.i})">${BtnStd.icon('undo')}</button><input type="number" inputmode="decimal" step="any" aria-label="ยอดยกมาจริง ${esc(r.name)}" value="${esc(String(ob.edits[r.i]===undefined?r.old:ob.edits[r.i]))}" ${ob.locked.length?'disabled':''} oninput="obEdit(${r.i},this)" onfocus="this.select()" onwheel="this.blur()" onkeydown="obNext(event,this)"><span class="err"></span></td><td class="r df"></td><td class="r now nw"></td></tr>`).join('')
     : '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:28px;">ไม่พบรายการ</td></tr>'}</tbody></table>`;
   list.forEach(obPaint);
 }
