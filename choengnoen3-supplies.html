@@ -741,15 +741,26 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mc-buyall:hover{background:#fde0bf;}
   .mc-col h3 .mc-buyall + .n{margin-left:4px;}
   /* รายการในหน้าต่างแจ้งซื้อ */
-  .mb-list{border:1px solid var(--line);border-radius:10px;max-height:46vh;overflow-y:auto;margin-bottom:14px;}
+  .mb-list{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+  /* เลื่อนเฉพาะรายการใต้หัวตาราง ; หัวเว้นที่ด้านขวาเท่าแถบเลื่อน คอลัมน์จึงตรงกัน */
+  .mb-scroll{max-height:42vh;overflow-y:auto;scrollbar-gutter:stable;}
   .mb-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 136px;gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);font-size:13.5px;}
-  .mb-row.hd{position:sticky;top:0;z-index:1;background:var(--paper-100);border-top:0;font-size:12px;font-weight:600;color:var(--ink-600);}
-  .mb-row.off .nm,.mb-row.off .st{color:var(--ink-400);}
+  .mb-row.hd{overflow:hidden;scrollbar-gutter:stable;background:var(--paper-100);border-top:0;font-size:12px;font-weight:600;color:var(--ink-600);}
+  .mb-row .nm{display:flex;align-items:center;gap:11px;min-height:38px;cursor:pointer;}
+  .mb-row.hd .nm{min-height:28px;}
+  .mb-row .nm input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--orange-600);cursor:pointer;}
+  .mb-row.gp{grid-template-columns:minmax(0,1fr) auto;background:#e8eef7;color:var(--navy-900);font-family:'Kanit',sans-serif;font-size:14px;font-weight:600;}
+  .mb-row.gp .n{background:#fff;border-radius:99px;padding:1px 11px;font-size:12px;font-weight:500;white-space:nowrap;}
+  .mb-row.on{background:#fff7ee;}
+  .mb-row.off .q{opacity:.5;}
+  .mb-row.off .q:focus-within{opacity:1;}
+  .mb-row .q input.bad{border-color:var(--danger);}
   .mb-row .st{text-align:right;color:var(--ink-600);white-space:nowrap;}
+  .mb-row.hd .qh{width:76px;text-align:center;}
   .mb-row .q{display:flex;align-items:center;gap:6px;}
   .mb-row .q input{width:76px;height:38px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:0 9px;text-align:right;font-family:'Kanit',sans-serif;font-size:14px;}
   .mb-row .q small{color:var(--ink-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  @media(max-width:600px){.mb-row{grid-template-columns:minmax(0,1fr) auto 64px;}.mb-row .q input{width:64px;}.mb-row .q small{display:none;}}
+  @media(max-width:600px){.mb-row{grid-template-columns:minmax(0,1fr) auto 64px;}.mb-row .q input,.mb-row.hd .qh{width:64px;}.mb-row .q small{display:none;}}
   .mc-go.soft{background:var(--paper-100,#eef1f4);color:var(--ink-600);border:1px solid var(--line);font-weight:400;}
   .mc-go.soft:hover{filter:none;background:#e3e8ee;color:var(--navy-900);}
   .mc-alt{margin-left:auto;color:var(--ink-600);text-decoration:underline;cursor:pointer;font-size:12px;}
@@ -2184,8 +2195,9 @@ function matActBoxHtml(m, stock){
     <div><small>จุดสั่งซื้อ</small><b>${fmtNum(m.reorder,1)}</b></div></div>`;
 }
 /* แจ้งซื้อรวมทุกรายการ (2569-12-21) — ใช้รายการที่แสดงในกล่อง "ต้องสั่งซื้อ" ขณะกด (ตามแท็บบัญชี/ตัวกรอง/คำค้น)
-   จำนวนตั้งต้น = จุดสั่งซื้อ (ไม่ได้ตั้งไว้ = 1) ; เว้นว่างหรือ 0 = ไม่ใส่รายการนั้นในข้อความ */
+   จำนวนตั้งต้น = จุดสั่งซื้อ (ไม่ได้ตั้งไว้ = 1) ; เปิดมายังไม่เลือกรายการใด ติ๊กเฉพาะรายการที่จะแจ้ง (แก้จำนวน = ติ๊กให้เอง) */
 let matBuyCodes = [];
+const MAT_BUY_GROUPS = [['งานบำรุง','🚧 พัสดุงานบำรุง'],['สำนักงาน','🗂 พัสดุสำนักงาน']]; // ใช้ทั้งในหน้าต่างและข้อความ LINE
 function openMatBuyAll(){
   if(!isAdmin()) return;
   const list = matBuyCodes.map(matByCode).filter(Boolean);
@@ -2193,28 +2205,44 @@ function openMatBuyAll(){
   BtnStd.setIcon(document.getElementById('mat-act-icon'), 'cart');
   document.getElementById('mat-act-title').textContent = 'แจ้งซื้อวัสดุ';
   document.getElementById('mat-act-body').innerHTML =
-    `<div class="mb-list"><div class="mb-row hd"><span>รายการ</span><span class="st">คงเหลือ</span><span>ขอซื้อ</span></div>` +
-    list.map(m=>`<div class="mb-row"><span class="nm">${esc(m.name)}</span><span class="st">${fmtQtyExact(currentStock(m))} ${esc(m.unit)}</span>
-      <span class="q"><input type="number" inputmode="decimal" class="no-spin" min="0" step="any" data-code="${esc(m.code)}" value="${m.reorder>0?m.reorder:1}" placeholder="ไม่ซื้อ" aria-label="จำนวนขอซื้อ ${esc(m.name)}" oninput="matBuyCount()"><small>${esc(m.unit)}</small></span></div>`).join('') +
-    `</div><div class="f-row"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="ma-note"></div>`;
+    `<div class="mb-list"><div class="mb-row hd"><label class="nm"><input type="checkbox" id="mb-all" onchange="matBuyAll(this.checked)">เลือกทั้งหมด</label><span class="st">คงเหลือ</span><span class="qh">ขอซื้อ</span></div><div class="mb-scroll">` +
+    MAT_BUY_GROUPS.map(([u,label])=>[u,label,list.filter(m=>matUsage(m)===u)]).filter(g=>g[2].length).map(([u,label,ms])=>
+    `<div class="mb-row gp"><label class="nm"><input type="checkbox" class="gck" data-g="${u}" onchange="matBuyAll(this.checked,this.dataset.g)"><span>${label}</span></label><span class="n"></span></div>` +
+    ms.map(m=>`<div class="mb-row it" data-g="${u}"><label class="nm"><input type="checkbox" class="ck" onchange="matBuyCount()"><span>${esc(m.name)}</span></label><span class="st">${fmtQtyExact(currentStock(m))} ${esc(m.unit)}</span>
+      <span class="q"><input type="number" inputmode="decimal" class="no-spin" min="0" step="any" data-code="${esc(m.code)}" value="${m.reorder>0?m.reorder:1}" aria-label="จำนวนขอซื้อ ${esc(m.name)}" oninput="this.closest('.mb-row').querySelector('.ck').checked=true;matBuyCount()"><small>${esc(m.unit)}</small></span></div>`).join('')).join('') +
+    `</div></div><div class="f-row"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="ma-note"></div>`;
   document.getElementById('mat-act-foot').innerHTML = `<button type="button" class="btn btn-ghost" onclick="closeMatActModal()">ยกเลิก</button>
     <button type="button" class="btn btn-primary" id="mb-copy" data-ic="copy" onclick="copyMatBuyAll()"><span id="mb-copy-t"></span></button>`;
   matBuyCount();
   document.getElementById('mat-act-overlay').classList.remove('hidden');
 }
+function matBuyRows(){ return [...document.querySelectorAll('#mat-act-body .mb-row.it')]; }
+function matBuyAll(on, g){ matBuyRows().forEach(r=>{ if(!g || r.dataset.g===g) r.querySelector('.ck').checked = on; }); matBuyCount(); }
 function matBuyPicked(){
-  return [...document.querySelectorAll('#mat-act-body .mb-row input')]
-    .map(i=>({m:matByCode(i.dataset.code), qty:Number(i.value)||0})).filter(x=>x.m && x.qty>0);
+  return matBuyRows().filter(r=>r.querySelector('.ck').checked).map(r=>{
+    const i = r.querySelector('.q input');
+    return {m:matByCode(i.dataset.code), qty:Number(i.value)||0, input:i};
+  }).filter(x=>x.m);
 }
 function matBuyCount(){
-  document.querySelectorAll('#mat-act-body .mb-row input').forEach(i=>i.closest('.mb-row').classList.toggle('off', !(Number(i.value)>0)));
-  const n = matBuyPicked().length;
+  const rows = matBuyRows();
+  rows.forEach(r=>{
+    const on = r.querySelector('.ck').checked, i = r.querySelector('.q input');
+    r.classList.toggle('on', on); r.classList.toggle('off', !on);
+    i.classList.toggle('bad', on && !(Number(i.value)>0));
+  });
+  const mark = (box, rs)=>{ const c = rs.filter(r=>r.querySelector('.ck').checked).length; box.checked = c>0 && c===rs.length; box.indeterminate = c>0 && c<rs.length; return c; };
+  document.querySelectorAll('#mat-act-body .gck').forEach(b=>{
+    const rs = rows.filter(r=>r.dataset.g===b.dataset.g), c = mark(b, rs);
+    b.closest('.gp').querySelector('.n').textContent = 'เลือก '+c+' / '+rs.length;
+  });
+  const n = mark(document.getElementById('mb-all'), rows);
   document.getElementById('mb-copy-t').textContent = 'คัดลอกส่ง LINE ('+n+' รายการ)';
   document.getElementById('mb-copy').disabled = !n;
 }
 /* ข้อความสำหรับ LINE: รายการละบรรทัด เลขลำดับต่อเนื่อง ; แยกหัวกลุ่มเฉพาะเมื่อมีทั้งงานบำรุงและสำนักงาน */
 function matBuyText(items, note){
-  const groups = [['งานบำรุง','🚧 งานบำรุง'],['สำนักงาน','🗂 สำนักงาน']]
+  const groups = MAT_BUY_GROUPS
     .map(([u,label])=>({label, list:items.filter(x=>matUsage(x.m)===u)})).filter(g=>g.list.length);
   const out = ['🛒 แจ้งซื้อวัสดุ','หมวดทางหลวงเชิงเนิน','รวม '+items.length+' รายการ'];
   let n = 0;
@@ -2277,6 +2305,8 @@ async function saveMatEdit(code){
 async function copyMatBuyAll(){
   const items = matBuyPicked();
   if(!items.length) return;
+  const bad = items.find(x=>!(x.qty>0));
+  if(bad){ showAlertModal('กรุณาใส่จำนวนขอซื้อของ "'+bad.m.name+'" ให้มากกว่า 0'); return; }
   const text = matBuyText(items, (document.getElementById('ma-note').value||'').trim());
   let ok = false;
   try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){
