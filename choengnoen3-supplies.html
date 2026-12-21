@@ -2978,7 +2978,7 @@ function itemHistName(){
   return m ? m.name : '';
 }
 function itemHistFyOptionsHtml(selected){
-  const years = new Set([2569,2570, TODAY.getFullYear()+543].filter(y=>y>=2569));
+  const years = new Set([2570, fyMonthOf(monthKeyOf(toLocalISODate(TODAY))).fy]);
   return Array.from(years).sort((a,b)=>b-a).map(y=>`<option value="${y}" ${+selected===y?'selected':''}>ปีงบประมาณ ${y}</option>`).join('');
 }
 function openItemHistoryModal(kind, code){
@@ -4859,14 +4859,14 @@ function latestActivityMonthKey(){
   return candidates.sort().pop();
 }
 function populateLedgerFySelects(){
-  const years = new Set([2569,2570, TODAY.getFullYear()+543].filter(y=>y>=2569));
+  const years = new Set([2570, fyMonthOf(monthKeyOf(toLocalISODate(TODAY))).fy]);
   const opts = Array.from(years).sort((a,b)=>b-a).map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
   const latestFyMonth = fyMonthOf(latestActivityMonthKey());
   ['fuel-ledger-fy','rep-ledger-fy','rep-fuel-ledger-fy'].forEach(id=>{
     const el = document.getElementById(id);
     if(el && !el.dataset.filled){
       el.innerHTML = opts;
-      el.value = (id==='rep-ledger-fy'||id==='rep-fuel-ledger-fy') ? latestFyMonth.fy : (TODAY.getFullYear()+543);
+      el.value = latestFyMonth.fy;
       el.dataset.filled='1';
     }
   });
@@ -7286,7 +7286,7 @@ function vdSyncPickers(date){
   const fySel = document.getElementById('vd-fy'), mSel = document.getElementById('vd-month');
   if(!fySel || !mSel) return;
   const fm = fyMonthOf(String(date).slice(0,7));
-  const years = Array.from(new Set([2569, 2570, TODAY.getFullYear()+543, fm.fy].filter(y=>y>=2569))).sort((a,b)=>b-a);
+  const years = Array.from(new Set([2570, fyMonthOf(monthKeyOf(toLocalISODate(TODAY))).fy, fm.fy])).sort((a,b)=>b-a);
   const have = Array.from(fySel.options).map(o=>+o.value).join(',');
   if(have!==years.join(',')) fySel.innerHTML = years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
   if(+fySel.value!==fm.fy) fySel.value = String(fm.fy);
@@ -8503,6 +8503,6 @@ function closeAlertModal(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
-<script src="day-register.js?v=20261219g"></script>
+<script src="day-register.js?v=20261221"></script>
 </body>
 </html>

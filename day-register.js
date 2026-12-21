@@ -613,6 +613,7 @@
     for(let i=0;i<40;i++){
       d.setDate(d.getDate()+n);
       const iso = fuelIsoLocal(d);
+      if(n<0 && iso<'2026-10-01') return;   /* ระบบเริ่มใช้ 1 ต.ค. 2569 (ปีงบ 2570) */
       if(!isOff(iso) || TABS[cur].has(TABS[cur].status(iso))){ commitFocus(); openDay(cur, iso); return; }
     }
   }
@@ -659,7 +660,7 @@
   /* ลงเลขไมล์ไม่มีช่องเลือกเดือนเดิม : ปีงบ/เดือนบนหัวแท็บตามวันที่ที่เลือกอยู่ */
   function mlSyncPickers(){
     const fySel = $('ml-fy'), mSel = $('ml-month'), fm = fyMonthOf(mlCurDate().slice(0,7));
-    const years = Array.from(new Set([2569, 2570, TODAY.getFullYear()+543, fm.fy].filter(y=>y>=2569))).sort((a,b)=>b-a);
+    const years = Array.from(new Set([2570, fyMonthOf(toLocalISODate(TODAY).slice(0,7)).fy, fm.fy])).sort((a,b)=>b-a);
     if(Array.from(fySel.options).map(o=>+o.value).join(',')!==years.join(',')) fySel.innerHTML = years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
     if(+fySel.value!==fm.fy) fySel.value = String(fm.fy);
     if(+mSel.value!==fm.month) mSel.value = String(fm.month);

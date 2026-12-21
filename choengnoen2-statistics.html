@@ -1798,7 +1798,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
                         <label><input type="radio" name="bf-kind" value="actual" onchange="onBfKindChange()"> ผล (รายเดือน)</label>
                       </div>
                     </div>
-                    <div class="f-row"><label>ปีงบประมาณ</label><input type="number" id="bf-fy" value="2569" oninput="bfFillMonths()"></div>
+                    <div class="f-row"><label>ปีงบประมาณ</label><input type="number" id="bf-fy" value="2570" oninput="bfFillMonths()"></div>
                   </div>
                   <div class="two-col">
                     <div class="f-row" id="bf-month-row"><label>เดือน (สำหรับ "ผล" เท่านั้น)</label>
@@ -2100,6 +2100,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 </div>
 
 <script>
+const DW_FIRST_FY = 2570;           /* ปีงบแรกที่ใช้ระบบ (เริ่ม 1 ต.ค. 2569) — ปีก่อนหน้าไม่แสดงให้เลือก */
 // กรองข้อความก่อนใส่ HTML (ใช้ตัวเดียวกับ firebase-layer.js) / jsArg = ค่าที่ใส่เป็นสตริงใน onclick="fn('...')"
 const esc = FBL.esc;
 const jsArg = v => esc(String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,'\\n'));
@@ -4118,8 +4119,8 @@ document.getElementById('ct-search').addEventListener('input', ()=>renderContrac
    งานบำรุงปกติ (BMM) — แผน/ผล + ใบสั่งการรายวัน + สรุปเข้า BMM
    ============================================================ */
 function bmmFyList(){
-  const set = new Set(bmmEntries.map(e=>e.fy));
-  set.add(2569); set.add(2570);
+  const set = new Set(bmmEntries.map(e=>+e.fy).filter(fy=>fy>=DW_FIRST_FY));
+  set.add(DW_FIRST_FY); set.add(fyOfDate(isoLocal(new Date())));
   return Array.from(set).sort();
 }
 function populateFySelects(){
@@ -4129,7 +4130,7 @@ function populateFySelects(){
     const el = document.getElementById(id);
     if(el && !el.dataset.filled){
       el.innerHTML = opts;
-      el.value = id==='dw-log-fy' ? currentFy : 2569;
+      el.value = currentFy;
       el.dataset.filled = '1';
     }
   });
@@ -4279,7 +4280,7 @@ function toggleBmmMain(code){
   renderBmmTable();
 }
 function renderBmmTable(){
-  const fy = +document.getElementById('bmm-fy').value || 2569;
+  const fy = +document.getElementById('bmm-fy').value || DW_FIRST_FY;
   const kind = document.getElementById('bmm-kind').value || 'all';
 
   const fySub = bmmEntriesWithLive().filter(e=> e.fy===fy && e.level==='sub');
@@ -4457,7 +4458,7 @@ function removeBfSupplement(idx){
    สร้างตัวเลือกใหม่ทุกครั้ง เพราะ iPad ไม่รองรับการซ่อน option */
 function bfFillMonths(value){
   const el = document.getElementById('bf-month');
-  const fy = +document.getElementById('bf-fy').value || 2569;
+  const fy = +document.getElementById('bf-fy').value || DW_FIRST_FY;
   const keep = +(value!=null ? value : el.value) || 0;
   const nowMk = isoLocal(new Date()).slice(0,7);
   const reached = m => ((m>=10 ? fy-1 : fy)-543)+'-'+String(m).padStart(2,'0') <= nowMk;
@@ -4477,7 +4478,7 @@ function openBmmForm(no){
     : 'เพิ่มข้อมูลแผนงานหรือผลงานประจำเดือนของงานบำรุงปกติ';
   const kindRadio = document.querySelector(`[name="bf-kind"][value="${rec ? rec.kind : 'plan'}"]`);
   if(kindRadio) kindRadio.checked = true;
-  document.getElementById('bf-fy').value = rec ? rec.fy : (+document.getElementById('bmm-fy').value || 2569);
+  document.getElementById('bf-fy').value = rec ? rec.fy : (+document.getElementById('bmm-fy').value || DW_FIRST_FY);
   bfFillMonths(rec && rec.month ? rec.month : 0);
   if(rec) selectBfJob(rec.code, rec.unit);
   else { document.getElementById('bf-job').value = ''; document.getElementById('bf-job-search').value = ''; }
@@ -4510,7 +4511,7 @@ async function saveBmmEntry(){
   const kind = document.querySelector('[name="bf-kind"]:checked').value;
   const data = {
     code: job.code, unit: job.unit, name: job.name, level: 'sub',
-    kind, fy: +document.getElementById('bf-fy').value || 2569,
+    kind, fy: +document.getElementById('bf-fy').value || DW_FIRST_FY,
     month: kind==='actual' ? +document.getElementById('bf-month').value : null,
     qty: +document.getElementById('bf-qty').value||0,
     material: +document.getElementById('bf-material').value||0,
@@ -5694,8 +5695,8 @@ function openUcForm(no, presetCode){
     document.getElementById('uc-unit-label').value = '';
   }
   const fySel = document.getElementById('uc-fy');
-  fySel.innerHTML = bmmFyList().map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
-  fySel.value = rec ? rec.fy : (+document.getElementById('bmm-fy')?.value || 2569);
+  fySel.innerHTML = Array.from(new Set(bmmFyList().concat(rec ? [+rec.fy] : []))).sort().map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
+  fySel.value = rec ? rec.fy : (+document.getElementById('bmm-fy')?.value || DW_FIRST_FY);
   document.getElementById('uc-qtyday').value = rec ? rec.qtyPerDay : '';
   document.getElementById('uc-labor-items').innerHTML = '';
   document.getElementById('uc-material-items').innerHTML = '';
@@ -5960,7 +5961,7 @@ async function saveUcEntry(){
   const code = document.getElementById('uc-job').value;
   if(!code){ alert('กรุณาเลือกรหัสงานก่อนบันทึก'); return; }
   const job = findJob(code); // อ่านจาก jobCodeReference ตรงๆ (2569-09-18 — findJob() แก้ให้ไม่ใช้ bmmJobs อีกแล้ว)
-  const fy = +document.getElementById('uc-fy').value || 2569;
+  const fy = +document.getElementById('uc-fy').value || DW_FIRST_FY;
   const qtyPerDay = +document.getElementById('uc-qtyday').value || 0;
   const variantLabel = document.getElementById('uc-variant-label').value.trim();
   const laborRows = ucLaborRowsData();
@@ -6406,7 +6407,7 @@ function dwFillMonthSelect(){
     if(el.value!==value) el.value = value;
   };
   const fys = Array.from(new Set(bmmFyList().map(Number).concat([curFy, curFy-1, selFy])))
-    .filter(fy=>fy===selFy || (fy-544)+'-10'<=lastMk).sort((a,b)=>b-a);
+    .filter(fy=>fy===selFy || (fy>=DW_FIRST_FY && (fy-544)+'-10'<=lastMk)).sort((a,b)=>b-a);
   fill(fySel, fys.map(fy=>`<option value="${fy}">ปีงบประมาณ ${fy}</option>`).join(''), String(selFy));
   const months = new Set([mk]);
   for(let i=0;i<12;i++){ const m = isoLocal(new Date(selFy-544, 9+i, 1)).slice(0,7); if(m<=lastMk) months.add(m); }
@@ -6477,6 +6478,7 @@ async function dwStepDay(n){
     for(let i=0;i<40;i++){
       d.setDate(d.getDate()+n);
       const iso = isoLocal(d);
+      if(n<0 && fyOfDate(iso)<DW_FIRST_FY) return;
       await dwEnsureLoaded(iso);
       if(!dwIsOffDay(iso) || dailyWorkOrders.some(o=>o.date===iso || dwStaffOn(o, iso).length)){ await dwOpenDay(iso); return; }
     }
@@ -7345,7 +7347,7 @@ document.addEventListener('wheel', ()=>{
 
 /* ---- สรุปผลงานประจำเดือน ---- */
 function rollupRows(){
-  const fy = +document.getElementById('rollup-fy').value || 2569;
+  const fy = +document.getElementById('rollup-fy').value || DW_FIRST_FY;
   const month = +document.getElementById('rollup-month').value;
   const ceYear = month>=10 ? fy-543-1 : fy-543;
   const matching = dailyWorkOrders.filter(d=>{
@@ -7373,7 +7375,7 @@ function bmmPriorMonthsQty(code, fy, month){
 }
 function renderRollup(){
   const rows = rollupRows();
-  const fy = +document.getElementById('rollup-fy').value || 2569;
+  const fy = +document.getElementById('rollup-fy').value || DW_FIRST_FY;
   const month = +document.getElementById('rollup-month').value;
   const ctx = document.getElementById('rollup-ctx');
   if(ctx) ctx.textContent = '· เดือน' + monthLabel(month) + ' ปีงบประมาณ ' + fy + (document.getElementById('g-month')?.value==='all' ? ' (ตัวกรองเป็น "ทั้งปี" จึงสรุปเดือนปัจจุบัน — เลือกเดือนที่ต้องการด้านบน)' : '');
@@ -7685,7 +7687,7 @@ function commitRollupToActual(){
   if(!isAdmin() || dwWaitAll()) return;
   const rows = rollupRows();
   if(!rows.length){ alert('ไม่มีข้อมูลใบสั่งการรายวันของเดือนที่เลือกให้ปิดยอด'); return; }
-  const fy = +document.getElementById('rollup-fy').value || 2569;
+  const fy = +document.getElementById('rollup-fy').value || DW_FIRST_FY;
   const month = +document.getElementById('rollup-month').value;
   const st = rollupCloseStatus(fy, month, rows);
   const total = rows.reduce((s,r)=>s+r.material+r.labor+r.rent+r.fuel, 0);
