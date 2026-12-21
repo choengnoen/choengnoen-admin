@@ -757,18 +757,25 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #panel-inbound .section{overflow:clip;}
   .ib-list .table-wrap{overflow:visible;}
   @media(max-width:760px){.ib-list .table-wrap{overflow-x:auto;}}
-  .ib-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;}
+  /* ความกว้างคอลัมน์ตายตัว (ib-c-*) เพื่อไม่ให้คอลัมน์ขยับตอนเปิด/ปิดรายละเอียดของใบ */
+  .ib-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;}
+  .ib-c-date{width:120px;} .ib-c-ref{width:20%;} .ib-c-st{width:24%;} .ib-c-act{width:116px;}
+  @media(max-width:760px){.ib-tbl{min-width:680px;}}
   .ib-tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--ink-600);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;}
   .ib-tbl thead th{top:var(--ib-top,0px);}
   .ib-row.open>td{position:sticky;top:var(--ib-push,calc(var(--ib-top,0px) + var(--ib-head,38px)));z-index:1;}
-  .ib-tbl th small{font-weight:400;color:var(--ink-400);}
+  .ib-tbl th small{font-weight:400;color:var(--ink-400);display:inline-block;}
+  .ib-tbl>thead th{white-space:normal;}
+  /* สีสลับแถวนับเฉพาะแถวใบเบิก ไม่นับแถวรายละเอียด สีจึงไม่สลับตอนเปิดดู */
+  .ib-tbl tbody tr.ib-row{background:#fff;}
+  .ib-tbl tbody tr.ib-row.alt{background:#fafbfa;}
   .ib-tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
-  .ib-row{cursor:pointer;}
+  .ib-row:not(.flat){cursor:pointer;}
   .ib-row:hover td{background:var(--paper-50);}
   /* แถวที่เปิดดู: พื้นส้มอ่อน + ขีดส้มซ้าย + สามเหลี่ยมหมุนลง แบบเดียวกับตารางสรุปยอดจ่ายค่าแรงรายเดือน (ใช้สีทึบเพราะแถวนี้ตรึงทับเนื้อหาตอนเลื่อน) */
   .ib-tbl tbody tr.ib-row.open>td{background:#fdf5e6;border-bottom-color:transparent;}
   .ib-tbl tbody tr.ib-row.open>td:first-child{box-shadow:inset 3px 0 0 var(--orange-600);}
-  .ib-caret{display:inline-block;width:16px;color:var(--ink-400);font-size:10px;transition:transform .15s;}
+  .ib-caret{display:inline-block;width:12px;margin-right:4px;line-height:12px;text-align:center;vertical-align:middle;color:var(--ink-400);font-size:10px;transition:transform .15s;}
   .ib-row.open .ib-caret{transform:rotate(90deg);}
   .ib-date{white-space:nowrap;color:var(--ink-600);}
   .ib-ref{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);word-break:break-all;}
@@ -1160,8 +1167,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   td.fh-act .fh-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:6px;border-radius:9px;border:1px solid var(--line,#d9dee5);background:#fff;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
   td.fh-act .fh-ico-edit{color:#1d6fd8;}
   td.fh-act .fh-ico-edit:hover{background:#e8f1fd;border-color:#1d6fd8;}
-  td.fh-act .fh-ico-del{color:#d33a3a;background:#fdeeee;border-color:#f6d0d0;}
-  td.fh-act .fh-ico-del:hover{background:#d33a3a;color:#fff;border-color:#d33a3a;}
+  td.fh-act .fh-ico-del{color:#d33a3a;}
+  td.fh-act .fh-ico-del:hover{border-color:#d33a3a;}
   .fh-bar span{font-size:12.5px;color:var(--ink-400);}
   .fh-err{font-size:12px;color:var(--danger);margin-top:3px;line-height:1.35;}
   .fh-row-edit input.bad{border-color:var(--danger);background:#fff8f7;}
@@ -2583,10 +2590,11 @@ function renderInbound(){
     listEl.innerHTML = `<div class="ib-empty">${q ? 'ไม่พบใบเบิกที่ตรงกับคำค้น' : onlyWarn ? 'ไม่มีใบเบิกที่ต้องแก้ไข 👍' : 'ยังไม่มีใบเบิกรับเข้าในปีงบประมาณนี้'}${admin && !q && !onlyWarn ? '<br><small>เมื่อได้รับของจากแขวง กดปุ่ม <b>+ รับของในบัญชี</b> ด้านบนเพื่อบันทึกใบเบิก</small>' : ''}</div>`;
     return;
   }
-  const trs = rows.map(s=>{
+  const flat = ibKind==='fuel'; // แท็บน้ำมัน: ชนิดและจำนวนลิตรแสดงบนแถวครบแล้ว จึงไม่มีรายละเอียดซ่อนให้กดดู
+  const trs = rows.map((s,i)=>{
     const warns = ibWarns(s);
     const locked = isMonthLocked(s.date);
-    const open = ibOpen.has(s.key);
+    const open = !flat && ibOpen.has(s.key);
     const matLines = s.lines.filter(l=>l.kind==='mat');
     const fs = ft => s.lines.filter(l=>l.fuelType===ft).reduce((a,l)=>a+l.qty,0);
     const tags = (s.off ? '<span class="ib-tag warn" style="background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff;">🎁 นอกบัญชี</span>' : '') +
@@ -2608,15 +2616,16 @@ function renderInbound(){
       const body = s.lines.map(l=>`<tr><td>${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="c-qty">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="c-price">${l.unitPrice ? fmtNum(l.unitPrice,2) : '<span class="na">–</span>'}</td><td class="c-total">${l.unitPrice ? fmtNum(lineTot(l),2) : '<span class="na">–</span>'}</td></tr>`).join('');
       detail = `<tr class="ib-lines"><td class="ib-lines-gap"></td><td colspan="${ncol-1}"><table class="ib-lt tbl-sm"><thead><tr><th>รายการ</th><th class="c-qty">จำนวน</th><th class="c-price">ราคา/หน่วย (บาท)</th><th class="c-total">รวม (บาท)</th></tr></thead><tbody>${body}</tbody>${hasAnyPrice ? `<tfoot><tr><td colspan="3">รวมทั้งใบ</td><td class="c-total">${fmtNum(grand,2)}</td></tr></tfoot>` : ''}</table></td></tr>`;
     }
-    return `<tr class="ib-row${open?' open':''}" onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ">
-      <td class="ib-date"><span class="ib-caret no-print">▶</span>${fmtDate(s.date)}</td>
+    return `<tr class="ib-row${i%2?' alt':''}${flat?' flat':open?' open':''}"${flat?'':` onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ"`}>
+      <td class="ib-date">${flat?'':'<span class="ib-caret no-print">▶</span>'}${fmtDate(s.date)}</td>
       <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}</td>
       <td>${tags}</td>
       <td>${status}</td>${acts}
     </tr>${detail}`;
   }).join('');
   listEl.innerHTML = `<div class="table-wrap"><table class="ib-tbl tbl-sm">
-    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก</th><th>รายการในใบ <small>(กดแถวเพื่อดูรายละเอียด)</small></th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
+    <colgroup><col class="ib-c-date"><col class="ib-c-ref"><col><col class="ib-c-st">${admin?'<col class="ib-c-act">':''}</colgroup>
+    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก</th><th>รายการในใบ</th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
     <tbody>${trs}</tbody></table></div>`;
   ibStickyVars();
 }
