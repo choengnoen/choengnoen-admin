@@ -708,6 +708,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .mc-col.neg{background:var(--danger-bg);}.mc-col.low{background:#fdeede;}.mc-col.ok{background:var(--success-bg);}
   .mc-col h3{font-size:14.5px;margin:0;padding:2px 6px 10px;display:flex;align-items:center;gap:7px;color:var(--navy-900);}
   .mc-col h3 .n{margin-left:auto;background:#fff;border-radius:99px;padding:1px 11px;font-size:12.5px;}
+  /* กล่องที่พับได้ (ต้องตรวจสอบ / ต้องสั่งซื้อ) — กดได้ทั้งแถบหัวกล่อง */
+  .mc-col>summary{list-style:none;cursor:pointer;margin:-12px;padding:12px;border-radius:14px;}
+  .mc-col>summary::-webkit-details-marker{display:none;}
+  .mc-col>summary h3{padding:2px 6px;}
+  .mc-col>summary h3::after{content:'';flex:none;width:7px;height:7px;margin:-4px 4px 0 6px;border:solid var(--ink-600);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;}
+  .mc-col[open]>summary{margin-bottom:-2px;}
+  .mc-col[open]>summary h3::after{margin-top:4px;transform:rotate(225deg);}
+  .mc-col>summary:focus-visible{outline:2px solid var(--navy-900);outline-offset:-2px;}
   .mc-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px 88px 88px 120px 130px;gap:12px;align-items:center;}
   .mc-head{padding:0 14px 6px;font-size:11.5px;color:var(--ink-600);}
   .mc-head span:nth-child(n+2){text-align:right;}
@@ -1294,6 +1302,13 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 .ob-undo{border:0;background:transparent;color:var(--ink-600);cursor:pointer;padding:4px;vertical-align:middle;visibility:hidden;}
 .ob-undo svg{width:17px;height:17px;display:block;}
 .ob-t tr.chg .ob-undo,.ob-t tr.bad .ob-undo{visibility:visible;}
+.ob-add{display:grid;grid-template-columns:minmax(180px,2.2fr) minmax(90px,1fr) minmax(110px,1fr) minmax(100px,1fr) auto;gap:10px;align-items:end;padding:12px 20px;background:var(--paper-50);border-bottom:1px solid var(--line);}
+.ob-add.no-use{grid-template-columns:minmax(180px,2.2fr) minmax(90px,1fr) minmax(100px,1fr) auto;}
+.ob-add .f-row{margin:0;min-width:0;}
+.ob-add .f-row input,.ob-add .f-row select{height:42px;box-sizing:border-box;}
+.ob-add .acts{display:flex;gap:8px;}
+.ob-new{display:inline-block;margin-left:7px;padding:0 8px;border-radius:99px;background:var(--orange-600);color:#fff;font-size:11px;font-weight:600;}
+.ob-t tr.new .ob-undo{color:var(--danger);}
 .ob-lock{margin:14px 20px;background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600;}
 #ob-foot{align-items:center;}
 #ob-foot .sum{margin-right:auto;font-size:13.5px;color:var(--ink-600);}
@@ -1301,6 +1316,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 #ob-foot .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;}
 .ob-rv{padding:16px 20px;}
 .ob-warn{background:#fdeede;color:#a3350f;border-radius:10px;padding:10px 13px;font-size:13px;margin-bottom:14px;}
+@media(max-width:820px){.ob-add,.ob-add.no-use{grid-template-columns:1fr 1fr;}.ob-add .nm,.ob-add .acts{grid-column:1/-1;}.ob-add .acts{justify-content:flex-end;}}
 @media(max-width:700px){.ob-t .now{display:none;}.ob-t th.inp,.ob-t td.inp{width:auto;}.ob-t input{width:84px;}}
 /* แถบเลื่อนบางแบบเดียวกับระบบโจรกรรม */
 .modal-body,.modal-overlay,.mat-scroll-wrap,.table-wrap-scroll,.refdata-list,#mat-table-wrap,#veh-table-wrap,#labor-table-wrap{scrollbar-width:thin;scrollbar-color:#c3cad3 transparent}
@@ -2092,6 +2108,12 @@ function renderMasterToolbar(){
     upd.textContent = '🗓 ข้อมูลสิ้นเดือน '+monthNamesTh[m-1]+' '+(y+543)+' (ดูย้อนหลังอย่างเดียว)';
   }
 }
+/* จำสถานะเปิด/พับของกล่องไว้ระหว่างใช้งานหน้านี้ (เปิดหน้าใหม่ = พับทั้งคู่) ; การกดระหว่างค้นหาไม่ถูกจำ */
+const matColOpen = {neg:false, low:false};
+function onMatColToggle(k, sum){
+  if((document.getElementById('mat-search')?.value||'').trim()) return;
+  matColOpen[k] = !sum.parentNode.open; // คลิกมาก่อนที่เบราว์เซอร์จะสลับ open
+}
 function renderMaterialCols(){
   const el = document.getElementById('mat-cols');
   if(!el) return;
@@ -2131,7 +2153,12 @@ function renderMaterialCols(){
   const head = `<div class="mc-row mc-head"><span>รายการ</span><span>จุดสั่งซื้อ</span><span>ยกมา</span><span>รับเข้า</span><span>เบิก</span><span>คงเหลือ</span><span></span></div>`;
   const col = (k,title,ic)=>{
     const list = rows.filter(r=>r.k===k);
-    return `<div class="mc-col ${k}"><h3>${ic} ${title}<span class="n">${list.length}</span></h3>${list.length ? head + list.map(card).join('') : '<div class="mc-empty">— ไม่มีรายการ —</div>'}</div>`;
+    const h3 = `<h3>${ic} ${title}<span class="n">${list.length}</span></h3>`;
+    const body = list.length ? head + list.map(card).join('') : '<div class="mc-empty">— ไม่มีรายการ —</div>';
+    if(k==='ok') return `<div class="mc-col ${k}">${h3}${body}</div>`;
+    // ต้องตรวจสอบ / ต้องสั่งซื้อ พับไว้ก่อน กดหัวกล่องเพื่อดูรายการ — ตอนค้นหา กล่องที่มีรายการตรงจะเปิดเอง
+    const open = q ? list.length>0 : matColOpen[k];
+    return `<details class="mc-col ${k}"${open?' open':''}><summary onclick="onMatColToggle('${k}',this)">${h3}</summary>${body}</details>`;
   };
   el.innerHTML = col('neg','ต้องตรวจสอบ (ยอดติดลบ)','⚠️') + col('low','ต้องสั่งซื้อ','🛒') + col('ok','ปกติ','✅');
 }
@@ -5145,6 +5172,7 @@ async function saveFuelOpeningEdits(){
    ตั้งยอดยกมา 1 ต.ค. (21 ธ.ค. 2569) — ไอคอนตาชั่งในทะเบียนพัสดุ
    บันทึกลง ledger_overrides (fuelOpening/matOpening) เดือน ต.ค. ของปีงบที่เลือก เฉพาะช่องที่แก้
    เขียนได้เฉพาะเจ้าของระบบ/หมวด/ผู้ช่วยหมวด — ต้องตรงกับ canWrite() ใน firestore.rules
+   เพิ่มรายการใหม่ได้ในหน้านี้ (แถว isNew) — สร้างในทะเบียนพัสดุพร้อมยอดยกมาตอนกดบันทึกเท่านั้น
    ============================================================ */
 const OB_FIRST_FY = 2570;   // เริ่มใช้ระบบปีงบ 2570
 const OB_GROUPS = {fuel:'น้ำมันเชื้อเพลิง', nai:'พัสดุในบัญชี', nok:'พัสดุนอกบัญชี'};
@@ -5170,7 +5198,7 @@ function obLoad(fy){
   const mk = (fy-544)+'-10', months = obMonths(mk), cur = currentMonthKey();
   const row = (g, kind, key, name, unit, map, sum)=>({g, kind, key, name, unit, map, old:obRound(sum(key, mk).opening), now:sum(key, cur).closing,
     stop:months.slice(1).find(k=>map[key+'|'+k]!==undefined) || ''});   // stop = เดือนหลัง ต.ค. ที่ตั้งยอดแยกไว้ → ยอดใหม่ไหลไปไม่ถึงวันนี้
-  ob.fy = fy; ob.mk = mk; ob.edits = {}; ob.step = 1;
+  ob.fy = fy; ob.mk = mk; ob.edits = {}; ob.step = 1; ob.nf = null;   // nf = ฟอร์มเพิ่มรายการที่เปิดอยู่ {name,unit,use,qty}
   ob.locked = months.filter(isMonthLocked);
   ob.rows = ['ดีเซล','เบนซิน'].map(ft=>row('fuel','fuelOpening',ft,ft,'ลิตร',fuelOpeningOverride,fuelMonthSummary))
     .concat(materials.slice().sort((a,b)=>a.name.localeCompare(b.name,'th')).map(m=>row((m.accountType||'ในบัญชี')==='นอกบัญชี'?'nok':'nai','matOpening',m.code,m.name,m.unit,materialOpeningOverride,materialMonthSummary)));
@@ -5192,69 +5220,140 @@ async function openOb(){
 function obHide(){ document.getElementById('ob-overlay').classList.add('hidden'); ob = null; }
 function closeOb(){
   if(!ob || ob.busy) return;
-  if(!Object.keys(ob.edits).some(i=>obChg(ob.rows[i])||obBad(ob.rows[i]))){ obHide(); return; }
+  if(!obNfDirty() && !Object.keys(ob.edits).some(i=>obChg(ob.rows[i])||obBad(ob.rows[i]))){ obHide(); return; }
   showConfirmModal('ปิดโดยไม่บันทึก', 'มียอดที่แก้ไว้และยังไม่ได้บันทึก ต้องการปิดหรือไม่?', 'ปิดโดยไม่บันทึก', obHide);
 }
 function obPickFy(sel){
   const fy = +sel.value;
-  if(!ob.rows.some(r=>obChg(r)||obBad(r))){ obLoad(fy); obDraw(); return; }
+  if(!obNfDirty() && !ob.rows.some(r=>obChg(r)||obBad(r))){ obLoad(fy); obDraw(); return; }
   sel.value = ob.fy;
   showConfirmModal('เปลี่ยนปีงบ', 'ยอดที่แก้ไว้ยังไม่ได้บันทึกและจะหายไป ต้องการเปลี่ยนปีงบหรือไม่?', 'เปลี่ยนปีงบ', ()=>{ obLoad(fy); obDraw(); });
 }
 function obVal(r){ const t = String(ob.edits[r.i]===undefined ? r.old : ob.edits[r.i]).trim(); return t==='' ? NaN : obRound(Number(t)); }
 function obSame(r){ return Math.abs(obVal(r)-r.old) < 1e-9; }
-function obBad(r){ return ob.edits[r.i]!==undefined && !obSame(r) && !(isFinite(obVal(r)) && obVal(r)>=0); }
-function obChg(r){ return ob.edits[r.i]!==undefined && !obSame(r) && !obBad(r); }
+function obBad(r){ return ob.edits[r.i]!==undefined && (r.isNew || !obSame(r)) && !(isFinite(obVal(r)) && obVal(r)>=0); }
+function obChg(r){ return ob.edits[r.i]!==undefined && (r.isNew || !obSame(r)) && !obBad(r); }   // รายการใหม่นับเสมอ แม้ยอดเป็น 0
 function obAfter(r){ return r.stop ? r.now : r.now + obVal(r) - r.old; }
-function obDiffHtml(r){ const x = obRound(obVal(r)-r.old); return x>0 ? `<span class="ob-up">+${obFmt(x)}</span>` : `<span class="ob-dn">−${obFmt(-x)}</span>`; }
+function obDiffHtml(r){ const x = obRound(obVal(r)-r.old); return !x ? '<span class="ob-nil">–</span>' : x>0 ? `<span class="ob-up">+${obFmt(x)}</span>` : `<span class="ob-dn">−${obFmt(-x)}</span>`; }
 function obNowHtml(r){
   if(!obChg(r) || r.stop) return obFmt(r.now);
   const b = obAfter(r);
-  return `<s>${obFmt(r.now)}</s><b class="${b<0?'ob-dn':''}">${obFmt(b)}</b>`;
+  return `${r.isNew?'':`<s>${obFmt(r.now)}</s>`}<b class="${b<0?'ob-dn':''}">${obFmt(b)}</b>`;
 }
-function obNameHtml(r){ return `${esc(r.name)}<span class="u">${esc(r.unit)}</span>${r.stop?`<span class="ob-note">${obShortMonth(r.stop)} ตั้งยอดแยกไว้</span>`:''}`; }
+function obNameHtml(r){ return `${esc(r.name)}<span class="u">${esc(r.unit)}</span>${r.isNew?'<span class="ob-new">ใหม่</span>':''}${r.stop?`<span class="ob-note">${obShortMonth(r.stop)} ตั้งยอดแยกไว้</span>`:''}`; }
 function obTabsHtml(){
   return Object.keys(OB_GROUPS).map(g=>{ const n = ob.rows.filter(r=>r.g===g && obChg(r)).length;
     return `<div class="tab ${g===ob.tab?'active':''}" onclick="ob.tab='${g}';obDraw()">${OB_GROUPS[g]}${n?` <span class="n">${n}</span>`:''}</div>`; }).join('');
+}
+/* ---- เพิ่มรายการพัสดุใหม่ (21 ธ.ค. 2569) ---- */
+function obNfDirty(){ return !!(ob.nf && (ob.nf.name.trim() || ob.nf.unit.trim() || String(ob.nf.qty).trim())); }
+function obNameKey(s){ return String(s||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function obAcct(g){ return g==='nok' ? 'นอกบัญชี' : 'ในบัญชี'; }
+function obInMaster(name, g){ return materials.some(m=>(m.accountType||'ในบัญชี')===obAcct(g) && obNameKey(m.name)===obNameKey(name)); }
+function obPushNew(o){
+  const r = {g:o.g, kind:'matOpening', key:'', name:o.name, unit:o.unit, use:o.use, map:materialOpeningOverride, old:0, now:0, stop:'', isNew:true, i:ob.rows.length};
+  ob.rows.push(r); ob.edits[r.i] = String(o.val);
+  return r;
+}
+function obAddHtml(){
+  const n = ob.nf; if(!n || ob.tab==='fuel' || ob.locked.length) return '';
+  const nai = ob.tab==='nai';
+  return `<div class="ob-add ${nai?'':'no-use'}" id="ob-add" onkeydown="obAddKey(event)">
+    <div class="f-row nm"><label for="ob-n-name">ชื่อรายการ <span class="req">*</span></label><input type="text" id="ob-n-name" value="${esc(n.name)}" oninput="ob.nf.name=this.value"></div>
+    <div class="f-row"><label for="ob-n-unit">หน่วยนับ <span class="req">*</span></label><input type="text" id="ob-n-unit" value="${esc(n.unit)}" oninput="ob.nf.unit=this.value"></div>
+    ${nai?`<div class="f-row"><label for="ob-n-use">ลักษณะการใช้งาน</label><select id="ob-n-use" onchange="ob.nf.use=this.value">${['งานบำรุง','สำนักงาน'].map(u=>`<option ${u===n.use?'selected':''}>${u}</option>`).join('')}</select></div>`:''}
+    <div class="f-row"><label for="ob-n-qty">ยอดยกมาจริง <span class="req">*</span></label><input type="number" inputmode="decimal" min="0" step="any" id="ob-n-qty" value="${esc(String(n.qty))}" oninput="ob.nf.qty=this.value" onwheel="this.blur()"></div>
+    <div class="acts"><button type="button" class="btn btn-ghost" onclick="obAddCancel()">ยกเลิก</button><button type="button" class="btn btn-primary" onclick="obAddSubmit()">เพิ่ม</button></div>
+  </div>`;
+}
+function obAddOpen(){
+  if(!canSetOpening() || ob.tab==='fuel' || ob.locked.length) return;
+  if(!ob.nf){
+    const q = ob.q.trim(), found = ob.rows.some(r=>r.g===ob.tab && r.name.toLowerCase().includes(q.toLowerCase()));
+    ob.nf = {name:found?'':q, unit:'', use:masterUsage==='สำนักงาน'?'สำนักงาน':'งานบำรุง', qty:''};   // ค้นหาไม่พบ → ใช้คำค้นเป็นชื่อให้เลย
+    obDraw();
+  }
+  const el = document.getElementById(ob.nf.name ? 'ob-n-unit' : 'ob-n-name'); if(el) el.focus();
+}
+function obAddCancel(){ ob.nf = null; obDraw(); }
+function obAddKey(e){
+  if(e.key!=='Enter' || e.target.tagName==='BUTTON') return;
+  e.preventDefault();
+  const a = Array.from(document.querySelectorAll('#ob-add input,#ob-add select')), n = a[a.indexOf(e.target)+1];
+  if(n) n.focus(); else obAddSubmit();
+}
+function obAddSubmit(){
+  const n = ob.nf; if(!n || ob.tab==='fuel') return;
+  const name = n.name.trim().replace(/\s+/g,' '), unit = n.unit.trim(), t = String(n.qty).trim(), val = t==='' ? NaN : obRound(Number(t));
+  const stop = (id, msg)=>{ showAlertModal(msg); const el = document.getElementById(id); if(el) el.focus(); };
+  if(!name) return stop('ob-n-name', 'กรุณากรอกชื่อรายการ');
+  if(!unit) return stop('ob-n-unit', 'กรุณากรอกหน่วยนับ');
+  if(!isFinite(val)) return stop('ob-n-qty', 'กรุณากรอกยอดยกมาจริงเป็นตัวเลข (ไม่มีของให้ใส่ 0)');
+  if(val<0) return stop('ob-n-qty', 'ยอดยกมาติดลบไม่ได้');
+  if(obInMaster(name, ob.tab) || ob.rows.some(r=>r.g===ob.tab && obNameKey(r.name)===obNameKey(name))) return stop('ob-n-name', 'มีรายการชื่อ "'+name+'" อยู่แล้วใน'+OB_GROUPS[ob.tab]+' — กรอกยอดที่รายการเดิมได้เลย');
+  const r = obPushNew({g:ob.tab, name, unit, use:ob.tab==='nai'?n.use:'งานบำรุง', val});
+  ob.nf = null; ob.q = '';
+  obDraw();
+  const tr = document.getElementById('ob-r'+r.i); if(tr) tr.scrollIntoView({block:'center'});
+}
+/* รหัสใหม่ = เลขถัดจากที่มากที่สุด ทั้งในทะเบียนและในประวัติ/ยอดที่ตั้งไว้ (ไม่ใช้เลขว่างซ้ำ กันประวัติของรายการที่ลบไปแล้วมาปนกับรายการใหม่) */
+function obNewCode(acct){
+  const prefix = acct==='นอกบัญชี' ? 'N' : 'M', re = new RegExp('^'+prefix+'(\\d+)$');
+  let max = 0; const see = c=>{ const m = String(c||'').match(re); if(m) max = Math.max(max, +m[1]); };
+  materials.forEach(m=>see(m.code)); materialTransactions.forEach(t=>see(t.itemCode));
+  [materialOpeningOverride, materialReceivedOverride].forEach(map=>Object.keys(map).forEach(k=>see(k.slice(0, k.lastIndexOf('|')))));
+  return prefix+String(max+1).padStart(2,'0');
+}
+/* สร้างในทะเบียน + ตั้งยอดยกมา ในชุดเดียวกัน (สำเร็จหรือไม่สำเร็จพร้อมกัน) */
+async function obSaveNew(r, mk, val){
+  const acct = obAcct(r.g), m = {code:obNewCode(acct), name:r.name, unit:r.unit, accountType:acct, usage:r.use, stock:0, reorder:0};
+  const res = await FBL.apiBatch([{action:'add', table:'materials', data:materialToApi(m)}, {action:'add', table:'ledger_overrides', data:{kind:'matOpening', itemKey:m.code, monthKey:mk, value:val}}]);
+  materials.push(m);
+  materialOpeningOverride[m.code+'|'+mk] = val;
+  if(res && res[1] && res[1].id) ledgerOverrideIds['matOpening|'+m.code+'|'+mk] = res[1].id;
+}
+function obReview(){
+  if(obNfDirty()){ showAlertModal('มีรายการใหม่ที่กรอกค้างไว้ — กด "เพิ่ม" หรือ "ยกเลิก" ก่อนตรวจทาน'); return; }
+  ob.nf = null; ob.step = 2; obDraw();
 }
 function obDraw(){ if(ob.step===2) obDrawReview(); else obDrawEdit(); }
 function obDrawEdit(){
   const cur = currentMonthKey().split('-').map(Number), last = Math.max(OB_FIRST_FY, cur[0]+543+(cur[1]>=10?1:0));
   let opts = ''; for(let y=last; y>=OB_FIRST_FY; y--) opts += `<option value="${y}" ${y===ob.fy?'selected':''}>ปีงบ ${y}</option>`;
   document.getElementById('ob-title').textContent = 'ตั้งยอดยกมา ณ 1 ต.ค. '+(ob.fy-1);
-  document.getElementById('ob-top').innerHTML = `<div class="ob-bar"><select aria-label="ปีงบประมาณ" onchange="obPickFy(this)">${opts}</select><div class="search-box">🔍 <input id="ob-q" placeholder="ค้นหาชื่อรายการ" value="${esc(ob.q)}" oninput="ob.q=this.value;obRows()"></div></div>
-    <div class="tabs" id="ob-tabs">${obTabsHtml()}</div>${ob.locked.length?`<div class="ob-lock">ล็อกบัญชีแล้ว: ${ob.locked.map(obShortMonth).join(', ')} — แก้ยอดยกมาไม่ได้</div>`:''}`;
+  document.getElementById('ob-top').innerHTML = `<div class="ob-bar"><select aria-label="ปีงบประมาณ" onchange="obPickFy(this)">${opts}</select><div class="search-box">🔍 <input id="ob-q" placeholder="ค้นหาชื่อรายการ" value="${esc(ob.q)}" oninput="ob.q=this.value;obRows()"></div>${ob.tab==='fuel'||ob.locked.length?'':'<button type="button" class="btn btn-ghost" data-ic="plus" onclick="obAddOpen()">เพิ่มรายการ</button>'}</div>
+    <div class="tabs" id="ob-tabs">${obTabsHtml()}</div>${obAddHtml()}${ob.locked.length?`<div class="ob-lock">ล็อกบัญชีแล้ว: ${ob.locked.map(obShortMonth).join(', ')} — แก้ยอดยกมาไม่ได้</div>`:''}`;
   obRows(); obFoot();
 }
 function obRows(){
   const q = ob.q.trim().toLowerCase(), split = ob.tab==='nai', office = r=>split && r.use==='สำนักงาน' ? 1 : 0;   // พัสดุในบัญชี: งานบำรุงก่อน แล้วสำนักงาน (ลำดับชื่อเดิมในแต่ละกลุ่ม)
-  const list = ob.rows.filter(r=>r.g===ob.tab && r.name.toLowerCase().includes(q)).sort((a,b)=>office(a)-office(b));
+  const list = ob.rows.filter(r=>r.g===ob.tab && r.name.toLowerCase().includes(q)).sort((a,b)=>office(a)-office(b) || (b.isNew?1:0)-(a.isNew?1:0));   // รายการใหม่อยู่บนสุดของกลุ่ม
   const grpHtml = (r,i)=>split && (!i || office(r)!==office(list[i-1])) ? `<tr class="ob-grp"><td colspan="5">${office(r)?'พัสดุสำนักงาน':'พัสดุงานบำรุง'}<span class="n">${list.filter(x=>office(x)===office(r)).length}</span></td></tr>` : '';
   document.getElementById('ob-body').innerHTML = `<table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดที่ใช้อยู่</th><th class="r inp">ยอดยกมาจริง</th><th class="r">ผลต่าง</th><th class="r now">คงเหลือวันนี้</th></tr></thead><tbody>${
-    list.length ? list.map((r,i)=>grpHtml(r,i)+`<tr id="ob-r${r.i}"><td>${obNameHtml(r)}</td><td class="r">${obFmt(r.old)}</td><td class="r inp"><button type="button" class="ob-undo" title="คืนค่าเดิม" aria-label="คืนค่าเดิม" onclick="obUndo(${r.i})">${BtnStd.icon('undo')}</button><input type="number" inputmode="decimal" step="any" aria-label="ยอดยกมาจริง ${esc(r.name)}" value="${esc(String(ob.edits[r.i]===undefined?r.old:ob.edits[r.i]))}" ${ob.locked.length?'disabled':''} oninput="obEdit(${r.i},this)" onfocus="this.select()" onwheel="this.blur()" onkeydown="obNext(event,this)"><span class="err"></span></td><td class="r df"></td><td class="r now nw"></td></tr>`).join('')
+    list.length ? list.map((r,i)=>grpHtml(r,i)+`<tr id="ob-r${r.i}"><td>${obNameHtml(r)}</td><td class="r">${r.isNew?'<span class="ob-nil">–</span>':obFmt(r.old)}</td><td class="r inp"><button type="button" class="ob-undo" title="${r.isNew?'เอารายการออก':'คืนค่าเดิม'}" aria-label="${r.isNew?'เอารายการออก':'คืนค่าเดิม'}" onclick="obUndo(${r.i})">${BtnStd.icon(r.isNew?'trash':'undo')}</button><input type="number" inputmode="decimal" step="any" aria-label="ยอดยกมาจริง ${esc(r.name)}" value="${esc(String(ob.edits[r.i]===undefined?r.old:ob.edits[r.i]))}" ${ob.locked.length?'disabled':''} oninput="obEdit(${r.i},this)" onfocus="this.select()" onwheel="this.blur()" onkeydown="obNext(event,this)"><span class="err"></span></td><td class="r df"></td><td class="r now nw"></td></tr>`).join('')
     : '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:28px;">ไม่พบรายการ</td></tr>'}</tbody></table>`;
   list.forEach(obPaint);
 }
 function obPaint(r){
   const tr = document.getElementById('ob-r'+r.i); if(!tr) return;
-  tr.className = obBad(r) ? 'bad' : obChg(r) ? 'chg' : '';
+  tr.className = (obBad(r) ? 'bad' : obChg(r) ? 'chg' : '')+(r.isNew?' new':'');
   tr.querySelector('.df').innerHTML = obChg(r) ? obDiffHtml(r) : '<span class="ob-nil">–</span>';
   tr.querySelector('.nw').innerHTML = obNowHtml(r);
   tr.querySelector('.err').textContent = !obBad(r) ? '' : obVal(r)<0 ? 'ติดลบไม่ได้' : 'กรุณาใส่ตัวเลข';
 }
 function obEdit(i, el){ ob.edits[i] = el.value; obPaint(ob.rows[i]); document.getElementById('ob-tabs').innerHTML = obTabsHtml(); obFoot(); }
-function obUndo(i){ delete ob.edits[i]; obRows(); document.getElementById('ob-tabs').innerHTML = obTabsHtml(); obFoot(); }
+function obUndo(i){ delete ob.edits[i]; const r = ob.rows[i]; if(r.isNew){ r.isNew = false; r.g = ''; }   /* รายการใหม่: เอาออก (คงลำดับแถวเดิมไว้) */ obRows(); document.getElementById('ob-tabs').innerHTML = obTabsHtml(); obFoot(); }
 function obNext(e, el){ if(e.key!=='Enter') return; e.preventDefault(); const a = Array.from(document.querySelectorAll('#ob-body .ob-t input')), n = a[a.indexOf(el)+1]; if(n) n.focus(); else el.blur(); }
 function obFoot(){
-  const c = ob.rows.filter(obChg).length, b = ob.rows.filter(obBad).length, lk = ob.locked.length;
-  document.getElementById('ob-foot').innerHTML = `<span class="sum">${lk?'ดูอย่างเดียว':b?`<b class="ob-dn">มี ${b} ช่องต้องแก้ก่อน</b>`:c?`แก้ไข <b>${c}</b> รายการ`:'ยังไม่มีการแก้ไข'}</span><button type="button" class="btn btn-ghost" onclick="closeOb()">${lk?'ปิด':'ยกเลิก'}</button>${lk?'':`<button type="button" class="btn btn-primary" ${c&&!b?'':'disabled'} onclick="ob.step=2;obDraw()">ตรวจทาน</button>`}`;
+  const c = ob.rows.filter(obChg).length, nw = ob.rows.filter(r=>r.isNew && obChg(r)).length, b = ob.rows.filter(obBad).length, lk = ob.locked.length;
+  document.getElementById('ob-foot').innerHTML = `<span class="sum">${lk?'ดูอย่างเดียว':b?`<b class="ob-dn">มี ${b} ช่องต้องแก้ก่อน</b>`:c?[nw?`เพิ่มใหม่ <b>${nw}</b>`:'', c-nw?`แก้ไข <b>${c-nw}</b>`:''].filter(Boolean).join(' · ')+' รายการ':'ยังไม่มีการแก้ไข'}</span><button type="button" class="btn btn-ghost" onclick="closeOb()">${lk?'ปิด':'ยกเลิก'}</button>${lk?'':`<button type="button" class="btn btn-primary" ${c&&!b?'':'disabled'} onclick="obReview()">ตรวจทาน</button>`}`;
 }
 function obDrawReview(){
   const list = ob.rows.filter(obChg), neg = list.filter(r=>!r.stop && obAfter(r)<0), stop = list.filter(r=>r.stop);
   document.getElementById('ob-title').textContent = 'ตรวจทานก่อนบันทึก';
   document.getElementById('ob-top').innerHTML = '';
   document.getElementById('ob-body').innerHTML = `<div class="ob-rv">${neg.length?`<div class="ob-warn"><b>คงเหลือวันนี้จะติดลบ ${neg.length} รายการ</b>: ${neg.map(r=>esc(r.name)).join(', ')}</div>`:''}${stop.length?`<div class="ob-warn"><b>คงเหลือวันนี้จะไม่เปลี่ยน</b> เพราะมียอดที่ตั้งแยกไว้: ${stop.map(r=>esc(r.name)+' ('+obShortMonth(r.stop)+')').join(', ')}</div>`:''}
-    <table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดยกมา 1 ต.ค.</th><th class="r">ผลต่าง</th><th class="r">คงเหลือวันนี้</th></tr></thead><tbody>${list.map(r=>`<tr><td>${obNameHtml(r)}</td><td class="r"><s>${obFmt(r.old)}</s><b>${obFmt(obVal(r))}</b></td><td class="r">${obDiffHtml(r)}</td><td class="r">${obNowHtml(r)}</td></tr>`).join('')}</tbody></table></div>`;
+    <table class="ob-t"><thead><tr><th>รายการ</th><th class="r">ยอดยกมา 1 ต.ค.</th><th class="r">ผลต่าง</th><th class="r">คงเหลือวันนี้</th></tr></thead><tbody>${list.map(r=>`<tr><td>${obNameHtml(r)}</td><td class="r">${r.isNew?'':`<s>${obFmt(r.old)}</s>`}<b>${obFmt(obVal(r))}</b></td><td class="r">${obDiffHtml(r)}</td><td class="r">${obNowHtml(r)}</td></tr>`).join('')}</tbody></table></div>`;
   document.getElementById('ob-foot').innerHTML = `<span class="sum">มีผลตั้งแต่ ต.ค. ${ob.fy-1} เป็นต้นไป</span><button type="button" class="btn btn-ghost" id="ob-back-btn" onclick="ob.step=1;obDraw()">กลับไปแก้</button><button type="button" class="btn btn-primary" id="ob-save-btn" onclick="saveOb()">บันทึก ${list.length} รายการ</button>`;
 }
 async function saveOb(){
@@ -5264,22 +5363,28 @@ async function saveOb(){
   const mk = ob.mk, btn = document.getElementById('ob-save-btn');
   const again = ()=>{ ob.busy = false; ob.step = 1; obDraw(); };
   ob.busy = true; btn.disabled = true; document.getElementById('ob-back-btn').disabled = true; btn.textContent = 'กำลังบันทึก...';
-  try{ await obRefresh(); }
+  const news = list.filter(x=>x.r.isNew), keepNew = arr=>arr.forEach(x=>obPushNew({g:x.r.g, name:x.r.name, unit:x.r.unit, use:x.r.use, val:x.val}));
+  try{
+    await obRefresh();
+    if(news.length) materials = (await apiGet('materials')).map(materialFromApi);   // ทะเบียนล่าสุด — กันชื่อ/รหัสซ้ำกับที่ผู้อื่นเพิ่งเพิ่ม
+  }
   catch(err){ again(); showAlertModal('ยังไม่ได้บันทึก — โหลดข้อมูลล่าสุดไม่สำเร็จ: '+err.message); return; }
   ob.locked = obMonths(mk).filter(isMonthLocked);
   if(ob.locked.length){ again(); showAlertModal('ยังไม่ได้บันทึก — บัญชีเพิ่งถูกล็อก: '+ob.locked.map(obShortMonth).join(', ')); return; }
+  const dup = news.filter(x=>obInMaster(x.r.name, x.r.g));
+  if(dup.length){ again(); renderAll(); showAlertModal('ยังไม่ได้บันทึก — มีผู้อื่นเพิ่มรายการชื่อเดียวกันแล้ว: '+dup.map(x=>x.r.name).join(', ')+'\nกรุณาเอารายการใหม่นี้ออก แล้วเปิดหน้านี้ใหม่เพื่อกรอกยอดที่รายการเดิม'); return; }
   const sum = r=>r.kind==='fuelOpening' ? fuelMonthSummary(r.key,mk) : materialMonthSummary(r.key,mk);
-  const moved = list.filter(x=>Math.abs(obRound(sum(x.r).opening)-x.r.old)>1e-9);
+  const moved = list.filter(x=>!x.r.isNew && Math.abs(obRound(sum(x.r).opening)-x.r.old)>1e-9);
   if(moved.length){
-    const fy = ob.fy; ob.busy = false; obLoad(fy); obDraw(); renderAll();
+    const fy = ob.fy; ob.busy = false; obLoad(fy); keepNew(news); obDraw(); renderAll();
     showAlertModal('ยังไม่ได้บันทึก — มีผู้อื่นแก้ยอดระหว่างที่เปิดหน้านี้: '+moved.map(x=>x.r.name).join(', ')+'\nแสดงยอดล่าสุดให้แล้ว กรุณากรอกใหม่');
     return;
   }
   const failed = []; let done = 0;
   for(const x of list){
     try{
-      await __saveLedgerOverride(x.r.kind, x.r.key, mk, x.val);
-      x.r.map[x.r.key+'|'+mk] = x.val;
+      if(x.r.isNew) await obSaveNew(x.r, mk, x.val);
+      else { await __saveLedgerOverride(x.r.kind, x.r.key, mk, x.val); x.r.map[x.r.key+'|'+mk] = x.val; }
       done++; btn.textContent = `กำลังบันทึก ${done}/${list.length}`;
     }catch(err){ failed.push({x, msg:err.message}); }
   }
@@ -5287,7 +5392,8 @@ async function saveOb(){
   if(!failed.length){ obHide(); renderAll(); showSuccessModal('บันทึกยอดยกมา '+done+' รายการเรียบร้อยแล้ว'); return; }
   /* บางรายการไม่สำเร็จ: คงค่าที่กรอกไว้เฉพาะรายการนั้น */
   obLoad(ob.fy);
-  failed.forEach(f=>{ const r = ob.rows.find(y=>y.kind===f.x.r.kind && y.key===f.x.r.key); if(r) ob.edits[r.i] = String(f.x.val); });
+  keepNew(failed.filter(f=>f.x.r.isNew).map(f=>f.x));
+  failed.filter(f=>!f.x.r.isNew).forEach(f=>{ const r = ob.rows.find(y=>y.kind===f.x.r.kind && y.key===f.x.r.key); if(r) ob.edits[r.i] = String(f.x.val); });
   obDraw(); renderAll();
   showAlertModal(`บันทึกแล้ว ${done} จาก ${list.length} รายการ\nไม่สำเร็จ: ${failed.map(f=>f.x.r.name).join(', ')} (${failed[0].msg})\nกรุณาลองบันทึกรายการที่เหลืออีกครั้ง`);
 }
