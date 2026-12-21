@@ -2570,7 +2570,7 @@ function renderInbound(){
   if(sel){
     sel.innerHTML = `<option value="all" ${mk==='all'?'selected':''}>ทุกปี</option>` +
       Array.from(fySet).sort((a,b)=>b-a).map(f=>
-        `<option value="${f}" ${f===mk?'selected':''}>ปีงบประมาณ ${f+543}${f===curFy?' (ปีนี้)':''}</option>`
+        `<option value="${f}" ${f===mk?'selected':''}>ปีงบประมาณ ${f+543}</option>`
       ).join('');
   }
   const addSplit = document.getElementById('ib-split'); // ปุ่มส้ม + เมนู (รวมรับของนอกบัญชี)
