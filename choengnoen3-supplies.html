@@ -1383,7 +1383,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             </h2>
             <div class="toolbar no-print">
               <span class="mc-upd" id="mc-upd"></span>
-              <select id="mc-month" data-fy="nolabel" onchange="onMasterMonthChange(this.value)" aria-label="เลือกเดือน"></select>
+              <select id="mc-month" data-fy data-fy-label="ประจำเดือน" onchange="onMasterMonthChange(this.value)" aria-label="เลือกเดือน"></select>
               <span class="tb-sep"></span>
               <div class="search-box" id="mat-search-box">🔍 <input id="mat-search" oninput="renderMaterials()" placeholder="ค้นหาชื่อวัสดุ"></div>
               <button type="button" class="btn btn-ghost btn-ic hidden" id="mat-print-btn" data-ic="print" onclick="printP204()" data-tip="พิมพ์รายงานสรุปวัสดุ พ.2-04 (เลือกเดือนได้)"></button>
@@ -2070,14 +2070,6 @@ function toggleMcMenu(ev){
   if(m) m.classList.toggle('hidden');
 }
 document.addEventListener('click', ()=>{ const m=document.getElementById('mc-menu'); if(m) m.classList.add('hidden'); });
-/* วันที่ของรายการรับ/เบิกล่าสุดที่บันทึกในระบบ (ไม่เกินวันนี้) ใช้แสดง "อัปเดตล่าสุด" */
-function latestRecordDate(){
-  const today = toLocalISODate(TODAY);
-  let best = '';
-  materialTransactions.forEach(t=>{ if(t.date && t.date<=today && t.date>best) best=t.date; });
-  fuelTransactions.forEach(t=>{ if(t.date && t.date<=today && t.date>best) best=t.date; });
-  return best;
-}
 function renderMasterToolbar(){
   const sel = document.getElementById('mc-month');
   if(!sel) return;
@@ -2087,19 +2079,16 @@ function renderMasterToolbar(){
   if(!keys.includes(mk)) keys.push(mk);
   sel.innerHTML = keys.map(o=>{
     const [y,m] = o.split('-').map(Number);
-    return `<option value="${o}" ${o===mk?'selected':''}>${o===cur?'เดือนนี้ · ':''}${FUEL_SHORT_MONTH[m-1]}${String(y+543).slice(-2)}</option>`;
+    return `<option value="${o}" ${o===mk?'selected':''}>${FUEL_SHORT_MONTH[m-1]}${String(y+543).slice(-2)}</option>`;
   }).join('');
   const upd = document.getElementById('mc-upd');
   if(!upd) return;
   if(mk===cur){
-    const d = latestRecordDate();
     upd.className = 'mc-upd';
-    upd.title = 'วันที่ของรายการรับเข้า/เบิกจ่ายล่าสุดที่บันทึกในระบบ';
-    upd.textContent = d ? '📌 อัปเดตล่าสุด '+fmtDate(d) : '';
+    upd.textContent = '';
   } else {
     const [y,m] = mk.split('-').map(Number);
     upd.className = 'mc-upd old';
-    upd.title = '';
     upd.textContent = '🗓 ข้อมูลสิ้นเดือน '+monthNamesTh[m-1]+' '+(y+543)+' (ดูย้อนหลังอย่างเดียว)';
   }
 }
