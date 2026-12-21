@@ -480,7 +480,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .crew-free:empty{display:none;}
   .crew-free-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;font-weight:600;color:var(--ink-900);}
   .crew-free-h small{font-size:12.5px;font-weight:600;color:var(--ink-600);background:var(--paper-100);border-radius:20px;padding:2px 10px;}
-  .crew-free-list div{display:flex;align-items:center;min-height:36px;box-sizing:border-box;padding:4px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13.5px;line-height:1.35;color:var(--ink-900);}
+  .crew-free-list{margin-bottom:8px;}
+  .crew-free-list .crew-chip{border:1px solid var(--line);background:#fff;}
   @media(max-width:640px){
     #crew-table thead{display:none;}
     #crew-table,#crew-table tbody{display:block;}
@@ -4039,6 +4040,12 @@ populateLeaveSelects();
    ============================================================ */
 let __crewSaved = [];   /* ชุดตามฐานข้อมูลตอนเปิดหน้าต่าง ใช้เทียบว่าอะไรเปลี่ยน */
 let __crewEdit = null;  /* สำเนาที่กำลังแก้ ; null = ยังโหลดไม่สำเร็จ */
+/* รายชื่อ "ไม่สังกัดชุด" เก็บเป็น 1 แถวใน field_crews ด้วยชื่อสงวนนี้ (ระบบรองที่ 2 ข้ามแถวนี้ ไม่นับเป็นชุด)
+   คนในรายชื่อนี้ไม่ขึ้นในช่องเพิ่มสมาชิก ; ยังไม่เคยบันทึก = ตั้งต้นจากคนงานทุกคนที่ไม่อยู่ชุดใด */
+const CREW_FREE = 'ไม่สังกัดชุด';
+let __crewFree = {id:null, saved:[], members:[]};
+/* หน้าต่างนี้ใช้เฉพาะตำแหน่งคนงานที่ยังปฏิบัติงาน */
+function crewEligible(s){ return !!(s && s.name) && String(s.role||'').trim()==='คนงาน' && !crewPersonGone(s); }
 function crewAccess(){
   const u = window.FBL && FBL.user;
   if(!u) return 'none';
@@ -4072,10 +4079,15 @@ async function openCrews(){
   let rows;
   try{ rows = await FBL.apiGet('field_crews'); }
   catch(err){ crewError('โหลดชุดปฏิบัติงานไม่สำเร็จ: ' + err.message); document.getElementById('crew-rows').innerHTML = ''; return; }
-  __crewSaved = rows.map(r=>({id:r.id, name:r.name||'', leader:r.leader||'', members:Array.isArray(r.membersJson) ? r.membersJson.slice() : []}));
-  const gone = new Set(staff.filter(crewPersonGone).map(s=>crewKey(s.name)));
-  staff.forEach(s=>{ if(!crewPersonGone(s)) gone.delete(crewKey(s.name)); });
+  const freeRow = rows.find(r=>r.name===CREW_FREE);
+  __crewSaved = rows.filter(r=>r.name!==CREW_FREE).map(r=>({id:r.id, name:r.name||'', leader:r.leader||'', members:Array.isArray(r.membersJson) ? r.membersJson.slice() : []}));
+  /* ตัดผู้พ้นสภาพและตำแหน่งอื่นออก ; ชื่อที่ไม่พบในทะเบียนเลยคงไว้ */
+  const gone = new Set(staff.filter(s=>!crewEligible(s)).map(s=>crewKey(s.name)));
+  staff.filter(crewEligible).forEach(s=>gone.delete(crewKey(s.name)));
   __crewEdit = __crewSaved.map(c=>({id:c.id, name:c.name, leader:gone.has(crewKey(c.leader)) ? '' : c.leader, members:c.members.filter(n=>!gone.has(crewKey(n)))}));
+  const inCrew = new Set(__crewEdit.flatMap(crewNames).map(crewKey));
+  const saved = freeRow && Array.isArray(freeRow.membersJson) ? freeRow.membersJson : [];
+  __crewFree = {id:freeRow ? freeRow.id : null, saved, members:(freeRow ? saved : staff.filter(crewEligible).map(s=>s.name)).filter(n=>!gone.has(crewKey(n)) && !inCrew.has(crewKey(n)))};
   paintCrews();
 }
 function paintCrews(){
@@ -4085,28 +4097,31 @@ function paintCrews(){
   document.getElementById('crew-save').classList.toggle('hidden', !(edit && ready));
   document.getElementById('crew-cancel').textContent = edit ? 'ยกเลิก' : 'ปิด';
   if(!ready){ body.innerHTML = '<tr><td colspan="3" class="crew-none">กำลังโหลด…</td></tr>'; free.textContent = ''; return; }
-  const people = staff.filter(s=>!crewPersonGone(s)).map(s=>s.name).filter(Boolean);
+  const people = staff.filter(crewEligible).map(s=>s.name);
   const off = edit ? '' : ' disabled';
-  /* คนที่ยังไม่อยู่ชุดใด — ใช้ทั้งช่อง "เพิ่มสมาชิก" และกล่อง "ไม่สังกัดชุด" (จะย้ายชุดต้องเอาออกจากชุดเดิมก่อน) */
-  const taken = new Set(__crewEdit.flatMap(crewNames).map(crewKey));
+  /* ช่องเพิ่มรายชื่อแสดงเฉพาะคนที่ไม่อยู่ทั้งในชุดใดและในกล่อง "ไม่สังกัดชุด" (จะย้ายต้องกด ✕ จากที่เดิมก่อน) */
+  const taken = new Set(__crewEdit.flatMap(crewNames).concat(__crewFree.members).map(crewKey));
   const left = people.filter(n=>!taken.has(crewKey(n)));
-  const others = left.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  const others = left.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('') || '<option value="" disabled>ไม่มีรายชื่อให้เลือก</option>';
+  const more = left.length ? ` (${left.length} คน)` : '';
   body.innerHTML = __crewEdit.map((c,i)=>{
     const mine = crewNames(c);
     return `<tr>
       <td><input data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="ชื่อชุด" aria-label="ชื่อชุด" maxlength="60"${off}>
         <select class="crew-lead" data-i="${i}" data-f="leader" aria-label="หัวหน้าชุด"${off}><option value="">— เลือกหัวหน้าชุด —</option>${mine.map(n=>`<option value="${esc(n)}"${n===c.leader ? ' selected' : ''}>หน. ${esc(n)}</option>`).join('')}</select></td>
       <td><div class="crew-chips">${mine.map(n=>`<span class="crew-chip">${esc(n)}${edit ? `<button type="button" data-i="${i}" data-out="${esc(n)}" aria-label="เอา ${esc(n)} ออก">✕</button>` : ''}</span>`).join('') || '<span class="crew-none">ยังไม่มีสมาชิก</span>'}</div>
-        ${edit ? `<select data-i="${i}" data-f="add" aria-label="เพิ่มสมาชิก"><option value="">+ เพิ่มสมาชิก…</option>${others}</select>` : ''}</td>
+        ${edit ? `<select data-i="${i}" data-f="add" aria-label="เพิ่มสมาชิก"><option value="">+ เพิ่มสมาชิก…${more}</option>${others}</select>` : ''}</td>
       <td>${edit && (canDel || c.id==null) ? `<button type="button" class="crew-rm" data-del="${i}" aria-label="ลบชุด">✕</button>` : ''}</td></tr>`;
   }).join('') || '<tr><td colspan="3" class="crew-none" style="text-align:center;">ยังไม่มีชุด</td></tr>';
-  free.innerHTML = left.length ? `<div class="crew-free-h">ไม่สังกัดชุด<small>${left.length} คน</small></div><div class="crew-free-list">${left.map(n=>`<div>${esc(n)}</div>`).join('')}</div>` : '';
+  const fm = __crewFree.members;
+  free.innerHTML = `<div class="crew-free-h">${CREW_FREE}<small>${fm.length} คน</small></div>${fm.length ? `<div class="crew-free-list">${fm.map(n=>`<span class="crew-chip">${esc(n)}${edit ? `<button type="button" data-free-out="${esc(n)}" aria-label="เอา ${esc(n)} ออก">✕</button>` : ''}</span>`).join('')}</div>` : ''}${edit ? `<select data-f="free" aria-label="เพิ่มผู้ไม่สังกัดชุด"><option value="">+ เพิ่มรายชื่อ…${more}</option>${others}</select>` : ''}`;
 }
 function closeCrews(){ document.getElementById('crew-overlay').classList.add('hidden'); __crewEdit = null; }
 async function saveCrews(){
   if(!__crewEdit || crewAccess()!=='edit') return;
   __crewEdit.forEach(c=>{ c.name = c.name.trim(); });
   if(__crewEdit.some(c=>!c.name)) return crewError('กรุณากรอกชื่อชุดให้ครบ');
+  if(__crewEdit.some(c=>c.name===CREW_FREE)) return crewError('ใช้ชื่อชุดนี้ไม่ได้ กรุณาตั้งชื่ออื่น');
   if(new Set(__crewEdit.map(c=>c.name)).size < __crewEdit.length) return crewError('ชื่อชุดซ้ำกัน');
   crewError('');
   const data = c => ({name:c.name, leader:c.leader, membersJson:c.members});
@@ -4120,6 +4135,9 @@ async function saveCrews(){
   const removed = __crewSaved.filter(o=>!__crewEdit.some(c=>c.id===o.id));
   removed.forEach(o=>ops.push({action:'delete', table:'field_crews', id:o.id}));
   if(removed.length && !confirm('ลบชุด ' + removed.map(c=>c.name).join(', ') + ' ?')) return;
+  const freeData = {name:CREW_FREE, leader:'', membersJson:__crewFree.members};
+  if(__crewFree.id==null){ if(staff.some(crewEligible)) ops.push({action:'add', table:'field_crews', data:freeData}); }
+  else if(JSON.stringify(__crewFree.saved)!==JSON.stringify(__crewFree.members)) ops.push({action:'update', table:'field_crews', data:Object.assign({id:__crewFree.id}, freeData)});
   if(!ops.length) return closeCrews();
   const btn = document.getElementById('crew-save');
   btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
@@ -4140,6 +4158,7 @@ async function saveCrews(){
   });
   ov.addEventListener('change', ev=>{
     const el = ev.target, c = __crewEdit && __crewEdit[+el.dataset.i];
+    if(__crewEdit && el.dataset.f==='free' && el.value){ __crewFree.members.push(el.value); paintCrews(); return; }
     if(!c) return;
     if(el.dataset.f==='leader'){ const all = crewNames(c); c.leader = el.value; c.members = all.filter(n=>n!==el.value); }
     else if(el.dataset.f==='add' && el.value){ __crewEdit.forEach(k=>crewTakeOut(k, el.value)); c.members.push(el.value); }
@@ -4147,6 +4166,8 @@ async function saveCrews(){
     paintCrews();
   });
   ov.addEventListener('click', ev=>{
+    const fo = ev.target.closest('[data-free-out]');
+    if(fo){ __crewFree.members = __crewFree.members.filter(n=>n!==fo.dataset.freeOut); paintCrews(); return; }
     const out = ev.target.closest('[data-out]');
     if(out){ crewTakeOut(__crewEdit[+out.dataset.i], out.dataset.out); paintCrews(); return; }
     const del = ev.target.closest('[data-del]');

@@ -4568,7 +4568,8 @@ function crewToApi(c){
 let fieldCrews = [];
 async function loadFieldCrewsFromApi(){
   try{
-    fieldCrews = (await apiGet('field_crews')).map(crewFromApi);
+    /* แถวชื่อสงวน "ไม่สังกัดชุด" (CREW_FREE ในระบบที่ 1) เป็นรายชื่อคนไม่มีชุด ไม่ใช่ชุดทำงาน */
+    fieldCrews = (await apiGet('field_crews')).filter(r=>r.name!=='ไม่สังกัดชุด').map(crewFromApi);
   }catch(err){
     console.error('โหลดข้อมูลชุดปฏิบัติงานจากฐานข้อมูลกลางล้มเหลว', err);
     alert('โหลดข้อมูลชุดปฏิบัติงานจากฐานข้อมูลกลางไม่สำเร็จ: ' + err.message + '\nกรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าใหม่');
