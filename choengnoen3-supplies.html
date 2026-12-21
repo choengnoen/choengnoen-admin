@@ -1412,7 +1412,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               ใบเบิกรับเข้า (จากแขวง)
             </h2>
             <div class="toolbar no-print">
-              <span class="mc-upd" id="ib-sub"></span>
               <select id="ib-month" data-fy onchange="onIbMonthChange(this.value)" aria-label="เลือกปีงบประมาณ"></select>
               <span class="tb-sep"></span>
               <div class="search-box">🔍 <input id="ib-search" oninput="renderInbound()" placeholder="ค้นหาเลขที่/รายการ (ทุกปี)"></div>
@@ -2575,8 +2574,6 @@ function renderInbound(){
   }
   const addSplit = document.getElementById('ib-split'); // ปุ่มส้ม + เมนู (รวมรับของนอกบัญชี)
   if(addSplit) addSplit.classList.toggle('hidden', !admin);
-  const sub = document.getElementById('ib-sub');
-  if(sub) sub.textContent = all.length ? '📌 ใบเบิกล่าสุดที่รับเข้า '+fmtDate(all[0].date) : 'ยังไม่มีใบเบิกรับเข้า';
 
   const q = (document.getElementById('ib-search')?.value||'').trim().toLowerCase();
   const onlyWarn = false;
