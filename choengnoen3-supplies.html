@@ -934,6 +934,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .md-add input{flex:1 1 260px;max-width:420px;height:34px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font-family:'Sarabun',sans-serif;font-size:13.5px;background:#fff;}
   .md-add input:focus{outline:none;border-color:var(--orange-500);box-shadow:0 0 0 3px rgba(224,98,15,.18);}
   .fd-table td.md-name{overflow:hidden;text-overflow:ellipsis;}
+  .fd-table tbody tr.md-grp{height:auto;}
+  .fd-table tbody tr.md-grp td{height:auto;background:#e4eaf1;color:var(--navy-900);font-weight:700;font-size:13.5px;padding:8px 14px !important;text-align:left;}
+  .fd-table tr.md-grp .n{margin-left:8px;background:#fff;border-radius:99px;padding:1px 10px;font-size:12px;}
   .md-add .md-f{display:flex;align-items:center;gap:6px;margin:0;}
   .md-add .md-f span{font-weight:600;color:var(--ink-600);white-space:nowrap;}
   .md-add .md-f input{flex:1 1 auto;max-width:none;min-width:0;}
@@ -6381,7 +6384,9 @@ function renderReportMaterialDay(mk){
   });
   /* ไล่ทีละผู้เบิก: ชื่อเดียวกันอยู่ติดกัน แล้วเรียงพัสดุในแต่ละคน · แถวที่ยังไม่ระบุชื่ออยู่ท้ายสุด */
   slots.forEach(s=>{ s.who = matEffWho(s.m.code, date, s.n).trim(); });
-  slots.sort((a,b)=>(!a.who - !b.who) || a.who.localeCompare(b.who,'th') || a.m.name.localeCompare(b.m.name,'th') || a.n-b.n);
+  /* พัสดุสำนักงานแยกเป็นกลุ่มท้ายตาราง มีแถวหัวกลุ่มคั่น (21 ธ.ค. 2569) — แถวหัวกลุ่มขึ้นเฉพาะวันที่มีพัสดุสำนักงาน */
+  const office = m=> matUsage(m)==='สำนักงาน' ? 1 : 0;
+  slots.sort((a,b)=>office(a.m)-office(b.m) || (!a.who - !b.who) || a.who.localeCompare(b.who,'th') || a.m.name.localeCompare(b.m.name,'th') || a.n-b.n);
 
   const rows = slots.map(({m, n, id})=>{
     const qty = matSlotQty(m.code, date, n);
@@ -6438,7 +6443,9 @@ function renderReportMaterialDay(mk){
   }
 
   let body = '';
-  rows.forEach(r=>{
+  const hasOffice = rows.some(r=>office(r.m));
+  rows.forEach((r,i)=>{
+    if(hasOffice && (!i || office(r.m)!==office(rows[i-1].m))) body += `<tr class="md-grp"><td colspan="8">${office(r.m)?'พัสดุสำนักงาน':'พัสดุงานบำรุง'}<span class="n">${real.filter(x=>office(x.m)===office(r.m)).length} รายการ</span></td></tr>`;
     const m = r.m, n = r.n, key = matDraftKey(m.code, date, n);
     const isDirty = Object.prototype.hasOwnProperty.call(draftMatCells, key);
     const on = ckSet.has(r.id);
