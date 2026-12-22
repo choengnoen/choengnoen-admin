@@ -103,7 +103,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .p202-tbl td{height:32px;padding:5px 8px;} .p202-tbl tbody td:nth-child(5){width:32px;padding:5px 4px;} .p202-tbl tbody td:nth-child(9){min-width:110px;}
   .p202-tbl .c{text-align:center;white-space:nowrap;}
   .p202-tbl .n{text-align:right;white-space:nowrap;}
-  .p202-tbl .neg{color:var(--danger);font-weight:600;}
+  .p202-tbl .neg{background:var(--danger-bg);font-weight:700;}
+  .p202-tbl tr.rec td{color:#d0021b;} /* รับเข้า = ตัวแดงทั้งบรรทัด */
+  .p202-top small{display:block;text-align:center;font-size:.8em;font-weight:500;}
   .p202-tbl tfoot td{background:var(--paper-50);font-weight:600;}
   /* ฉบับพิมพ์ พ.2-02 (A4 แนวตั้ง) */
   #print-p202.p202-meas{display:block;position:absolute;left:-99999px;top:0;}
@@ -120,6 +122,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #print-p202 .p202-tbl thead th{padding:1mm;font-weight:700;line-height:1.15;}
   #print-p202 .p202-tbl tbody td{height:8.3mm;padding:.4mm 1.2mm;min-width:0;width:auto;}
   #print-p202 .p202-tbl td:nth-child(3){white-space:normal;}
+  #print-p202 .p202-tbl tr.rec td{color:#d0021b;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   @media(max-width:700px){.p202-info{grid-template-columns:1fr;}}
   .hist-icon-btn{border:none;background:transparent;color:var(--ink-400);font-size:15px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px;transition:background .15s ease,color .15s ease;}
   .hist-icon-btn:hover{background:var(--paper-100);color:var(--navy-800);}
@@ -2404,6 +2407,7 @@ function renderMasterFuel(){
       <div class="fc-bar-label">ใช้ไปแล้ว ${usedPct}% ของยอดยกมาในเดือนนี้</div>
       <div class="fc-reorder-row">จุดสั่งซื้อ ${reorderCell} ลิตร</div>
       <div class="fc-reorder-row fc-minorder-row">เบิกครั้งถัดไปไม่น้อยกว่า ${minOrderCell} ลิตร</div>
+      ${isAdmin() ? `<button type="button" class="fc-hist-btn" onclick="openItemHistoryModal('fuel','${ft}')">ประวัติ</button>` : ''}
     </div>`;
   }).join('');
 }
@@ -2974,7 +2978,7 @@ function updateMaterial(i, field, val){
 }
 /* ============================================================
    ITEM HISTORY TIMELINE MODAL — ไทม์ไลน์เบิก-จ่ายของพัสดุ/น้ำมันแต่ละรายการ ตามปีงบประมาณ
-   เปิดจากไอคอน 🕘 ท้ายแถวทะเบียนพัสดุ (น้ำมันใช้โมดัลสรุปยอดรายเดือนแทน — openFuelHistoryModal)
+   เปิดจากปุ่ม "ประวัติ" ท้ายแถวทะเบียนพัสดุ และบนการ์ดน้ำมัน (สรุปน้ำมันรายเดือนอยู่ที่ openFuelHistoryModal)
    ใช้ materialMonthSummary/fuelMonthSummary (แหล่งความจริงเดียวกับรายงาน พ.1-02/พ.1-03) เป็นฐานคำนวณ
    เพื่อให้ยอดคงเหลือสะสมที่แสดงในไทม์ไลน์ตรงกับตัวเลขในรายงานเสมอ แม้จะเคยมีการแก้ไขยอดยกมา/รับเข้ากลางปีก็ตาม
    ============================================================ */
@@ -3020,17 +3024,24 @@ function onItemHistFyChange(){
   __histFy = +document.getElementById('item-hist-fy').value;
   renderItemHistoryModal();
 }
-/* รายการของทั้งปีงบ เรียงตามวันที่ พร้อมยอดคงเหลือสะสม (วันเดียวกัน: รับก่อนจ่าย)
-   แต่ละแถว {date|label, who, ref, price, rec, iss, bal, note} */
+/* รายการของทั้งปีงบ เรียงตามวันที่ พร้อมยอดคงเหลือสะสม (วันเดียวกัน: รับก่อนจ่าย แล้วเรียงตามเลขที่เอกสาร)
+   แต่ละแถว {date|label, isRec, who, ref, price, rec, iss, bal, note} */
 function p202Rows(mks){
   const qtyOf = t=>(__histKind==='fuel' ? t.liters : t.qty)||0;
   const m = __histKind==='fuel' ? null : materials.find(x=>x.code===__histCode);
   const fromDistrict = !(m && m.accountType==='นอกบัญชี'); // ของในบัญชี = เบิกจากแขวง ; นอกบัญชีไม่ได้เก็บแหล่งที่มา
+  const recvFrom = fromDistrict ? 'รับจากพัสดุแขวงฯ' : '';
+  // จ่ายให้: น้ำมัน = รหัสเครื่องจักร/รถ ; วัสดุ = ชื่อผู้เบิก
+  const issuedTo = t=>{
+    if(!t.vehicle) return t.requester||'';
+    const no = vehicleRegNo(t.vehicle);
+    return no && no!=='—' ? no : vehicleShortName(t.vehicle);
+  };
   const noteOf = t=>{
     const adj = isAdjustmentTx(t);
     // เลขที่ใบรับ/ราคา มีช่องของตัวเองแล้ว ไม่แสดงซ้ำในหมายเหตุ
     const rest = String(t.note||'').replace(ADJUSTMENT_NOTE_PREFIX,'').split(' · ').map(x=>x.trim())
-      .filter(x=>x && x!=='รับเข้าคลัง' && x!=='บันทึกจากตารางเบิกจ่ายรายวัน' && x.indexOf('เลขที่ใบรับ ')!==0 && x.indexOf('ราคา ')!==0).join(' · ');
+      .filter(x=>x && x!=='รับเข้าคลัง' && x!=='บันทึกจากตารางเบิกจ่ายรายวัน' && x!=='เบิกตามใบสั่งการรายวัน' && x.indexOf('เลขที่ใบรับ ')!==0 && x.indexOf('ราคา ')!==0).join(' · ');
     return adj ? ('ปรับยอด'+(rest ? ': '+rest : '')) : rest;
   };
   const rows = [];
@@ -3046,15 +3057,15 @@ function p202Rows(mks){
     // ยอดรับที่แก้เป็นยอดรวมทั้งเดือน ไม่มีวันที่/เลขที่รายใบ
     if(overridden && s.received!==0){
       bal += s.received;
-      rows.push({label:FUEL_SHORT_MONTH[mo-1]+' '+(y+543), rec:s.received, bal, note:'ยอดรับรวมทั้งเดือน'});
+      rows.push({label:FUEL_SHORT_MONTH[mo-1]+' '+String(y+543).slice(-2), who:recvFrom, isRec:true, rec:s.received, bal, note:'ยอดรับรวมทั้งเดือน'});
     }
     s.txs.filter(t=>t.kind==='issue' || (t.kind==='receive' && !overridden))
-      .sort((a,b)=>a.date.localeCompare(b.date) || (a.kind===b.kind ? 0 : a.kind==='receive' ? -1 : 1))
+      .sort((a,b)=>a.date.localeCompare(b.date) || (a.kind===b.kind ? String(a.ref||'').localeCompare(String(b.ref||''), 'th', {numeric:true}) : a.kind==='receive' ? -1 : 1))
       .forEach(t=>{
         const isRec = t.kind==='receive', q = qtyOf(t);
         bal += isRec ? q : -q;
-        rows.push({date:t.date, ref:t.ref||'', price:t.unitPrice, rec:isRec?q:null, iss:isRec?null:q, bal, note:noteOf(t),
-          who: isAdjustmentTx(t) ? '' : isRec ? (fromDistrict ? 'แขวงทางหลวงระยอง' : '') : (t.requester || (t.vehicle ? vehicleShortName(t.vehicle) : ''))});
+        rows.push({date:t.date, isRec, ref:t.ref||'', price:isRec ? t.unitPrice : 0, rec:isRec?q:null, iss:isRec?null:q, bal, note:noteOf(t),
+          who: isAdjustmentTx(t) ? '' : isRec ? recvFrom : issuedTo(t)});
       });
   });
   return rows;
@@ -3066,23 +3077,28 @@ const P202_HEAD = `<thead>
         <tr><th>รับ</th><th>จ่าย</th><th>คงเหลือ</th></tr>
       </thead>`;
 function p202BalTd(v){ return `<td class="n${v<-1e-9?' neg':''}">${fmtQtyExact(v)}</td>`; }
-function p202RowHtml(r){
-  const dt = iso=>{ const [y,mo,d] = iso.split('-').map(Number); return d+' '+FUEL_SHORT_MONTH[mo-1]+' '+(y+543); };
+/* ซ้ำกับแถวบน (วันที่ / คำนำหน้าเลขที่เอกสาร) ใส่เครื่องหมาย " แทน แบบที่เขียนในบัญชีจริง ; แถวแรกของแผ่นแสดงเต็มเสมอ */
+function p202RowsHtml(rows){ return rows.map((r,i)=>p202RowHtml(r, i ? rows[i-1] : null)).join(''); }
+function p202RowHtml(r, prev){
+  const refPre = x=>{ const s = String((x&&x.ref)||''), i = s.lastIndexOf(' '); return i>0 ? s.slice(0,i+1) : ''; };
+  const date = !r.date ? r.label : prev && prev.ref!==undefined && prev.date===r.date ? '"' : fmtDate(r.date);
+  const pre = refPre(r), ref = pre && pre===refPre(prev) ? '" '+r.ref.slice(pre.length) : (r.ref||'');
   const q = v=>v==null ? '' : fmtQtyExact(v);
   const [baht, st] = r.price>0 ? fmtNum(r.price,2).split('.') : ['',''];
-  return `<tr><td class="c">${r.date ? dt(r.date) : esc(r.label)}</td><td>${esc(r.who||'')}</td><td class="c">${esc(r.ref||'')}</td><td class="n">${baht}</td><td class="c">${st}</td><td class="n">${q(r.rec)}</td><td class="n">${q(r.iss)}</td>${p202BalTd(r.bal)}<td>${esc(r.note||'')}</td></tr>`;
+  return `<tr${r.isRec?' class="rec"':''}><td class="c">${esc(date)}</td><td>${esc(r.who||'')}</td><td class="c">${esc(ref)}</td><td class="n">${baht}</td><td class="c">${st}</td><td class="n">${q(r.rec)}</td><td class="n">${q(r.iss)}</td>${p202BalTd(r.bal)}<td>${esc(r.note||'')}</td></tr>`;
 }
 /* ช่องกรอกหัวฟอร์ม ใช้ร่วมทั้งบนจอและตอนพิมพ์ */
 function p202InfoHtml(sheet){
   const m = __histKind==='fuel' ? null : materials.find(x=>x.code===__histCode);
   const [nm, sz] = p204SplitName(itemHistName());
+  const low = m ? m.reorder : fuelSettings[__histCode]; // จุดสั่งซื้อ
   const F = (lab,val)=>`<div class="p202-f"><b>${lab}</b><span>${esc(String(val||''))}</span></div>`;
   return `<div class="p202-info">
       <div>${F('แผ่นที่',sheet)}</div><div>${F('ส่วนราชการ','กรมทางหลวง')}</div>
       <div>${F('ประเภท', __histKind==='fuel' ? 'น้ำมันเชื้อเพลิง' : 'วัสดุ'+matUsage(m))}</div><div>${F('หน่วยงาน','หมวดทางหลวงเชิงเนิน')}</div>
       <div>${F('ชื่อหรือชนิดวัสดุ', nm)}</div><div>${F('รหัส', m ? m.code : '')}</div>
       <div>${F('ขนาดหรือลักษณะ', sz.replace(/^ขนาด\s+/,''))}</div><div>${F('จำนวนอย่างสูง','')}</div>
-      <div>${F('หน่วยที่นับ', itemHistUnit())}${F('ที่เก็บ','')}</div><div>${F('จำนวนอย่างต่ำ', m && m.reorder>0 ? fmtQtyExact(m.reorder) : '')}</div>
+      <div>${F('หน่วยที่นับ', itemHistUnit())}${F('ที่เก็บ','')}</div><div>${F('จำนวนอย่างต่ำ', low>0 ? fmtQtyExact(low) : '')}</div>
     </div>`;
 }
 function renderItemHistoryModal(){
@@ -3093,25 +3109,25 @@ function renderItemHistoryModal(){
   const rows = p202Rows(fyMonthKeys(__histFy));
   const sum = k=>rows.reduce((a,r)=>a+(r[k]||0),0);
   body.innerHTML = `
-    <div class="p202-top"><h4>บัญชีวัสดุ</h4><span>พ.2-02</span></div>
+    <div class="p202-top"><h4>บัญชีวัสดุ<small>งบปี ${__histFy}</small></h4><span>พ.2-02</span></div>
     ${p202InfoHtml('')}
     <div class="p202-scroll"><table class="p202-tbl">
       ${P202_HEAD}
-      <tbody>${rows.map(p202RowHtml).join('')}${P202_BLANK.repeat(Math.max(0, P202_MIN_ROWS-rows.length))}</tbody>
+      <tbody>${p202RowsHtml(rows)}${P202_BLANK.repeat(Math.max(0, P202_MIN_ROWS-rows.length))}</tbody>
       <tfoot><tr><td colspan="5" class="n">รวมปีงบประมาณ ${__histFy}</td><td class="n">${fmtQtyExact(sum('rec'))}</td><td class="n">${fmtQtyExact(sum('iss'))}</td>${p202BalTd(rows[rows.length-1].bal)}<td></td></tr></tfoot>
     </table></div>`;
 }
 /* พิมพ์ พ.2-02 ลง A4 แนวตั้ง แผ่นละ 22 บรรทัดตามแบบ — วัดความสูงแถวจริงก่อน (ข้อความยาวขึ้นหลายบรรทัด) แล้วจึงแบ่งแผ่น */
 const P202_PRINT_ROWS = 22;
 function p202SheetHtml(rowsHtml, sheet){
-  const cols = [25,36,26,18,8,15,15,18,25].map(w=>`<col style="width:${w}mm">`).join('');
-  return `<div class="pg"><div class="p202-top"><h4>บัญชีวัสดุ</h4><span>พ. ๒-๐๒<br>เริ่มใช้ ม.ค. ๒๕๓๘</span></div>${p202InfoHtml(sheet)}
+  const cols = [20,36,36,15,8,15,15,18,23].map(w=>`<col style="width:${w}mm">`).join('');
+  return `<div class="pg"><div class="p202-top"><h4>บัญชีวัสดุ<small>งบปี ${__histFy}</small></h4><span>พ. 2-02<br>เริ่มใช้ ม.ค. 2538</span></div>${p202InfoHtml(sheet)}
     <table class="p202-tbl"><colgroup>${cols}</colgroup>${P202_HEAD}<tbody>${rowsHtml}</tbody></table></div>`;
 }
 function p202BuildPrint(box){
-  const rows = p202Rows(fyMonthKeys(__histFy)).map(p202RowHtml);
+  const rows = p202Rows(fyMonthKeys(__histFy));
   box.classList.add('p202-meas');
-  box.innerHTML = p202SheetHtml(P202_BLANK+rows.join(''), 1);
+  box.innerHTML = p202SheetHtml(P202_BLANK+p202RowsHtml(rows), 1);
   const hs = Array.from(box.querySelectorAll('tbody tr')).map(tr=>tr.getBoundingClientRect().height);
   box.classList.remove('p202-meas');
   const unit = hs.shift(), limit = unit*P202_PRINT_ROWS+1;
@@ -3121,7 +3137,7 @@ function p202BuildPrint(box){
     if(p.rows.length && p.h+hs[i] > limit){ p = {rows:[], h:0}; pages.push(p); }
     p.rows.push(r); p.h += hs[i];
   });
-  box.innerHTML = pages.map((p,i)=>p202SheetHtml(p.rows.join('')+P202_BLANK.repeat(Math.max(0, Math.floor((limit-p.h)/unit))), i+1)).join('');
+  box.innerHTML = pages.map((p,i)=>p202SheetHtml(p202RowsHtml(p.rows)+P202_BLANK.repeat(Math.max(0, Math.floor((limit-p.h)/unit))), i+1)).join('');
 }
 function printP202(){
   const F = p204Font();
