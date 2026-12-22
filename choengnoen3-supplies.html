@@ -87,27 +87,40 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .stat-card .sub{font-size:11.5px;color:var(--ink-400);margin-top:4px;}
   .stat-card.warn .val{color:var(--orange-600);}
   .stat-card .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy-800);}
-  /* item history timeline modal */
-  .hist-timeline{display:flex;flex-direction:column;gap:10px;padding-bottom:6px;}
-  .hist-month-block{border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
-  .hist-month-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
-  .hist-month-name{font-family:'Kanit',sans-serif;font-weight:600;font-size:13.5px;color:var(--navy-900);}
-  .hist-month-range{font-size:11.5px;color:var(--ink-400);}
-  .hist-month-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 14px;border:1px solid var(--line);border-radius:10px;}
-  .hist-month-flat{opacity:.65;}
-  .hist-month-flat-note{font-size:12px;color:var(--ink-400);}
-  .hist-adjust{font-size:12px;color:var(--orange-600);background:#fff8f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;}
-  .hist-entry{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:12.5px;border-top:1px dashed var(--line);}
-  .hist-entry:first-of-type{border-top:none;}
-  .hist-badge{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap;}
-  .hist-badge-in{background:var(--success-bg);color:var(--success);}
-  .hist-badge-out{background:var(--danger-bg);color:var(--danger);}
-  .hist-badge-adjust{background:#fdf1de;color:#a3660a;}
-  .hist-entry-date{color:var(--ink-600);white-space:nowrap;}
-  .hist-entry-note{color:var(--ink-400);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .hist-entry-qty{font-weight:600;white-space:nowrap;}
-  .hist-qty-in{color:var(--success);}
-  .hist-qty-out{color:var(--danger);}
+  /* บัญชีวัสดุ พ.2-02 (หน้าต่างประวัติเบิก-จ่าย) */
+  .p202-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;margin-bottom:8px;color:var(--ink-900);}
+  .p202-top h4{grid-column:2;margin:0;font-family:'Kanit',sans-serif;font-size:18px;font-weight:600;}
+  .p202-top span{grid-column:3;justify-self:end;font-weight:600;font-size:14px;}
+  .p202-info{display:grid;grid-template-columns:5fr 3fr;gap:5px 28px;margin-bottom:12px;font-size:13.5px;}
+  .p202-info>div{display:flex;gap:14px;min-width:0;}
+  .p202-f{display:flex;flex:1;gap:6px;align-items:flex-end;min-width:0;}
+  .p202-f b{font-weight:600;white-space:nowrap;}
+  .p202-f span{flex:1;min-width:0;min-height:22px;padding:0 6px;border-bottom:1px dotted var(--ink-600);overflow-wrap:anywhere;}
+  .p202-scroll{overflow-x:auto;}
+  .p202-tbl{width:100%;min-width:640px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;}
+  .p202-tbl th,.p202-tbl td{border:1px solid #7d8894;}
+  .p202-tbl thead th{position:static;text-align:center;vertical-align:middle;padding:6px;border-bottom:1px solid #7d8894;color:var(--ink-900);line-height:1.35;}
+  .p202-tbl td{height:32px;padding:5px 8px;} .p202-tbl tbody td:nth-child(5){width:32px;padding:5px 4px;} .p202-tbl tbody td:nth-child(9){min-width:110px;}
+  .p202-tbl .c{text-align:center;white-space:nowrap;}
+  .p202-tbl .n{text-align:right;white-space:nowrap;}
+  .p202-tbl .neg{color:var(--danger);font-weight:600;}
+  .p202-tbl tfoot td{background:var(--paper-50);font-weight:600;}
+  /* ฉบับพิมพ์ พ.2-02 (A4 แนวตั้ง) */
+  #print-p202.p202-meas{display:block;position:absolute;left:-99999px;top:0;}
+  #print-p202 .pg{width:210mm;height:296.5mm;padding:11mm 12mm;overflow:hidden;background:#fff;color:#000;line-height:1.15;break-after:page;}
+  #print-p202 .pg:last-child{break-after:auto;}
+  #print-p202 .p202-top{color:#000;margin-bottom:3mm;}
+  #print-p202 .p202-top h4{font-family:inherit;font-size:1.3em;font-weight:700;}
+  #print-p202 .p202-top span{font-size:1em;font-weight:700;}
+  #print-p202 .p202-info{grid-template-columns:5fr 3fr;gap:1.2mm 7mm;margin-bottom:4mm;font-size:1em;}
+  #print-p202 .p202-f b{font-weight:700;}
+  #print-p202 .p202-f span{min-height:6mm;border-bottom-color:#000;}
+  #print-p202 .p202-tbl{width:186mm;min-width:0;table-layout:fixed;font-size:1em;}
+  #print-p202 .p202-tbl th,#print-p202 .p202-tbl td{border:1px solid #000;background:#fff;color:#000;font-size:1em;overflow-wrap:anywhere;}
+  #print-p202 .p202-tbl thead th{padding:1mm;font-weight:700;line-height:1.15;}
+  #print-p202 .p202-tbl tbody td{height:8.3mm;padding:.4mm 1.2mm;min-width:0;width:auto;}
+  #print-p202 .p202-tbl td:nth-child(3){white-space:normal;}
+  @media(max-width:700px){.p202-info{grid-template-columns:1fr;}}
   .hist-icon-btn{border:none;background:transparent;color:var(--ink-400);font-size:15px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px;transition:background .15s ease,color .15s ease;}
   .hist-icon-btn:hover{background:var(--paper-100);color:var(--navy-800);}
   .stat-card.warn .bar{background:var(--orange-600);}
@@ -789,8 +802,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   @media(max-width:760px){.ib-list .table-wrap{overflow-x:auto;}}
   /* ความกว้างคอลัมน์ตายตัว (ib-c-*) เพื่อไม่ให้คอลัมน์ขยับตอนเปิด/ปิดรายละเอียดของใบ */
   .ib-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;}
-  .ib-c-date{width:120px;} .ib-c-ref{width:20%;} .ib-c-st{width:24%;} .ib-c-act{width:116px;}
-  @media(max-width:760px){.ib-tbl{min-width:680px;}}
+  .ib-c-date{width:120px;} .ib-c-ref{width:17%;} .ib-c-st{width:20%;} .ib-c-act{width:116px;}
+  @media(max-width:960px){.ib-c-date{width:102px;}.ib-c-ref{width:108px;}.ib-c-st{width:142px;}.ib-c-act{width:104px;}.ib-row .ib-tag{white-space:normal;padding:2px 8px;}}
+  @media(max-width:760px){.ib-tbl{min-width:720px;}}
   .ib-tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--ink-600);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;}
   .ib-tbl thead th{top:var(--ib-top,0px);}
   .ib-row.open>td{position:sticky;top:var(--ib-push,calc(var(--ib-top,0px) + var(--ib-head,38px)));z-index:1;}
@@ -810,6 +824,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-date{white-space:nowrap;color:var(--ink-600);}
   .ib-ref{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);word-break:break-all;}
   .ib-ref.none{color:var(--danger);font-weight:500;font-size:13px;}
+  .ib-ref.dash{color:var(--ink-400);font-weight:400;}
+  .ib-hd.three{grid-template-columns:1fr 1fr 1fr;}
   .ib-names{margin-top:3px;font-size:12.5px;color:var(--ink-400);}
   .ib-tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:0 5px 4px 0;white-space:nowrap;}
   .ib-tag.mat{background:#e8f1fd;color:#1d6fd8;}
@@ -885,7 +901,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   #ib-edit-foot{padding:14px 22px;border-top:1px solid #e3e6ea;background:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:10px;}
   #ib-edit-foot>.mstd-del{margin-right:4px;} /* modal-standard ดันปุ่มลบชิดซ้ายด้วย margin-right:auto — ที่นี่ให้ยอดรวมต่อท้ายปุ่มลบ แล้ว .ib-foot-l เป็นตัวดันปุ่มที่เหลือไปขวา */
   .ib-foot-l{margin-right:auto;min-width:0;}
-  @media(max-width:600px){.ib-hd{grid-template-columns:1fr;}.ib-newgrid{grid-template-columns:1fr;}.ib-newgrid>div,.ib-newgrid>.half{grid-column:auto;}.ib-kpi>div{min-width:calc(50% - 5px);}.ib-combo{min-width:100%;}.ib-fuelbtn{flex:1;justify-content:center;}.ib-foot-l{width:100%;margin-right:0;}}
+  @media(max-width:600px){.ib-hd,.ib-hd.three{grid-template-columns:1fr;}.ib-newgrid{grid-template-columns:1fr;}.ib-newgrid>div,.ib-newgrid>.half{grid-column:auto;}.ib-kpi>div{min-width:calc(50% - 5px);}.ib-combo{min-width:100%;}.ib-fuelbtn{flex:1;justify-content:center;}.ib-foot-l{width:100%;margin-right:0;}}
   .mc-watch{display:inline-block;margin-top:4px;background:#fdeede;color:#a3350f;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;}
   .mc-empty{text-align:center;color:var(--ink-400);padding:18px;font-size:13px;}
   .mc-act .mc-ed{margin:0;}
@@ -1356,7 +1372,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 <script src="dsel.js"></script>
 <script src="fy-picker.js"></script>
 <script src="fuel-rate-standard.js?v=20261104"></script>
-<script src="firebase-layer.js" data-page="s3"></script>
+<script src="firebase-layer.js?v=20261222" data-page="s3"></script>
 <script src="emoji-img.js" defer></script>
 <script src="modal-standard.js" defer></script><script src="req-star.js" defer></script><script src="btn-standard.js?v=20261103c" defer></script><script src="table-scroll-standard.js?v=20261024" defer></script>
 <style>
@@ -1770,7 +1786,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
 
 <!-- ============ ITEM HISTORY TIMELINE MODAL — ไทม์ไลน์เบิก-จ่ายของพัสดุ/น้ำมันแต่ละรายการ ตามปีงบประมาณ ============ -->
 <div class="modal-overlay hidden no-print" id="item-hist-overlay">
-  <div class="modal-box" style="max-width:640px;">
+  <div class="modal-box modal-l">
     <div class="modal-head">
       <div class="modal-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
       <h3 id="item-hist-title">ประวัติเบิก-จ่าย</h3>
@@ -1779,6 +1795,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
     <div style="padding:14px 20px 0;display:flex;align-items:center;gap:10px;">
       <label style="font-size:12.5px;color:var(--ink-600);">ปีงบประมาณ</label>
       <select class="edit-input" id="item-hist-fy" data-fy="nolabel" style="width:170px;" onchange="onItemHistFyChange()"></select>
+      <button type="button" class="btn btn-ghost btn-ic" style="margin-left:auto;" data-ic="print" data-tip="พิมพ์บัญชีวัสดุ พ.2-02" onclick="printP202()"></button>
     </div>
     <div class="modal-body" id="item-hist-body"></div>
   </div>
@@ -2471,6 +2488,7 @@ const FUEL_REF_PREFIX = '426/35/'; // คำนำหน้าเลขที่
 /* ============================================================
    ใบเบิกรับเข้า (จากแขวง) — แท็บเดียวรวมการรับเข้าทั้งพัสดุและน้ำมัน (2569-10-18)
    - 1 ใบเบิก = 1 เลขที่ (ช่อง ref ของ fuel_transactions / refNo ของ material_transactions) — ไม่มีตารางใหม่
+   - ช่องข้างต้นคือเลขที่ของ "แขวง" (ใช้จัดกลุ่มใบ/กันซ้ำ) ส่วนเลขที่ของ "หมวด" เก็บที่ช่อง sectionRef ของทั้ง 2 ตาราง — ไม่บังคับ และซ้ำได้ (2569-12-22)
    - รายการเก่าที่ยังไม่มีเลขที่ จัดกลุ่มตามวันที่ แล้วระบุเลขที่ทีหลังได้ (กดแก้ไขใบนั้น)
    - ไม่ตรวจ "เลขขาด" เพราะเลขใบเบิกจากแขวงเป็นเลขรวมทั้งแขวง ขาดช่วงเป็นเรื่องปกติ
      (ตรวจเลขขาดเฉพาะใบเบิก-จ่ายของหมวดเอง ที่แท็บ พ.1-02 / พ.1-03)
@@ -2488,9 +2506,11 @@ function ibSlips(){
   const map = new Map();
   const slipOf = (t, off)=>{
     const ref = String(t.ref||'').trim();
-    const key = ref ? 'r:'+ref : 'd:'+(t.date||'')+(off?':off':'');
+    const sref = String(t.sectionRef||'').trim();
+    const key = ref ? 'r:'+ref : 'd:'+(t.date||'')+(off?':off':'')+(sref?':s:'+sref:'');
     let s = map.get(key);
-    if(!s){ s = {key, ref, date:t.date||'', lines:[]}; map.set(key, s); }
+    if(!s){ s = {key, ref, sectionRef:'', date:t.date||'', lines:[]}; map.set(key, s); }
+    if(sref && !s.sectionRef) s.sectionRef = sref;
     if(t.date && t.date>s.date) s.date = t.date;
     return s;
   };
@@ -2513,7 +2533,7 @@ function ibSlips(){
 }
 function ibWarns(s){
   const w = [];
-  if(!s.ref && !s.off) w.push('ยังไม่ระบุเลขที่');
+  if(!s.ref && !s.off) w.push('ยังไม่ระบุเลขที่แขวง');
   if(s.dates.size>1) w.push('วันที่ในใบไม่ตรงกัน');
   return w;
 }
@@ -2606,7 +2626,7 @@ function renderInbound(){
 
   let rows = q ? all : monthRows; // ค้นหา = ค้นทุกเดือน
   rows = rows.filter(s=> ibKind==='all' || (ibKind==='mat' ? s.hasMat : s.hasFuel));
-  if(q) rows = rows.filter(s=> (s.ref||'').toLowerCase().includes(q) || s.lines.some(l=>l.name.toLowerCase().includes(q)));
+  if(q) rows = rows.filter(s=> (s.ref||'').toLowerCase().includes(q) || s.sectionRef.toLowerCase().includes(q) || s.lines.some(l=>l.name.toLowerCase().includes(q)));
   if(onlyWarn) rows = rows.filter(s=>ibWarns(s).length);
   if(!rows.length){
     listEl.innerHTML = `<div class="ib-empty">${q ? 'ไม่พบใบเบิกที่ตรงกับคำค้น' : onlyWarn ? 'ไม่มีใบเบิกที่ต้องแก้ไข 👍' : 'ยังไม่มีใบเบิกรับเข้าในปีงบประมาณนี้'}${admin && !q && !onlyWarn ? '<br><small>เมื่อได้รับของจากแขวง กดปุ่ม <b>+ รับของในบัญชี</b> ด้านบนเพื่อบันทึกใบเบิก</small>' : ''}</div>`;
@@ -2629,7 +2649,7 @@ function renderInbound(){
         <button type="button" class="fh-ico fh-ico-edit" onclick="event.stopPropagation();openIbEdit('${kj}')" title="แก้ไขใบเบิก" aria-label="แก้ไขใบเบิก"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         <button type="button" class="fh-ico fh-ico-del" onclick="event.stopPropagation();deleteIbSlip('${kj}')" title="ลบทั้งใบ" aria-label="ลบทั้งใบ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
       </td>` : '';
-    const ncol = admin ? 5 : 4;
+    const ncol = admin ? 6 : 5;
     let detail = '';
     if(open){
       const lineTot = l => (l.unitPrice ? (Number(l.qty)||0)*Number(l.unitPrice) : 0);
@@ -2641,13 +2661,14 @@ function renderInbound(){
     return `<tr class="ib-row${i%2?' alt':''}${flat?' flat':open?' open':''}"${flat?'':` onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ"`}>
       <td class="ib-date">${flat?'':'<span class="ib-caret no-print">▶</span>'}${fmtDate(s.date)}</td>
       <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}</td>
+      <td>${s.sectionRef ? `<span class="ib-ref">${esc(s.sectionRef)}</span>` : '<span class="ib-ref dash">–</span>'}</td>
       <td>${tags}</td>
       <td>${status}</td>${acts}
     </tr>${detail}`;
   }).join('');
   listEl.innerHTML = `<div class="table-wrap"><table class="ib-tbl tbl-sm">
-    <colgroup><col class="ib-c-date"><col class="ib-c-ref"><col><col class="ib-c-st">${admin?'<col class="ib-c-act">':''}</colgroup>
-    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก</th><th>รายการในใบ</th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
+    <colgroup><col class="ib-c-date"><col class="ib-c-ref"><col class="ib-c-ref"><col><col class="ib-c-st">${admin?'<col class="ib-c-act">':''}</colgroup>
+    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก แขวง</th><th>เลขที่ใบเบิก หมวด</th><th>รายการในใบ</th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
     <tbody>${trs}</tbody></table></div>`;
   ibStickyVars();
 }
@@ -2657,7 +2678,7 @@ function openIbEdit(key){
   if(!isAdmin()) return;
   const s = ibSlips().find(x=>x.key===key);
   if(!s) return;
-  IbEdit = { key, off:!!s.off, ref:s.ref, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก '+s.ref : 'ระบุเลขที่ใบเบิก ('+fmtDate(s.date)+')'),
+  IbEdit = { key, off:!!s.off, ref:s.ref, sectionRef:s.sectionRef, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก '+s.ref : 'ระบุเลขที่ใบเบิก ('+fmtDate(s.date)+')'),
     lines: s.lines.map(l=>({tbl:l.tbl, kind:l.kind, tx:l.tx, code:l.code, fuelType:l.fuelType, name:l.name, unit:l.unit, qty:l.qty, unitPrice:l.unitPrice||0, del:false})) };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
@@ -2669,6 +2690,7 @@ function closeIbEdit(){
 function ibSync(){
   if(!IbEdit) return;
   const r = document.getElementById('ib-e-ref'); if(r) IbEdit.ref = r.value.trim();
+  const sr = document.getElementById('ib-e-sref'); if(sr) IbEdit.sectionRef = sr.value.trim();
   const d = document.getElementById('ib-e-date'); if(d) IbEdit.date = d.value;
   IbEdit.lines.forEach((l,i)=>{
     const q = document.getElementById('ib-e-q'+i), p = document.getElementById('ib-e-p'+i);
@@ -2731,8 +2753,9 @@ function renderIbEdit(){
       </div></div>`
     : `<div class="ib-combo"><span class="ib-combo-ic" data-ic="search"></span><input type="text" id="ib-add-q" placeholder="${E.off ? 'พิมพ์ชื่อพัสดุนอกบัญชีเพื่อค้นหา หรือสร้างใหม่' : 'พิมพ์ชื่อวัสดุเพื่อค้นหา หรือสร้างวัสดุใหม่'}" autocomplete="off" value="${esc(E.q||'')}" oninput="ibListInput()" onfocus="ibListInput()" onkeydown="ibListKey(event)" onblur="setTimeout(ibListClose,180)"><div class="ib-combo-list hidden" id="ib-add-list"></div></div>`;
   document.getElementById('ib-edit-body').innerHTML = `
-    <div class="ib-hd">
-      <div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || FUEL_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : ''}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>
+    <div class="ib-hd${E.off ? '' : ' three'}">
+      <div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || FUEL_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : ''}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>
+      ${E.off ? '' : `<div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||'')}" autocomplete="off"></div>`}
       <div class="f-row"><label>วันที่รับ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
@@ -2842,6 +2865,7 @@ async function ibSave(){
   ibSync();
   const E = IbEdit;
   let ref = E.ref; if(ref===FUEL_REF_PREFIX.trim()) ref = '';
+  const sref = E.sectionRef||'';
   if(!E.date){ showAlertModal('กรุณากรอกวันที่รับ'); return; }
   const live = E.lines.filter(l=>!l.del);
   if(!live.length){ showAlertModal('ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบใบเบิก ให้กด "ลบทั้งใบ"'); return; }
@@ -2862,15 +2886,15 @@ async function ibSave(){
           else materialTransactions = materialTransactions.filter(y=>y.id!==l.tx.id);
           continue;
         }
-        const changed = l.tx.date!==E.date || String(l.tx.ref||'')!==ref || (l.tx[qk]||0)!==l.qty || (l.tx.unitPrice||0)!==price;
+        const changed = l.tx.date!==E.date || String(l.tx.ref||'')!==ref || String(l.tx.sectionRef||'')!==sref || (l.tx[qk]||0)!==l.qty || (l.tx.unitPrice||0)!==price;
         if(!changed) continue;
-        const u = Object.assign({}, l.tx, {date:E.date, ref:ref, unitPrice:price||'', totalPrice: price ? l.qty*price : '', note: ibNote(l.tx.note, ref, price, l.qty)});
+        const u = Object.assign({}, l.tx, {date:E.date, ref:ref, sectionRef:sref,unitPrice:price||'', totalPrice: price ? l.qty*price : '', note: ibNote(l.tx.note, ref, price, l.qty)});
         u[qk] = l.qty;
         await apiPost('update', l.tbl, isF ? fuelTxToApi(u) : matTxToApi(u));
         Object.assign(l.tx, u);
         if(!l.tx.ref) l.tx.ref = undefined;
       } else {
-        const rec = {date:E.date, kind:'receive', note: ibNote('', ref, price, l.qty), ref:ref||undefined, unitPrice:price||undefined, totalPrice: price ? l.qty*price : undefined};
+        const rec = {date:E.date, kind:'receive', note: ibNote('', ref, price, l.qty), ref:ref||undefined, sectionRef:sref||undefined, unitPrice:price||undefined, totalPrice: price ? l.qty*price : undefined};
         if(isF){
           rec.fuelType = l.fuelType; rec.liters = l.qty;
           const saved = await apiPost('add', 'fuel_transactions', fuelTxToApi(rec));
@@ -2996,55 +3020,125 @@ function onItemHistFyChange(){
   __histFy = +document.getElementById('item-hist-fy').value;
   renderItemHistoryModal();
 }
+/* รายการของทั้งปีงบ เรียงตามวันที่ พร้อมยอดคงเหลือสะสม (วันเดียวกัน: รับก่อนจ่าย)
+   แต่ละแถว {date|label, who, ref, price, rec, iss, bal, note} */
+function p202Rows(mks){
+  const qtyOf = t=>(__histKind==='fuel' ? t.liters : t.qty)||0;
+  const m = __histKind==='fuel' ? null : materials.find(x=>x.code===__histCode);
+  const fromDistrict = !(m && m.accountType==='นอกบัญชี'); // ของในบัญชี = เบิกจากแขวง ; นอกบัญชีไม่ได้เก็บแหล่งที่มา
+  const noteOf = t=>{
+    const adj = isAdjustmentTx(t);
+    // เลขที่ใบรับ/ราคา มีช่องของตัวเองแล้ว ไม่แสดงซ้ำในหมายเหตุ
+    const rest = String(t.note||'').replace(ADJUSTMENT_NOTE_PREFIX,'').split(' · ').map(x=>x.trim())
+      .filter(x=>x && x!=='รับเข้าคลัง' && x!=='บันทึกจากตารางเบิกจ่ายรายวัน' && x.indexOf('เลขที่ใบรับ ')!==0 && x.indexOf('ราคา ')!==0).join(' · ');
+    return adj ? ('ปรับยอด'+(rest ? ': '+rest : '')) : rest;
+  };
+  const rows = [];
+  let bal = null;
+  mks.forEach(mk=>{
+    const s = itemHistMonthSummary(mk);
+    if(bal===null) rows.push({date:mk+'-01', who:'ยอดยกมา', bal:s.opening});
+    else if(Math.abs(s.opening-bal) > 1e-9) rows.push({date:mk+'-01', who:'ปรับยอดยกมา', bal:s.opening, note:'จากเดิม '+fmtQtyExact(bal)});
+    bal = s.opening;
+    const recs = s.txs.filter(t=>t.kind==='receive');
+    const overridden = Math.abs(recs.reduce((a,t)=>a+qtyOf(t),0) - s.received) > 1e-9;
+    const [y,mo] = mk.split('-').map(Number);
+    // ยอดรับที่แก้เป็นยอดรวมทั้งเดือน ไม่มีวันที่/เลขที่รายใบ
+    if(overridden && s.received!==0){
+      bal += s.received;
+      rows.push({label:FUEL_SHORT_MONTH[mo-1]+' '+(y+543), rec:s.received, bal, note:'ยอดรับรวมทั้งเดือน'});
+    }
+    s.txs.filter(t=>t.kind==='issue' || (t.kind==='receive' && !overridden))
+      .sort((a,b)=>a.date.localeCompare(b.date) || (a.kind===b.kind ? 0 : a.kind==='receive' ? -1 : 1))
+      .forEach(t=>{
+        const isRec = t.kind==='receive', q = qtyOf(t);
+        bal += isRec ? q : -q;
+        rows.push({date:t.date, ref:t.ref||'', price:t.unitPrice, rec:isRec?q:null, iss:isRec?null:q, bal, note:noteOf(t),
+          who: isAdjustmentTx(t) ? '' : isRec ? (fromDistrict ? 'แขวงทางหลวงระยอง' : '') : (t.requester || (t.vehicle ? vehicleShortName(t.vehicle) : ''))});
+      });
+  });
+  return rows;
+}
+const P202_MIN_ROWS = 10; // เติมบรรทัดว่างให้เห็นเป็นแบบฟอร์ม
+const P202_BLANK = '<tr>'+'<td></td>'.repeat(9)+'</tr>';
+const P202_HEAD = `<thead>
+        <tr><th rowspan="2">วัน เดือน ปี</th><th rowspan="2">รับจาก/จ่ายให้</th><th rowspan="2">เลขที่<br>เอกสาร</th><th rowspan="2" colspan="2">ราคาต่อหน่วย<br>(บาท)</th><th colspan="3">จำนวน</th><th rowspan="2">หมายเหตุ</th></tr>
+        <tr><th>รับ</th><th>จ่าย</th><th>คงเหลือ</th></tr>
+      </thead>`;
+function p202BalTd(v){ return `<td class="n${v<-1e-9?' neg':''}">${fmtQtyExact(v)}</td>`; }
+function p202RowHtml(r){
+  const dt = iso=>{ const [y,mo,d] = iso.split('-').map(Number); return d+' '+FUEL_SHORT_MONTH[mo-1]+' '+(y+543); };
+  const q = v=>v==null ? '' : fmtQtyExact(v);
+  const [baht, st] = r.price>0 ? fmtNum(r.price,2).split('.') : ['',''];
+  return `<tr><td class="c">${r.date ? dt(r.date) : esc(r.label)}</td><td>${esc(r.who||'')}</td><td class="c">${esc(r.ref||'')}</td><td class="n">${baht}</td><td class="c">${st}</td><td class="n">${q(r.rec)}</td><td class="n">${q(r.iss)}</td>${p202BalTd(r.bal)}<td>${esc(r.note||'')}</td></tr>`;
+}
+/* ช่องกรอกหัวฟอร์ม ใช้ร่วมทั้งบนจอและตอนพิมพ์ */
+function p202InfoHtml(sheet){
+  const m = __histKind==='fuel' ? null : materials.find(x=>x.code===__histCode);
+  const [nm, sz] = p204SplitName(itemHistName());
+  const F = (lab,val)=>`<div class="p202-f"><b>${lab}</b><span>${esc(String(val||''))}</span></div>`;
+  return `<div class="p202-info">
+      <div>${F('แผ่นที่',sheet)}</div><div>${F('ส่วนราชการ','กรมทางหลวง')}</div>
+      <div>${F('ประเภท', __histKind==='fuel' ? 'น้ำมันเชื้อเพลิง' : 'วัสดุ'+matUsage(m))}</div><div>${F('หน่วยงาน','หมวดทางหลวงเชิงเนิน')}</div>
+      <div>${F('ชื่อหรือชนิดวัสดุ', nm)}</div><div>${F('รหัส', m ? m.code : '')}</div>
+      <div>${F('ขนาดหรือลักษณะ', sz.replace(/^ขนาด\s+/,''))}</div><div>${F('จำนวนอย่างสูง','')}</div>
+      <div>${F('หน่วยที่นับ', itemHistUnit())}${F('ที่เก็บ','')}</div><div>${F('จำนวนอย่างต่ำ', m && m.reorder>0 ? fmtQtyExact(m.reorder) : '')}</div>
+    </div>`;
+}
 function renderItemHistoryModal(){
   const title = document.getElementById('item-hist-title');
   const body = document.getElementById('item-hist-body');
   if(!title || !body) return;
-  title.textContent = 'ประวัติเบิก-จ่าย: '+itemHistName();
-  const unit = itemHistUnit();
-  const mks = fyMonthKeys(__histFy);
-  const firstSummary = itemHistMonthSummary(mks[0]);
-  const lastSummary = itemHistMonthSummary(mks[mks.length-1]);
-  const totalReceived = mks.reduce((s,mk)=>s+itemHistMonthSummary(mk).received,0);
-  const totalIssued = mks.reduce((s,mk)=>s+itemHistMonthSummary(mk).issued,0);
-
-  const summaryHtml = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;">
-    <div class="stat-card"><div class="bar"></div><div class="label">ยกมาต้นปีงบ</div><div class="val" style="font-size:16px;">${fmtNum(firstSummary.opening,1)} ${esc(unit)}</div></div>
-    <div class="stat-card"><div class="bar" style="background:var(--success);"></div><div class="label">รับเข้ารวม</div><div class="val" style="font-size:16px;color:var(--success);">+${fmtNum(totalReceived,1)} ${esc(unit)}</div></div>
-    <div class="stat-card"><div class="bar" style="background:var(--danger);"></div><div class="label">เบิกจ่ายรวม</div><div class="val" style="font-size:16px;color:var(--danger);">−${fmtNum(totalIssued,1)} ${esc(unit)}</div></div>
-    <div class="stat-card"><div class="bar"></div><div class="label">คงเหลือล่าสุด</div><div class="val" style="font-size:16px;${lastSummary.closing<0?'color:var(--danger);':''}">${fmtNum(lastSummary.closing,1)} ${esc(unit)}</div></div>
-  </div>`;
-
-  let prevClosing = null;
-  const monthBlocks = mks.map(mk=>{
-    const s = itemHistMonthSummary(mk);
-    const [y,m] = mk.split('-').map(Number);
-    const monthLabel = monthNamesTh[m-1]+' '+(y+543);
-    const isFirst = prevClosing===null;
-    const adjustNote = (!isFirst && Math.abs(s.opening - prevClosing) > 1e-9)
-      ? `<div class="hist-adjust">🔧 ปรับปรุงยอดยกมา ${fmtNum(s.opening,1)} ${esc(unit)} (จากคงเหลือเดือนก่อน ${fmtNum(prevClosing,1)} ${esc(unit)})</div>` : '';
-    prevClosing = s.closing;
-    const moved = s.received!==0 || s.issued!==0 || adjustNote;
-    if(!moved){
-      return `<div class="hist-month-row hist-month-flat"><span class="hist-month-name">${monthLabel}</span><span class="hist-month-flat-note">ไม่มีการเคลื่อนไหว — คงเหลือ ${fmtNum(s.closing,1)} ${esc(unit)}</span></div>`;
-    }
-    const receivedTxs = s.txs.filter(t=>t.kind==='receive').slice().sort((a,b)=>a.date.localeCompare(b.date));
-    const receivedSumFromTxs = receivedTxs.reduce((sum,t)=>sum+(__histKind==='fuel'?(t.liters||0):(t.qty||0)),0);
-    const receivedIsOverride = Math.abs(receivedSumFromTxs - s.received) > 1e-9;
-    const issuedTxs = s.txs.filter(t=>t.kind==='issue').slice().sort((a,b)=>a.date.localeCompare(b.date));
-    const receiveLines = receivedIsOverride
-      ? (s.received!==0 ? [{date:null, html:`<div class="hist-entry"><span class="hist-badge hist-badge-in">รับเข้า</span><span class="hist-entry-date">—</span><span class="hist-entry-note">ยอดรวมทั้งเดือน (ปรับยอดรวม)</span><span class="hist-entry-qty hist-qty-in">+${fmtNum(s.received,1)} ${esc(unit)}</span></div>`}] : [])
-      : receivedTxs.map(t=>({date:t.date, html:`<div class="hist-entry"><span class="hist-badge ${isAdjustmentTx(t)?'hist-badge-adjust':'hist-badge-in'}">${isAdjustmentTx(t)?'🔧 ปรับยอด':'รับเข้า'}</span><span class="hist-entry-date">${fmtDate(t.date)}</span><span class="hist-entry-note">${esc((t.ref?'เลขที่ใบรับ '+t.ref+' — ':'')+(t.note||'').replace(ADJUSTMENT_NOTE_PREFIX,''))}</span><span class="hist-entry-qty hist-qty-in">+${fmtNum(__histKind==='fuel'?t.liters:t.qty,1)} ${esc(unit)}</span></div>`}));
-    const issueLines = issuedTxs.map(t=>({date:t.date, html:`<div class="hist-entry"><span class="hist-badge ${isAdjustmentTx(t)?'hist-badge-adjust':'hist-badge-out'}">${isAdjustmentTx(t)?'🔧 ปรับยอด':'เบิกจ่าย'}</span><span class="hist-entry-date">${fmtDate(t.date)}</span><span class="hist-entry-note">${esc((t.vehicle?vehicleShortName(t.vehicle)+' — ':'')+(t.note||'').replace(ADJUSTMENT_NOTE_PREFIX,''))}</span><span class="hist-entry-qty hist-qty-out">−${fmtNum(__histKind==='fuel'?t.liters:t.qty,1)} ${esc(unit)}</span></div>`}));
-    const entryLines = receiveLines.concat(issueLines).sort((a,b)=> (a.date||'').localeCompare(b.date||'')).map(e=>e.html).join('');
-    return `<div class="hist-month-block">
-      <div class="hist-month-head"><span class="hist-month-name">${monthLabel}</span><span class="hist-month-range">ยกมา ${fmtNum(s.opening,1)} → คงเหลือ ${fmtNum(s.closing,1)} ${esc(unit)}</span></div>
-      ${adjustNote}
-      ${entryLines}
-    </div>`;
-  }).join('');
-
-  body.innerHTML = summaryHtml + `<div class="hist-timeline">${monthBlocks}</div>`;
+  title.textContent = 'บัญชีวัสดุ: '+itemHistName();
+  const rows = p202Rows(fyMonthKeys(__histFy));
+  const sum = k=>rows.reduce((a,r)=>a+(r[k]||0),0);
+  body.innerHTML = `
+    <div class="p202-top"><h4>บัญชีวัสดุ</h4><span>พ.2-02</span></div>
+    ${p202InfoHtml('')}
+    <div class="p202-scroll"><table class="p202-tbl">
+      ${P202_HEAD}
+      <tbody>${rows.map(p202RowHtml).join('')}${P202_BLANK.repeat(Math.max(0, P202_MIN_ROWS-rows.length))}</tbody>
+      <tfoot><tr><td colspan="5" class="n">รวมปีงบประมาณ ${__histFy}</td><td class="n">${fmtQtyExact(sum('rec'))}</td><td class="n">${fmtQtyExact(sum('iss'))}</td>${p202BalTd(rows[rows.length-1].bal)}<td></td></tr></tfoot>
+    </table></div>`;
+}
+/* พิมพ์ พ.2-02 ลง A4 แนวตั้ง แผ่นละ 22 บรรทัดตามแบบ — วัดความสูงแถวจริงก่อน (ข้อความยาวขึ้นหลายบรรทัด) แล้วจึงแบ่งแผ่น */
+const P202_PRINT_ROWS = 22;
+function p202SheetHtml(rowsHtml, sheet){
+  const cols = [25,36,26,18,8,15,15,18,25].map(w=>`<col style="width:${w}mm">`).join('');
+  return `<div class="pg"><div class="p202-top"><h4>บัญชีวัสดุ</h4><span>พ. ๒-๐๒<br>เริ่มใช้ ม.ค. ๒๕๓๘</span></div>${p202InfoHtml(sheet)}
+    <table class="p202-tbl"><colgroup>${cols}</colgroup>${P202_HEAD}<tbody>${rowsHtml}</tbody></table></div>`;
+}
+function p202BuildPrint(box){
+  const rows = p202Rows(fyMonthKeys(__histFy)).map(p202RowHtml);
+  box.classList.add('p202-meas');
+  box.innerHTML = p202SheetHtml(P202_BLANK+rows.join(''), 1);
+  const hs = Array.from(box.querySelectorAll('tbody tr')).map(tr=>tr.getBoundingClientRect().height);
+  box.classList.remove('p202-meas');
+  const unit = hs.shift(), limit = unit*P202_PRINT_ROWS+1;
+  const pages = [{rows:[], h:0}];
+  rows.forEach((r,i)=>{
+    let p = pages[pages.length-1];
+    if(p.rows.length && p.h+hs[i] > limit){ p = {rows:[], h:0}; pages.push(p); }
+    p.rows.push(r); p.h += hs[i];
+  });
+  box.innerHTML = pages.map((p,i)=>p202SheetHtml(p.rows.join('')+P202_BLANK.repeat(Math.max(0, Math.floor((limit-p.h)/unit))), i+1)).join('');
+}
+function printP202(){
+  const F = p204Font();
+  let box = document.getElementById('print-p202');
+  if(!box){ box = document.createElement('div'); box.id = 'print-p202'; box.className = 'print-only'; document.body.appendChild(box); }
+  box.style.fontFamily = F.fam+',sans-serif';
+  box.style.fontSize = (15*F.k)+'pt';
+  const sz = (20*F.k)+'px '+F.fam;
+  const fontReady = document.fonts ? Promise.all([document.fonts.load(sz,'กa1'), document.fonts.load('bold '+sz,'กa1')]) : Promise.resolve();
+  Promise.race([fontReady, new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{
+    p202BuildPrint(box);
+    const oldTitle = document.title;
+    document.title = 'บัญชีวัสดุ พ.2-02 '+itemHistName()+' ปีงบ '+__histFy; // ชื่อไฟล์ตอนบันทึกเป็น PDF
+    const done = ()=>{ document.title = oldTitle; box.innerHTML = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    printForm('print-p202');
+  });
 }
 /* ============================================================
    + รับเข้าคลัง — ใช้โมดัลเดียวกับ "แก้ไขใบเบิก" (IbEdit) ในโหมดสร้างใบใหม่ (key=null, ยังไม่มีรายการ)
@@ -3053,7 +3147,7 @@ function openIbCreate(kind, code){
   if(!isAdmin()) return;
   // รับของนอกบัญชี: เปิดจากปุ่มโดยตรง หรือเปิดจากการ์ดยอดติดลบของพัสดุนอกบัญชี
   const off = kind==='off' || (!!code && ibIsOffMat(materials.find(x=>x.code===code)));
-  IbEdit = { key:null, off, ref:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิกรับเข้า (จากแขวง)', lines:[] };
+  IbEdit = { key:null, off, ref:'', sectionRef:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิกรับเข้า (จากแขวง)', lines:[] };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
   if(code){ ibPickMat(code); return; }
@@ -4468,14 +4562,14 @@ let __fuelTxNextId = 482;
    (vehicleId/qty) — field อื่นชื่อตรงกันอยู่แล้ว */
 function fuelTxFromApi(row){
   return { id:row.id, date:row.date, fuelType:row.fuelType, kind:row.kind, liters:Number(row.qty)||0,
-    vehicle:row.vehicleId, note:row.note||'', ref:row.ref||undefined,
+    vehicle:row.vehicleId, note:row.note||'', ref:row.ref||undefined, sectionRef:row.sectionRef||undefined,
     unitPrice: row.unitPrice!==''&&row.unitPrice!=null ? Number(row.unitPrice) : undefined,
     totalPrice: row.totalPrice!==''&&row.totalPrice!=null ? Number(row.totalPrice) : undefined,
     relatedDailyWorkOrderId: row.relatedDailyWorkOrderId || undefined, requester:row.requester||'' };
 }
 function fuelTxToApi(t){
   return { id:t.id, vehicleId:t.vehicle, fuelType:t.fuelType, kind:t.kind, date:t.date,
-    qty:t.liters, ref:t.ref, unitPrice:t.unitPrice, totalPrice:t.totalPrice, note:t.note||'',
+    qty:t.liters, ref:t.ref, sectionRef:t.sectionRef,unitPrice:t.unitPrice, totalPrice:t.totalPrice, note:t.note||'',
     relatedDailyWorkOrderId:t.relatedDailyWorkOrderId, requester:t.requester };
 }
 /* ข้อมูลรับ-จ่ายน้ำมันจริงย้ายไปอยู่ที่ Google Sheets แท็บ "fuel_transactions" แล้ว
@@ -4504,14 +4598,14 @@ let __matTxNextId = 19;
    (materialId/refNo) — field อื่นชื่อตรงกันอยู่แล้ว */
 function matTxFromApi(row){
   return { id:row.id, date:row.date, itemCode:row.materialId, kind:row.type, qty:Number(row.qty)||0,
-    note:row.note||'', ref:row.refNo||undefined,
+    note:row.note||'', ref:row.refNo||undefined, sectionRef:row.sectionRef||undefined,
     unitPrice: row.unitPrice!==''&&row.unitPrice!=null ? Number(row.unitPrice) : undefined,
     totalPrice: row.totalPrice!==''&&row.totalPrice!=null ? Number(row.totalPrice) : undefined,
     sourceDailyId: row.relatedDailyWorkOrderId || undefined, requester:row.requester||'' };
 }
 function matTxToApi(t){
   return { id:t.id, materialId:t.itemCode, type:t.kind, qty:t.qty, unitPrice:t.unitPrice,
-    totalPrice:t.totalPrice, refNo:t.ref, date:t.date, note:t.note||'', relatedDailyWorkOrderId:t.sourceDailyId, requester:t.requester };
+    totalPrice:t.totalPrice, refNo:t.ref, sectionRef:t.sectionRef, date:t.date, note:t.note||'', relatedDailyWorkOrderId:t.sourceDailyId, requester:t.requester };
 }
 /* ข้อมูลเบิก-จ่ายพัสดุจริงย้ายไปอยู่ที่ Google Sheets แท็บ "material_transactions" แล้ว
    หน้านี้โหลดจาก API ตอนเปิดหน้าเสมอ ดูฟังก์ชัน loadMaterialTransactionsFromApi() ด้านล่าง */
