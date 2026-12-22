@@ -829,6 +829,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-ref.none{color:var(--danger);font-weight:500;font-size:13px;}
   .ib-ref.dash{color:var(--ink-400);font-weight:400;}
   .ib-hd.three{grid-template-columns:1fr 1fr 1fr;}
+  .ib-hc{display:grid;gap:14px;align-content:start;min-width:0;}
+  .ib-refd{font-size:12.5px;color:var(--ink-600);margin-top:2px;}
   .ib-names{margin-top:3px;font-size:12.5px;color:var(--ink-400);}
   .ib-tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:0 5px 4px 0;white-space:nowrap;}
   .ib-tag.mat{background:#e8f1fd;color:#1d6fd8;}
@@ -2503,6 +2505,7 @@ function ibRefFocus(el, prefix){
    ใบเบิกรับเข้า (จากแขวง) — แท็บเดียวรวมการรับเข้าทั้งพัสดุและน้ำมัน (2569-10-18)
    - 1 ใบเบิก = 1 เลขที่ (ช่อง ref ของ fuel_transactions / refNo ของ material_transactions) — ไม่มีตารางใหม่
    - ช่องข้างต้นคือเลขที่ของ "แขวง" (ใช้จัดกลุ่มใบ/กันซ้ำ) ส่วนเลขที่ของ "หมวด" เก็บที่ช่อง sectionRef ของทั้ง 2 ตาราง — ไม่บังคับ และซ้ำได้ (2569-12-22)
+   - วันที่มี 3 ช่อง: date = วันที่รับ (ใช้ลงบัญชีคลัง/ล็อกเดือน) ; refDate = วันที่ของเลขแขวง ; sectionDate = วันที่ของเลขหมวด (2 ช่องหลังไม่บังคับ ใช้อ้างอิงอย่างเดียว)
    - รายการเก่าที่ยังไม่มีเลขที่ จัดกลุ่มตามวันที่ แล้วระบุเลขที่ทีหลังได้ (กดแก้ไขใบนั้น)
    - ไม่ตรวจ "เลขขาด" เพราะเลขใบเบิกจากแขวงเป็นเลขรวมทั้งแขวง ขาดช่วงเป็นเรื่องปกติ
      (ตรวจเลขขาดเฉพาะใบเบิก-จ่ายของหมวดเอง ที่แท็บ พ.1-02 / พ.1-03)
@@ -2523,8 +2526,10 @@ function ibSlips(){
     const sref = String(t.sectionRef||'').trim();
     const key = ref ? 'r:'+ref : 'd:'+(t.date||'')+(off?':off':'')+(sref?':s:'+sref:'');
     let s = map.get(key);
-    if(!s){ s = {key, ref, sectionRef:'', date:t.date||'', lines:[]}; map.set(key, s); }
+    if(!s){ s = {key, ref, sectionRef:'', refDate:'', sectionDate:'', date:t.date||'', lines:[]}; map.set(key, s); }
     if(sref && !s.sectionRef) s.sectionRef = sref;
+    if(t.refDate && !s.refDate) s.refDate = t.refDate;
+    if(t.sectionDate && !s.sectionDate) s.sectionDate = t.sectionDate;
     if(t.date && t.date>s.date) s.date = t.date;
     return s;
   };
@@ -2614,6 +2619,7 @@ function ibStickyPush(){
 }
 window.addEventListener('resize', ibStickyVars);
 window.addEventListener('scroll', ibStickyPush, {passive:true});
+function ibRefDate(d){ return d ? `<div class="ib-refd">ลงวันที่ ${fmtDate(d)}</div>` : ''; }
 function renderInbound(){
   const listEl = document.getElementById('ib-list');
   if(!listEl) return;
@@ -2674,8 +2680,8 @@ function renderInbound(){
     }
     return `<tr class="ib-row${i%2?' alt':''}${flat?' flat':open?' open':''}"${flat?'':` onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ"`}>
       <td class="ib-date">${flat?'':'<span class="ib-caret no-print">▶</span>'}${fmtDate(s.date)}</td>
-      <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}</td>
-      <td>${s.sectionRef ? `<span class="ib-ref">${esc(s.sectionRef)}</span>` : '<span class="ib-ref dash">–</span>'}</td>
+      <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}${ibRefDate(s.refDate)}</td>
+      <td>${s.sectionRef ? `<span class="ib-ref">${esc(s.sectionRef)}</span>` : '<span class="ib-ref dash">–</span>'}${ibRefDate(s.sectionDate)}</td>
       <td>${tags}</td>
       <td>${status}</td>${acts}
     </tr>${detail}`;
@@ -2692,7 +2698,7 @@ function openIbEdit(key){
   if(!isAdmin()) return;
   const s = ibSlips().find(x=>x.key===key);
   if(!s) return;
-  IbEdit = { key, off:!!s.off, ref:s.ref, sectionRef:s.sectionRef, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก '+s.ref : 'ระบุเลขที่ใบเบิก ('+fmtDate(s.date)+')'),
+  IbEdit = { key, off:!!s.off, ref:s.ref, sectionRef:s.sectionRef, refDate:s.refDate, sectionDate:s.sectionDate, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก '+s.ref : 'ระบุเลขที่ใบเบิก ('+fmtDate(s.date)+')'),
     lines: s.lines.map(l=>({tbl:l.tbl, kind:l.kind, tx:l.tx, code:l.code, fuelType:l.fuelType, name:l.name, unit:l.unit, qty:l.qty, unitPrice:l.unitPrice||0, del:false})) };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
@@ -2705,6 +2711,8 @@ function ibSync(){
   if(!IbEdit) return;
   const r = document.getElementById('ib-e-ref'); if(r) IbEdit.ref = r.value.trim();
   const sr = document.getElementById('ib-e-sref'); if(sr) IbEdit.sectionRef = sr.value.trim();
+  const rd = document.getElementById('ib-e-rdate'); if(rd) IbEdit.refDate = rd.value;
+  const sd = document.getElementById('ib-e-sdate'); if(sd) IbEdit.sectionDate = sd.value;
   const d = document.getElementById('ib-e-date'); if(d) IbEdit.date = d.value;
   IbEdit.lines.forEach((l,i)=>{
     const q = document.getElementById('ib-e-q'+i), p = document.getElementById('ib-e-p'+i);
@@ -2768,8 +2776,8 @@ function renderIbEdit(){
     : `<div class="ib-combo"><span class="ib-combo-ic" data-ic="search"></span><input type="text" id="ib-add-q" placeholder="${E.off ? 'พิมพ์ชื่อพัสดุนอกบัญชีเพื่อค้นหา หรือสร้างใหม่' : 'พิมพ์ชื่อวัสดุเพื่อค้นหา หรือสร้างวัสดุใหม่'}" autocomplete="off" value="${esc(E.q||'')}" oninput="ibListInput()" onfocus="ibListInput()" onkeydown="ibListKey(event)" onblur="setTimeout(ibListClose,180)"><div class="ib-combo-list hidden" id="ib-add-list"></div></div>`;
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${E.off ? '' : ' three'}">
-      <div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>
-      ${E.off ? '' : `<div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"></div>`}
+      <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
+      ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
       <div class="f-row"><label>วันที่รับ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
@@ -2880,6 +2888,7 @@ async function ibSave(){
   const E = IbEdit;
   const ref = E.off ? E.ref : ibCleanRef(E.ref, IB_REF_PREFIX);
   const sref = ibCleanRef(E.sectionRef, IB_SREF_PREFIX);
+  const refDate = E.refDate||'', sectionDate = E.sectionDate||'';
   if(!E.date){ showAlertModal('กรุณากรอกวันที่รับ'); return; }
   const live = E.lines.filter(l=>!l.del);
   if(!live.length){ showAlertModal('ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบใบเบิก ให้กด "ลบทั้งใบ"'); return; }
@@ -2900,15 +2909,15 @@ async function ibSave(){
           else materialTransactions = materialTransactions.filter(y=>y.id!==l.tx.id);
           continue;
         }
-        const changed = l.tx.date!==E.date || String(l.tx.ref||'')!==ref || String(l.tx.sectionRef||'')!==sref || (l.tx[qk]||0)!==l.qty || (l.tx.unitPrice||0)!==price;
+        const changed = l.tx.date!==E.date || String(l.tx.ref||'')!==ref || String(l.tx.sectionRef||'')!==sref || String(l.tx.refDate||'')!==refDate || String(l.tx.sectionDate||'')!==sectionDate || (l.tx[qk]||0)!==l.qty || (l.tx.unitPrice||0)!==price;
         if(!changed) continue;
-        const u = Object.assign({}, l.tx, {date:E.date, ref:ref, sectionRef:sref,unitPrice:price||'', totalPrice: price ? l.qty*price : '', note: ibNote(l.tx.note, ref, price, l.qty)});
+        const u = Object.assign({}, l.tx, {date:E.date, ref:ref, sectionRef:sref, refDate, sectionDate, unitPrice:price||'', totalPrice: price ? l.qty*price : '', note: ibNote(l.tx.note, ref, price, l.qty)});
         u[qk] = l.qty;
         await apiPost('update', l.tbl, isF ? fuelTxToApi(u) : matTxToApi(u));
         Object.assign(l.tx, u);
         if(!l.tx.ref) l.tx.ref = undefined;
       } else {
-        const rec = {date:E.date, kind:'receive', note: ibNote('', ref, price, l.qty), ref:ref||undefined, sectionRef:sref||undefined, unitPrice:price||undefined, totalPrice: price ? l.qty*price : undefined};
+        const rec = {date:E.date, kind:'receive', note: ibNote('', ref, price, l.qty), ref:ref||undefined, sectionRef:sref||undefined, refDate:refDate||undefined, sectionDate:sectionDate||undefined, unitPrice:price||undefined, totalPrice: price ? l.qty*price : undefined};
         if(isF){
           rec.fuelType = l.fuelType; rec.liters = l.qty;
           const saved = await apiPost('add', 'fuel_transactions', fuelTxToApi(rec));
@@ -3173,7 +3182,7 @@ function openIbCreate(kind, code){
   if(!isAdmin()) return;
   // รับของนอกบัญชี: เปิดจากปุ่มโดยตรง หรือเปิดจากการ์ดยอดติดลบของพัสดุนอกบัญชี
   const off = kind==='off' || (!!code && ibIsOffMat(materials.find(x=>x.code===code)));
-  IbEdit = { key:null, off, ref:'', sectionRef:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิกรับเข้า (จากแขวง)', lines:[] };
+  IbEdit = { key:null, off, ref:'', sectionRef:'', refDate:'', sectionDate:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิกรับเข้า (จากแขวง)', lines:[] };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
   if(code){ ibPickMat(code); return; }
@@ -4588,14 +4597,14 @@ let __fuelTxNextId = 482;
    (vehicleId/qty) — field อื่นชื่อตรงกันอยู่แล้ว */
 function fuelTxFromApi(row){
   return { id:row.id, date:row.date, fuelType:row.fuelType, kind:row.kind, liters:Number(row.qty)||0,
-    vehicle:row.vehicleId, note:row.note||'', ref:row.ref||undefined, sectionRef:row.sectionRef||undefined,
+    vehicle:row.vehicleId, note:row.note||'', ref:row.ref||undefined, sectionRef:row.sectionRef||undefined, refDate:row.refDate||undefined, sectionDate:row.sectionDate||undefined,
     unitPrice: row.unitPrice!==''&&row.unitPrice!=null ? Number(row.unitPrice) : undefined,
     totalPrice: row.totalPrice!==''&&row.totalPrice!=null ? Number(row.totalPrice) : undefined,
     relatedDailyWorkOrderId: row.relatedDailyWorkOrderId || undefined, requester:row.requester||'' };
 }
 function fuelTxToApi(t){
   return { id:t.id, vehicleId:t.vehicle, fuelType:t.fuelType, kind:t.kind, date:t.date,
-    qty:t.liters, ref:t.ref, sectionRef:t.sectionRef,unitPrice:t.unitPrice, totalPrice:t.totalPrice, note:t.note||'',
+    qty:t.liters, ref:t.ref, sectionRef:t.sectionRef, refDate:t.refDate, sectionDate:t.sectionDate, unitPrice:t.unitPrice, totalPrice:t.totalPrice, note:t.note||'',
     relatedDailyWorkOrderId:t.relatedDailyWorkOrderId, requester:t.requester };
 }
 /* ข้อมูลรับ-จ่ายน้ำมันจริงย้ายไปอยู่ที่ Google Sheets แท็บ "fuel_transactions" แล้ว
@@ -4624,14 +4633,14 @@ let __matTxNextId = 19;
    (materialId/refNo) — field อื่นชื่อตรงกันอยู่แล้ว */
 function matTxFromApi(row){
   return { id:row.id, date:row.date, itemCode:row.materialId, kind:row.type, qty:Number(row.qty)||0,
-    note:row.note||'', ref:row.refNo||undefined, sectionRef:row.sectionRef||undefined,
+    note:row.note||'', ref:row.refNo||undefined, sectionRef:row.sectionRef||undefined, refDate:row.refDate||undefined, sectionDate:row.sectionDate||undefined,
     unitPrice: row.unitPrice!==''&&row.unitPrice!=null ? Number(row.unitPrice) : undefined,
     totalPrice: row.totalPrice!==''&&row.totalPrice!=null ? Number(row.totalPrice) : undefined,
     sourceDailyId: row.relatedDailyWorkOrderId || undefined, requester:row.requester||'' };
 }
 function matTxToApi(t){
   return { id:t.id, materialId:t.itemCode, type:t.kind, qty:t.qty, unitPrice:t.unitPrice,
-    totalPrice:t.totalPrice, refNo:t.ref, sectionRef:t.sectionRef, date:t.date, note:t.note||'', relatedDailyWorkOrderId:t.sourceDailyId, requester:t.requester };
+    totalPrice:t.totalPrice, refNo:t.ref, sectionRef:t.sectionRef, refDate:t.refDate, sectionDate:t.sectionDate, date:t.date, note:t.note||'', relatedDailyWorkOrderId:t.sourceDailyId, requester:t.requester };
 }
 /* ข้อมูลเบิก-จ่ายพัสดุจริงย้ายไปอยู่ที่ Google Sheets แท็บ "material_transactions" แล้ว
    หน้านี้โหลดจาก API ตอนเปิดหน้าเสมอ ดูฟังก์ชัน loadMaterialTransactionsFromApi() ด้านล่าง */
