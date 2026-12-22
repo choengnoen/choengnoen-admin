@@ -2488,7 +2488,17 @@ function fuelHistoryMonthsHtml(fy){
     <tfoot><tr class="fhist-row-total"><td>รวมปีงบ ${fy}</td>${totCells}</tr></tfoot>
   </table></div>`;
 }
-const FUEL_REF_PREFIX = '426/35/'; // คำนำหน้าเลขที่ใบเบิก เติมให้อัตโนมัติ (ต่อด้วย ปี/ลำดับ เช่น 69/1062)
+// คำนำหน้าเลขที่ใบเบิก เติมให้อัตโนมัติ เจ้าหน้าที่พิมพ์ต่อแค่ ปี/ลำดับ เช่น 70/1 (2569-12-22)
+const IB_REF_PREFIX = 'สทล.14 ขท.ระยอง 3/4/'; // เลขที่ของแขวง
+const IB_SREF_PREFIX = '426/60/';              // เลขที่ของหมวด
+/* มีแค่คำนำหน้า (ยังไม่พิมพ์เลขท้าย) = ยังไม่ระบุเลขที่ */
+function ibCleanRef(v, prefix){ v = String(v||'').trim(); return v===prefix.trim() ? '' : v; }
+/* เข้าช่องที่ยังไม่มีเลขท้าย → วางเคอร์เซอร์ต่อท้ายคำนำหน้า (กันกด Tab แล้วพิมพ์ทับคำนำหน้า) */
+function ibRefFocus(el, prefix){
+  if(ibCleanRef(el.value, prefix)) return;
+  el.value = prefix;
+  setTimeout(()=>{ if(document.activeElement===el && el.value===prefix) el.setSelectionRange(prefix.length, prefix.length); }, 0);
+}
 /* ============================================================
    ใบเบิกรับเข้า (จากแขวง) — แท็บเดียวรวมการรับเข้าทั้งพัสดุและน้ำมัน (2569-10-18)
    - 1 ใบเบิก = 1 เลขที่ (ช่อง ref ของ fuel_transactions / refNo ของ material_transactions) — ไม่มีตารางใหม่
@@ -2718,7 +2728,7 @@ function ibCalc(){
 function ibCheckRef(){
   const inp = document.getElementById('ib-e-ref'), err = document.getElementById('ib-e-err'), btn = document.getElementById('ib-e-save');
   if(!inp || !IbEdit) return true;
-  let v = inp.value.trim(); if(v===FUEL_REF_PREFIX.trim()) v = '';
+  const v = IbEdit.off ? inp.value.trim() : ibCleanRef(inp.value, IB_REF_PREFIX);
   const hit = ibRefConflict(v, IbEdit.key);
   inp.classList.toggle('bad', !!hit);
   if(err) err.textContent = hit ? 'ซ้ำ! เลขที่นี้มีแล้ว (รับเมื่อ '+fmtDate(hit.date)+') — ถ้าเป็นใบเดียวกัน ให้เปิดใบนั้นแล้วเพิ่มรายการแทน' : '';
@@ -2758,8 +2768,8 @@ function renderIbEdit(){
     : `<div class="ib-combo"><span class="ib-combo-ic" data-ic="search"></span><input type="text" id="ib-add-q" placeholder="${E.off ? 'พิมพ์ชื่อพัสดุนอกบัญชีเพื่อค้นหา หรือสร้างใหม่' : 'พิมพ์ชื่อวัสดุเพื่อค้นหา หรือสร้างวัสดุใหม่'}" autocomplete="off" value="${esc(E.q||'')}" oninput="ibListInput()" onfocus="ibListInput()" onkeydown="ibListKey(event)" onblur="setTimeout(ibListClose,180)"><div class="ib-combo-list hidden" id="ib-add-list"></div></div>`;
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${E.off ? '' : ' three'}">
-      <div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || FUEL_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : ''}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>
-      ${E.off ? '' : `<div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||'')}" autocomplete="off"></div>`}
+      <div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>
+      ${E.off ? '' : `<div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"></div>`}
       <div class="f-row"><label>วันที่รับ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
@@ -2868,8 +2878,8 @@ async function ibSave(){
   if(!isAdmin() || !IbEdit) return;
   ibSync();
   const E = IbEdit;
-  let ref = E.ref; if(ref===FUEL_REF_PREFIX.trim()) ref = '';
-  const sref = E.sectionRef||'';
+  const ref = E.off ? E.ref : ibCleanRef(E.ref, IB_REF_PREFIX);
+  const sref = ibCleanRef(E.sectionRef, IB_SREF_PREFIX);
   if(!E.date){ showAlertModal('กรุณากรอกวันที่รับ'); return; }
   const live = E.lines.filter(l=>!l.del);
   if(!live.length){ showAlertModal('ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบใบเบิก ให้กด "ลบทั้งใบ"'); return; }
