@@ -356,6 +356,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .reg-ov-group .btn{float:right;background:#fff;}
   #er-body .exec-note{margin:12px 20px;}
   #er-body .reg-table.reg-ov tbody tr{cursor:default;}
+  #er-body .reg-table.reg-ov tbody tr[ondblclick]{cursor:pointer;}
   .lr-stat-panel{background:var(--paper-100);border-radius:10px;padding:11px 14px;margin-top:4px;display:flex;flex-direction:column;gap:7px;}
   .lr-stat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .lr-stat-label{font-size:11px;color:var(--ink-400);font-weight:600;min-width:88px;}
@@ -688,7 +689,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
           </div>
           <div id="er-body"></div>
           <div class="table-wrap table-wrap-scroll" id="staff-table-wrap"><table class="reg-table reg-ov">
-            <thead><tr><th>ชื่อ-สกุล</th><th>ตำแหน่งทางราชการ</th><th>ประเภทบุคลากร</th><th>เบอร์โทรศัพท์</th><th>สถานะ</th><th></th></tr></thead>
+            <thead><tr><th>ชื่อ-สกุล</th><th>ตำแหน่งทางราชการ</th><th>ประเภทบุคลากร</th><th>เบอร์โทรศัพท์</th><th>สถานะ</th></tr></thead>
             <tbody id="staff-body"></tbody>
           </table></div>
           <div class="legend-block" id="staff-foot-block">
@@ -1989,15 +1990,14 @@ function renderStaff(){
       <td>${s.role?esc(s.role):'<span style="color:var(--ink-400);font-size:12.5px">ยังไม่ระบุ</span>'}${s.duty?` <span class="pill pill-warn" style="font-size:10.5px;"${__isGuard(s)?` title="จ้างรวมวันเสาร์${s.dutyStart?' ตั้งแต่ '+fmtDate(s.dutyStart):''}"`:''}>ปฏิบัติหน้าที่${esc(s.duty)}${__isGuard(s)?' (ส.)':''}</span>`:''}${s.dutyNote?` <span class="pill pill-neutral" style="font-size:10.5px;">${esc(s.dutyNote)}</span>`:''}${(()=>{const el=__leaveEligibleDate(s); if(!el || TODAY.toISOString().slice(0,10)>=el) return ''; return ` <span class="pill pill-danger" style="font-size:10.5px;" title="ยังไม่มีสิทธิ์ลาถึง ${fmtDate(el)}">🔒 ทดลองงาน</span>`;})()}${(()=>{const ri=__retirementInfo(s); if(!ri || s.status!=='ok') return ''; return ri.status==='overdue' ? ` <span class="pill pill-danger" style="font-size:10.5px;" title="ครบกำหนดเกษียณอายุเมื่อ ${fmtDate(ri.date)}">⏳ ถึงกำหนดเกษียณ</span>` : ` <span class="pill pill-warn" style="font-size:10.5px;" title="ครบกำหนดเกษียณอายุ ${fmtDate(ri.date)}">⏳ ใกล้เกษียณอายุ</span>`;})()}</td>
       <td><span class="pill pill-neutral">${esc(s.ptype)}</span></td>
       <td style="white-space:nowrap;">${s.phone?esc(__fmtPhone(s.phone)):''}</td>      <td>${__staffStatusPill(s)}</td>
-      <td><button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="right" data-tip="ดูรายละเอียด" onclick="openStaffDetail(${i})"></button></td>
     </tr>`;
   };
   if(execIdx.length){
-    html += `<tr class="reg-ov-group first"><td colspan="6">ผู้บริหารหมวด<span>${execIdx.length} คน</span><button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="hist" data-tip="ทะเบียนผู้บริหาร" onclick="openExecReg()"></button></td></tr>` + execIdx.map(rowHTML).join('');
-    if(restIdx.length) html += `<tr class="reg-ov-group"><td colspan="6">เจ้าหน้าที่<span>${restIdx.length} คน</span></td></tr>`;
+    html += `<tr class="reg-ov-group first"><td colspan="5">ผู้บริหารหมวด<span>${execIdx.length} คน</span><button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="hist" data-tip="ทะเบียนผู้บริหาร" onclick="openExecReg()"></button></td></tr>` + execIdx.map(rowHTML).join('');
+    if(restIdx.length) html += `<tr class="reg-ov-group"><td colspan="5">เจ้าหน้าที่<span>${restIdx.length} คน</span></td></tr>`;
   }
   html += restIdx.map(rowHTML).join('');
-  body.innerHTML = html || '<tr><td colspan="6" style="text-align:center;color:var(--ink-400);padding:20px;">ไม่พบรายการ</td></tr>';
+  body.innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--ink-400);padding:20px;">ไม่พบรายการ</td></tr>';
   document.getElementById('staff-foot').textContent = `ปฏิบัติงาน ${activeStaff().length} · ลาออก ${staff.length-activeStaff().length} (คงข้อมูลไว้ตรวจสอบ) · ทั้งหมด ${staff.length} คน` + (isAdmin()?' · โหมดแก้ไข: เปิด':' · โหมดแก้ไข: ปิด (ดูอย่างเดียว)');
 }
 
@@ -2062,22 +2062,21 @@ function renderExecReg(){
       const s = execStaffOf(t), cur = execIsActive(t);
       const name = s ? s.name : (t.staffName || '—');
       const left = s && s.status==='resigned' ? 'ลาออก' : s && s.status==='retired' ? 'เกษียณอายุ' : '';
-      return `<tr class="${cur?'':'reg-ov-former'}">
+      return `<tr class="${cur?'':'reg-ov-former'}"${admin ? ` ondblclick="openExecTerm('${esc(t.id)}')" title="ดับเบิลคลิกเพื่อแก้ไข"` : ' style="cursor:default;"'}>
         <td><b>${esc(name)}</b>${left?` <span class="p-sub">${left}</span>`:''}</td>
         <td>${__fmtDateBE(t.startDate)} – ${t.endDate ? __fmtDateBE(t.endDate) : 'ปัจจุบัน'}</td>
         <td>${execDuration(t.startDate, t.endDate)}</td>
         <td>${t.ref ? esc(t.ref) : '—'}</td>
         <td>${cur ? '<span class="pill pill-ok">ปัจจุบัน</span>' : t.startDate>__todayISO() ? '<span class="pill pill-warn">ยังไม่เริ่ม</span>' : '<span class="pill pill-neutral">สิ้นสุดวาระ</span>'}</td>
-        <td>${admin ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="pen" data-tip="แก้ไข" onclick="openExecTerm('${esc(t.id)}')"></button>` : ''}</td>
       </tr>`;
     }).join('');
-    return `<tr class="reg-ov-group${gi?'':' first'}"><td colspan="6">${EXEC_ROLE_NAME[r]}<span>${list.length} วาระ</span>${admin ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="plus" data-tip="แต่งตั้ง" onclick="openExecTerm(null,'${r}')"></button>` : ''}</td></tr>`
-      + (rows || '<tr><td colspan="6" class="exec-empty">ยังไม่มีข้อมูลวาระ</td></tr>');
+    return `<tr class="reg-ov-group${gi?'':' first'}"><td colspan="5">${EXEC_ROLE_NAME[r]}<span>${list.length} วาระ</span>${admin ? `<button type="button" class="btn btn-ghost btn-ic btn-sm" data-ic="plus" data-tip="แต่งตั้ง" onclick="openExecTerm(null,'${r}')"></button>` : ''}</td></tr>`
+      + (rows || '<tr><td colspan="5" class="exec-empty">ยังไม่มีข้อมูลวาระ</td></tr>');
   };
   document.getElementById('er-body').innerHTML = `
     ${execTermsLoaded ? '' : '<div class="exec-note">ยังโหลดทะเบียนผู้บริหารจากฐานข้อมูลกลางไม่ได้ (ตรวจสอบว่าเผยแพร่กฎ Firestore ฉบับล่าสุดแล้ว และอินเทอร์เน็ตปกติ) แล้วรีเฟรชหน้านี้</div>'}
     <div class="table-wrap"><table class="reg-table reg-ov">
-      <thead><tr><th>ชื่อ-สกุล</th><th>ช่วงดำรงตำแหน่ง</th><th>ระยะเวลา</th><th>คำสั่งที่</th><th>สถานะ</th><th></th></tr></thead>
+      <thead><tr><th>ชื่อ-สกุล</th><th>ช่วงดำรงตำแหน่ง</th><th>ระยะเวลา</th><th>คำสั่งที่</th><th>สถานะ</th></tr></thead>
       <tbody>${group('head',0)}${group('assist',1)}</tbody>
     </table></div>`;
 }
