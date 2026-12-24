@@ -797,35 +797,28 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-kpi .warn{background:var(--danger-bg);border-color:#f0b9b0;color:var(--danger);}
   .ib-kpi .warn b{color:var(--danger);}
   .ib-list{padding:14px 20px 8px;}
-  /* ไม่มีแถบเลื่อนในกรอบ — เลื่อนไปกับหน้าเว็บ หัวตารางตรึงใต้แถบบน และแถวที่เปิดดูตรึงใต้หัวตารางจนกว่าจะเลื่อนพ้นรายละเอียดของใบนั้น
-     (--ib-top/--ib-head วัดจริงใน ibStickyVars; ต้องไม่มี overflow:auto/hidden ครอบ ไม่อย่างนั้น sticky จะยึดกับกรอบแทนหน้าเว็บ)
+  /* ไม่มีแถบเลื่อนในกรอบ — เลื่อนไปกับหน้าเว็บ หัวตารางตรึงใต้แถบบน
+     (--ib-top วัดจริงใน ibStickyVars; ต้องไม่มี overflow:auto/hidden ครอบ ไม่อย่างนั้น sticky จะยึดกับกรอบแทนหน้าเว็บ)
      ใช้ border-collapse:separate เพราะแบบ collapse เส้นใต้หัวตารางจะไม่ตรึงตามหัวตารางตอนเลื่อน */
   #panel-inbound .section{overflow:clip;}
   .ib-list .table-wrap{overflow:visible;}
   @media(max-width:760px){.ib-list .table-wrap{overflow-x:auto;}}
-  /* ความกว้างคอลัมน์ตายตัว (ib-c-*) เพื่อไม่ให้คอลัมน์ขยับตอนเปิด/ปิดรายละเอียดของใบ */
+  /* ความกว้างคอลัมน์ตายตัว (ib-c-*) */
   .ib-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;}
-  .ib-c-date{width:120px;} .ib-c-ref{width:17%;} .ib-c-st{width:20%;} .ib-c-act{width:116px;}
-  @media(max-width:960px){.ib-c-date{width:102px;}.ib-c-ref{width:108px;}.ib-c-st{width:118px;}.ib-c-act{width:104px;}.ib-row .ib-tag{white-space:normal;padding:2px 8px;}}
+  .ib-c-date{width:120px;} .ib-c-ref{width:22%;} .ib-c-st{width:18%;}
+  @media(max-width:960px){.ib-c-date{width:102px;}.ib-c-ref{width:150px;}.ib-c-st{width:118px;}.ib-row .ib-tag{white-space:normal;padding:2px 8px;}}
   @media(max-width:760px){.ib-tbl{min-width:720px;}}
   .ib-tbl th{text-align:left;font-size:12.5px;font-weight:600;color:var(--ink-600);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;}
   .ib-tbl thead th{top:var(--ib-top,0px);}
-  .ib-row.open>td{position:sticky;top:var(--ib-push,calc(var(--ib-top,0px) + var(--ib-head,38px)));z-index:1;}
   .ib-tbl th small{font-weight:400;color:var(--ink-400);display:inline-block;}
   .ib-tbl>thead th{white-space:normal;}
-  /* สีสลับแถวนับเฉพาะแถวใบเบิก ไม่นับแถวรายละเอียด สีจึงไม่สลับตอนเปิดดู */
   .ib-tbl tbody tr.ib-row{background:#fff;}
   .ib-tbl tbody tr.ib-row.alt{background:#fafbfa;}
   .ib-tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
-  .ib-row:not(.flat){cursor:pointer;}
+  .ib-row{cursor:pointer;touch-action:manipulation;}
   .ib-row:hover td{background:var(--paper-50);}
-  /* แถวที่เปิดดู: พื้นส้มอ่อน + ขีดส้มซ้าย + สามเหลี่ยมหมุนลง แบบเดียวกับตารางสรุปยอดจ่ายค่าแรงรายเดือน (ใช้สีทึบเพราะแถวนี้ตรึงทับเนื้อหาตอนเลื่อน) */
-  .ib-tbl tbody tr.ib-row.open>td{background:#fdf5e6;border-bottom-color:transparent;}
-  .ib-tbl tbody tr.ib-row.open>td:first-child{box-shadow:inset 3px 0 0 var(--orange-600);}
-  .ib-caret{display:inline-block;width:12px;margin-right:4px;line-height:12px;text-align:center;vertical-align:middle;color:var(--ink-400);font-size:10px;transition:transform .15s;}
-  .ib-row.open .ib-caret{transform:rotate(90deg);}
   .ib-date{white-space:nowrap;color:var(--ink-600);}
-  .ib-ref{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);word-break:break-all;}
+  .ib-ref{font-family:'Kanit',sans-serif;font-weight:600;color:var(--navy-900);overflow-wrap:anywhere;}
   .ib-ref.none{color:var(--danger);font-weight:500;font-size:13px;}
   .ib-ref.dash{color:var(--ink-400);font-weight:400;}
   .ib-hd.three{grid-template-columns:1fr 1fr 1fr;}
@@ -838,24 +831,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-tag.warn{background:var(--danger-bg);color:var(--danger);}
   .ib-tag.lock{background:var(--paper-100);color:var(--ink-600);}
   .ib-tag.ok{background:var(--success-bg);color:var(--success);}
-  .ib-lines td{background:var(--paper-50);padding:0 10px 6px 10px;}
-  .ib-lines td.ib-lines-gap{padding:0;}
-  .ib-lt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12.5px;line-height:1.35;table-layout:fixed;}
-  .ib-lt th{position:static;background:var(--paper-100);color:var(--ink-600);font-weight:600;font-size:11.5px;text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}
-  .ib-lt td{padding:5px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-top:1px dashed var(--line);background:#fff;}
-  .ib-lt tbody tr:first-child td{border-top:0;}
-  .ib-lt th:first-child,.ib-lt td:first-child{text-align:left;white-space:normal;}
-  .ib-lt .c-qty{width:130px;}
-  .ib-lt .c-price{width:130px;}
-  .ib-lt .c-total{width:130px;}
-  .ib-lt td.c-total{font-weight:600;color:var(--ink-900,#222);}
-  .ib-lt tfoot td{border-top:1px solid var(--line);background:var(--paper-50);font-weight:700;}
-  .ib-lt tfoot td:first-child{text-align:right;color:var(--ink-600);}
-  .ib-lt .na{color:var(--ink-400);}
   .ib-empty{text-align:center;color:var(--ink-400);padding:38px 0;font-size:14px;line-height:1.8;}
   /* โมดัลใบเบิก: ส่วนหัวใบ (เลขที่/วันที่) · ส่วนรายการ (ค้นหา+เพิ่มน้ำมัน อยู่บนเสมอ แถวรายการต่อลงด้านล่าง) · ยอดรวมอยู่ท้ายโมดัล */
   .ib-hd{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);}
   .ib-hd .f-row{margin-bottom:0;min-width:0;}
+  .ib-vf{min-width:0;}
+  .ib-vf label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-600);margin-bottom:2px;}
+  .ib-vf div{font-size:15px;font-weight:600;color:var(--navy-900);overflow-wrap:anywhere;}
+  .ib-sec-h .ib-tag{margin-bottom:0;}
   .ib-hd .f-row input{height:44px;box-sizing:border-box;}
   .ib-sec-h{display:flex;align-items:center;gap:8px;margin:16px 0 10px;}
   .ib-sec-t{font-family:'Kanit',sans-serif;font-weight:600;font-size:14.5px;color:var(--navy-900);}
@@ -1212,12 +1195,6 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .fh-row-edit input{width:100%;}
   .fh-row-edit td{padding:6px 8px;}
   .fh-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-bottom:10px;}
-  td.fh-act{white-space:nowrap;text-align:right;}
-  td.fh-act .fh-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:6px;border-radius:9px;border:1px solid var(--line,#d9dee5);background:#fff;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
-  td.fh-act .fh-ico-edit{color:#1d6fd8;}
-  td.fh-act .fh-ico-edit:hover{background:#e8f1fd;border-color:#1d6fd8;}
-  td.fh-act .fh-ico-del{color:#d33a3a;}
-  td.fh-act .fh-ico-del:hover{border-color:#d33a3a;}
   .fh-bar span{font-size:12.5px;color:var(--ink-400);}
   .fh-err{font-size:12px;color:var(--danger);margin-top:3px;line-height:1.35;}
   .fh-row-edit input.bad{border-color:var(--danger);background:#fff8f7;}
@@ -2513,7 +2490,6 @@ function ibRefFocus(el, prefix){
    ============================================================ */
 let ibMonth = 'cur';   // 'cur' (ปีงบปัจจุบัน) | 'all' | ปี ค.ศ. ของปีงบ เช่น '2026'
 let ibKind = 'all';    // 'all' | 'mat' | 'fuel'
-const ibOpen = new Set();
 let IbEdit = null;
 
 function ibIsFuelRecv(t){ return t.kind==='receive' && !isAdjustmentTx(t) && (t.fuelType==='ดีเซล' || t.fuelType==='เบนซิน'); }
@@ -2586,39 +2562,14 @@ function setIbKind(el){
   renderInbound();
 }
 function goInbound(){ const t = document.querySelector('.sec-tab[data-sec="inbound"]'); if(t) t.click(); }
-function ibToggle(key, rowEl){
-  // คงแถวที่กดไว้ตำแหน่งเดิมบนจอ (ตอนปิดแถวที่ตรึงอยู่ เนื้อหาหดลง หน้าจะกระโดดถ้าไม่ชดเชย)
-  const rows = () => Array.from(document.querySelectorAll('#ib-list .ib-row'));
-  const idx = rows().indexOf(rowEl);
-  const y = idx>=0 ? rowEl.cells[0].getBoundingClientRect().top : 0;
-  if(ibOpen.has(key)) ibOpen.delete(key); else ibOpen.add(key);
-  renderInbound();
-  const after = rows()[idx];
-  if(after) window.scrollBy(0, after.cells[0].getBoundingClientRect().top - y);
-}
 function ibStickyVars(){
   const listEl = document.getElementById('ib-list');
   const head = listEl && listEl.querySelector('.ib-tbl thead');
   if(!head || !head.offsetHeight) return; // แท็บถูกซ่อนอยู่ วัดไม่ได้ จะวัดใหม่ตอนเปิดแท็บ
   const bar = document.querySelector('.topbar');
   listEl.style.setProperty('--ib-top', (bar ? bar.offsetHeight : 0)+'px');
-  listEl.style.setProperty('--ib-head', head.offsetHeight+'px');
-  ibStickyPush();
-}
-// sticky ของแถวตารางยึดกับทั้งตาราง จึงต้องดันแถวที่ตรึงออกเองเมื่อเลื่อนพ้นรายละเอียดของใบนั้น
-function ibStickyPush(){
-  const listEl = document.getElementById('ib-list');
-  listEl.querySelectorAll('.ib-row.open').forEach(r=>{
-    const detail = r.nextElementSibling;
-    if(!detail || !r.offsetHeight) return;
-    const room = detail.getBoundingClientRect().bottom - r.offsetHeight;
-    const base = (parseFloat(listEl.style.getPropertyValue('--ib-top'))||0) + (parseFloat(listEl.style.getPropertyValue('--ib-head'))||0);
-    if(room < base) r.style.setProperty('--ib-push', room+'px');
-    else r.style.removeProperty('--ib-push');
-  });
 }
 window.addEventListener('resize', ibStickyVars);
-window.addEventListener('scroll', ibStickyPush, {passive:true});
 function ibRefDate(d){ return d ? `<div class="ib-refd">ลงวันที่ ${fmtDate(d)}</div>` : ''; }
 function renderInbound(){
   const listEl = document.getElementById('ib-list');
@@ -2652,45 +2603,66 @@ function renderInbound(){
     listEl.innerHTML = `<div class="ib-empty">${q ? 'ไม่พบใบเบิกที่ตรงกับคำค้น' : onlyWarn ? 'ไม่มีใบเบิกที่ต้องแก้ไข 👍' : 'ยังไม่มีใบเบิกรับเข้าในปีงบประมาณนี้'}${admin && !q && !onlyWarn ? '<br><small>เมื่อได้รับของจากแขวง กดปุ่ม <b>+ รับของในบัญชี</b> ด้านบนเพื่อบันทึกใบเบิก</small>' : ''}</div>`;
     return;
   }
-  const flat = ibKind==='fuel'; // แท็บน้ำมัน: ชนิดและจำนวนลิตรแสดงบนแถวครบแล้ว จึงไม่มีรายละเอียดซ่อนให้กดดู
   const trs = rows.map((s,i)=>{
-    const warns = ibWarns(s);
-    const locked = isMonthLocked(s.date);
-    const open = !flat && ibOpen.has(s.key);
     const matLines = s.lines.filter(l=>l.kind==='mat');
     const fs = ft => s.lines.filter(l=>l.fuelType===ft).reduce((a,l)=>a+l.qty,0);
     const tags = (s.off ? '<span class="ib-tag warn" style="background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff;">🎁 นอกบัญชี</span>' : '') +
       (matLines.length ? `<span class="ib-tag mat">📦 พัสดุ ${matLines.length} รายการ</span>` : '') +
       (fs('ดีเซล')>0 ? `<span class="ib-tag fuel">🛢️ ดีเซล ${fmtNum(fs('ดีเซล'),1)} ล.</span>` : '') +
       (fs('เบนซิน')>0 ? `<span class="ib-tag fuel">⛽ เบนซิน ${fmtNum(fs('เบนซิน'),1)} ล.</span>` : '');
-    const status = warns.map(w=>`<span class="ib-tag warn">⚠ ${esc(w)}</span>`).join('') + (locked ? '<span class="ib-tag lock">🔒 ล็อกบัญชีแล้ว</span>' : '') + (!warns.length && !locked ? '<span class="ib-tag ok">✓ ครบ</span>' : '');
+    const status = ibStatusHtml(s);
     const kj = jsArg(s.key);
-    const acts = admin ? `<td class="fh-act">
-        <button type="button" class="fh-ico fh-ico-edit" onclick="event.stopPropagation();openIbEdit('${kj}')" title="แก้ไขใบเบิก" aria-label="แก้ไขใบเบิก"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-        <button type="button" class="fh-ico fh-ico-del" onclick="event.stopPropagation();deleteIbSlip('${kj}')" title="ลบทั้งใบ" aria-label="ลบทั้งใบ"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
-      </td>` : '';
-    const ncol = admin ? 6 : 5;
-    let detail = '';
-    if(open){
-      const lineTot = l => (l.unitPrice ? (Number(l.qty)||0)*Number(l.unitPrice) : 0);
-      const grand = s.lines.reduce((a,l)=>a+lineTot(l),0);
-      const hasAnyPrice = s.lines.some(l=>l.unitPrice);
-      const body = s.lines.map(l=>`<tr><td>${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="c-qty">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="c-price">${l.unitPrice ? fmtNum(l.unitPrice,2) : '<span class="na">–</span>'}</td><td class="c-total">${l.unitPrice ? fmtNum(lineTot(l),2) : '<span class="na">–</span>'}</td></tr>`).join('');
-      detail = `<tr class="ib-lines"><td class="ib-lines-gap"></td><td colspan="${ncol-1}"><table class="ib-lt tbl-sm"><thead><tr><th>รายการ</th><th class="c-qty">จำนวน</th><th class="c-price">ราคา/หน่วย (บาท)</th><th class="c-total">รวม (บาท)</th></tr></thead><tbody>${body}</tbody>${hasAnyPrice ? `<tfoot><tr><td colspan="3">รวมทั้งใบ</td><td class="c-total">${fmtNum(grand,2)}</td></tr></tfoot>` : ''}</table></td></tr>`;
-    }
-    return `<tr class="ib-row${i%2?' alt':''}${flat?' flat':open?' open':''}"${flat?'':` onclick="ibToggle('${kj}',this)" title="กดเพื่อ${open?'ซ่อน':'ดู'}รายการในใบ"`}>
-      <td class="ib-date">${flat?'':'<span class="ib-caret no-print">▶</span>'}${fmtDate(s.date)}</td>
+    return `<tr class="ib-row${i%2?' alt':''}" ondblclick="openIbView('${kj}')" title="ดับเบิลคลิกเพื่อดูรายละเอียด">
+      <td class="ib-date">${fmtDate(s.date)}</td>
       <td>${s.ref ? `<span class="ib-ref">${esc(s.ref)}</span>` : (s.off ? '<span class="ib-ref none">ไม่มีใบเบิก (ได้รับอนุเคราะห์)</span>' : '<span class="ib-ref none">ยังไม่ระบุเลขที่</span>')}${ibRefDate(s.refDate)}</td>
       <td>${s.sectionRef ? `<span class="ib-ref">${esc(s.sectionRef)}</span>` : '<span class="ib-ref dash">–</span>'}${ibRefDate(s.sectionDate)}</td>
       <td>${tags}</td>
-      <td>${status}</td>${acts}
-    </tr>${detail}`;
+      <td>${status}</td>
+    </tr>`;
   }).join('');
   listEl.innerHTML = `<div class="table-wrap"><table class="ib-tbl tbl-sm">
-    <colgroup><col class="ib-c-date"><col class="ib-c-ref"><col class="ib-c-ref"><col><col class="ib-c-st">${admin?'<col class="ib-c-act">':''}</colgroup>
-    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก แขวง</th><th>เลขที่ใบเบิก หมวด</th><th>รายการในใบ</th><th>สถานะ</th>${admin?'<th></th>':''}</tr></thead>
+    <colgroup><col class="ib-c-date"><col class="ib-c-ref"><col class="ib-c-ref"><col><col class="ib-c-st"></colgroup>
+    <thead><tr><th>วันที่รับ</th><th>เลขที่ใบเบิก แขวง</th><th>เลขที่ใบเบิก หมวด</th><th>รายการในใบ</th><th>สถานะ</th></tr></thead>
     <tbody>${trs}</tbody></table></div>`;
   ibStickyVars();
+}
+
+function ibStatusHtml(s){
+  const warns = ibWarns(s), locked = isMonthLocked(s.date);
+  return warns.map(w=>`<span class="ib-tag warn">⚠ ${esc(w)}</span>`).join('') + (locked ? '<span class="ib-tag lock">🔒 ล็อกบัญชีแล้ว</span>' : '') + (!warns.length && !locked ? '<span class="ib-tag ok">✓ ครบ</span>' : '');
+}
+/* ---- ดูรายละเอียดใบเบิก (ใช้กรอบโมดัลเดียวกับฟอร์มแก้ไข) — ปุ่มท้ายหน้าต่างแบบเดียวกับหน้าต่างอื่นของเว็บ: ลบ (ซ้าย) · ปิด · แก้ไข (ขวา) ---- */
+function openIbView(key){
+  const s = ibSlips().find(x=>x.key===key);
+  if(!s){ closeIbEdit(); return; }
+  const sel = window.getSelection && window.getSelection(); if(sel) sel.removeAllRanges();
+  IbEdit = null;
+  const vf = (label, v)=>`<div class="ib-vf"><label>${label}</label><div>${v ? esc(v) : '–'}</div></div>`;
+  const vd = d=>d ? fmtDate(d) : '';
+  const tot = l=>l.unitPrice ? (Number(l.qty)||0)*Number(l.unitPrice) : 0;
+  const sum = s.lines.reduce((a,l)=>a+tot(l),0);
+  document.getElementById('ib-edit-title').textContent = s.off ? 'รายละเอียดรับพัสดุนอกบัญชี' : 'รายละเอียดใบเบิก' + (s.ref ? ' '+s.ref : '');
+  document.getElementById('ib-edit-body').innerHTML = `
+    <div class="ib-hd${s.off ? '' : ' three'}">
+      ${s.off ? vf('เลขที่เอกสาร / แหล่งที่ได้รับ', s.ref) + vf('วันที่รับ', vd(s.date))
+        : vf('เลขที่ใบเบิก แขวง', s.ref) + vf('เลขที่ใบเบิก หมวด', s.sectionRef) + vf('วันที่รับ', vd(s.date)) + vf('วันที่ใบเบิก แขวง', vd(s.refDate)) + vf('วันที่ใบเบิก หมวด', vd(s.sectionDate))}
+    </div>
+    <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span><span class="ib-sec-n">${s.lines.length} รายการ</span>${ibStatusHtml(s)}</div>
+    <div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th class="r" style="width:128px">จำนวน</th><th class="r" style="width:120px">ราคา/หน่วย</th><th class="r" style="width:110px">รวม (บาท)</th></tr></thead><tbody>${s.lines.map((l,n)=>`<tr>
+      <td class="c">${n+1}</td><td class="ib-nm">${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="r">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="r">${l.unitPrice ? fmtNum(l.unitPrice,2) : '–'}</td><td class="r">${l.unitPrice ? fmtNum(tot(l),2) : '–'}</td>
+    </tr>`).join('')}</tbody></table></div>`;
+  const kj = jsArg(key), admin = isAdmin();
+  document.getElementById('ib-edit-foot').innerHTML = `
+    ${admin ? `<button type="button" class="btn btn-danger" onclick="deleteIbSlip('${kj}')">ลบรายการ</button>` : ''}
+    <div class="ib-foot-l">${sum ? `<span class="ib-gt">รวมทั้งใบ (ที่มีราคา): <b>${fmtNum(sum,2)}</b> บาท</span>` : ''}</div>
+    <button type="button" class="btn btn-ghost" onclick="closeIbEdit()">ปิด</button>
+    ${admin ? `<button type="button" class="btn btn-primary" onclick="openIbEdit('${kj}')">แก้ไขรายการ</button>` : ''}`;
+  document.getElementById('ib-edit-overlay').classList.remove('hidden');
+}
+/* ยกเลิกการแก้ไข = กลับไปหน้ารายละเอียดของใบเดิม ; ยกเลิกตอนสร้างใบใหม่ = ปิด */
+function cancelIbEdit(){
+  const key = IbEdit ? IbEdit.key : null;
+  if(key===null) closeIbEdit(); else openIbView(key);
 }
 
 /* ---- แก้ไขใบเบิก: เลขที่/วันที่/จำนวน/ราคา, เอารายการออก, เพิ่มรายการ ---- */
@@ -2756,7 +2728,7 @@ function renderIbEdit(){
       <td class="c"><button type="button" class="ib-x" data-ic="trash" data-tip="เอารายการนี้ออกจากใบ" aria-label="เอารายการนี้ออกจากใบ" onclick="ibRemoveLine(${i})"></button></td>
     </tr>`).join('');
   const lineHtml = live.length ? `<div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th style="width:128px">จำนวน</th><th style="width:120px">ราคา/หน่วย</th><th class="r" style="width:100px">รวม (บาท)</th><th style="width:44px"></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`
-    : (E.nf ? '' : `<div class="ib-noline">${E.key===null ? (E.off ? 'ยังไม่มีรายการ — ค้นหาพัสดุจากช่องด้านบน' : 'ยังไม่มีรายการ — ค้นหาวัสดุ หรือกดเพิ่มน้ำมันจากด้านบน') : 'ไม่เหลือรายการในใบนี้ — กด "ลบทั้งใบ" ถ้าต้องการลบใบเบิกนี้'}</div>`);
+    : (E.nf ? '' : `<div class="ib-noline">${E.key===null ? (E.off ? 'ยังไม่มีรายการ — ค้นหาพัสดุจากช่องด้านบน' : 'ยังไม่มีรายการ — ค้นหาวัสดุ หรือกดเพิ่มน้ำมันจากด้านบน') : 'ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบทั้งใบ กด "ยกเลิก" แล้วกด "ลบรายการ"'}</div>`);
   const hasFt = ft => live.some(x=>x.l.fuelType===ft);
   const nf = E.nf;
   const addHtml = nf ? `<div class="ib-newcard"><h4>✨ วัสดุใหม่ที่ยังไม่มีในทะเบียน</h4>
@@ -2788,9 +2760,8 @@ function renderIbEdit(){
     </div>
     ${lineHtml}`;
   document.getElementById('ib-edit-foot').innerHTML = `
-    ${E.key===null ? '' : `<button type="button" class="btn btn-ghost" style="color:var(--danger);" data-ic="trash" onclick="ibDeleteFromEdit()">ลบทั้งใบ</button>`}
     <div class="ib-foot-l" id="ib-e-total"></div>
-    <button type="button" class="btn btn-ghost" onclick="closeIbEdit()">ยกเลิก</button>
+    <button type="button" class="btn btn-ghost" onclick="cancelIbEdit()">ยกเลิก</button>
     <button type="button" class="btn btn-primary" id="ib-e-save" data-ic="save" onclick="ibSave()">บันทึก</button>`;
   ibCalc(); ibCheckRef();
 }
@@ -2891,7 +2862,7 @@ async function ibSave(){
   const refDate = E.refDate||'', sectionDate = E.sectionDate||'';
   if(!E.date){ showAlertModal('กรุณากรอกวันที่รับ'); return; }
   const live = E.lines.filter(l=>!l.del);
-  if(!live.length){ showAlertModal('ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบใบเบิก ให้กด "ลบทั้งใบ"'); return; }
+  if(!live.length){ showAlertModal('ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบทั้งใบ ให้กด "ยกเลิก" แล้วกด "ลบรายการ"'); return; }
   if(live.some(l=>!(l.qty>0))){ showAlertModal('กรุณากรอกจำนวนให้มากกว่า 0 ทุกรายการ (หรือกดไอคอนถังขยะเอารายการนั้นออก)'); return; }
   if(!ibCheckRef()){ showAlertModal('เลขที่ใบเบิกนี้ลงข้อมูลไว้แล้ว ไม่สามารถบันทึกซ้ำได้'); return; }
   if(blockIfMonthLocked(E.date)) return;
@@ -2978,12 +2949,7 @@ function ibConfirmDelete(lines, after){
 function deleteIbSlip(key){
   if(!isAdmin()) return;
   const s = ibSlips().find(x=>x.key===key);
-  if(s) ibConfirmDelete(s.lines, null);
-}
-function ibDeleteFromEdit(){
-  if(!isAdmin() || !IbEdit) return;
-  const lines = IbEdit.lines.filter(l=>l.tx);
-  ibConfirmDelete(lines, closeIbEdit);
+  if(s) ibConfirmDelete(s.lines, closeIbEdit);
 }
 /* จากการ์ดยอดติดลบ: เปิดฟอร์มรับเข้า โดยเลือกวัสดุนั้นไว้ให้ */
 function openReceiveFor(code){
