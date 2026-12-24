@@ -832,7 +832,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-tag.lock{background:var(--paper-100);color:var(--ink-600);}
   .ib-tag.ok{background:var(--success-bg);color:var(--success);}
   .ib-empty{text-align:center;color:var(--ink-400);padding:38px 0;font-size:14px;line-height:1.8;}
-  /* โมดัลใบเบิก: ส่วนหัวใบ (เลขที่/วันที่) · ส่วนรายการ (ค้นหา+เพิ่มน้ำมัน อยู่บนเสมอ แถวรายการต่อลงด้านล่าง) · ยอดรวมอยู่ท้ายโมดัล */
+  /* โมดัลใบเบิก: ส่วนหัวใบ (เลขที่/วันที่) · ส่วนรายการ (ค้นหา+เพิ่มน้ำมัน อยู่บนเสมอ แถวรายการต่อลงด้านล่าง) · ยอดรวมอยู่ใต้ตารางรายการ */
   .ib-hd{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding-bottom:18px;border-bottom:1px solid var(--line);}
   .ib-hd .f-row{margin-bottom:0;min-width:0;}
   .ib-vf{min-width:0;}
@@ -887,9 +887,9 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
   .ib-fuelbtn{height:42px;padding:0 14px;border-radius:10px;font-size:13.5px;white-space:nowrap;}
   #ib-edit-foot{padding:14px 22px;border-top:1px solid #e3e6ea;background:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:10px;}
-  #ib-edit-foot>.mstd-del{margin-right:4px;} /* modal-standard ดันปุ่มลบชิดซ้ายด้วย margin-right:auto — ที่นี่ให้ยอดรวมต่อท้ายปุ่มลบ แล้ว .ib-foot-l เป็นตัวดันปุ่มที่เหลือไปขวา */
-  .ib-foot-l{margin-right:auto;min-width:0;}
-  @media(max-width:600px){.ib-hd,.ib-hd.three{grid-template-columns:1fr;}.ib-newgrid{grid-template-columns:1fr;}.ib-newgrid>div,.ib-newgrid>.half{grid-column:auto;}.ib-kpi>div{min-width:calc(50% - 5px);}.ib-combo{min-width:100%;}.ib-fuelbtn{flex:1;justify-content:center;}.ib-foot-l{width:100%;margin-right:0;}}
+  .ib-sum{display:flex;justify-content:flex-end;padding:12px 10px 0;}
+  .ib-sum:empty{display:none;}
+  @media(max-width:600px){.ib-hd,.ib-hd.three{grid-template-columns:1fr;}.ib-newgrid{grid-template-columns:1fr;}.ib-newgrid>div,.ib-newgrid>.half{grid-column:auto;}.ib-kpi>div{min-width:calc(50% - 5px);}.ib-combo{min-width:100%;}.ib-fuelbtn{flex:1;justify-content:center;}}
   .mc-watch{display:inline-block;margin-top:4px;background:#fdeede;color:#a3350f;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;}
   .mc-empty{text-align:center;color:var(--ink-400);padding:18px;font-size:13px;}
   .mc-act .mc-ed{margin:0;}
@@ -2644,17 +2644,17 @@ function openIbView(key){
   document.getElementById('ib-edit-title').textContent = s.off ? 'รายละเอียดรับพัสดุนอกบัญชี' : 'รายละเอียดใบเบิก' + (s.ref ? ' '+s.ref : '');
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${s.off ? '' : ' three'}">
-      ${s.off ? vf('เลขที่เอกสาร / แหล่งที่ได้รับ', s.ref) + vf('วันที่รับ', vd(s.date))
-        : vf('เลขที่ใบเบิก แขวง', s.ref) + vf('เลขที่ใบเบิก หมวด', s.sectionRef) + vf('วันที่รับ', vd(s.date)) + vf('วันที่ใบเบิก แขวง', vd(s.refDate)) + vf('วันที่ใบเบิก หมวด', vd(s.sectionDate))}
+      ${s.off ? vf('เลขที่เอกสาร / แหล่งที่ได้รับ', s.ref) + vf('วันที่รับพัสดุเข้าหมวดฯ', vd(s.date))
+        : vf('เลขที่ใบเบิก แขวง', s.ref) + vf('เลขที่ใบเบิก หมวด', s.sectionRef) + vf('วันที่รับพัสดุเข้าหมวดฯ', vd(s.date)) + vf('วันที่ใบเบิก แขวง', vd(s.refDate)) + vf('วันที่ใบเบิก หมวด', vd(s.sectionDate))}
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span><span class="ib-sec-n">${s.lines.length} รายการ</span>${ibStatusHtml(s)}</div>
     <div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th class="r" style="width:128px">จำนวน</th><th class="r" style="width:120px">ราคา/หน่วย</th><th class="r" style="width:110px">รวม (บาท)</th></tr></thead><tbody>${s.lines.map((l,n)=>`<tr>
       <td class="c">${n+1}</td><td class="ib-nm">${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="r">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="r">${l.unitPrice ? fmtNum(l.unitPrice,2) : '–'}</td><td class="r">${l.unitPrice ? fmtNum(tot(l),2) : '–'}</td>
-    </tr>`).join('')}</tbody></table></div>`;
+    </tr>`).join('')}</tbody></table></div>
+    <div class="ib-sum">${sum ? `<span class="ib-gt">รวมทั้งใบ (ที่มีราคา): <b>${fmtNum(sum,2)}</b> บาท</span>` : ''}</div>`;
   const kj = jsArg(key), admin = isAdmin();
   document.getElementById('ib-edit-foot').innerHTML = `
     ${admin ? `<button type="button" class="btn btn-danger" onclick="deleteIbSlip('${kj}')">ลบรายการ</button>` : ''}
-    <div class="ib-foot-l">${sum ? `<span class="ib-gt">รวมทั้งใบ (ที่มีราคา): <b>${fmtNum(sum,2)}</b> บาท</span>` : ''}</div>
     <button type="button" class="btn btn-ghost" onclick="closeIbEdit()">ปิด</button>
     ${admin ? `<button type="button" class="btn btn-primary" onclick="openIbEdit('${kj}')">แก้ไขรายการ</button>` : ''}`;
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
@@ -2750,7 +2750,7 @@ function renderIbEdit(){
     <div class="ib-hd${E.off ? '' : ' three'}">
       <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
       ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
-      <div class="f-row"><label>วันที่รับ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
+      <div class="f-row"><label>วันที่รับพัสดุเข้าหมวดฯ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
     <div class="ib-add">
@@ -2758,9 +2758,9 @@ function renderIbEdit(){
       ${E.off || nf || hasFt('ดีเซล') ? '' : `<button type="button" class="btn btn-ghost ib-fuelbtn" data-ic="plus" onclick="ibAddFuel('ดีเซล')">ดีเซล</button>`}
       ${E.off || nf || hasFt('เบนซิน') ? '' : `<button type="button" class="btn btn-ghost ib-fuelbtn" data-ic="plus" onclick="ibAddFuel('เบนซิน')">เบนซิน</button>`}
     </div>
-    ${lineHtml}`;
+    ${lineHtml}
+    <div class="ib-sum" id="ib-e-total"></div>`;
   document.getElementById('ib-edit-foot').innerHTML = `
-    <div class="ib-foot-l" id="ib-e-total"></div>
     <button type="button" class="btn btn-ghost" onclick="cancelIbEdit()">ยกเลิก</button>
     <button type="button" class="btn btn-primary" id="ib-e-save" data-ic="save" onclick="ibSave()">บันทึก</button>`;
   ibCalc(); ibCheckRef();
