@@ -806,6 +806,11 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-seq b{font-family:'Kanit',sans-serif;font-weight:600;}
   .ib-skip{font-size:12.5px;color:#a3660a;margin-top:3px;line-height:1.4;}
   .ib-skip:empty{display:none;}
+  /* ใบน้ำมัน: การเบิกครั้งก่อน */
+  .ib-prev{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+  .ib-prev>div{flex:1 1 240px;background:#fdf1de;border-radius:10px;padding:9px 14px;font-size:14px;color:var(--ink-900);}
+  .ib-prev span{display:block;font-size:12.5px;font-weight:600;color:#a3660a;}
+  .ib-prev b{font-family:'Kanit',sans-serif;font-weight:600;}
   /* ไม่มีแถบเลื่อนในกรอบ — เลื่อนไปกับหน้าเว็บ หัวตารางตรึงใต้แถบบน
      (--ib-top วัดจริงใน ibStickyVars; ต้องไม่มี overflow:auto/hidden ครอบ ไม่อย่างนั้น sticky จะยึดกับกรอบแทนหน้าเว็บ)
      ใช้ border-collapse:separate เพราะแบบ collapse เส้นใต้หัวตารางจะไม่ตรึงตามหัวตารางตอนเลื่อน */
@@ -1462,7 +1467,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
               <select id="ib-month" data-fy onchange="onIbMonthChange(this.value)" aria-label="เลือกปีงบประมาณ"></select>
               <span class="tb-sep"></span>
               <div class="search-box">🔍 <input id="ib-search" oninput="renderInbound()" placeholder="ค้นหาเลขที่/รายการ (ทุกปี)"></div>
-              <span class="btn-split" id="ib-split"><button type="button" class="btn btn-primary btn-ic" id="ib-add-btn" data-ic="plus" data-tip="รับของเข้า" aria-label="รับของเข้า" aria-haspopup="true" onclick="BtnStd.toggleMenu(this)"></button><div class="bs-menu"><button type="button" onclick="BtnStd.closeMenus();openIbCreate()"><span class="icb" data-ic="doc"></span><span>ในบัญชี<small>ตามใบเบิกแขวง</small></span></button><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.500 7.500 6c.7 1 4.5 1 4.5 1zm0 0c2-4 6-3.500 4.500-1-.7 1-4.500 1-4.500 1z"/></svg></span><span>นอกบัญชี<small>อนุเคราะห์ / จัดหาเอง</small></span></button></div></span>
+              <span class="btn-split" id="ib-split"><button type="button" class="btn btn-primary btn-ic" id="ib-add-btn" data-ic="plus" data-tip="รับของเข้า" aria-label="รับของเข้า" aria-haspopup="true" onclick="BtnStd.toggleMenu(this)"></button><div class="bs-menu"><button type="button" onclick="BtnStd.closeMenus();openIbCreate('mat')"><span class="icb" data-ic="doc"></span><span>ใบเบิกพัสดุ<small>ตามใบเบิกแขวง</small></span></button><button type="button" onclick="BtnStd.closeMenus();openIbCreate('fuel')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 7h4v4H7z"/><path d="M14 12h2a2 2 0 0 1 2 2v3a1.500 1.500 0 0 0 3 0V9l-3-3"/></svg></span><span>ใบเบิกน้ำมัน<small>ตามใบเบิกแขวง</small></span></button><button type="button" id="ib-add-off-btn" onclick="BtnStd.closeMenus();openIbCreate('off')"><span class="icb"><svg class="bs-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.500 7.500 6c.7 1 4.5 1 4.5 1zm0 0c2-4 6-3.500 4.500-1-.7 1-4.500 1-4.500 1z"/></svg></span><span>พัสดุนอกบัญชี<small>อนุเคราะห์ / จัดหาเอง</small></span></button></div></span>
             </div>
           </div>
           <div class="tabs" id="ib-tabs">
@@ -2480,17 +2485,11 @@ function fuelHistoryMonthsHtml(fy){
 // คำนำหน้าเลขที่ใบเบิก เติมให้อัตโนมัติ เจ้าหน้าที่พิมพ์ต่อแค่ ปี/ลำดับ เช่น 70/1 (2569-12-22)
 const IB_REF_PREFIX = 'สทล.14 ขท.ระยอง 3/4/'; // เลขที่ของแขวง
 const IB_SREF_PREFIX = {mat:'426/60/', fuel:'426/35/'}; // เลขที่ของหมวด แยกตามชนิด (2569-12-25)
-function ibSrefPrefix(){ return IB_SREF_PREFIX[ibEditKind()] || IB_SREF_PREFIX.mat; } // ใบใหม่ที่ยังไม่มีรายการ = แบบพัสดุไปก่อน
+const IB_KIND_NAME = {mat:'พัสดุ', fuel:'น้ำมัน'};
+function ibSrefPrefix(){ return IB_SREF_PREFIX[ibEditKind()] || IB_SREF_PREFIX.mat; }
 /* มีแค่คำนำหน้า (ยังไม่พิมพ์เลขท้าย) = ยังไม่ระบุเลขที่ */
 function ibCleanRef(v, prefix){ v = String(v||'').trim(); return v===prefix.trim() ? '' : v; }
 function ibCleanSref(v){ return ibCleanRef(ibCleanRef(v, IB_SREF_PREFIX.mat), IB_SREF_PREFIX.fuel); }
-/* ใบใหม่: เลือกพัสดุ/น้ำมันแล้ว เปลี่ยนเฉพาะคำนำหน้าให้ตรงชนิด เลขท้ายที่พิมพ์ไว้คงเดิม ; ใบที่บันทึกแล้วไม่แตะเลขเดิม */
-function ibSrefByKind(E){
-  const v = ibCleanSref(E.sectionRef), kind = ibEditKind();
-  if(!v) return ibSrefPrefix();
-  const other = kind==='fuel' ? IB_SREF_PREFIX.mat : IB_SREF_PREFIX.fuel;
-  return E.key===null && kind && v.indexOf(other)===0 ? IB_SREF_PREFIX[kind]+v.slice(other.length) : v;
-}
 /* เข้าช่องที่ยังไม่มีเลขท้าย → วางเคอร์เซอร์ต่อท้ายคำนำหน้า (กันกด Tab แล้วพิมพ์ทับคำนำหน้า) */
 function ibRefFocus(el, prefix){
   if(ibCleanRef(el.value, prefix)) return;
@@ -2565,11 +2564,8 @@ function ibWarns(s){
   if(s.dates.size>1) w.push('วันที่ในใบไม่ตรงกัน');
   return w;
 }
-/* ชนิดของใบที่เปิดฟอร์มอยู่: 'mat' | 'fuel' | null (ใบใหม่ที่ยังไม่มีรายการ) */
-function ibEditKind(){
-  const E = IbEdit; if(!E) return null;
-  return E.off || E.nf ? 'mat' : (E.lines.length ? E.lines[0].kind : null);
-}
+/* ชนิดของใบที่เปิดฟอร์มอยู่: 'mat' | 'fuel' — กำหนดตั้งแต่เปิดฟอร์ม (เลือกจากเมนูปุ่ม + หรือตามใบเดิม) ไม่เปลี่ยนกลางทาง */
+function ibEditKind(){ return IbEdit ? IbEdit.kind : null; }
 function ibRefConflict(ref, ownKey, kind){
   ref = String(ref||'').trim();
   if(!ref || !kind) return null;
@@ -2659,6 +2655,19 @@ function ibSkipHint(ref, kind){
   const gaps = ibSeqGaps([q.n], prev);
   return gaps.length ? `⚠ ข้ามเลข ${ibGapText(q.yr,gaps)}` + (prev ? ` (เลขก่อนหน้าในระบบ ${q.yr}/${prev})` : '') : '';
 }
+/* ---- ใบน้ำมัน: การเบิกครั้งก่อนของดีเซล/เบนซิน ----
+   ครั้งก่อน = ใบเลขแขวงน้อยกว่าใบนี้ที่ใกล้ที่สุด ; ถ้าฝั่งใดไม่มีเลข ใช้วันที่ไม่เกินใบนี้ ; วันที่ที่แสดง = วันที่ใบเบิกแขวง (ไม่มีใช้วันที่รับ) */
+function ibPrevFuel(ft, ownKey, ref, day){
+  const no = r=>{ const q = ibSeqOf(r); return q ? q.yr*1e6+q.n : 0; }, own = no(ref);
+  const s = ibSlips().find(x=> x.key!==ownKey && x.lines.some(l=>l.fuelType===ft) && (own && no(x.ref) ? no(x.ref)<own : (x.refDate||x.date)<=day));
+  return s ? {qty:s.lines.filter(l=>l.fuelType===ft).reduce((a,l)=>a+(Number(l.qty)||0),0), day:s.refDate||s.date} : null;
+}
+function ibPrevFuelHtml(ownKey, ref, day, fts){
+  return fts.map(ft=>{
+    const p = ibPrevFuel(ft, ownKey, ref, day);
+    return `<div><span>${ft} เบิกครั้งก่อน</span>${p ? `<b>${fmtNum(p.qty, Number.isInteger(p.qty)?0:2)} ลิตร</b> เมื่อ ${fmtDate(p.day)}` : 'ยังไม่มี'}</div>`;
+  }).join('');
+}
 function ibRefDate(d){ return d ? `<div class="ib-refd">ลงวันที่ ${fmtDate(d)}</div>` : ''; }
 function renderInbound(){
   const listEl = document.getElementById('ib-list');
@@ -2690,7 +2699,7 @@ function renderInbound(){
   if(q) rows = rows.filter(s=> (s.ref||'').toLowerCase().includes(q) || s.sectionRef.toLowerCase().includes(q) || s.lines.some(l=>l.name.toLowerCase().includes(q)));
   if(onlyWarn) rows = rows.filter(s=>ibWarns(s).length);
   if(!rows.length){
-    listEl.innerHTML = `<div class="ib-empty">${q ? 'ไม่พบใบเบิกที่ตรงกับคำค้น' : onlyWarn ? 'ไม่มีใบเบิกที่ต้องแก้ไข 👍' : 'ยังไม่มีใบเบิกรับเข้าในปีงบประมาณนี้'}${admin && !q && !onlyWarn ? '<br><small>เมื่อได้รับของจากแขวง กดปุ่ม <b>+ รับของในบัญชี</b> ด้านบนเพื่อบันทึกใบเบิก</small>' : ''}</div>`;
+    listEl.innerHTML = `<div class="ib-empty">${q ? 'ไม่พบใบเบิกที่ตรงกับคำค้น' : onlyWarn ? 'ไม่มีใบเบิกที่ต้องแก้ไข 👍' : 'ยังไม่มีใบเบิกรับเข้าในปีงบประมาณนี้'}${admin && !q && !onlyWarn ? '<br><small>เมื่อได้รับของจากแขวง กดปุ่ม <b>+</b> ด้านบน แล้วเลือกใบเบิกพัสดุหรือใบเบิกน้ำมัน</small>' : ''}</div>`;
     return;
   }
   const trs = rows.map((s,i)=>{
@@ -2731,15 +2740,17 @@ function openIbView(key){
   const vd = d=>d ? fmtDate(d) : '';
   const tot = l=>l.unitPrice ? (Number(l.qty)||0)*Number(l.unitPrice) : 0;
   const sum = s.lines.reduce((a,l)=>a+tot(l),0);
-  document.getElementById('ib-edit-title').textContent = s.off ? 'รายละเอียดรับพัสดุนอกบัญชี' : 'รายละเอียดใบเบิก' + (s.ref ? ' '+s.ref : '');
+  const priced = !s.hasFuel || sum>0; // ใบน้ำมันไม่มีราคา (แสดงเฉพาะใบเก่าที่เคยกรอกราคาไว้)
+  document.getElementById('ib-edit-title').textContent = s.off ? 'รายละเอียดรับพัสดุนอกบัญชี' : 'รายละเอียดใบเบิก' + IB_KIND_NAME[s.hasFuel ? 'fuel' : 'mat'] + (s.ref ? ' '+s.ref : '');
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${s.off ? '' : ' three'}">
       ${s.off ? vf('เลขที่เอกสาร / แหล่งที่ได้รับ', s.ref) + vf('วันที่รับพัสดุเข้าหมวดฯ', vd(s.date))
         : vf('เลขที่ใบเบิก แขวง', s.ref) + vf('เลขที่ใบเบิก หมวด', s.sectionRef) + vf('วันที่รับพัสดุเข้าหมวดฯ', vd(s.date)) + vf('วันที่ใบเบิก แขวง', vd(s.refDate)) + vf('วันที่ใบเบิก หมวด', vd(s.sectionDate))}
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span><span class="ib-sec-n">${s.lines.length} รายการ</span>${ibStatusHtml(s)}</div>
-    <div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th class="r" style="width:128px">จำนวน</th><th class="r" style="width:120px">ราคา/หน่วย</th><th class="r" style="width:110px">รวม (บาท)</th></tr></thead><tbody>${s.lines.map((l,n)=>`<tr>
-      <td class="c">${n+1}</td><td class="ib-nm">${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="r">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td><td class="r">${l.unitPrice ? fmtNum(l.unitPrice,2) : '–'}</td><td class="r">${l.unitPrice ? fmtNum(tot(l),2) : '–'}</td>
+    ${s.hasFuel ? `<div class="ib-prev">${ibPrevFuelHtml(s.key, s.ref, s.refDate||s.date, ['ดีเซล','เบนซิน'].filter(ft=>s.lines.some(l=>l.fuelType===ft)))}</div>` : ''}
+    <div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>${s.hasFuel ? 'ชนิดน้ำมัน' : 'รายการวัสดุ'}</th><th class="r" style="width:128px">จำนวน</th>${priced ? '<th class="r" style="width:120px">ราคา/หน่วย</th><th class="r" style="width:110px">รวม (บาท)</th>' : ''}</tr></thead><tbody>${s.lines.map((l,n)=>`<tr>
+      <td class="c">${n+1}</td><td class="ib-nm">${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}</td><td class="r">${fmtNum(l.qty, Number.isInteger(l.qty)?0:2)} ${esc(l.unit)}</td>${priced ? `<td class="r">${l.unitPrice ? fmtNum(l.unitPrice,2) : '–'}</td><td class="r">${l.unitPrice ? fmtNum(tot(l),2) : '–'}</td>` : ''}
     </tr>`).join('')}</tbody></table></div>
     <div class="ib-sum">${sum ? `<span class="ib-gt">รวมทั้งใบ (ที่มีราคา): <b>${fmtNum(sum,2)}</b> บาท</span>` : ''}</div>`;
   const kj = jsArg(key), admin = isAdmin();
@@ -2760,7 +2771,8 @@ function openIbEdit(key){
   if(!isAdmin()) return;
   const s = ibSlips().find(x=>x.key===key);
   if(!s) return;
-  IbEdit = { key, off:!!s.off, ref:s.ref, sectionRef:s.sectionRef, refDate:s.refDate, sectionDate:s.sectionDate, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก '+s.ref : 'ระบุเลขที่ใบเบิก ('+fmtDate(s.date)+')'),
+  const kind = s.hasFuel ? 'fuel' : 'mat';
+  IbEdit = { key, kind, off:!!s.off, ref:s.ref, sectionRef:s.sectionRef, refDate:s.refDate, sectionDate:s.sectionDate, date:s.date, title: s.off ? 'แก้ไขรายการรับพัสดุนอกบัญชี ('+fmtDate(s.date)+')' : (s.ref ? 'แก้ไขใบเบิก'+IB_KIND_NAME[kind]+' '+s.ref : 'ระบุเลขที่ใบเบิก'+IB_KIND_NAME[kind]+' ('+fmtDate(s.date)+')'),
     lines: s.lines.map(l=>({tbl:l.tbl, kind:l.kind, tx:l.tx, code:l.code, fuelType:l.fuelType, name:l.name, unit:l.unit, qty:l.qty, unitPrice:l.unitPrice||0, del:false})) };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
@@ -2805,6 +2817,8 @@ function ibCheckRef(){
   const skip = document.getElementById('ib-e-skip');
   if(skip) skip.textContent = hit || IbEdit.off ? '' : ibSkipHint(v, kind);
   if(btn) btn.disabled = !!hit;
+  const prev = document.getElementById('ib-e-prev');
+  if(prev) prev.innerHTML = ibPrevFuelHtml(IbEdit.key, v, document.getElementById('ib-e-rdate').value || document.getElementById('ib-e-date').value, ['ดีเซล','เบนซิน']);
   return !hit;
 }
 function renderIbEdit(){
@@ -2815,12 +2829,12 @@ function renderIbEdit(){
       <td class="c">${n+1}</td>
       <td class="ib-nm">${l.kind==='fuel'?'⛽':'📦'} ${esc(l.name)}${l.newMat?' <span class="ib-tag ok">วัสดุใหม่ในทะเบียน</span>':(l.tx?'':' <span class="ib-tag ok">ใหม่</span>')}</td>
       <td><div class="ib-sfx"><input type="number" min="0" step="0.01" class="no-spin" id="ib-e-q${i}" value="${l.qty||''}" placeholder="0" oninput="ibCalc()"><span>${esc(l.unit)}</span></div></td>
-      <td><div class="ib-sfx pre"><span>฿</span><input type="number" min="0" step="0.01" id="ib-e-p${i}" value="${l.unitPrice||''}" placeholder="0" oninput="ibCalc()"></div></td>
-      <td class="r" id="ib-e-t${i}">–</td>
+      ${E.kind==='fuel' ? '' : `<td><div class="ib-sfx pre"><span>฿</span><input type="number" min="0" step="0.01" id="ib-e-p${i}" value="${l.unitPrice||''}" placeholder="0" oninput="ibCalc()"></div></td>
+      <td class="r" id="ib-e-t${i}">–</td>`}
       <td class="c"><button type="button" class="ib-x" data-ic="trash" data-tip="เอารายการนี้ออกจากใบ" aria-label="เอารายการนี้ออกจากใบ" onclick="ibRemoveLine(${i})"></button></td>
     </tr>`).join('');
-  const lineHtml = live.length ? `<div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th><th>รายการวัสดุ</th><th style="width:128px">จำนวน</th><th style="width:120px">ราคา/หน่วย</th><th class="r" style="width:100px">รวม (บาท)</th><th style="width:44px"></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`
-    : (E.nf ? '' : `<div class="ib-noline">${E.key===null ? (E.off ? 'ยังไม่มีรายการ — ค้นหาพัสดุจากช่องด้านบน' : 'ยังไม่มีรายการ — ค้นหาวัสดุ หรือกดเพิ่มน้ำมันจากด้านบน') : 'ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบทั้งใบ กด "ยกเลิก" แล้วกด "ลบรายการ"'}</div>`);
+  const lineHtml = live.length ? `<div class="ib-tbw"><table class="ib-tb tbl-sm"><thead><tr><th style="width:34px">#</th>${E.kind==='fuel' ? '<th>ชนิดน้ำมัน</th><th style="width:180px">จำนวน</th>' : '<th>รายการวัสดุ</th><th style="width:128px">จำนวน</th><th style="width:120px">ราคา/หน่วย</th><th class="r" style="width:100px">รวม (บาท)</th>'}<th style="width:44px"></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`
+    : (E.nf ? '' : `<div class="ib-noline">${E.key===null ? (E.off ? 'ยังไม่มีรายการ — ค้นหาพัสดุจากช่องด้านบน' : E.kind==='fuel' ? 'ยังไม่มีรายการ — กดดีเซลหรือเบนซินด้านบน' : 'ยังไม่มีรายการ — ค้นหาวัสดุจากช่องด้านบน') : 'ไม่เหลือรายการในใบนี้ — ถ้าต้องการลบทั้งใบ กด "ยกเลิก" แล้วกด "ลบรายการ"'}</div>`);
   const hasFt = ft => live.some(x=>x.l.fuelType===ft);
   const nf = E.nf;
   const addHtml = nf ? `<div class="ib-newcard"><h4>✨ วัสดุใหม่ที่ยังไม่มีในทะเบียน</h4>
@@ -2840,11 +2854,12 @@ function renderIbEdit(){
     : ibEditKind()==='fuel' ? '' : `<div class="ib-combo"><span class="ib-combo-ic" data-ic="search"></span><input type="text" id="ib-add-q" placeholder="${E.off ? 'พิมพ์ชื่อพัสดุนอกบัญชีเพื่อค้นหา หรือสร้างใหม่' : 'พิมพ์ชื่อวัสดุเพื่อค้นหา หรือสร้างวัสดุใหม่'}" autocomplete="off" value="${esc(E.q||'')}" oninput="ibListInput()" onfocus="ibListInput()" onkeydown="ibListKey(event)" onblur="setTimeout(ibListClose,180)"><div class="ib-combo-list hidden" id="ib-add-list"></div></div>`;
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${E.off ? '' : ' three'}">
-      <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div><div class="ib-skip" id="ib-e-skip"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
-      ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(ibSrefByKind(E))}" autocomplete="off" onfocus="ibRefFocus(this,ibSrefPrefix())"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
-      <div class="f-row"><label>วันที่รับพัสดุเข้าหมวดฯ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
+      <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div><div class="ib-skip" id="ib-e-skip"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}" onchange="ibCheckRef()"></div>`}</div>
+      ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(ibCleanSref(E.sectionRef)||ibSrefPrefix())}" autocomplete="off" onfocus="ibRefFocus(this,ibSrefPrefix())"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
+      <div class="f-row"><label>วันที่รับพัสดุเข้าหมวดฯ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}" onchange="ibCheckRef()"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
+    ${E.kind==='fuel' ? '<div class="ib-prev" id="ib-e-prev"></div>' : ''}
     <div class="ib-add">
       ${addHtml}
       ${ibEditKind()==='mat' || hasFt('ดีเซล') ? '' : `<button type="button" class="btn btn-ghost ib-fuelbtn" data-ic="plus" onclick="ibAddFuel('ดีเซล')">ดีเซล</button>`}
@@ -3240,11 +3255,11 @@ function openIbCreate(kind, code){
   if(!isAdmin()) return;
   // รับของนอกบัญชี: เปิดจากปุ่มโดยตรง หรือเปิดจากการ์ดยอดติดลบของพัสดุนอกบัญชี
   const off = kind==='off' || (!!code && ibIsOffMat(materials.find(x=>x.code===code)));
-  IbEdit = { key:null, off, ref:'', sectionRef:'', refDate:'', sectionDate:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิกรับเข้า (จากแขวง)', lines:[] };
+  const k = kind==='fuel' ? 'fuel' : 'mat';
+  IbEdit = { key:null, kind:k, off, ref:'', sectionRef:'', refDate:'', sectionDate:'', date:toLocalISODate(TODAY), title: off ? 'บันทึกรับพัสดุนอกบัญชี (ได้รับอนุเคราะห์/จัดหาเอง)' : 'บันทึกใบเบิก'+IB_KIND_NAME[k]+' (จากแขวง)', lines:[] };
   document.getElementById('ib-edit-overlay').classList.remove('hidden');
   renderIbEdit();
   if(code){ ibPickMat(code); return; }
-  if(kind==='fuel') return;
   setTimeout(()=>{ const el = document.getElementById(off ? 'ib-add-q' : 'ib-e-ref'); if(el){ el.focus(); const n=el.value.length; try{ el.setSelectionRange(n,n); }catch(e){} } }, 0);
 }
 function computeNextMaterialCode(accountType){
