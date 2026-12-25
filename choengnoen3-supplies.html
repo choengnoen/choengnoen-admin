@@ -2479,9 +2479,18 @@ function fuelHistoryMonthsHtml(fy){
 }
 // คำนำหน้าเลขที่ใบเบิก เติมให้อัตโนมัติ เจ้าหน้าที่พิมพ์ต่อแค่ ปี/ลำดับ เช่น 70/1 (2569-12-22)
 const IB_REF_PREFIX = 'สทล.14 ขท.ระยอง 3/4/'; // เลขที่ของแขวง
-const IB_SREF_PREFIX = '426/60/';              // เลขที่ของหมวด
+const IB_SREF_PREFIX = {mat:'426/60/', fuel:'426/35/'}; // เลขที่ของหมวด แยกตามชนิด (2569-12-25)
+function ibSrefPrefix(){ return IB_SREF_PREFIX[ibEditKind()] || IB_SREF_PREFIX.mat; } // ใบใหม่ที่ยังไม่มีรายการ = แบบพัสดุไปก่อน
 /* มีแค่คำนำหน้า (ยังไม่พิมพ์เลขท้าย) = ยังไม่ระบุเลขที่ */
 function ibCleanRef(v, prefix){ v = String(v||'').trim(); return v===prefix.trim() ? '' : v; }
+function ibCleanSref(v){ return ibCleanRef(ibCleanRef(v, IB_SREF_PREFIX.mat), IB_SREF_PREFIX.fuel); }
+/* ใบใหม่: เลือกพัสดุ/น้ำมันแล้ว เปลี่ยนเฉพาะคำนำหน้าให้ตรงชนิด เลขท้ายที่พิมพ์ไว้คงเดิม ; ใบที่บันทึกแล้วไม่แตะเลขเดิม */
+function ibSrefByKind(E){
+  const v = ibCleanSref(E.sectionRef), kind = ibEditKind();
+  if(!v) return ibSrefPrefix();
+  const other = kind==='fuel' ? IB_SREF_PREFIX.mat : IB_SREF_PREFIX.fuel;
+  return E.key===null && kind && v.indexOf(other)===0 ? IB_SREF_PREFIX[kind]+v.slice(other.length) : v;
+}
 /* เข้าช่องที่ยังไม่มีเลขท้าย → วางเคอร์เซอร์ต่อท้ายคำนำหน้า (กันกด Tab แล้วพิมพ์ทับคำนำหน้า) */
 function ibRefFocus(el, prefix){
   if(ibCleanRef(el.value, prefix)) return;
@@ -2534,7 +2543,21 @@ function ibSlips(){
     s.off = !s.hasFuel && s.lines.length>0 && s.lines.every(l=>ibIsOffMat(byCode[l.code]));
     s.dates = new Set(s.lines.map(l=>l.tx.date));
   });
-  return arr.sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.ref).localeCompare(String(a.ref)));
+  return ibSortSlips(arr);
+}
+/* เรียงใบล่าสุดอยู่บน โดยเลขที่แขวงของชนิดเดียวกันต้องไล่ลำดับเสมอ แม้ของจะมาถึงสลับกัน (2569-12-25)
+   ใช้วันที่ใบเบิกแขวง (ไม่มีใช้วันที่รับ) วางตำแหน่ง ; ถ้าวันที่ย้อนกว่าใบเลขก่อนหน้า ให้ถือวันของใบก่อนหน้า ลำดับเลขจึงไม่สลับ */
+function ibSortSlips(arr){
+  const info = new Map();
+  arr.forEach(s=>{ const q = ibSeqOf(s.ref); info.set(s, {day:String(s.refDate||s.date||''), kind:s.hasFuel?'fuel':'mat', no:q ? q.yr*1e6+q.n : 0}); });
+  ['mat','fuel'].forEach(k=>{
+    let last = '';
+    arr.map(s=>info.get(s)).filter(x=>x.kind===k && x.no).sort((a,b)=>a.no-b.no).forEach(x=>{ if(x.day<last) x.day = last; else last = x.day; });
+  });
+  return arr.sort((a,b)=>{
+    const x = info.get(a), y = info.get(b);
+    return y.day.localeCompare(x.day) || x.kind.localeCompare(y.kind) || y.no-x.no || String(b.ref).localeCompare(String(a.ref));
+  });
 }
 function ibWarns(s){
   const w = [];
@@ -2818,7 +2841,7 @@ function renderIbEdit(){
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${E.off ? '' : ' three'}">
       <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div><div class="ib-skip" id="ib-e-skip"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
-      ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
+      ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(ibSrefByKind(E))}" autocomplete="off" onfocus="ibRefFocus(this,ibSrefPrefix())"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
       <div class="f-row"><label>วันที่รับพัสดุเข้าหมวดฯ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
     <div class="ib-sec-h"><span class="ib-sec-t">รายการในใบ</span>${live.length ? `<span class="ib-sec-n">${live.length} รายการ</span>` : ''}</div>
@@ -2927,7 +2950,7 @@ async function ibSave(){
   ibSync();
   const E = IbEdit;
   const ref = E.off ? E.ref : ibCleanRef(E.ref, IB_REF_PREFIX);
-  const sref = ibCleanRef(E.sectionRef, IB_SREF_PREFIX);
+  const sref = ibCleanSref(E.sectionRef);
   const refDate = E.refDate||'', sectionDate = E.sectionDate||'';
   if(!E.date){ showAlertModal('กรุณากรอกวันที่รับ'); return; }
   const live = E.lines.filter(l=>!l.del);
