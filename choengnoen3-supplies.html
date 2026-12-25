@@ -797,6 +797,15 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ib-kpi .warn{background:var(--danger-bg);border-color:#f0b9b0;color:var(--danger);}
   .ib-kpi .warn b{color:var(--danger);}
   .ib-list{padding:14px 20px 8px;}
+  /* แถบตรวจเลขที่ใบเบิกแขวงที่ถูกข้าม */
+  .ib-seq{padding:14px 20px 0;display:grid;gap:8px;}
+  .ib-seq:empty{display:none;}
+  .ib-seq>div{border-radius:10px;padding:9px 14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
+  .ib-seq .miss{background:var(--danger-bg);color:var(--danger);}
+  .ib-seq .full{background:var(--success-bg);color:var(--success);}
+  .ib-seq b{font-family:'Kanit',sans-serif;font-weight:600;}
+  .ib-skip{font-size:12.5px;color:#a3660a;margin-top:3px;line-height:1.4;}
+  .ib-skip:empty{display:none;}
   /* ไม่มีแถบเลื่อนในกรอบ — เลื่อนไปกับหน้าเว็บ หัวตารางตรึงใต้แถบบน
      (--ib-top วัดจริงใน ibStickyVars; ต้องไม่มี overflow:auto/hidden ครอบ ไม่อย่างนั้น sticky จะยึดกับกรอบแทนหน้าเว็บ)
      ใช้ border-collapse:separate เพราะแบบ collapse เส้นใต้หัวตารางจะไม่ตรึงตามหัวตารางตอนเลื่อน */
@@ -1461,6 +1470,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
             <div class="tab" data-ibkind="mat" onclick="setIbKind(this)">พัสดุ</div>
             <div class="tab" data-ibkind="fuel" onclick="setIbKind(this)">น้ำมันเชื้อเพลิง</div>
           </div>
+          <div class="ib-seq" id="ib-seq"></div>
           <div class="ib-list" id="ib-list"></div>
         </div>
       </div>
@@ -2484,8 +2494,8 @@ function ibRefFocus(el, prefix){
    - ช่องข้างต้นคือเลขที่ของ "แขวง" (ใช้จัดกลุ่มใบ/กันซ้ำ) ส่วนเลขที่ของ "หมวด" เก็บที่ช่อง sectionRef ของทั้ง 2 ตาราง — ไม่บังคับ และซ้ำได้ (2569-12-22)
    - วันที่มี 3 ช่อง: date = วันที่รับ (ใช้ลงบัญชีคลัง/ล็อกเดือน) ; refDate = วันที่ของเลขแขวง ; sectionDate = วันที่ของเลขหมวด (2 ช่องหลังไม่บังคับ ใช้อ้างอิงอย่างเดียว)
    - รายการเก่าที่ยังไม่มีเลขที่ จัดกลุ่มตามวันที่ แล้วระบุเลขที่ทีหลังได้ (กดแก้ไขใบนั้น)
-   - ไม่ตรวจ "เลขขาด" เพราะเลขใบเบิกจากแขวงเป็นเลขรวมทั้งแขวง ขาดช่วงเป็นเรื่องปกติ
-     (ตรวจเลขขาดเฉพาะใบเบิก-จ่ายของหมวดเอง ที่แท็บ พ.1-02 / พ.1-03)
+   - ตรวจ "เลขข้าม" ของเลขแขวง: เลขไล่ 1, 2, 3, ... ชุดเดียวทั้งพัสดุและน้ำมัน เริ่ม 1 ใหม่ทุกปีงบ (2569-12-25 — เดิมไม่ตรวจ)
+     ดูปีจากตัวเลขในเลขที่ (70/10 = ปีงบ 2570) ไม่ใช่วันที่รับ ; ตรวจเฉพาะเลขที่ขึ้นต้นด้วย IB_REF_PREFIX ; เตือนอย่างเดียว ไม่กันบันทึก
    - ใบ [ปรับยอด] ไม่นับเป็นใบเบิก (เป็นแค่การแก้ยอดให้ตรงของจริง)
    ============================================================ */
 let ibMonth = 'cur';   // 'cur' (ปีงบปัจจุบัน) | 'all' | ปี ค.ศ. ของปีงบ เช่น '2026'
@@ -2570,6 +2580,55 @@ function ibStickyVars(){
   listEl.style.setProperty('--ib-top', (bar ? bar.offsetHeight : 0)+'px');
 }
 window.addEventListener('resize', ibStickyVars);
+/* ---- ตรวจเลขที่ใบเบิกแขวงที่ถูกข้าม ---- */
+/* 'สทล.14 ขท.ระยอง 3/4/70/10' → {yr:70, n:10} ; รูปแบบอื่น → null (ไม่นำมาตรวจ) */
+function ibSeqOf(ref){
+  const flat = v=>String(v||'').replace(/\s+/g,''), r = flat(ref), p = flat(IB_REF_PREFIX);
+  if(r.indexOf(p)!==0) return null;
+  const m = /^(\d{2})\/(\d{1,6})$/.exec(r.slice(p.length));
+  return m && Number(m[2])>0 ? {yr:Number(m[1]), n:Number(m[2])} : null;
+}
+/* เลขที่มีแล้วของแต่ละปี (เรียงน้อยไปมาก) ; exceptKey = ไม่นับใบที่กำลังแก้ไข */
+function ibSeqMap(slips, exceptKey){
+  const map = {};
+  slips.forEach(s=>{
+    const q = s.key===exceptKey ? null : ibSeqOf(s.ref);
+    if(q) (map[q.yr] = map[q.yr] || new Set()).add(q.n);
+  });
+  Object.keys(map).forEach(y=>{ map[y] = Array.from(map[y]).sort((a,b)=>a-b); });
+  return map;
+}
+/* ช่วงเลขที่หายไป [[จาก,ถึง],...] นับต่อจากเลข after */
+function ibSeqGaps(nums, after){
+  const out = []; let prev = after||0;
+  nums.forEach(n=>{ if(n>prev+1) out.push([prev+1, n-1]); prev = n; });
+  return out;
+}
+function ibGapText(yr, gaps){
+  const MAX = 15;
+  return gaps.slice(0,MAX).map(([a,b])=> a===b ? yr+'/'+a : yr+'/'+a+' ถึง '+yr+'/'+b).join(', ') + (gaps.length>MAX ? ' และอื่น ๆ' : '');
+}
+function ibGapCount(gaps){ return gaps.reduce((a,[x,y])=>a+y-x+1,0); }
+/* fy = ปี ค.ศ. ของปีงบที่เลือก หรือ 'all' ; ใช้เลขทั้งพัสดุและน้ำมันเสมอ ไม่ขึ้นกับแท็บย่อย (เลขชุดเดียวกัน) */
+function renderIbSeq(all, fy, searching){
+  const el = document.getElementById('ib-seq'); if(!el) return;
+  const map = ibSeqMap(all);
+  const yrs = searching ? [] : Object.keys(map).map(Number).filter(y=> fy==='all' || y===(fy+543)%100).sort((a,b)=>b-a);
+  el.innerHTML = yrs.map(y=>{
+    const nums = map[y], gaps = ibSeqGaps(nums), last = nums[nums.length-1];
+    return gaps.length
+      ? `<div class="miss">⚠ เลขที่ใบเบิก แขวง ปี ${2500+y} ข้าม ${fmtNum(ibGapCount(gaps),0)} เลข: <b>${ibGapText(y,gaps)}</b></div>`
+      : `<div class="full">✓ เลขที่ใบเบิก แขวง ปี ${2500+y} ไม่มีเลขข้าม (ถึง ${y}/${last})</div>`;
+  }).join('');
+}
+/* ในฟอร์ม: เลขที่กำลังพิมพ์ข้ามจากเลขก่อนหน้าหรือไม่ */
+function ibSkipHint(ref){
+  const q = ibSeqOf(ref); if(!q) return '';
+  const below = (ibSeqMap(ibSlips(), IbEdit && IbEdit.key)[q.yr]||[]).filter(n=>n<q.n);
+  const prev = below.length ? below[below.length-1] : 0;
+  const gaps = ibSeqGaps([q.n], prev);
+  return gaps.length ? `⚠ ข้ามเลข ${ibGapText(q.yr,gaps)}` + (prev ? ` (เลขก่อนหน้าในระบบ ${q.yr}/${prev})` : '') : '';
+}
 function ibRefDate(d){ return d ? `<div class="ib-refd">ลงวันที่ ${fmtDate(d)}</div>` : ''; }
 function renderInbound(){
   const listEl = document.getElementById('ib-list');
@@ -2592,6 +2651,7 @@ function renderInbound(){
   if(addSplit) addSplit.classList.toggle('hidden', !admin);
 
   const q = (document.getElementById('ib-search')?.value||'').trim().toLowerCase();
+  renderIbSeq(all, mk, !!q);
   const onlyWarn = false;
   const monthRows = all.filter(s=> mk==='all' || ibFyOf(s.date)===mk);
 
@@ -2712,6 +2772,8 @@ function ibCheckRef(){
   const hit = ibRefConflict(v, IbEdit.key);
   inp.classList.toggle('bad', !!hit);
   if(err) err.textContent = hit ? 'ซ้ำ! เลขที่นี้มีแล้ว (รับเมื่อ '+fmtDate(hit.date)+') — ถ้าเป็นใบเดียวกัน ให้เปิดใบนั้นแล้วเพิ่มรายการแทน' : '';
+  const skip = document.getElementById('ib-e-skip');
+  if(skip) skip.textContent = hit || IbEdit.off ? '' : ibSkipHint(v);
   if(btn) btn.disabled = !!hit;
   return !hit;
 }
@@ -2748,7 +2810,7 @@ function renderIbEdit(){
     : `<div class="ib-combo"><span class="ib-combo-ic" data-ic="search"></span><input type="text" id="ib-add-q" placeholder="${E.off ? 'พิมพ์ชื่อพัสดุนอกบัญชีเพื่อค้นหา หรือสร้างใหม่' : 'พิมพ์ชื่อวัสดุเพื่อค้นหา หรือสร้างวัสดุใหม่'}" autocomplete="off" value="${esc(E.q||'')}" oninput="ibListInput()" onfocus="ibListInput()" onkeydown="ibListKey(event)" onblur="setTimeout(ibListClose,180)"><div class="ib-combo-list hidden" id="ib-add-list"></div></div>`;
   document.getElementById('ib-edit-body').innerHTML = `
     <div class="ib-hd${E.off ? '' : ' three'}">
-      <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
+      <div class="ib-hc"><div class="f-row"><label>${E.off ? 'เลขที่เอกสาร / แหล่งที่ได้รับ (ถ้ามี)' : 'เลขที่ใบเบิก แขวง'}</label><input type="text" id="ib-e-ref" value="${esc(E.off ? (E.ref||'') : (E.ref || IB_REF_PREFIX))}" ${E.off ? 'placeholder="เช่น ได้รับอนุเคราะห์จาก ... (เว้นว่างได้)" ' : 'autocomplete="off" onfocus="ibRefFocus(this,IB_REF_PREFIX)" '}oninput="ibCheckRef()"><div class="fh-err" id="ib-e-err"></div><div class="ib-skip" id="ib-e-skip"></div></div>${E.off ? '' : `<div class="f-row"><label>วันที่ใบเบิก แขวง</label><input type="date" id="ib-e-rdate" value="${esc(E.refDate||'')}"></div>`}</div>
       ${E.off ? '' : `<div class="ib-hc"><div class="f-row"><label>เลขที่ใบเบิก หมวด</label><input type="text" id="ib-e-sref" value="${esc(E.sectionRef||IB_SREF_PREFIX)}" autocomplete="off" onfocus="ibRefFocus(this,IB_SREF_PREFIX)"><div class="fh-err"></div></div><div class="f-row"><label>วันที่ใบเบิก หมวด</label><input type="date" id="ib-e-sdate" value="${esc(E.sectionDate||'')}"></div></div>`}
       <div class="f-row"><label>วันที่รับพัสดุเข้าหมวดฯ <span class="req">*</span></label><input type="date" id="ib-e-date" value="${esc(E.date)}"></div>
     </div>
