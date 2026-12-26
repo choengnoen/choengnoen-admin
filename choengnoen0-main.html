@@ -1715,8 +1715,8 @@ function computeAlerts(){
       // ตอน = ชื่อตอนควบคุมจากฐานกลาง (หาไม่ได้ใช้เลขตอน) · กม. แบบ "กม.0+000 - กม.0+500" (แก้ 26 พ.ย. 2569)
       const sec = r => { const s = window.CTFollow ? CTFollow.section(r.route, r.controlNo, r.k1) : {controlNo:String(r.controlNo||''), name:''};
         return s.name ? ` <span title="ตอนควบคุม ${esc(s.controlNo)}">ตอน ${esc(s.name)}</span>` : (s.controlNo ? ' ตอน '+esc(s.controlNo) : ''); };
-      const rt = rs.slice(0,2).map(r=>`<b>ทล.${esc(r.route)}</b>${sec(r)} กม.${ctKm(r.k1)} - กม.${ctKm(r.k2)}${!c.workQty && r.qty?' ('+esc(r.qty)+')':''}`).join(' , ');
-      rtHTML = `<span class="ct-a-rt">${rt}${rs.length>2?` +อีก ${rs.length-2} ช่วง`:''}</span>`;
+      const rt = rs.map(r=>`<b>ทล.${esc(r.route)}</b>${sec(r)} กม.${ctKm(r.k1)} - กม.${ctKm(r.k2)}${!c.workQty && r.qty?' ('+esc(r.qty)+')':''}`).join('<br>');   // แสดงครบทุกช่วง กม. (26 ธ.ค. 2569)
+      rtHTML = `<span class="ct-a-rt">${rt}</span>`;
     } else if(c.name) rtHTML = esc(String(c.name).length>60 ? String(c.name).slice(0,60)+'…' : c.name);
     return { noHTML, rtHTML, qtyHTML: c.workQty ? esc(c.workQty) : '' };
   };

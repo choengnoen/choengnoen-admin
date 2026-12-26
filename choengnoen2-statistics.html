@@ -434,7 +434,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--paper-50);color:var(--ink
   .ct-chips .ct-type,.ct-chips .ct-area{font-size:10.5px;}
   .ct-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ct-line.l-rt{font-size:13.5px;color:var(--ink-900);} .ct-line.l-rt b{color:var(--navy-900,#0a2540);}
-  .ct-line.l-km{font-size:12.5px;color:var(--ink-600);margin-top:1px;}
+  .ct-line.l-km{font-size:12.5px;color:var(--ink-600);margin-top:1px;white-space:normal;overflow:visible;} .ct-line.l-km .nw{white-space:nowrap;} .ct-line.l-km + .l-rt{margin-top:4px;}
   .ct-line.l-name{font-size:12.5px;color:var(--ink-600);margin-top:4px;}
   .ct-line.l-by{font-size:12px;color:var(--ink-400);}
   #ct-table .ct-next{white-space:normal;}
@@ -3566,10 +3566,11 @@ function ctCellMain(c){
   const qty = String(c.workQty || (rs.length===1 ? rs[0].qty : '') || '').replace(/\s+/g,' ').replace(/\(\s+/g,'(').replace(/\s+\)/g,')').trim();
   let html;
   if(rs.length){
-    const r = rs[0], all = rs.map(rTxt).join('\n');
-    const km = `กม.${kmFmt(r.k1)} – ${kmFmt(r.k2)}${rs.length>1?` · และอีก ${rs.length-1} ช่วง`:''}${qty?' · '+esc(qty):''}`;
-    html = `<div class="ct-line l-rt" title="${esc(all)}"><b>ทล.${esc(r.route)}</b>${esc(secTxt(r))}</div>`
-         + `<div class="ct-line l-km" title="${esc(all)}">${km}</div>`;
+    // แสดงครบทุกช่วง กม. (26 ธ.ค. 2569): ช่วงที่ ทล.+ตอน เดียวกันรวมไว้ใต้หัวเดียว · ปริมาณงานรวมต่อท้ายช่วงสุดท้าย
+    const all = rs.map(rTxt).join('\n'), groups = new Map();
+    rs.forEach(r=>{ const head = `<b>ทล.${esc(r.route)}</b>${esc(secTxt(r))}`; if(!groups.has(head)) groups.set(head, []); groups.get(head).push(`<span class="nw">กม.${kmFmt(r.k1)} – ${kmFmt(r.k2)}</span>`); });
+    html = Array.from(groups, ([head, kms], i)=>`<div class="ct-line l-rt" title="${esc(all)}">${head}</div>`
+         + `<div class="ct-line l-km" title="${esc(all)}">${kms.join(', ')}${qty && i===groups.size-1 ? ' · '+esc(qty) : ''}</div>`).join('');
   } else {
     html = `<div class="ct-line l-rt ct-route empty">— ไม่ระบุช่วง —</div>` + (qty ? `<div class="ct-line l-km">${esc(qty)}</div>` : '');
   }
