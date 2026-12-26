@@ -6455,10 +6455,16 @@ function renderDwRegister(){
 /* ---------- หน้าต่างรายวัน ---------- */
 function dwDayOpen(){ const o = document.getElementById('dw-day-overlay'); return !!o && !o.classList.contains('hidden'); }
 function dwDayOrders(){ return dailyWorkOrders.filter(d=>d.date===dwSel).sort((a,b)=>a.no-b.no); }
+/* ดับเบิลคลิกที่วันในทะเบียน: คลิกแรกเปิดหน้าต่าง คลิกที่สองไปโดนใบ/ปุ่มที่อยู่ใต้เมาส์พอดี → ไม่รับคลิกในครึ่งวินาทีแรกที่เพิ่งเปิด (25 ธ.ค. 2569) */
+let __dwDayOpenedAt = 0;
+document.getElementById('dw-day-overlay')?.addEventListener('click', e=>{
+  if(Date.now()-__dwDayOpenedAt<500){ e.stopPropagation(); e.preventDefault(); }
+}, true);
 async function dwOpenDay(iso){
   __dwViewNo = null;
   dwSel = iso;
   await dwEnsureLoaded(iso);
+  if(!dwDayOpen()) __dwDayOpenedAt = Date.now();
   document.getElementById('dw-day-overlay').classList.remove('hidden');
   renderDailyLog();
   document.getElementById('dw-day-body').scrollTop = 0;
@@ -6505,11 +6511,11 @@ function dwPaintDay(){
   }
   const job = findJob(o.code), checked = dwIsChecked(o), monthLock = !!ledgerLocks[String(o.date).slice(0,7)];
   $('dw-day-title').textContent = o.code+' '+(job?job.name:'');
-  $('dw-day-sub').textContent = `${fmtDayHeading(dwSel)} · ใบที่ ${i+1} จาก ${list.length} · ${checked?'ตรวจแล้ว':'ยังไม่ตรวจ'}`;
+  $('dw-day-sub').textContent = `${dwIsMonthly(o) ? 'ใบรายเดือน '+TH_MONTHS_LONG[+o.date.slice(5,7)-1]+' '+(+o.date.slice(0,4)+543) : fmtDayHeading(dwSel)} · ใบที่ ${i+1} จาก ${list.length} · ${checked?'ตรวจแล้ว':'ยังไม่ตรวจ'}`;
   $('dw-btn-oprev').disabled = i<=0;
   $('dw-btn-onext').disabled = i>=list.length-1;
   const noEdit = monthLock || locked || checked;
-  ['dw-btn-del','dw-btn-edit'].forEach(id=>{ $(id).classList.toggle('hidden', !isAdmin()); $(id).disabled = noEdit; });
+  ['dw-btn-del','dw-btn-edit'].forEach(id=>{ $(id).classList.toggle('hidden', !isAdmin() || (id==='dw-btn-edit' && dwIsMonthly(o))); $(id).disabled = noEdit; });   /* ใบรายเดือนมาจาก RMMS แก้ที่นี่ไม่ได้ จึงไม่มีปุ่มแก้ไข */
   $('dw-btn-check').classList.toggle('hidden', !canCheckOrders());
   $('dw-btn-check').textContent = checked ? 'ยกเลิกการตรวจ' : '✔ ยืนยันตรวจใบนี้';
   $('dw-btn-check').disabled = locked;
