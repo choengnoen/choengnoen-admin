@@ -5842,8 +5842,8 @@ function fuelDayRows(date, fuelTypes, q, showAll, added){
       const byHour = /ชม/.test(v.fuelRateUnit||'');   // เครื่องที่นับเป็นชั่วโมง: มิเตอร์ไม่ใช่กิโลเมตร จึงไม่คำนวณ กม./ลิตร
       if(lit>0 && approvedLeaveOnDate(fuelEffWho(ft, v.label, date) || opName, date)) flags.push({c:'w', t:'ผู้เบิกลาในวันนี้', s:'ลา'});
       if(lit>0 && hasMile && (mRaw==null || String(mRaw).trim()==='')) flags.push({c:'w', t:'ยังไม่กรอกเลขไมล์', s:'ไม่มีไมล์'});
-      // จุดอ้างอิงไมล์: เบิกเป็นครั้ง = ไมล์ ณ วันที่เบิกครั้งก่อน, เบิกสม่ำเสมอ = ไมล์ล่าสุดก่อนวันนี้
-      const mBase = (isIssue && last) ? (mileageAtOrBefore(v.label, last.date) || mPrev) : mPrev;
+      // จุดอ้างอิงไมล์: มีไมล์ตั้งต้นของวันนี้ (เครื่องจักรแขวงรับมอบจากหมวดอื่น) ใช้ค่านั้นก่อน, เบิกเป็นครั้ง = ไมล์ ณ วันที่เบิกครั้งก่อน, เบิกสม่ำเสมอ = ไมล์ล่าสุดก่อนวันนี้
+      const mBase = (isIssue && last && !(mPrev && mPrev.start)) ? (mileageAtOrBefore(v.label, last.date) || mPrev) : mPrev;
       if(hasMile && mNow!=null && mBase){
         dist = mNow - mBase.val;
         const maxPerDay = (v.maxKmPerDay!=null && v.maxKmPerDay!=='') ? parseFloat(v.maxKmPerDay) : FUEL_CHECK_MAX_KM_PER_DAY;
@@ -5852,7 +5852,7 @@ function fuelDayRows(date, fuelTypes, q, showAll, added){
         if(dist<0) flags.push({c:'b', t:'เลขไมล์ลดลง '+fmtNum(-dist,0)+' กม.', s:'ไมล์ลดลง'});
         else if(!isPatrol && dist>maxPerDay*gap) flags.push({c:'w', t:'ไมล์เพิ่ม '+fmtNum(dist,0)+' กม. ผิดปกติ', s:'ไมล์ผิดปกติ'});
         if(dist>0){
-          const litForRate = isIssue ? (last ? last.liters : 0) : lit;
+          const litForRate = isIssue ? (last && !mBase.start ? last.liters : 0) : lit;   // รับมอบใหม่: ลิตรครั้งก่อนไม่ตรงกับช่วงระยะนี้ จึงไม่คิด กม./ลิตร
           if(litForRate>0 && !byHour) kmpl = dist/litForRate;
           if(isIssue && kmpl!=null){
             // เทียบกับอัตราสิ้นเปลืองมาตรฐานของรถ (ถ้าตั้งหน่วยเป็น กม./ลิตร) ไม่งั้นใช้ช่วงกว้างๆ ที่เป็นไปได้
@@ -5918,6 +5918,28 @@ function fuelMileageBlur(el){
   __saveMileageEntry(el.dataset.miVehicle, el.dataset.miDate);
   setTimeout(()=>renderReportFuel(currentFuelMk()), 0); // รอให้โฟกัสย้ายไปช่องถัดไปก่อน แล้วค่อยวาดใหม่ (วาดแล้วคืนโฟกัสให้เอง)
 }
+/* เลขไมล์ครั้งก่อนของเครื่องจักรแขวง = เลขสิ้นสุดจากหมวดอื่นก่อนส่งมอบมา — เก็บช่องเดียวกับ "ตั้งต้น" ในแท็บลงเลขไมล์ (startMileage) ; เว้นว่าง = ใช้เลขที่หมวดเคยลงไว้ */
+function fuelStartMileCommit(el){
+  if(!isAdmin()) return;
+  const label = el.dataset.msVehicle, date = el.dataset.msDate, key = label+'|'+date;
+  const had = vehicleMileageStart[key], raw = el.value.trim().replace(/,/g,'');
+  if(raw === (had==null ? '' : String(had))){ el.value = raw; return; }
+  const n = mileageNumeric(raw);
+  if(raw!=='' && (n==null || n<0)){ el.value = had==null ? '' : had; showAlertModal(n==null ? 'เลขไมล์ครั้งก่อนต้องเป็นตัวเลข' : 'เลขไมล์ต้องไม่ติดลบ'); return; }
+  if(raw==='') delete vehicleMileageStart[key]; else vehicleMileageStart[key] = raw;
+  __saveMileageEntry(label, date);
+  setTimeout(()=>renderReportFuel(currentFuelMk()), 0);
+}
+/* ช่อง "เลขไมล์ครั้งก่อน" ของแถว : เครื่องจักรแขวงกรอกได้ คันอื่นแสดงเลขที่ระบบหาให้ */
+function fuelPrevMileCell(r, date, editable){
+  if(!r.hasMile) return '<td class="fd-r"></td>';
+  const label = r.v.label;
+  if(editable && vehIsDistrict(r.v)){
+    const start = vehicleMileageStart[label+'|'+date], rec = mileagePrevRecorded(label, date);
+    return `<td class="fd-in-td"><input type="text" inputmode="decimal" class="fd-in fd-ms" value="${start!=null?esc(String(start)):''}" placeholder="${rec?esc(fmtMile(rec.val)):'เลขไมล์'}" aria-label="เลขไมล์ครั้งก่อน" title="เลขไมล์สิ้นสุดจากหมวดอื่นก่อนส่งมอบ" data-ms-vehicle="${esc(label)}" data-ms-date="${date}" onchange="fuelStartMileCommit(this)">${start==null&&rec?`<div class="fd-mut">${fuelShortDate(rec.date)}</div>`:''}</td>`;
+  }
+  return `<td class="fd-r">${r.mPrev?`<b>${fmtMile(r.mPrev.val)}</b><div class="fd-mut">${r.mPrev.start?'ตั้งต้น':fuelShortDate(r.mPrev.date)}</div>`:'<span class="fd-mut">—</span>'}</td>`;
+}
 /* ผู้เบิกน้ำมัน: ค่าเริ่มต้น = ผู้รับผิดชอบรถ ณ วันที่เบิก — เก็บลงฐานข้อมูลเฉพาะเมื่อคนเบิกไม่ใช่ผู้รับผิดชอบ (เก็บเป็นค่าว่างถ้าเป็นคนเดียวกัน) */
 function fuelWhoNorm(label, who, date){
   const v = vehicles.find(x=>x.label===label);
@@ -5952,7 +5974,9 @@ function addFuelDayRow(){
   const mi = Array.from(document.querySelectorAll('#rep-fuel-grid-wrap input.fd-mi')).find(i=>i.dataset.miVehicle===label);
   const tr = Array.from(document.querySelectorAll('#rep-fuel-grid-wrap tr[data-flabel]')).find(r=>r.dataset.flabel===label);
   if(tr){ tr.scrollIntoView({block:'nearest', behavior:'smooth'}); tr.classList.add('fd-hl'); setTimeout(()=>tr.classList.remove('fd-hl'), 1600); }
-  if(mi) mi.focus(); else pickQuietFocus(document.getElementById('fuel-add-veh'));
+  // เครื่องจักรแขวงที่ยังไม่มีเลขครั้งก่อนเลย → ให้ลงเลขครั้งก่อนก่อน
+  const ms = mi && !mileagePrevBefore(label, date) && Array.from(document.querySelectorAll('#rep-fuel-grid-wrap input.fd-ms')).find(i=>i.dataset.msVehicle===label);
+  if(ms) ms.focus(); else if(mi) mi.focus(); else pickQuietFocus(document.getElementById('fuel-add-veh'));
 }
 function setFuelCheckDay(day){ fuelCheckDay = day; fuelCheckDayMk = currentFuelMk(); renderReportFuel(fuelCheckDayMk); }
 /* แถบสัปดาห์ (จันทร์–อาทิตย์) หน้าตาเดียวกับใบสั่งการรายวัน — ไปยังวันที่ iso (ข้ามเดือนได้ โดยเปลี่ยนตัวเลือกปีงบ/เดือนให้ตรงกัน) */
@@ -5998,7 +6022,7 @@ function renderReportFuel(mk){
   const warnRows = real.filter(r=>r.flags.length);
   // เก็บตำแหน่งโฟกัสไว้คืนหลังวาดใหม่
   const ae = document.activeElement;
-  const focusKey = (ae && wrap.contains(ae) && ae.matches('.fd-in')) ? (ae.dataset.miVehicle ? 'M|'+ae.dataset.miVehicle : (ae.dataset.f==='who'?'W':'L')+'|'+ae.dataset.fueltype+'|'+ae.dataset.vehicle) : null;
+  const focusKey = (ae && wrap.contains(ae) && ae.matches('.fd-in')) ? (ae.dataset.msVehicle ? 'S|'+ae.dataset.msVehicle : ae.dataset.miVehicle ? 'M|'+ae.dataset.miVehicle : (ae.dataset.f==='who'?'W':'L')+'|'+ae.dataset.fueltype+'|'+ae.dataset.vehicle) : null;
   const sx = wrap.scrollLeft, sy = wrap.scrollTop;
 
   const dayAgg = {};
@@ -6085,7 +6109,7 @@ function renderReportFuel(mk){
       <td class="fd-veh-td" title="${esc(vehicleShortName(label))} ${esc(vehicleRegNo(label))} (น้ำมัน${r.ft})"><b class="fd-vname">${esc(vehicleShortName(label))}</b><div class="fd-vsub"><span class="fd-mut">${esc(vehicleRegNo(label))}</span><span class="fd-tag ${r.ft==='ดีเซล'?'fd-d':'fd-g'}">${r.ft}</span></div></td>
       <td class="fd-r">${r.last?`<b>${fmtLit(r.last.liters)}</b><div class="fd-mut">${fuelShortDate(r.last.date)}</div>`:'<span class="fd-mut">ไม่มีประวัติ</span>'}</td>
       <td class="fd-in-td">${litCell}</td>
-      <td class="fd-r">${r.hasMile?(r.mPrev?`<b>${fmtMile(r.mPrev.val)}</b><div class="fd-mut">${fuelShortDate(r.mPrev.date)}</div>`:'<span class="fd-mut">—</span>'):''}</td>
+      ${fuelPrevMileCell(r, date, editable)}
       <td class="fd-in-td">${miCell}</td>
       <td class="fd-c">${distTxt}</td>
       <td class="fd-flags"><div class="fd-flagrow">${fuelFlagHtml(r)}${editable && (r.lit>0 || isDirty) ? fdDelBtn(`data-fdel-ft="${esc(r.ft)}" data-fdel="${esc(label)}"`) : ''}</div></td></tr>`;
@@ -6102,7 +6126,7 @@ function renderReportFuel(mk){
   if(fdSel) fdDays.scrollLeft = fdSel.offsetLeft - (fdDays.clientWidth - fdSel.offsetWidth)/2;
   if(focusKey){
     const parts = focusKey.split('|');
-    const t = Array.from(wrap.querySelectorAll('.fd-in')).find(i=> parts[0]==='M' ? i.dataset.miVehicle===parts[1] : (i.dataset.fueltype===parts[1] && i.dataset.vehicle===parts[2] && (i.dataset.f==='who')===(parts[0]==='W')));
+    const t = Array.from(wrap.querySelectorAll('.fd-in')).find(i=> parts[0]==='S' ? i.dataset.msVehicle===parts[1] : parts[0]==='M' ? i.dataset.miVehicle===parts[1] : (i.dataset.fueltype===parts[1] && i.dataset.vehicle===parts[2] && (i.dataset.f==='who')===(parts[0]==='W')));
     if(t) t.focus();
   }
   updateDraftChip('fuel');
