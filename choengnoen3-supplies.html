@@ -5946,10 +5946,16 @@ function fuelWhoNorm(label, who, date){
   return (v && vehicleOperatorOn(v, date)===who) ? '' : who;
 }
 /* แถบเพิ่มรายการ: รถ/เครื่อง → ผู้เบิก (ขึ้นชื่อผู้รับผิดชอบให้อัตโนมัติ แก้ได้) → ลิตร → กด "เพิ่ม" */
+const FUEL_MOWER_LITERS = 2.5;   // เครื่องตัดหญ้าเบิกครั้งละ 2.5 ลิตรเป็นปกติ — เติมให้ในช่องเพิ่มรายการ แก้เองได้
 function onFuelAddVehicle(el){
   const label = fuelDayAddMap[el.value.trim()];
   const v = label && vehicles.find(x=>x.label===label);
-  const whoEl = document.getElementById('fuel-add-who');
+  const whoEl = document.getElementById('fuel-add-who'), litEl = document.getElementById('fuel-add-lit');
+  if(litEl){
+    const mower = !!v && /^เครื่องตัดหญ้า/.test(vehicleShortName(v.label));
+    if(mower && litEl.value===''){ litEl.value = FUEL_MOWER_LITERS; litEl.dataset.auto = '1'; }
+    else if(!mower && litEl.dataset.auto){ litEl.value = ''; delete litEl.dataset.auto; }   // เปลี่ยนเป็นเครื่องอื่น: ล้างเฉพาะค่าที่ระบบเติม
+  }
   if(!v || !whoEl) return;
   // ผู้รับผิดชอบรถลาในวันนี้ → ไม่เติมชื่อให้ ต้องเลือกผู้เบิกแทน
   const date = dateStrFor(currentFuelMk(), fuelCheckDay), opName = vehicleOperatorOn(v, date);
@@ -6078,7 +6084,7 @@ function renderReportFuel(mk){
     addHtml = `<div class="md-add"><b>➕ เพิ่มรายการเบิก</b>
       <label class="md-f md-f-item"><span>รถ/เครื่อง</span><input id="fuel-add-veh" data-pick="veh" autocomplete="off" placeholder="พิมพ์ชื่อรถ/ทะเบียน/ผู้รับผิดชอบ แล้วเลือก" onchange="onFuelAddVehicle(this)" onkeydown="mdAddKey(event, addFuelDayRow)"></label>
       <label class="md-f md-f-who"><span>ผู้เบิก</span><input id="fuel-add-who" data-pick="staff" autocomplete="off" placeholder="ขึ้นอัตโนมัติเมื่อเลือกรถ" onkeydown="mdAddKey(event, addFuelDayRow)"></label>
-      <label class="md-f md-f-qty"><span>ลิตร</span><input id="fuel-add-lit" type="number" min="0" step="0.1" placeholder="0" onkeydown="mdAddKey(event, addFuelDayRow)"></label>
+      <label class="md-f md-f-qty"><span>ลิตร</span><input id="fuel-add-lit" type="number" min="0" step="0.1" placeholder="0" onfocus="this.select()" oninput="delete this.dataset.auto" onkeydown="mdAddKey(event, addFuelDayRow)"></label>
       <button type="button" class="btn btn-primary md-add-btn" onclick="addFuelDayRow()">เพิ่ม</button></div>`;
   }
 
